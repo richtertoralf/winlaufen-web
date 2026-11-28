@@ -1024,6 +1024,8 @@ Type=simple
 User=$SERVICE_USER
 Group=$SERVICE_GROUP
 WorkingDirectory=$STATE_DIR
+# Das Secret steht nur in der Umgebung (WINLAUFEN_LIVE_SECRET), nie in der
+# Kommandozeile: die ist fuer jedes lokale Konto lesbar (#31).
 EnvironmentFile=$live_config
 ExecStart=$JAVA_BIN \\
   -Dwinlaufen.live.http.bind=\${WINLAUFEN_LIVE_HTTP_BIND} \\
@@ -1031,7 +1033,6 @@ ExecStart=$JAVA_BIN \\
   -Dwinlaufen.live.websocket.bind=\${WINLAUFEN_LIVE_WS_BIND} \\
   -Dwinlaufen.live.websocket.port=\${WINLAUFEN_LIVE_WS_PORT} \\
   -Dwinlaufen.live.channel=\${WINLAUFEN_LIVE_CHANNEL} \\
-  -Dwinlaufen.live.secret=\${WINLAUFEN_LIVE_SECRET} \\
   -jar $INSTALL_PREFIX/lib/$WINLAUFEN_LIVE_JAR
 Restart=on-failure
 RestartSec=5

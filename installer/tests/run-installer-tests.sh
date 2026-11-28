@@ -676,6 +676,29 @@ if run_install all-in-one "$root"; then
 fi
 
 echo
+echo "=== Live-Secret steht nicht in der Kommandozeile (#31) ==="
+root="$work/secret-cmdline"
+if run_install all-in-one "$root"; then
+    live_unit="$root/etc/systemd/system/winlaufen-live-server.service"
+    live_config="$root/etc/winlaufen-web/live-server.env"
+    assert_absent "$live_unit" "winlaufen.live.secret" "Live-Service übergibt kein Secret als Argument"
+    assert_absent "$live_unit" "WINLAUFEN_LIVE_SECRET}" "Live-Service setzt das Secret nicht in die Kommandozeile ein"
+    assert_contains "$live_unit" "EnvironmentFile=/etc/winlaufen-web/live-server.env" \
+        "Live-Service bekommt das Secret über seine Umgebung"
+    assert_contains "$live_config" "WINLAUFEN_LIVE_SECRET=" "Das Secret bleibt in live-server.env"
+
+    # Upgrade einer Altinstallation: Die Unit enthielt das Secret als -D-Argument,
+    # der Betreiber hat ein eigenes Secret gesetzt.
+    sed -i 's#^  -jar /opt/winlaufen-web/lib/#  -Dwinlaufen.live.secret=${WINLAUFEN_LIVE_SECRET} \\\n  -jar /opt/winlaufen-web/lib/#' "$live_unit"
+    sed -i 's/^WINLAUFEN_LIVE_SECRET=.*/WINLAUFEN_LIVE_SECRET=eigenes-geheimnis-31/' "$live_config"
+    assert_contains "$live_unit" "-Dwinlaufen.live.secret=" "Testaufbau: Altinstallation mit Secret im Argument"
+    run_install all-in-one "$root"
+    assert_absent "$live_unit" "winlaufen.live.secret" "Upgrade entfernt das Secret aus der Kommandozeile"
+    assert_contains "$live_config" "WINLAUFEN_LIVE_SECRET=eigenes-geheimnis-31" \
+        "Upgrade erhält das bisherige Secret"
+fi
+
+echo
 echo "=== Profilwechsel entfernt verwaiste Dienste ==="
 root="$work/switch"
 if run_install all-in-one "$root"; then
@@ -1775,8 +1798,20 @@ assert_contains "$installer_windows" 'ConvertTo-CommandLineArgument $_' \
     "Die Argumente der Aufgabe werden nach den Regeln von CommandLineToArgvW zitiert"
 assert_contains "$installer_windows" '$bridgeArguments = @("-D$BridgeConfigProperty=$bridgeConfig", '"'"'-jar'"'"',' \
     "Die Bridge bekommt ihren Konfigurationspfad als Systemproperty"
-assert_contains "$installer_windows" '$liveArguments += "-D$key=$($liveProperties[$key])"' \
-    "Die Live-Server-Properties werden zu Systemproperties expandiert"
+assert_contains "$installer_windows" '$liveArguments = @("-D$LiveConfigProperty=$liveConfig", '"'"'-jar'"'"',' \
+    "Der Live Server bekommt nur den Pfad seiner Datei als Systemproperty (#31)"
+assert_absent "$installer_windows" '$liveArguments += "-D$key=' \
+    "Die Live-Server-Datei wird nicht mehr in Argumente der Aufgabe expandiert, auch nicht das Secret"
+assert_contains "$installer_windows" "\$LiveConfigProperty   = 'winlaufen.live.config'" \
+    "Der Installer nennt dieselbe Systemproperty wie der Live Server"
+grep -q 'CONFIG_FILE_PROPERTY = "winlaufen.live.config"' \
+        "$repository_root/live-server/src/main/java/de/winlaufen/web/liveserver/config/LiveServerConfig.java" \
+    && ok "Der Live Server liest dieselbe Systemproperty wie der Installer" \
+    || bad "Der Live Server liest dieselbe Systemproperty wie der Installer"
+assert_contains "$installer_windows" 'Protect-SecretFile -Path $stagedLiveConfig' \
+    "Die Live-Server-Datei erhält eigene Rechte"
+assert_contains "$installer_windows" "/inheritance:r /grant:r '*S-1-5-18:(F)' '*S-1-5-32-544:(F)'" \
+    "Nur SYSTEM und Administratoren dürfen die Live-Server-Datei lesen"
 
 # Ein Upgrade darf keinen alten Java-Prozess auf den Ports zurücklassen.
 assert_contains "$installer_windows" \

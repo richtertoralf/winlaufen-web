@@ -77,6 +77,7 @@ $LiveChannel          = 'local'
 $IngestPathPrefix     = '/bridge/v1/channels/'
 $DefaultSecret        = 'local-development-secret'
 $BridgeConfigProperty = 'winlaufen.bridge.config'
+$LiveConfigProperty   = 'winlaufen.live.config'
 
 $BridgeTaskName = 'WinLaufen Web Bridge'
 $LiveTaskName   = 'WinLaufen Web Live Server'
@@ -95,6 +96,18 @@ function Get-StagedPath {
     $qualifier = [System.IO.Path]::GetPathRoot($Path)
     $relative = $Path.Substring($qualifier.Length)
     return (Join-Path $StagingRoot $relative)
+}
+
+# Die Live-Server-Datei enthaelt das Ingest-Secret. Unter ProgramData duerfen
+# lokale Benutzer geerbt lesen; deshalb bekommt die Datei eigene Rechte nur fuer
+# SYSTEM, das Konto der geplanten Aufgaben, und die Administratoren (#31).
+function Protect-SecretFile {
+    param([string]$Path)
+    if (-not [string]::IsNullOrWhiteSpace($StagingRoot)) { return }
+    & icacls.exe $Path /inheritance:r /grant:r '*S-1-5-18:(F)' '*S-1-5-32-544:(F)' | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Rechte fuer $Path konnten nicht gesetzt werden (icacls, Code $LASTEXITCODE)."
+    }
 }
 
 function Test-Administrator {
@@ -734,7 +747,7 @@ if ($installLive) {
 # $ProductName - Live Server
 # Erstellt bei der Installation.
 # Rein technische Deployment-Parameter. Keine Veranstalter-Konfiguration.
-# Aenderungen hier wirken erst, wenn der Installer erneut ausgefuehrt wird.
+# Aenderungen wirken nach einem Neustart der geplanten Aufgabe des Live Servers.
 winlaufen.live.http.bind=$LiveHttpBind
 winlaufen.live.http.port=$LiveHttpPort
 winlaufen.live.websocket.bind=$LiveWsBind
@@ -745,6 +758,7 @@ winlaufen.live.secret=$DefaultSecret
         Set-Content -LiteralPath $stagedLiveConfig -Value $content -Encoding UTF8
         Write-Note "NEU: live-server.properties ($liveConfig)"
     }
+    Protect-SecretFile -Path $stagedLiveConfig
 }
 
 # Die Startliste gehört dem Veranstalter und wird nie angefasst. Sie hier zu
@@ -774,20 +788,12 @@ if ($installBridge) {
 
 $liveArguments = @()
 if ($installLive) {
-    # Der Live Server wird ausschliesslich ueber Systemproperties konfiguriert.
-    # Die Properties-Datei wird hier einmal zu -D-Argumenten expandiert, weil die
-    # Aufgabe keinen Zwischenprozess mehr hat, der sie beim Start lesen koennte.
-    # Wer live-server.properties spaeter von Hand aendert, muss den Installer
-    # erneut ausfuehren; darauf weist die Installation am Ende hin.
-    $liveProperties = [ordered]@{}
-    foreach ($line in Get-Content -LiteralPath (Get-StagedPath $liveConfig)) {
-        if ($line -match '^\s*([^#=]+)=(.*)$') {
-            $liveProperties[$Matches[1].Trim()] = $Matches[2].Trim()
-        }
-    }
-    foreach ($key in $liveProperties.Keys) { $liveArguments += "-D$key=$($liveProperties[$key])" }
-    $liveArguments += '-jar'
-    $liveArguments += (Join-Path $InstallPrefix "lib\$LiveJar")
+    # Die Aufgabe nennt nur den Pfad der Datei; der Live Server liest seine Werte
+    # selbst daraus. So steht das Secret weder in der Prozesskommandozeile noch in
+    # der Aktion der Aufgabe, die jedes lokale Konto lesen kann (#31), und eine
+    # spaetere Aenderung der Datei wirkt nach einem Neustart der Aufgabe.
+    $liveArguments = @("-D$LiveConfigProperty=$liveConfig", '-jar',
+        (Join-Path $InstallPrefix "lib\$LiveJar"))
 }
 
 # Aus fruheren Installationen: die Startskripte werden nicht mehr verwendet.
