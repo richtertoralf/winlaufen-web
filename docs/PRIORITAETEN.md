@@ -17,7 +17,6 @@ In dieser Reihenfolge:
 | Issue | Ziel | Hinweis |
 |---|---|---|
 | [#31](https://github.com/richtertoralf/winlaufen-web/issues/31) | Secret aus der Prozessliste entfernen | umgesetzt mit [#59](https://github.com/richtertoralf/winlaufen-web/pull/59), unter Linux geprüft; offen ist der Lauf unter Windows |
-| [#28](https://github.com/richtertoralf/winlaufen-web/issues/28) | Ausfälle in Bridge Control anzeigen | aus P2 vorgezogen: klein, unabhängig, verhindert eine Fehlanzeige am Wettkampftag |
 | [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, Transport `ws`/`wss` | zusammen mit #34; Migration bestehender Installationen mit getrennten Rechnern |
 | [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Festen Kopplungswert durch die Freigabe ersetzen | mit #14 |
 | [#56](https://github.com/richtertoralf/winlaufen-web/issues/56) | Anmeldung an Bridge Control | Standard „Lokale Benutzerkonten“, für Java PBKDF2-HMAC-SHA-256 aus der Laufzeitumgebung |
@@ -65,6 +64,7 @@ In dieser Reihenfolge:
 | [#44](https://github.com/richtertoralf/winlaufen-web/issues/44) | Runde je Klassentabelle und je Einlaufhinweis | [#45](https://github.com/richtertoralf/winlaufen-web/pull/45) |
 | [#48](https://github.com/richtertoralf/winlaufen-web/issues/48) | Regeln „Zusammenarbeit“ und „Projektseiten“, Anfragen an die Referenzumgebung | [#49](https://github.com/richtertoralf/winlaufen-web/pull/49), [#50](https://github.com/richtertoralf/winlaufen-web/pull/50) |
 | [#52](https://github.com/richtertoralf/winlaufen-web/issues/52) | Tabellen je Klasse und Runde | [#53](https://github.com/richtertoralf/winlaufen-web/pull/53) |
+| [#28](https://github.com/richtertoralf/winlaufen-web/issues/28) | Ausfälle in Bridge Control anzeigen | erledigt mit dem PR zu #28 |
 | [#16](https://github.com/richtertoralf/winlaufen-web/issues/16) | Datenschutz und Veröffentlichung | geschlossen, nicht umgesetzt |
 | [#17](https://github.com/richtertoralf/winlaufen-web/issues/17) | Zuschauerzugang | geschlossen, nicht umgesetzt |
 

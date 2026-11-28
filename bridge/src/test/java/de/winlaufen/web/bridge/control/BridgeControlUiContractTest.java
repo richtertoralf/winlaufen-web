@@ -552,6 +552,32 @@ class BridgeControlUiContractTest {
      * Git checks these resources out with the line endings of the running platform, so the
      * assertions must never depend on them.
      */
+    /** #28: a stopped bridge or a broken network must not leave the last state standing. */
+    @Test
+    void reportsALostBridgeInsteadOfKeepingTheLastState() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String script = resource("/bridge-control/control.js");
+
+        assertTrue(html.contains("<p id=\"control-link\" class=\"warn\" role=\"alert\" hidden></p>"),
+                "a notice that is hidden while the bridge answers");
+        assertTrue(script.contains("const STATUS_FAILURES_BEFORE_NOTICE = 3;"),
+                "a single dropped poll stays quiet");
+        assertTrue(script.contains("`Keine Verbindung zur Bridge seit ${timeOfDay(lastStatusAt)}`"),
+                "the notice names the time of the last successful poll");
+        assertTrue(script.contains("const UNKNOWN_TEXT = 'Unbekannt – Bridge nicht erreichbar';"));
+        assertTrue(script.contains("node.textContent = UNKNOWN_TEXT;"),
+                "source and header state become unknown, not the last value");
+        assertTrue(script.contains("output.textContent = UNKNOWN_TEXT;"),
+                "saved targets become unknown as well");
+        assertTrue(script.contains("setTimeout(() => abort.abort(), STATUS_TIMEOUT_MS)"),
+                "a poll that hangs on a broken network counts as a failure");
+        assertTrue(script.contains("showBridgeReachable();\n    showStatus(status);"),
+                "the next successful poll clears the notice");
+        assertFalse(script.contains("setInterval(() => fetch('/api/v1/status')"),
+                "no overlapping polls that never fail");
+        assertFalse(script.contains(".catch(() => {})"), "no poll failure is swallowed silently");
+    }
+
     private static String resource(String name) throws Exception {
         try (var input = BridgeControlUiContractTest.class.getResourceAsStream(name)) {
             assertNotNull(input, "missing resource " + name);
