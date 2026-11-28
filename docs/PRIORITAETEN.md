@@ -16,7 +16,7 @@ In dieser Reihenfolge:
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#31](https://github.com/richtertoralf/winlaufen-web/issues/31) | Secret aus der Prozessliste entfernen | klein, unabhängig von #14 |
+| [#31](https://github.com/richtertoralf/winlaufen-web/issues/31) | Secret aus der Prozessliste entfernen | umgesetzt mit [#59](https://github.com/richtertoralf/winlaufen-web/pull/59), unter Linux geprüft; offen ist der Lauf unter Windows |
 | [#28](https://github.com/richtertoralf/winlaufen-web/issues/28) | Ausfälle in Bridge Control anzeigen | aus P2 vorgezogen: klein, unabhängig, verhindert eine Fehlanzeige am Wettkampftag |
 | [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, Transport `ws`/`wss` | zusammen mit #34; Migration bestehender Installationen mit getrennten Rechnern |
 | [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Festen Kopplungswert durch die Freigabe ersetzen | mit #14 |
