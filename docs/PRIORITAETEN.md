@@ -6,7 +6,9 @@
 
 | Issue | Entscheidung |
 |---|---|
-| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Vertrauensgrundlage im Internetbetrieb (29.11.2026): Variante A, einmalige Freigabe je Bridge durch den Serverbetreiber am Live Server ([Kommentar](https://github.com/richtertoralf/winlaufen-web/issues/14#issuecomment-7247350919)). Damit sind auch #15 und der Internetteil von #34 nicht mehr blockiert. |
+| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Vertrauensgrundlage der Kopplung (29.11.2026): Variante A, einmalige Freigabe je Bridge am Live Server ([Kommentar](https://github.com/richtertoralf/winlaufen-web/issues/14#issuecomment-7247350919)). |
+| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Kein Unterschied zwischen LAN/VPN und Internet; wo ein Dienst steht und den Datenschutz verantwortet der Betreiber (29.11.2026, [Kommentar](https://github.com/richtertoralf/winlaufen-web/issues/14#issuecomment-7247464494)). Die Freigabe gilt für jede Kopplung; bei All-in-One koppelt der Installer. Der feste Kopplungswert entfällt. `ws` oder `wss` wählt der Betreiber über die Adresse. |
+| [#16](https://github.com/richtertoralf/winlaufen-web/issues/16), [#17](https://github.com/richtertoralf/winlaufen-web/issues/17) | Geschlossen, nicht umgesetzt (29.11.2026): Datenschutz liegt beim Betreiber; Read API und Web-Ansicht bleiben ohne Anmeldung. |
 
 ## P1 – nächste Arbeiten
 
@@ -16,10 +18,10 @@ In dieser Reihenfolge:
 |---|---|---|
 | [#31](https://github.com/richtertoralf/winlaufen-web/issues/31) | Secret aus der Prozessliste entfernen | klein, unabhängig von #14 |
 | [#28](https://github.com/richtertoralf/winlaufen-web/issues/28) | Ausfälle in Bridge Control anzeigen | aus P2 vorgezogen: klein, unabhängig, verhindert eine Fehlanzeige am Wettkampftag |
-| [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Standard-Secret kennzeichnen, im Internetbetrieb ablehnen | zuerst die Kennzeichnung im LAN/VPN; die Ablehnung im Internetbetrieb erst mit #14 |
-| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | TLS/WSS und Authentifizierung je Betriebsart | Variante A, siehe oben |
-| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Wettkampfkanäle isolieren | baut auf #14 auf |
-| [#16](https://github.com/richtertoralf/winlaufen-web/issues/16) | Datenschutz und Veröffentlichung | Die Begrenzung muss auch `classes[].rounds` und `finishHistory` erfassen |
+| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, Transport `ws`/`wss` | zusammen mit #34; Migration bestehender Installationen mit getrennten Rechnern |
+| [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Festen Kopplungswert durch die Freigabe ersetzen | mit #14 |
+| [#56](https://github.com/richtertoralf/winlaufen-web/issues/56) | Anmeldung an Bridge Control | Standard „Lokale Benutzerkonten“; vorher das Hashverfahren für Java klären |
+| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | nach #14 |
 
 ## P2 – danach
 
@@ -28,7 +30,6 @@ In dieser Reihenfolge:
 | [#22](https://github.com/richtertoralf/winlaufen-web/issues/22) | Quellenalter diagnostizieren | zusammen mit #32 |
 | [#32](https://github.com/richtertoralf/winlaufen-web/issues/32) | `--status` mit den konfigurierten Ports | Wertprüfung nur an einer Stelle, siehe #12 |
 | [#12](https://github.com/richtertoralf/winlaufen-web/issues/12) | Prüfbefehl `--check` | Ziel der gemeinsamen Regel „Verwaltung“ |
-| [#17](https://github.com/richtertoralf/winlaufen-web/issues/17) | Zuschauerzugang | setzt #14 und #16 voraus |
 | [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | |
 
 ## P3 – später und Wartung
@@ -64,6 +65,8 @@ In dieser Reihenfolge:
 | [#44](https://github.com/richtertoralf/winlaufen-web/issues/44) | Runde je Klassentabelle und je Einlaufhinweis | [#45](https://github.com/richtertoralf/winlaufen-web/pull/45) |
 | [#48](https://github.com/richtertoralf/winlaufen-web/issues/48) | Regeln „Zusammenarbeit“ und „Projektseiten“, Anfragen an die Referenzumgebung | [#49](https://github.com/richtertoralf/winlaufen-web/pull/49), [#50](https://github.com/richtertoralf/winlaufen-web/pull/50) |
 | [#52](https://github.com/richtertoralf/winlaufen-web/issues/52) | Tabellen je Klasse und Runde | [#53](https://github.com/richtertoralf/winlaufen-web/pull/53) |
+| [#16](https://github.com/richtertoralf/winlaufen-web/issues/16) | Datenschutz und Veröffentlichung | geschlossen, nicht umgesetzt |
+| [#17](https://github.com/richtertoralf/winlaufen-web/issues/17) | Zuschauerzugang | geschlossen, nicht umgesetzt |
 
 ## Weitere offene Issues
 
