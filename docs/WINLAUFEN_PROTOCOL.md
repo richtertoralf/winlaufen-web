@@ -23,6 +23,11 @@ Evidenz und Herkunft werden bewusst unterschieden:
   gilt die Aufzeichnung. Eine bestehende Regressionsfixture wird nie
   stillschweigend geändert, damit ein Test wieder grün wird; neu entdecktes
   Protokollverhalten kommt als zusätzliche Fixture dazu.
+- Referenzmitschnitt: Mitschnitte der Referenzumgebung winlaufen-automation
+  mit der originalen WinLaufen-Software, an einer Testinstallation mit
+  erzeugten Eingaben. Sie belegen das Wire-Format von WinLaufen 20, keinen
+  Feldeinsatz. Solange ein Mitschnitt nicht als Fixture hier liegt, nennt die
+  Aussage Datum und Aufbau.
 - Beobachtetes Anwendungsverhalten: die originale Sprecher-PC-Anzeige und die
   WinLaufen-Oberfläche bzw. der Workflow während einer Aufzeichnung. Solche
   Beobachtungen liefern Szenariokontext, sind aber keine zusätzlichen
@@ -290,9 +295,37 @@ Aktueller Einlauf:
 ## Runde, Durchgang und Rundenzahl
 
 Aufgezeichnet: In allen drei Aufzeichnungen (Lauf, Biathlon, WinLaufen 14),
-jeweils Standardwettkampf, ist `roundOrHeat` (Feld 7) `0` und
-`roundsOrTeamSize` (Feld 4) für jede Klasse `0`. Ein Wettkampf mit mehreren
-Runden, eine Staffel oder eine Verfolgung ist nicht aufgezeichnet.
+jeweils Standardwettkampf mit einer Zeitnahme je Läufer, ist `roundOrHeat`
+(Feld 7) `0` und `roundsOrTeamSize` (Feld 4) für jede Klasse `0`.
+
+Referenzmitschnitt Staffel vom 28.11.2026: WinLaufen 20, Sportart
+Biathlonstaffel, eine Klasse, 20 Staffeln mit je 4 Läufern, Massenstart,
+12 Zeitnahmen je Staffel (je Läufer liegend, stehend, Wechsel bzw. Ziel). Den
+Rohstrom von TCP 4444 hat der Protokollleser der Bridge ohne Fehler gelesen:
+241 Ergebnisblöcke, 740 Uhrtelegramme, keine Textnachricht.
+
+- Feld 0 ist `Standardwettkampf`, auch bei der Staffel; Feld 1 ist `1`.
+- Feld 4 ist für die Klasse `11`: die eingestellte Zahl der Zeitnahmen minus
+  1, nicht die Läufer je Staffel. Das passt zu den Aufzeichnungen oben
+  (eine Zeitnahme, `0`).
+- Feld 7 ist die Position der Zeitnahme minus 1, also `0` bis `11`. Nach
+  Angabe der Referenzumgebung ist der Wert nicht begrenzt: Erhält eine
+  Staffel mehr Zeitnahmen als eingestellt, kommen auch `12` bis `19`.
+- Jeder Block ist die Tabelle **einer** Runde: alle Staffeln, die diese
+  Zeitnahme erreicht haben, nach Gesamtzeit. Die Tabelle der letzten Runde
+  ist die Endwertung.
+- Tabellenkopf `Rang | StNr | Staffel | Vbd | Gesamtzeit | Rückstand |
+  Name, Vorname`. Nach Angabe der Referenzumgebung ist `StNr` die
+  Staffelnummer und `Name, Vorname` der Läufer der gemeldeten Zeitnahme, beim
+  Wechsel der abgelöste. Die Mitglieder einer Staffel als Liste und
+  Abschnittszeiten werden nicht übertragen.
+- Nach Angabe der Referenzumgebung entsteht ein Block nur, wenn eine
+  Zeitnahme mit ENTER bestätigt wird; Start, Schießeingaben und unbestätigte
+  Gerätezeiten erzeugen keinen. Im Strom ist der erste Block zweimal
+  enthalten (241 Blöcke für 240 Zeitnahmen).
+- Die Runden folgen zeitlich aufeinander: Kein Block gehört zu einer
+  früheren Runde als sein Vorgänger. Blöcke, deren Runden sich abwechseln,
+  sind nicht aufgezeichnet.
 
 [WinLaufen-Handbuch](#winlaufen-handbuch), Version 20.0 (Fachablauf, kein
 Wire-Format):
@@ -309,16 +342,18 @@ Wire-Format):
 - Jagdstart: „Beim Jagdstart zeigt der Zwischenstand immer den Rückstand auf
   den Bestplatzierten des 1. Rennens an.“ (Kap. 2.7, S. 22)
 
-Folgerungen: Feld 4 ist je Klasse, wie die Rundenzahl. Dass es die
-Rundenzahl ist, ist nicht belegt: Aufgezeichnet ist `0`, laut Handbuch ist die
-Rundenzahl im normalen Wettkampf 1. Ob Feld 7 null- oder einsbasiert ist und
-woran ein Zieleinlauf von einem Rundendurchlauf zu unterscheiden ist, belegt
-erst eine Aufzeichnung mit mehreren Runden.
+Folgerungen: Feld 4 ist je Klasse die Zahl der Zeitnahmen minus 1 (Handbuch:
+Rundenzahl), Feld 7 die nullbasierte Position der Zeitnahme. Beides ist für die
+Staffel beobachtet; für den Standardwettkampf mit mehreren Zeitnahmen je
+Läufer und für die Verfolgung fehlt ein Mitschnitt. Woran ein Zieleinlauf von
+einem Rundendurchlauf zu unterscheiden ist, ist allgemein nicht belegt, weil
+Feld 7 über Feld 4 hinausgehen kann.
 
 Umgesetzt: Sprecher-Web gibt `roundOrHeat` je Klassentabelle und je
 Einlaufhinweis weiter, dazu wie bisher je Wettkampf den Wert des letzten
 Blocks. Es hält eine Tabelle je Klasse; der Stand einer anderen Runde ersetzt
-sie ([API](API.md#state--der-wettkampfstand)).
+sie ([API](API.md#state--der-wettkampfstand)). Die Web-Ansicht zeigt
+`roundOrHeat + 1` als „Runde/Durchgang“, also die Position der Zeitnahme.
 
 ## Snapshot-Semantik
 
@@ -519,10 +554,10 @@ Es darf keines erfunden werden.
 Beispiele:
 
 - weitere Auswertungsmodi,
-- Staffel-/Mannschaftsspezifische Zeilenformate,
+- Zeilenformate des Standardwettkampfs mit mehreren Zeitnahmen je Läufer,
 - Verfolgungsspezifisches Verhalten,
-- Bedeutung und Zählweise von `roundOrHeat` und `roundsOrTeamSize`
-  ([Runde, Durchgang und Rundenzahl](#runde-durchgang-und-rundenzahl)),
+- Blöcke, deren Runden sich abwechseln, und `roundOrHeat` außerhalb der
+  Staffel ([Runde, Durchgang und Rundenzahl](#runde-durchgang-und-rundenzahl)),
 - Darstellungen von DNS/DNF/DSQ,
 - Snapshot-Verhalten nach erfolgreichem Reconnect,
 - künftiger Startlistentransport,
