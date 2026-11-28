@@ -26,8 +26,10 @@ Evidenz und Herkunft werden bewusst unterschieden:
 - Referenzmitschnitt: Mitschnitte der Referenzumgebung winlaufen-automation
   mit der originalen WinLaufen-Software, an einer Testinstallation mit
   erzeugten Eingaben. Sie belegen das Wire-Format von WinLaufen 20, keinen
-  Feldeinsatz. Solange ein Mitschnitt nicht als Fixture hier liegt, nennt die
-  Aussage Datum und Aufbau.
+  Feldeinsatz. Freigegebene Mitschnitte liegen unverändert unter
+  `bridge/src/test/resources/protocol/` (`relay`, `multiple-timings`,
+  `evaluation-modes`, je mit Aufbau und Prüfsumme) und sichern
+  `ReferenceRecordingTest` ab. Sie enthalten nur erfundene Namen.
 - Beobachtetes Anwendungsverhalten: die originale Sprecher-PC-Anzeige und die
   WinLaufen-Oberfläche bzw. der Workflow während einer Aufzeichnung. Solche
   Beobachtungen liefern Szenariokontext, sind aber keine zusätzlichen
@@ -321,11 +323,35 @@ Rohstrom von TCP 4444 hat der Protokollleser der Bridge ohne Fehler gelesen:
   Abschnittszeiten werden nicht übertragen.
 - Nach Angabe der Referenzumgebung entsteht ein Block nur, wenn eine
   Zeitnahme mit ENTER bestätigt wird; Start, Schießeingaben und unbestätigte
-  Gerätezeiten erzeugen keinen. Im Strom ist der erste Block zweimal
-  enthalten (241 Blöcke für 240 Zeitnahmen).
-- Die Runden folgen zeitlich aufeinander: Kein Block gehört zu einer
-  früheren Runde als sein Vorgänger. Blöcke, deren Runden sich abwechseln,
-  sind nicht aufgezeichnet.
+  Gerätezeiten erzeugen keinen. Der erste der 241 Blöcke stammt von einer
+  Gegenprobe vor dem Rennen und gleicht inhaltlich dem ersten Rennblock.
+- In diesem Lauf folgen die Runden zeitlich aufeinander.
+
+Referenzmitschnitt mehrere Zeitnahmen vom 28.11.2026: WinLaufen 20,
+Langlauf, Standardwettkampf, Auswertung nach Altersklassen. Klasse
+„Herren 21“ mit 3 Zeitnahmen, Klasse „Damen 21“ mit 2, je 10 Läufer,
+Einzelstart alle 30 s, beide Klassen gemischt, sodass sich die Runden
+überschneiden. Drei Verbindungen, 50 Blöcke, vom Protokollleser der Bridge
+ohne Fehler gelesen.
+
+- Feld 4 ist `[2, 1]`: je Klasse die Zahl der Zeitnahmen minus 1.
+- Feld 7 springt mit der Eingabe vor und zurück: Nach einem Block der
+  Runde 2 (`1`) folgt beim nächsten Durchlauf der Runde 1 wieder deren
+  Tabelle (`0`). Jeder Block ist die vollständige Tabelle einer Klasse und
+  einer Runde.
+- Der Tabellenkopf ist in jeder Runde der des Laufwettkampfs. `Laufzeit` ist
+  die Zeit vom Start bis zu dieser Zeitnahme; eine Spalte für die
+  Rundenzeit gibt es nicht.
+- Nach Angabe der Referenzumgebung zählt WinLaufen im Einzelwettkampf durch:
+  Die n-te bestätigte Zeit eines Läufers ist seine Runde n. Fehlt eine
+  Zwischenzeit, landet die Zielzeit in der vorletzten Runde; die letzte Runde
+  erreicht er nie.
+- Sonderfälle nach Angabe der Referenzumgebung:
+  - Eine korrigierte Zeit oder Startnummer erzeugt einen neuen Block.
+  - Eine Aufgabe (`15a`) und eine gelöschte Startnummer erzeugen keinen. Die
+    Zeile mit der Zeit „a“ bleibt ohne Kennzeichen in der Tabelle ihrer Runde.
+    Eine gelöschte Zeile verschwindet erst mit dem nächsten Block derselben
+    Klasse und Runde.
 
 [WinLaufen-Handbuch](#winlaufen-handbuch), Version 20.0 (Fachablauf, kein
 Wire-Format):
@@ -343,17 +369,65 @@ Wire-Format):
   den Bestplatzierten des 1. Rennens an.“ (Kap. 2.7, S. 22)
 
 Folgerungen: Feld 4 ist je Klasse die Zahl der Zeitnahmen minus 1 (Handbuch:
-Rundenzahl), Feld 7 die nullbasierte Position der Zeitnahme. Beides ist für die
-Staffel beobachtet; für den Standardwettkampf mit mehreren Zeitnahmen je
-Läufer und für die Verfolgung fehlt ein Mitschnitt. Woran ein Zieleinlauf von
-einem Rundendurchlauf zu unterscheiden ist, ist allgemein nicht belegt, weil
-Feld 7 über Feld 4 hinausgehen kann.
+Rundenzahl), Feld 7 die nullbasierte Position der Zeitnahme. Beides ist für
+Staffel und Standardwettkampf beobachtet, für die Verfolgung fehlt ein
+Mitschnitt. Die Tabelle mit Feld 7 gleich Feld 4 ist die Tabelle der letzten
+eingestellten Zeitnahme. Ob ein Block ein Zieleinlauf ist, legt Sprecher-Web
+nicht fest. In der Staffel kann Feld 7 über Feld 4 hinausgehen, und ein
+Läufer ohne Zwischenzeit erreicht die letzte Runde nie.
 
 Umgesetzt: Sprecher-Web gibt `roundOrHeat` je Klassentabelle und je
 Einlaufhinweis weiter, dazu wie bisher je Wettkampf den Wert des letzten
 Blocks. Es hält eine Tabelle je Klasse; der Stand einer anderen Runde ersetzt
-sie ([API](API.md#state--der-wettkampfstand)). Die Web-Ansicht zeigt
-`roundOrHeat + 1` als „Runde/Durchgang“, also die Position der Zeitnahme.
+sie ([API](API.md#state--der-wettkampfstand)). Wechseln sich die Runden ab,
+wechselt die Tabelle einer Klasse mit jedem Block die Runde. Eine spätere
+Eingabe in einer früheren Runde ersetzt auch die Tabelle der letzten Runde.
+Die Web-Ansicht zeigt `roundOrHeat + 1` als „Runde/Durchgang“, also die
+Position der Zeitnahme.
+
+## Auswertungsart
+
+Referenzmitschnitt Auswertungsarten vom 28.11.2026: WinLaufen 20, Langlauf,
+Standardwettkampf, eine Zeitnahme je Läufer. 20 Läufer in 4 Altersklassen, die
+zu 2 Kategorien gehören. Die Auswertungsart wurde bei bestehender Verbindung
+zweimal umgestellt. 20 Blöcke, vom Protokollleser der Bridge ohne Fehler
+gelesen.
+
+| | nach Altersklassen | nach Kategorien | klassenunabhängig |
+|---|---|---|---|
+| Feld 1 | `1` | `2` | `0` |
+| Feld 3 | die Altersklassen | die Kategorien | `["Alle Klassen"]` |
+| Feld 6 | Index der Altersklasse | Index der Kategorie | `0` |
+
+- Der Tabellenkopf ist in allen drei Arten der des Laufwettkampfs. Nach
+  Angabe der Referenzumgebung steht in Feld 3 nur, was Teilnehmer hat.
+- Die Umstellung allein sendet nichts. Die nächste bestätigte Zeitnahme bringt
+  einen Block mit der neuen Klassenliste und der vollständigen Tabelle,
+  einschließlich der vorher erfassten Läufer.
+- Altersklasse und Kategorie kommen alternativ, nie gleichzeitig. Die
+  Kategoriewertung hat keine Spalte für den Altersklassenrang. Ob eine
+  Kategorie-Ergebnisliste mit Altersklassenrang etwas am Strom ändert, ist
+  nicht untersucht.
+
+Folge für Leser: Der Klassenname eines Ergebnisses ist der Bereich der
+gewählten Auswertungsart. Nach Kategorien oder klassenunabhängig stimmt er
+nicht mit `className` der Startliste überein, die Altersklassen nennt
+([API](API.md#8-get-apiv1startlist)).
+
+Umgesetzt: Ändern sich Wettkampfart, Auswertungsart oder Klassenliste,
+verwirft Sprecher-Web die Tabellen der übrigen Klassen. Bis eine Klasse ihren
+nächsten Block erhält, hat sie keinen `snapshot`.
+
+## Erneutes Verbinden
+
+Beobachtet (Referenzmitschnitte vom 28.11.2026): Nach dem Verbinden sendet
+WinLaufen nur Uhrtelegramme. Der erste Ergebnisblock kommt mit der nächsten
+bestätigten Zeitnahme und enthält die vollständige Tabelle ihrer Klasse und
+Runde. Einen Abgleich des Stands beim Verbinden gibt es nicht.
+
+Umgesetzt: Die Bridge behält bei einem erneuten Verbinden ihren Stand. Nach
+einem Neustart der Bridge fehlen die Tabellen, bis die jeweilige Klasse wieder
+einen Block erhält.
 
 ## Snapshot-Semantik
 
@@ -553,13 +627,8 @@ Es darf keines erfunden werden.
 
 Beispiele:
 
-- weitere Auswertungsmodi,
-- Zeilenformate des Standardwettkampfs mit mehreren Zeitnahmen je Läufer,
 - Verfolgungsspezifisches Verhalten,
-- Blöcke, deren Runden sich abwechseln, und `roundOrHeat` außerhalb der
-  Staffel ([Runde, Durchgang und Rundenzahl](#runde-durchgang-und-rundenzahl)),
-- Darstellungen von DNS/DNF/DSQ,
-- Snapshot-Verhalten nach erfolgreichem Reconnect,
+- Darstellungen von DNS und DSQ,
 - künftiger Startlistentransport,
 - WinSpringen-spezifische Ergebnisstrukturen.
 

@@ -704,18 +704,19 @@ unverändert von WinLaufen durchgereicht und hier nicht ausgewertet.
 | `competition.roundOrHeat` | Wert des zuletzt empfangenen Blocks, gleich welcher Klasse. Bleibt für bestehende Consumer. Die Tabellen der übrigen Klassen können aus Blöcken mit anderem Wert stammen. |
 | `classes[].roundsOrTeamSize` | Wert je Klasse aus dem Block, unverändert. |
 
-Sprecher-Web gibt die Werte nur weiter. Für die Staffel ist beobachtet:
-`roundOrHeat` ist die nullbasierte Position der Zeitnahme, `roundsOrTeamSize`
-die Zahl der Zeitnahmen minus 1. Ob ein Block einen Zieleinlauf oder einen
-Rundendurchlauf meldet, ist allgemein nicht belegt und wird nicht abgeleitet,
+Sprecher-Web gibt die Werte nur weiter. In Staffel und Standardwettkampf ist
+beobachtet: `roundOrHeat` ist die nullbasierte Position der Zeitnahme,
+`roundsOrTeamSize` die Zahl der Zeitnahmen minus 1. Ob ein Block einen
+Zieleinlauf oder einen Rundendurchlauf meldet, leitet Sprecher-Web nicht ab,
 auch nicht aus dem Vergleich mit `roundsOrTeamSize`.
 
 **Bekannte Grenze:** Es gibt **eine Tabelle je Klasse**. Liefert WinLaufen für
 dieselbe Klasse den Stand einer anderen Runde, ersetzt er die Tabelle; ihr
-`roundOrHeat` nennt dann diese Runde. Im beobachteten Staffellauf folgen die
-Runden aufeinander, die Tabelle zeigt dort stets die jüngste Runde. Tabellen je
-Klasse und Runde, wie sie das WinLaufen-Handbuch für den Sprecher-PC
-beschreibt, gibt es nicht; ein Mitschnitt mit sich abwechselnden Runden fehlt
+`roundOrHeat` nennt dann diese Runde. Bei mehreren Zeitnahmen je Läufer
+wechseln sich die Runden ab (beobachtet). Dann wechselt auch die Tabelle einer
+Klasse mit jedem Block die Runde, und eine spätere Eingabe in einer früheren
+Runde ersetzt die Tabelle der letzten Runde. Tabellen je Klasse und Runde, wie
+sie das WinLaufen-Handbuch für den Sprecher-PC beschreibt, gibt es nicht
 ([#37](https://github.com/richtertoralf/winlaufen-web/issues/37)).
 
 **Snapshot-Semantik, kein Ereignisprotokoll.** Jeder Abruf liefert den

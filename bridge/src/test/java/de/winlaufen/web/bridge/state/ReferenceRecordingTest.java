@@ -1,0 +1,139 @@
+package de.winlaufen.web.bridge.state;
+
+import de.winlaufen.web.bridge.source.winlaufen.ResultBlock;
+import de.winlaufen.web.bridge.source.winlaufen.WinLaufenProtocolReader;
+import de.winlaufen.web.contract.CompetitionClass;
+import de.winlaufen.web.contract.PresentationConfig;
+import org.junit.jupiter.api.Test;
+
+import java.io.EOFException;
+import java.io.InputStream;
+import java.io.ObjectInputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Original WinLaufen 20 streams from the reference environment, read by the production reader
+ * and adopted by the production store. They pin what WinLaufen delivers and how Sprecher-Web
+ * holds it today, including the known limit of one table per class.
+ */
+class ReferenceRecordingTest {
+
+    private static final List<String> RUNNING_HEADERS =
+            List.of("Rang", "StNr", "Name, Vorname", "Verein", "Vbd", "Laufzeit", "Rückstand");
+
+    @Test
+    void relayDeliversOneBlockPerTimingWithTheZeroBasedPositionOfTheTiming() throws Exception {
+        List<ResultBlock> blocks = read("/protocol/relay/server-stream.bin");
+
+        assertEquals(241, blocks.size());
+        ResultBlock first = blocks.get(0);
+        assertEquals("Standardwettkampf", first.competitionType());
+        assertEquals(1, first.evaluationMode());
+        assertArrayEquals(new String[]{"Männer"}, first.classNames());
+        assertArrayEquals(new int[]{11}, first.roundsOrTeamSize(), "timings minus one, not team size");
+        assertEquals(List.of("Rang", "StNr", "Staffel", "Vbd", "Gesamtzeit", "Rückstand", "Name, Vorname"),
+                first.headers());
+        Map<Integer, Integer> perRound = new HashMap<>();
+        blocks.forEach(block -> perRound.merge(block.roundOrHeat(), 1, Integer::sum));
+        for (int round = 0; round <= 11; round++) {
+            assertEquals(round == 0 ? 21 : 20, perRound.get(round), "round " + round);
+        }
+
+        CanonicalStateStore store = replay(blocks);
+        CompetitionClass men = store.get().state().competition().classes().get(0);
+        assertEquals(11, men.snapshot().roundOrHeat(), "the last table is the table of the last timing");
+        assertEquals(20, men.snapshot().rows().size());
+    }
+
+    @Test
+    void roundsOfAStandardCompetitionAlternateAndReplaceTheClassTable() throws Exception {
+        List<ResultBlock> race = new ArrayList<>(read("/protocol/multiple-timings/connection-1.bin"));
+        race.addAll(read("/protocol/multiple-timings/connection-2.bin"));
+        List<ResultBlock> additions = read("/protocol/multiple-timings/connection-3.bin");
+
+        ResultBlock first = race.get(0);
+        assertArrayEquals(new String[]{"Herren 21", "Damen 21"}, first.classNames());
+        assertArrayEquals(new int[]{2, 1}, first.roundsOrTeamSize(), "per class: timings minus one");
+        assertEquals(RUNNING_HEADERS, first.headers(), "same header in every round");
+        assertTrue(fallsBackToAnEarlierRound(race), "a block may belong to an earlier round than its predecessor");
+
+        CanonicalStateStore store = replay(race);
+        List<CompetitionClass> classes = store.get().state().competition().classes();
+        assertEquals(2, classes.get(0).snapshot().roundOrHeat());
+        assertEquals(8, classes.get(0).snapshot().rows().size());
+        assertEquals(1, classes.get(1).snapshot().roundOrHeat());
+        assertEquals(10, classes.get(1).snapshot().rows().size());
+
+        // Known limit: a later addition in an earlier round replaces the final table of the class.
+        additions.forEach(store::result);
+        CompetitionClass men = store.get().state().competition().classes().get(0);
+        assertEquals(1, men.snapshot().roundOrHeat());
+        assertEquals(9, men.snapshot().rows().size());
+        assertEquals(50, store.get().state().finishHistory().hints().size(), "every block is a hint");
+    }
+
+    @Test
+    void switchingTheEvaluationModeReplacesTheClassListWithoutCarryingTablesOver() throws Exception {
+        List<ResultBlock> blocks = read("/protocol/evaluation-modes/server-stream.bin");
+
+        assertEquals(20, blocks.size());
+        List<Integer> modes = blocks.stream().map(ResultBlock::evaluationMode).toList();
+        assertEquals(List.of(1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0), modes);
+        assertArrayEquals(new String[]{"Herren 21", "Damen 21", "Herren 31", "Damen 31"}, blocks.get(0).classNames());
+        assertArrayEquals(new String[]{"Männer", "Frauen"}, blocks.get(7).classNames());
+        assertArrayEquals(new String[]{"Alle Klassen"}, blocks.get(14).classNames());
+        blocks.forEach(block -> assertEquals(0, block.roundOrHeat()));
+        blocks.forEach(block -> assertEquals(RUNNING_HEADERS, block.headers()));
+
+        CanonicalStateStore store = replay(blocks.subList(0, 8));
+        List<CompetitionClass> categories = store.get().state().competition().classes();
+        assertEquals(2, categories.size());
+        assertNull(categories.get(0).snapshot(), "no table of the previous mode is carried over");
+        assertEquals(8, categories.get(1).snapshot().rows().size(), "includes finishes before the switch");
+
+        blocks.subList(8, blocks.size()).forEach(store::result);
+        List<CompetitionClass> all = store.get().state().competition().classes();
+        assertEquals(1, all.size());
+        assertEquals(20, all.get(0).snapshot().rows().size());
+    }
+
+    private static boolean fallsBackToAnEarlierRound(List<ResultBlock> blocks) {
+        Map<Integer, Integer> lastRound = new HashMap<>();
+        boolean fallsBack = false;
+        for (ResultBlock block : blocks) {
+            Integer previous = lastRound.put(block.classIndex(), block.roundOrHeat());
+            fallsBack |= previous != null && block.roundOrHeat() < previous;
+        }
+        return fallsBack;
+    }
+
+    private static CanonicalStateStore replay(List<ResultBlock> blocks) {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        blocks.forEach(store::result);
+        return store;
+    }
+
+    private static List<ResultBlock> read(String resource) throws Exception {
+        List<ResultBlock> blocks = new ArrayList<>();
+        try (InputStream source = ReferenceRecordingTest.class.getResourceAsStream(resource);
+             ObjectInputStream input = new ObjectInputStream(source)) {
+            WinLaufenProtocolReader reader = new WinLaufenProtocolReader(input, clock -> { }, blocks::add);
+            while (true) {
+                try {
+                    reader.readNext();
+                } catch (EOFException done) {
+                    break;
+                }
+            }
+        }
+        return blocks;
+    }
+}
