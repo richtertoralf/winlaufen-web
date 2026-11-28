@@ -3,6 +3,7 @@ package de.winlaufen.web.liveserver;
 import de.winlaufen.web.liveserver.config.LiveServerConfig;
 import de.winlaufen.web.liveserver.state.PublishedStartListStore;
 import de.winlaufen.web.liveserver.state.PublishedStateStore;
+import de.winlaufen.web.liveserver.web.BridgeAuthorization;
 import de.winlaufen.web.liveserver.web.LiveWebSocketServer;
 import de.winlaufen.web.liveserver.web.PublicHttpServer;
 
@@ -18,6 +19,9 @@ public final class LiveServerMain {
     private LiveServerMain() { }
 
     public static void main(String[] args) {
+        if (args.length > 0) {
+            System.exit(BridgeApprovalCommand.run(args, LiveServerConfig.system(), System.out, System.err));
+        }
         try {
             run();
         } catch (Exception ex) {
@@ -33,7 +37,7 @@ public final class LiveServerMain {
         PublishedStartListStore startLists = new PublishedStartListStore(config.channelId());
         LiveWebSocketServer webSocket = new LiveWebSocketServer(config.webSocketBindAddress(),
                 config.webSocketPort(), store, startLists, config.channelId(),
-                config.ingestSecret());
+                BridgeAuthorization.of(config));
 
         PublicHttpServer[] http = new PublicHttpServer[1];
         AtomicBoolean stopped = new AtomicBoolean();
@@ -62,11 +66,14 @@ public final class LiveServerMain {
             System.out.printf("Live Server läuft: HTTP %s:%d, WebSocket %s:%d%n",
                     config.httpBindAddress(), config.httpPort(), config.webSocketBindAddress(),
                     config.webSocketPort());
-            if (config.usesDefaultSecret()) {
-                System.out.println("WARNUNG: Bekanntes Prototyp-Ingest-Secret aktiv. "
-                        + "Port " + config.webSocketPort() + " darf nur in einem kontrollierten "
-                        + "Netz erreichbar sein. Siehe README.md, Abschnitt "
-                        + "\"Known prototype security limitation\".");
+            if (config.namesFormerDefaultSecret()) {
+                System.out.println("WARNUNG: Die Konfiguration nennt den früheren Standardschlüssel. "
+                        + "Er wird nicht mehr angenommen; Bridges brauchen eine Freigabe "
+                        + "(winlaufen-web --approve).");
+            }
+            if (config.approvalsFile() == null && config.ingestSecret() == null) {
+                System.out.println("WARNUNG: Weder Freigabedatei (winlaufen.live.approvals) noch "
+                        + "Schlüssel konfiguriert; keine Bridge kann schreiben.");
             }
             new CountDownLatch(1).await();
         } catch (Exception ex) {

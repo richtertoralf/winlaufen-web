@@ -25,11 +25,12 @@ import java.util.regex.Pattern;
  * through the file named by {@code winlaufen.live.config}.
  */
 public record LiveServerConfig(String httpBindAddress, int httpPort, String webSocketBindAddress,
-                               int webSocketPort, String channelId, String ingestSecret) {
+                               int webSocketPort, String channelId, String ingestSecret,
+                               Path approvalsFile, Path pendingFile) {
 
     /**
-     * Known prototype development secret. Deliberately kept working for the prototype baseline;
-     * see the security section in README.md.
+     * The former, publicly known prototype secret. It is no longer accepted (#34); it is only
+     * recognised, so that a configuration still naming it can be reported.
      */
     public static final String DEFAULT_INGEST_SECRET = "local-development-secret";
 
@@ -47,9 +48,16 @@ public record LiveServerConfig(String httpBindAddress, int httpPort, String webS
         if (channelId == null || !CHANNEL_ID.matcher(channelId).matches()) {
             throw new IllegalArgumentException("Ungültige Channel-ID");
         }
-        if (ingestSecret == null || ingestSecret.length() < MIN_SECRET_CHARS) {
+        if (ingestSecret != null && ingestSecret.length() < MIN_SECRET_CHARS) {
             throw new IllegalArgumentException("Ingest-Secret zu kurz");
         }
+    }
+
+    /** Configuration without approval files, as development and tests use it. */
+    public LiveServerConfig(String httpBindAddress, int httpPort, String webSocketBindAddress,
+                            int webSocketPort, String channelId, String ingestSecret) {
+        this(httpBindAddress, httpPort, webSocketBindAddress, webSocketPort, channelId, ingestSecret,
+                null, null);
     }
 
     public static LiveServerConfig system() {
@@ -58,25 +66,34 @@ public record LiveServerConfig(String httpBindAddress, int httpPort, String webS
 
     /**
      * Resolves every value in this order: an explicit {@code -D} property (development), then the
-     * configuration file, then — for the secret only — the service environment, then the default.
+     * configuration file, then — for the secret only — the service environment. Without any of
+     * them there is no explicit secret; bridges are then accepted only after approval (#14).
      */
     static LiveServerConfig from(Properties system, Map<String, String> environment) {
         Properties file = file(system.getProperty(CONFIG_FILE_PROPERTY));
         Function<String, String> value = key -> system.getProperty(key, file.getProperty(key));
         String secret = value.apply("winlaufen.live.secret");
         if (secret == null) {
-            secret = environment.getOrDefault(SECRET_ENVIRONMENT_VARIABLE, DEFAULT_INGEST_SECRET);
+            secret = environment.get(SECRET_ENVIRONMENT_VARIABLE);
         }
+        if (secret != null && secret.isBlank()) {
+            secret = null;
+        }
+        String approvals = value.apply("winlaufen.live.approvals");
+        String pending = value.apply("winlaufen.live.pending");
         return new LiveServerConfig(
                 text("winlaufen.live.http.bind", "0.0.0.0", value),
                 port("winlaufen.live.http.port", 44440, value),
                 text("winlaufen.live.websocket.bind", "0.0.0.0", value),
                 port("winlaufen.live.websocket.port", 44441, value),
                 text("winlaufen.live.channel", "local", value),
-                secret);
+                secret,
+                approvals == null || approvals.isBlank() ? null : Path.of(approvals),
+                pending == null || pending.isBlank() ? null : Path.of(pending));
     }
 
-    public boolean usesDefaultSecret() {
+    /** The configuration still names the former prototype secret, which is no longer accepted. */
+    public boolean namesFormerDefaultSecret() {
         return DEFAULT_INGEST_SECRET.equals(ingestSecret);
     }
 
