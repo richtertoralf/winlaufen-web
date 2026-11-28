@@ -704,16 +704,19 @@ unverändert von WinLaufen durchgereicht und hier nicht ausgewertet.
 | `competition.roundOrHeat` | Wert des zuletzt empfangenen Blocks, gleich welcher Klasse. Bleibt für bestehende Consumer. Die Tabellen der übrigen Klassen können aus Blöcken mit anderem Wert stammen. |
 | `classes[].roundsOrTeamSize` | Wert je Klasse aus dem Block, unverändert. |
 
-Sprecher-Web gibt die Werte nur weiter. Ob `roundOrHeat` null- oder einsbasiert
-ist und ob ein Block einen Zieleinlauf oder einen Rundendurchlauf meldet, ist
-nicht belegt und wird nicht abgeleitet, auch nicht aus dem Vergleich mit
-`roundsOrTeamSize`.
+Sprecher-Web gibt die Werte nur weiter. Für die Staffel ist beobachtet:
+`roundOrHeat` ist die nullbasierte Position der Zeitnahme, `roundsOrTeamSize`
+die Zahl der Zeitnahmen minus 1. Ob ein Block einen Zieleinlauf oder einen
+Rundendurchlauf meldet, ist allgemein nicht belegt und wird nicht abgeleitet,
+auch nicht aus dem Vergleich mit `roundsOrTeamSize`.
 
 **Bekannte Grenze:** Es gibt **eine Tabelle je Klasse**. Liefert WinLaufen für
 dieselbe Klasse den Stand einer anderen Runde, ersetzt er die Tabelle; ihr
-`roundOrHeat` nennt dann diese Runde. Tabellen je Klasse und Runde, wie sie das
-WinLaufen-Handbuch für den Sprecher-PC beschreibt, gibt es erst nach einer
-Aufzeichnung mit mehreren Runden ([#37](https://github.com/richtertoralf/winlaufen-web/issues/37)).
+`roundOrHeat` nennt dann diese Runde. Im beobachteten Staffellauf folgen die
+Runden aufeinander, die Tabelle zeigt dort stets die jüngste Runde. Tabellen je
+Klasse und Runde, wie sie das WinLaufen-Handbuch für den Sprecher-PC
+beschreibt, gibt es nicht; ein Mitschnitt mit sich abwechselnden Runden fehlt
+([#37](https://github.com/richtertoralf/winlaufen-web/issues/37)).
 
 **Snapshot-Semantik, kein Ereignisprotokoll.** Jeder Abruf liefert den
 **aktuell bekannten vollständigen Stand**. Zwischen zwei Abrufen können sich
@@ -964,6 +967,12 @@ Der Server sendet drei Nachrichtenarten, jeweils JSON mit einem `type`:
 | `snapshot` | beim Verbinden und bei jeder neuen Veröffentlichung | `publicationRevision`, `state`, `presentation` |
 | `startlist` | beim Verbinden und nach jedem angenommenen Import | `publicationRevision`, `generation`, `source`, `sourceLabel`, `entries` |
 | `heartbeat` | alle 2 Sekunden | nur `type` |
+
+`state` und `presentation` eines `snapshot` sind inhaltsgleich mit denselben
+Feldern der Antwort von [`/api/v1/state`](#7-get-apiv1state) zur selben
+`publicationRevision`; beide entstehen aus demselben Code. Nur die Read API
+trägt die Kopffelder außer `type` und `publicationRevision` sowie `time`,
+`connection` und `startList`.
 
 Der `heartbeat` ist bewusst zustandslos: Ein Browser kann eine tote
 TCP-Verbindung sonst nicht von einem ruhigen Wettkampf unterscheiden, und

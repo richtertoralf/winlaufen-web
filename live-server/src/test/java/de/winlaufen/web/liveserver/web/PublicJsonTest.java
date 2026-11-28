@@ -11,9 +11,11 @@ import de.winlaufen.web.contract.FinishHistory;
 import de.winlaufen.web.contract.PresentationConfig;
 import de.winlaufen.web.contract.SourceHealth;
 import de.winlaufen.web.liveserver.state.ClockMeasurement;
+import de.winlaufen.web.liveserver.state.PublishedStartList;
 import de.winlaufen.web.liveserver.state.PublishedState;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -104,6 +106,27 @@ class PublicJsonTest {
         JsonNode hints = parsed.get("state").get("finishHistory").get("hints");
         assertEquals(2, hints.get(0).get("roundOrHeat").asInt());
         assertEquals(0, hints.get(1).get("roundOrHeat").asInt());
+    }
+
+    @Test
+    void browserSnapshotCarriesTheSameStateAsTheReadApi() throws Exception {
+        var competition = new Competition("Standardwettkampf", 1, 1, 0, 11,
+                List.of(new CompetitionClass(0, "Männer", 11,
+                        new ClassSnapshot(4, List.of("Rang", "StNr"), List.of(List.of("1", "1")), 11))));
+        var history = FinishHistory.empty().append(4, 0, "Männer", 0, List.of("Rang", "StNr"),
+                List.of("1", "1"), 11);
+        var state = new CanonicalState(SourceHealth.CONNECTED, "21:07:19", competition,
+                new CurrentFinish(0, 0, 4), "Hallo", null, history);
+        var published = new PublishedState(5, "stream", 4, state, PresentationConfig.defaults(),
+                SourceHealth.CONNECTED, true, 1_000, 1_000, ClockMeasurement.none());
+
+        JsonNode browser = MAPPER.readTree(PublicJson.state(published));
+        JsonNode api = MAPPER.readTree(PublicJson.apiState("local", published,
+                PublishedStartList.empty(), Instant.ofEpochMilli(2_000)));
+
+        assertEquals(api.get("state"), browser.get("state"));
+        assertEquals(api.get("presentation"), browser.get("presentation"));
+        assertEquals(api.get("publicationRevision"), browser.get("publicationRevision"));
     }
 
     @Test
