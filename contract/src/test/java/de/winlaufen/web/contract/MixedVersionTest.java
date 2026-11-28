@@ -64,6 +64,14 @@ class MixedVersionTest {
         assertTrue(ContractJson.snapshot(value).contains("\"roundOrHeat\":null"));
     }
 
+    /** Old bridge, new live server: a class without round tables keeps them unknown, not empty. */
+    @Test
+    void aClassFromTheOlderBridgeHasNoRoundTables() throws Exception {
+        SnapshotEnvelope value = ContractJson.readSnapshot(SNAPSHOT_0_4_0);
+        assertNull(value.state().competition().classes().get(0).rounds());
+        assertTrue(ContractJson.snapshot(value).contains("\"rounds\":null"));
+    }
+
     /**
      * A missing measurement must stay a missing measurement. Nothing may substitute a value here —
      * an invented sample would claim an observation that never happened.

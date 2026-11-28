@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.winlaufen.web.bridge.TestBlocks;
 import de.winlaufen.web.bridge.source.winlaufen.ResultBlock;
+import de.winlaufen.web.contract.ClassSnapshot;
 import de.winlaufen.web.contract.PresentationConfig;
 import de.winlaufen.web.contract.SourceHealth;
 import org.junit.jupiter.api.Test;
@@ -79,16 +80,43 @@ class CanonicalStateStoreTest {
     }
 
     /**
-     * Known limit, deliberately pinned: there is one table per class. A later block of another
-     * round replaces it; the table then names that round. Nothing decides which one is a finish.
+     * {@code snapshot} is the most recent block of a class, whatever its round; nothing decides
+     * which one is a finish. The table of every other round stays in {@code rounds}.
      */
-    @Test void aBlockOfAnotherRoundReplacesTheClassTableAndNamesItsRound() {
+    @Test void aBlockOfAnotherRoundReplacesTheLatestTableButKeepsEveryRoundTable() {
         CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
         store.result(roundBlock(0, 3));
         store.result(roundBlock(0, 1));
-        assertEquals(1, store.get().state().competition().classes().get(0).snapshot().roundOrHeat());
+        var men = store.get().state().competition().classes().get(0);
+        assertEquals(1, men.snapshot().roundOrHeat());
+        assertEquals(List.of(1, 3), men.rounds().stream().map(ClassSnapshot::roundOrHeat).toList());
+        assertSame(men.snapshot(), men.rounds().get(0));
         assertEquals(List.of(3, 1), store.get().state().finishHistory().hints().stream()
                 .map(hint -> hint.roundOrHeat()).toList());
+    }
+
+    @Test void aLaterBlockOfARoundReplacesOnlyTheTableOfThatRound() {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        store.result(rows(0, 0, List.of(List.of("1", "101"))));
+        store.result(rows(0, 1, List.of(List.of("1", "101"))));
+        store.result(rows(0, 0, List.of(List.of("1", "101"), List.of("2", "102"))));
+        var rounds = store.get().state().competition().classes().get(0).rounds();
+        assertEquals(List.of(0, 1), rounds.stream().map(ClassSnapshot::roundOrHeat).toList());
+        assertEquals(2, rounds.get(0).rows().size());
+        assertEquals(1, rounds.get(1).rows().size());
+        assertTrue(store.get().state().competition().classes().get(1).rounds().isEmpty(),
+                "a class without any block has no round tables, authoritatively");
+    }
+
+    @Test void aChangedCompetitionStructureDiscardsTheRoundTablesOfTheOtherClasses() {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        store.result(roundBlock(0, 0));
+        store.result(roundBlock(1, 0));
+        store.result(new ResultBlock("Standardwettkampf", 2, new String[]{"Männer", "Frauen"},
+                new int[]{0, 0}, 0, 1, 0, 0, List.of(List.of("1", "101")), HEADERS));
+        var classes = store.get().state().competition().classes();
+        assertTrue(classes.get(0).rounds().isEmpty());
+        assertEquals(1, classes.get(1).rounds().size());
     }
 
     /** The block order of the recorded running competition, replayed with its original values. */
@@ -119,6 +147,11 @@ class CanonicalStateStoreTest {
         assertEquals(capture.get("blocks").size(), store.get().state().finishHistory().hints().size());
         store.get().state().finishHistory().hints()
                 .forEach(hint -> assertEquals(0, hint.roundOrHeat()));
+    }
+
+    private static ResultBlock rows(int classIndex, int roundOrHeat, List<List<String>> rows) {
+        return new ResultBlock("Standardwettkampf", 1, new String[]{"U13 m", "U13 w"},
+                new int[]{1, 1}, 0, classIndex, roundOrHeat, 0, rows, HEADERS);
     }
 
     private static ResultBlock roundBlock(int classIndex, int roundOrHeat) {

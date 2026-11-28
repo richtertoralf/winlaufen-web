@@ -378,10 +378,10 @@ Läufer ohne Zwischenzeit erreicht die letzte Runde nie.
 
 Umgesetzt: Sprecher-Web gibt `roundOrHeat` je Klassentabelle und je
 Einlaufhinweis weiter, dazu wie bisher je Wettkampf den Wert des letzten
-Blocks. Es hält eine Tabelle je Klasse; der Stand einer anderen Runde ersetzt
-sie ([API](API.md#state--der-wettkampfstand)). Wechseln sich die Runden ab,
-wechselt die Tabelle einer Klasse mit jedem Block die Runde. Eine spätere
-Eingabe in einer früheren Runde ersetzt auch die Tabelle der letzten Runde.
+Blocks. Je Klasse hält es die Tabelle des jüngsten Blocks (`snapshot`) und je
+gelieferter Runde die jüngste Tabelle dieser Runde (`rounds`,
+[API](API.md#state--der-wettkampfstand)). Eine spätere Eingabe in einer
+früheren Runde ersetzt damit nur deren Tabelle, nicht die der letzten Runde.
 Die Web-Ansicht zeigt `roundOrHeat + 1` als „Runde/Durchgang“, also die
 Position der Zeitnahme.
 

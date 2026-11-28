@@ -54,6 +54,38 @@ class ContractJsonTest {
     }
 
     @Test
+    void roundTripsTheTableOfEveryRound() throws Exception {
+        var round0 = new ClassSnapshot(3, List.of("Rang"), List.of(List.of("1"), List.of("2")), 0);
+        var round1 = new ClassSnapshot(4, List.of("Rang"), List.of(List.of("1")), 1);
+        var competition = new Competition("Standardwettkampf", 1, 2, 0, 0,
+                List.of(new CompetitionClass(0, "A", 1, round0, List.of(round0, round1)),
+                        new CompetitionClass(1, "B", 1, null, List.of())));
+        var envelope = new SnapshotEnvelope("local", "stream", 4,
+                new CanonicalState(SourceHealth.CONNECTED, null, competition, null, null),
+                PresentationConfig.defaults());
+
+        var read = ContractJson.readSnapshot(ContractJson.snapshot(envelope));
+
+        assertEquals(envelope, read);
+        assertEquals(List.of(round0, round1), read.state().competition().classes().get(0).rounds());
+        assertTrue(read.state().competition().classes().get(1).rounds().isEmpty());
+    }
+
+    @Test
+    void rejectsRoundTablesThatCannotBeLookedUpByTheirRound() {
+        var round0 = new ClassSnapshot(3, List.of("Rang"), List.of(List.of("1")), 0);
+        var again0 = new ClassSnapshot(4, List.of("Rang"), List.of(List.of("1")), 0);
+        var noRound = new ClassSnapshot(5, List.of("Rang"), List.of(List.of("1")));
+        for (List<ClassSnapshot> rounds : List.of(List.of(round0, again0), List.of(noRound))) {
+            var competition = new Competition("Standardwettkampf", 1, 1, 0, 0,
+                    List.of(new CompetitionClass(0, "A", 1, round0, rounds)));
+            var state = new CanonicalState(SourceHealth.CONNECTED, null, competition, null, null);
+            assertThrows(ContractViolationException.class,
+                    () -> ContractJson.validateState(state, PresentationConfig.defaults()));
+        }
+    }
+
+    @Test
     void supportsEmptyOptionalState() throws Exception {
         var value = new SnapshotEnvelope("local", "stream", 0, CanonicalState.empty(),
                 PresentationConfig.defaults());
