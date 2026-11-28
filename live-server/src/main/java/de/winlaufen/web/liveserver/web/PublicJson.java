@@ -319,6 +319,7 @@ public final class PublicJson {
                     .append(",\"name\":").append(quote(item.name()))
                     .append(",\"roundsOrTeamSize\":").append(item.roundsOrTeamSize())
                     .append(",\"snapshot\":").append(snapshot(item.snapshot()))
+                    .append(",\"rounds\":").append(rounds(item.rounds()))
                     .append('}');
         }
         return "{\"type\":" + quote(competition.type())
@@ -328,6 +329,21 @@ public final class PublicJson {
                 + ",\"roundOrHeat\":" + competition.roundOrHeat()
                 + ",\"classes\":" + classes.append(']')
                 + "}";
+    }
+
+    /** {@code null} when an older bridge did not supply round tables, never an empty list. */
+    private static String rounds(List<ClassSnapshot> rounds) {
+        if (rounds == null) {
+            return "null";
+        }
+        StringBuilder tables = new StringBuilder("[");
+        for (ClassSnapshot round : rounds) {
+            if (tables.length() > 1) {
+                tables.append(',');
+            }
+            tables.append(snapshot(round));
+        }
+        return tables.append(']').toString();
     }
 
     private static String snapshot(ClassSnapshot snapshot) {

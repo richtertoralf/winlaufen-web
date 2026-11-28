@@ -80,6 +80,33 @@ class PublicJsonTest {
         assertEquals(3, parsed.get("state").get("competition").get("roundOrHeat").asInt());
         assertTrue(parsed.get("state").get("competition").get("classes").get(1).get("snapshot")
                 .get("roundOrHeat").isNull(), "an older bridge supplied no round");
+        assertTrue(parsed.get("state").get("competition").get("classes").get(1).get("rounds").isNull(),
+                "an older bridge supplied no round tables");
+    }
+
+    @Test
+    void everyClassCarriesTheTableOfEveryDeliveredRound() throws Exception {
+        var round0 = new ClassSnapshot(1, List.of("Rang"), List.of(List.of("1"), List.of("2")), 0);
+        var round2 = new ClassSnapshot(2, List.of("Rang"), List.of(List.of("1")), 2);
+        var competition = new Competition("Standardwettkampf", 1, 2, 0, 0,
+                List.of(new CompetitionClass(0, "A", 2, round0, List.of(round0, round2)),
+                        new CompetitionClass(1, "B", 2, null, List.of())));
+        var state = new CanonicalState(SourceHealth.CONNECTED, null, competition, null, null);
+
+        JsonNode classes = MAPPER.readTree(PublicJson.state(
+                new PublishedState(1, "s", 2, state, PresentationConfig.defaults(),
+                        SourceHealth.CONNECTED, true, 1_000, 1_000, ClockMeasurement.none())))
+                .get("state").get("competition").get("classes");
+
+        JsonNode rounds = classes.get(0).get("rounds");
+        assertEquals(2, rounds.size());
+        assertEquals(0, rounds.get(0).get("roundOrHeat").asInt());
+        assertEquals(2, rounds.get(0).get("rows").size());
+        assertEquals(2, rounds.get(1).get("roundOrHeat").asInt());
+        assertEquals(2, rounds.get(1).get("revision").asLong());
+        assertEquals(classes.get(0).get("snapshot"), rounds.get(0), "same form as snapshot");
+        assertTrue(classes.get(1).get("rounds").isArray());
+        assertEquals(0, classes.get(1).get("rounds").size());
     }
 
     @Test

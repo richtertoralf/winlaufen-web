@@ -2,6 +2,7 @@ package de.winlaufen.web.bridge.state;
 
 import de.winlaufen.web.bridge.source.winlaufen.ResultBlock;
 import de.winlaufen.web.bridge.source.winlaufen.WinLaufenProtocolReader;
+import de.winlaufen.web.contract.ClassSnapshot;
 import de.winlaufen.web.contract.CompetitionClass;
 import de.winlaufen.web.contract.PresentationConfig;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Original WinLaufen 20 streams from the reference environment, read by the production reader
  * and adopted by the production store. They pin what WinLaufen delivers and how Sprecher-Web
- * holds it today, including the known limit of one table per class.
+ * holds it: the latest table of every class and the table of every class and round.
  */
 class ReferenceRecordingTest {
 
@@ -51,10 +52,11 @@ class ReferenceRecordingTest {
         CompetitionClass men = store.get().state().competition().classes().get(0);
         assertEquals(11, men.snapshot().roundOrHeat(), "the last table is the table of the last timing");
         assertEquals(20, men.snapshot().rows().size());
+        assertEquals(12, men.rounds().size(), "one table per timing");
     }
 
     @Test
-    void roundsOfAStandardCompetitionAlternateAndReplaceTheClassTable() throws Exception {
+    void roundsOfAStandardCompetitionAlternateAndEachRoundKeepsItsOwnTable() throws Exception {
         List<ResultBlock> race = new ArrayList<>(read("/protocol/multiple-timings/connection-1.bin"));
         race.addAll(read("/protocol/multiple-timings/connection-2.bin"));
         List<ResultBlock> additions = read("/protocol/multiple-timings/connection-3.bin");
@@ -72,11 +74,16 @@ class ReferenceRecordingTest {
         assertEquals(1, classes.get(1).snapshot().roundOrHeat());
         assertEquals(10, classes.get(1).snapshot().rows().size());
 
-        // Known limit: a later addition in an earlier round replaces the final table of the class.
+        // A later addition in an earlier round becomes the latest table, but the table of the
+        // last timing stays in its round.
         additions.forEach(store::result);
         CompetitionClass men = store.get().state().competition().classes().get(0);
         assertEquals(1, men.snapshot().roundOrHeat());
         assertEquals(9, men.snapshot().rows().size());
+        assertEquals(List.of(0, 1, 2), men.rounds().stream().map(ClassSnapshot::roundOrHeat).toList());
+        assertEquals(8, men.rounds().get(2).rows().size());
+        assertEquals(List.of(0, 1), store.get().state().competition().classes().get(1).rounds().stream()
+                .map(ClassSnapshot::roundOrHeat).toList());
         assertEquals(50, store.get().state().finishHistory().hints().size(), "every block is a hint");
     }
 
@@ -97,6 +104,7 @@ class ReferenceRecordingTest {
         List<CompetitionClass> categories = store.get().state().competition().classes();
         assertEquals(2, categories.size());
         assertNull(categories.get(0).snapshot(), "no table of the previous mode is carried over");
+        assertTrue(categories.get(0).rounds().isEmpty());
         assertEquals(8, categories.get(1).snapshot().rows().size(), "includes finishes before the switch");
 
         blocks.subList(8, blocks.size()).forEach(store::result);

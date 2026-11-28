@@ -189,6 +189,11 @@ gemessen (28.11.2026): Ein Snapshot der neuen Bridge wird mit
 Ein Snapshot ohne diese Felder liest der neue Live Server mit
 `roundOrHeat: null`.
 
+Dasselbe gilt für `rounds` je Klasse. Erneut gegen `v0.4.5` gemessen
+(29.11.2026): Ein Snapshot der neuen Bridge wird abgelehnt
+(`UnrecognizedPropertyException`). Einen Snapshot der Bridge `v0.4.5` liest der
+neue Live Server mit `rounds: null`.
+
 Die `schemaVersion` bleibt dabei bewusst `1`. Eine Erhöhung würde die
 funktionierende Richtung ebenfalls zerstören, weil die Envelope-Prüfung auf
 Gleichheit vergleicht: Ein neuer Live Server würde dann jede `0.4.0`-Bridge

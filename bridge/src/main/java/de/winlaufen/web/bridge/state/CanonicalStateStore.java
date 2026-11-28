@@ -18,6 +18,7 @@ import de.winlaufen.web.contract.SourceHealth;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
@@ -132,7 +133,8 @@ public final class CanonicalStateStore {
 
     /**
      * Adopts one complete class snapshot. Snapshots of the other classes are retained only while
-     * the competition structure is unchanged, exactly as the pre-modular store behaved.
+     * the competition structure is unchanged, exactly as the pre-modular store behaved; the same
+     * holds for the round tables of every class.
      */
     public synchronized void result(ResultBlock block) {
         CanonicalSnapshot old = current.get();
@@ -147,12 +149,15 @@ public final class CanonicalStateStore {
 
         List<CompetitionClass> classes = new ArrayList<>(block.classNames().length);
         for (int index = 0; index < block.classNames().length; index++) {
-            ClassSnapshot snapshot = sameCompetition ? prior.classes().get(index).snapshot() : null;
+            CompetitionClass previous = sameCompetition ? prior.classes().get(index) : null;
+            ClassSnapshot snapshot = previous == null ? null : previous.snapshot();
+            List<ClassSnapshot> rounds = previous == null ? List.of() : previous.rounds();
             if (index == block.classIndex()) {
                 snapshot = new ClassSnapshot(revision, block.headers(), block.rows(), block.roundOrHeat());
+                rounds = withRound(rounds, snapshot);
             }
             classes.add(new CompetitionClass(index, block.classNames()[index],
-                    block.roundsOrTeamSize()[index], snapshot));
+                    block.roundsOrTeamSize()[index], snapshot, rounds));
         }
         Competition competition = new Competition(block.competitionType(), block.evaluationMode(),
                 classes.size(), block.winSpringenPosition(), block.roundOrHeat(), classes);
@@ -168,6 +173,23 @@ public final class CanonicalStateStore {
                         new CurrentFinish(block.classIndex(), block.currentFinishIndex(), revision),
                         old.state().message(), old.state().clockSample(), history),
                 old.presentation());
+    }
+
+    /**
+     * The class's round tables with {@code table} in place of the one of the same round. WinLaufen
+     * sends one complete table per class and round, and a later block of a round supersedes only
+     * that round — never the table of another round.
+     */
+    private static List<ClassSnapshot> withRound(List<ClassSnapshot> rounds, ClassSnapshot table) {
+        List<ClassSnapshot> result = new ArrayList<>(rounds.size() + 1);
+        for (ClassSnapshot round : rounds) {
+            if (!round.roundOrHeat().equals(table.roundOrHeat())) {
+                result.add(round);
+            }
+        }
+        result.add(table);
+        result.sort(Comparator.comparing(ClassSnapshot::roundOrHeat));
+        return result;
     }
 
     private void publish(long revision, CanonicalState state, PresentationConfig presentation) {

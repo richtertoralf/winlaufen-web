@@ -114,6 +114,9 @@ public class FinishHistorySmoke {
             check(hints.get(2).get("row").get(1).asText().equals("0012"), "Third original pointer");
             for (int i = 0; i < 3; i++) check(hints.get(i).get("roundOrHeat").asInt() == i, "Hint keeps its block round");
             check(state.at("/state/competition/classes/0/snapshot/roundOrHeat").asInt() == 2, "Table keeps its block round");
+            var rounds = state.at("/state/competition/classes/0/rounds");
+            check(rounds.size() == 3, "One table per delivered round");
+            for (int i = 0; i < 3; i++) check(rounds.get(i).get("roundOrHeat").asInt() == i, "Round tables ascend by round");
             save(args, "burst", state);
             live.shutdown();
             feed(store, new String[][][]{{{"9", "12", "0:30:00,1"}, {"1", "A12", "0:29:00,0"}, {"2", "0012", "0:29:30,0"}}});
@@ -130,7 +133,7 @@ public class FinishHistorySmoke {
                 JsonNode snapshot = JSON.readTree(browser.messages.poll(3, TimeUnit.SECONDS));
                 check(snapshot.at("/state/finishHistory/hints").size() == 4, "Browser reconnect gets history");
             } finally { browser.closeBlocking(); }
-            System.out.println("PASS: original burst, slow ingest, HTTP history, round per table and hint, bridge/browser reconnect, original correction");
+            System.out.println("PASS: original burst, slow ingest, HTTP history, round per table and hint, table per round, bridge/browser reconnect, original correction");
         } finally { live.shutdown(); }
     }
 }

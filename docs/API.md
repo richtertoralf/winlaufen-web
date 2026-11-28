@@ -603,7 +603,13 @@ Antwort mit `200`, `Content-Type: application/json; charset=utf-8`,
           "roundOrHeat" : 0,
           "headers" : [ "Rang", "StNr", "Name", "Zeit" ],
           "rows" : [ [ "1", "201", "Mustermann, Max", "0:31:12,4" ] ]
-        }
+        },
+        "rounds" : [ {
+          "revision" : 41,
+          "roundOrHeat" : 0,
+          "headers" : [ "Rang", "StNr", "Name", "Zeit" ],
+          "rows" : [ [ "1", "201", "Mustermann, Max", "0:31:12,4" ] ]
+        } ]
       } ]
     },
     "currentFinish" : {
@@ -690,9 +696,9 @@ den es nicht gibt.
 
 `competition` enthält `type`, `evaluationMode`, `classCount`,
 `winSpringenPosition`, `roundOrHeat` und `classes`. Jede Klasse hat `index`,
-`name`, `roundsOrTeamSize` und `snapshot`; ein `snapshot` besteht aus
-`revision`, `roundOrHeat`, `headers` und `rows`, wobei `rows` eine Liste von
-Zeilen aus Zeichenketten ist. Spaltenüberschriften und Zellwerte werden
+`name`, `roundsOrTeamSize`, `snapshot` und `rounds`; ein `snapshot` besteht
+aus `revision`, `roundOrHeat`, `headers` und `rows`, wobei `rows` eine Liste
+von Zeilen aus Zeichenketten ist. Jeder Eintrag in `rounds` hat dieselbe Form. Spaltenüberschriften und Zellwerte werden
 unverändert von WinLaufen durchgereicht und hier nicht ausgewertet.
 
 **Runde/Durchgang.** WinLaufen liefert `roundOrHeat` mit jedem Ergebnisblock
@@ -700,7 +706,9 @@ unverändert von WinLaufen durchgereicht und hier nicht ausgewertet.
 
 | Feld | Bedeutung |
 |---|---|
+| `classes[].snapshot` | Tabelle des jüngsten Blocks dieser Klasse, gleich welcher Runde. |
 | `classes[].snapshot.roundOrHeat` | Wert des Blocks, der **diese** Klassentabelle geliefert hat. `null`: Die Bridge hat ihn nicht geliefert (Bridge vor diesem Feld), nicht „Runde 0“. |
+| `classes[].rounds` | Je gelieferter `roundOrHeat` die jüngste Tabelle dieser Klasse und Runde, aufsteigend nach `roundOrHeat`, jeder Wert höchstens einmal. Die Tabelle aus `snapshot` steht hier ebenfalls. `[]`: In dieser Klasse liegt noch kein Block vor. `null`: Die Bridge hat das Feld nicht geliefert (Bridge vor diesem Feld). |
 | `competition.roundOrHeat` | Wert des zuletzt empfangenen Blocks, gleich welcher Klasse. Bleibt für bestehende Consumer. Die Tabellen der übrigen Klassen können aus Blöcken mit anderem Wert stammen. |
 | `classes[].roundsOrTeamSize` | Wert je Klasse aus dem Block, unverändert. |
 
@@ -710,14 +718,24 @@ beobachtet: `roundOrHeat` ist die nullbasierte Position der Zeitnahme,
 Zieleinlauf oder einen Rundendurchlauf meldet, leitet Sprecher-Web nicht ab,
 auch nicht aus dem Vergleich mit `roundsOrTeamSize`.
 
-**Bekannte Grenze:** Es gibt **eine Tabelle je Klasse**. Liefert WinLaufen für
-dieselbe Klasse den Stand einer anderen Runde, ersetzt er die Tabelle; ihr
-`roundOrHeat` nennt dann diese Runde. Bei mehreren Zeitnahmen je Läufer
-wechseln sich die Runden ab (beobachtet). Dann wechselt auch die Tabelle einer
-Klasse mit jedem Block die Runde, und eine spätere Eingabe in einer früheren
-Runde ersetzt die Tabelle der letzten Runde. Tabellen je Klasse und Runde, wie
-sie das WinLaufen-Handbuch für den Sprecher-PC beschreibt, gibt es nicht
-([#37](https://github.com/richtertoralf/winlaufen-web/issues/37)).
+**Tabellen je Runde.** WinLaufen sendet je Block die vollständige Tabelle
+einer Klasse und einer Runde. Bei mehreren Zeitnahmen je Läufer wechseln sich
+die Runden ab (beobachtet). `snapshot` wechselt dann mit jedem Block die Runde,
+`rounds` behält die Tabelle jeder Runde. Ein späterer Block derselben Runde
+ersetzt nur deren Tabelle. Ändern sich Wettkampfart, Auswertungsart oder
+Klassenliste, werden die Tabellen der übrigen Klassen verworfen, auch ihre
+`rounds`.
+
+Größe: Für 300 Teilnahmen in 10 Klassen mit 256 Einlaufhinweisen wurden
+gemessen:
+
+| Zeitnahmen je Läufer | vorher | mit `rounds` |
+|---|---|---|
+| 1 | etwa 105 000 Zeichen | etwa 136 000 Zeichen |
+| 3 | etwa 105 000 Zeichen | etwa 197 000 Zeichen |
+
+Die Browsernachricht ist inhaltsgleich und geht etwa einmal je Sekunde an
+jeden Browser ([#52](https://github.com/richtertoralf/winlaufen-web/issues/52)).
 
 **Snapshot-Semantik, kein Ereignisprotokoll.** Jeder Abruf liefert den
 **aktuell bekannten vollständigen Stand**. Zwischen zwei Abrufen können sich
@@ -1214,8 +1232,9 @@ und eine, die es nicht tut:
 | Bridge **neuer** → Live Server **0.4.0** | funktioniert **nicht**. Der ältere Live Server lehnt jeden Snapshot ab, schließt die Verbindung, die Bridge verbindet neu — und nichts wird veröffentlicht. |
 
 Dasselbe gilt für jedes spätere additive Contract-Feld, zuletzt `roundOrHeat`
-je Klassentabelle und je Einlaufhinweis: Von einer älteren Bridge kommt es als
-`null` an; eine neuere Bridge wird von einem älteren Live Server abgelehnt.
+je Klassentabelle und je Einlaufhinweis sowie `rounds` je Klasse: Von einer
+älteren Bridge kommt es als `null` an; eine neuere Bridge wird von einem
+älteren Live Server abgelehnt.
 
 Daraus ergibt sich eine verbindliche **Upgrade-Reihenfolge: erst der Live
 Server, dann die Bridge.** Bei einer All-in-One-Installation werden ohnehin beide

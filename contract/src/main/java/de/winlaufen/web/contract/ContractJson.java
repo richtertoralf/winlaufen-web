@@ -289,10 +289,25 @@ public final class ContractJson {
                 || item.name().length() > ContractLimits.MAX_NAME_CHARS) {
             throw new ContractViolationException("Invalid class");
         }
-        ClassSnapshot snapshot = item.snapshot();
-        if (snapshot == null) {
+        if (item.snapshot() != null) {
+            validateTable(item.snapshot());
+        }
+        if (item.rounds() == null) {
             return;
         }
+        Integer previous = null;
+        for (ClassSnapshot round : item.rounds()) {
+            // One table per delivered round, ascending: a reader can look a round up unambiguously.
+            if (round == null || round.roundOrHeat() == null
+                    || (previous != null && round.roundOrHeat() <= previous)) {
+                throw new ContractViolationException("Invalid round tables");
+            }
+            validateTable(round);
+            previous = round.roundOrHeat();
+        }
+    }
+
+    private static void validateTable(ClassSnapshot snapshot) {
         if (snapshot.sourceRevision() < 0
                 || snapshot.headers().isEmpty()
                 || snapshot.headers().size() > ContractLimits.MAX_HEADERS
