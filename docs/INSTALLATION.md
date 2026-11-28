@@ -562,6 +562,10 @@ weiterhin gelesen und übernommen.
 | `WINLAUFEN_LIVE_CHANNEL` | `winlaufen.live.channel` | Channel, den die Bridge beliefert | `A–Z a–z 0–9 . _ -`, 1–128 Zeichen | `local` |
 | `WINLAUFEN_LIVE_SECRET` | `winlaufen.live.secret` | Ingest-Secret; muss zum Target-Secret der Bridge passen | mindestens 8 Zeichen | bekanntes Prototyp-Secret |
 
+Rechte: `live-server.env` gehört `root` und der Gruppe des Dienstkontos
+(`0640`). `live-server.properties` erhält vom Installer eigene Rechte nur für
+`SYSTEM` und die Administratoren, ohne geerbten Lesezugriff lokaler Benutzer.
+
 Die Ports sind Teil des festen [Netzwerkvertrags](#71-netzwerkvertrag). Wer sie
 ändert, muss Firewall, Target-Adressen und Lesezeichen anpassen;
 `winlaufen-web --status` fragt weiterhin die Standardports ab (siehe 9).
@@ -615,10 +619,16 @@ Die Bedeutung für externe Anwendungen beschreibt das [Zeitmodell](API.md#5-zeit
 - Bridge: Wert in `bridge.properties` vor dem eingebauten Standard.
 - Wettkampf-Zeitzone: `competition.timezone` in der Datei vor der älteren
   Systemproperty `-Dwinlaufen.competition.timezone`, danach `Europe/Berlin`.
-- Live Server: Er liest ausschließlich Systemproperties `winlaufen.live.*`. Unter
-  Linux setzt die systemd-Unit sie aus `live-server.env`; unter Windows schreibt
-  der Installer die Werte aus `live-server.properties` in die geplante Aufgabe.
-  Fehlt ein Wert, gilt der Standard aus der Tabelle.
+- Live Server: Systemproperty `winlaufen.live.*` vor der Datei, die
+  `winlaufen.live.config` nennt; für das Secret danach die Umgebungsvariable
+  `WINLAUFEN_LIVE_SECRET`; zuletzt der Standard aus der Tabelle.
+  - Linux: Die systemd-Unit setzt alle Werte außer dem Secret als
+    Systemproperties aus `live-server.env`. Das Secret erreicht den Prozess nur
+    über seine Umgebung (`EnvironmentFile`).
+  - Windows: Die geplante Aufgabe nennt nur den Pfad von
+    `live-server.properties`; der Live Server liest alle Werte selbst daraus.
+  - Das Secret steht damit in keiner Prozesskommandozeile und keiner Aktion
+    einer geplanten Aufgabe; beide kann jedes lokale Konto lesen.
 
 ### 5. Einrichtung und Änderung
 
@@ -642,7 +652,7 @@ starten.
 | Speichern in Bridge Control (Quelle, Targets, Darstellung) | sofort; betroffen ist nur der geänderte Teil, andere Targets behalten ihre Verbindung |
 | `bridge.properties` von Hand | nach Neustart der Bridge (`sudo systemctl restart winlaufen-bridge` bzw. geplante Aufgabe neu starten) |
 | `live-server.env` (Linux) | nach `sudo systemctl restart winlaufen-live-server` |
-| `live-server.properties` (Windows) | erst nach erneutem Ausführen des Installers, weil die Werte in der geplanten Aufgabe stehen |
+| `live-server.properties` (Windows) | nach Neustart der geplanten Aufgabe „WinLaufen Web Live Server“ |
 | Startlistenimport | sofort |
 
 Beim Speichern in Bridge Control schreibt die Bridge `bridge.properties`

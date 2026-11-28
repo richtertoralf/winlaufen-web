@@ -180,8 +180,13 @@ Der Pfad wird über die Systemproperty `winlaufen.bridge.config` gesetzt; ohne
 sie gilt der Ort im Benutzerprofil. Das Dateiformat ist in allen Fällen
 identisch.
 
-Der Live Server besitzt ausschließlich technische Konfiguration über
-Java-Systemproperties:
+Der Live Server besitzt ausschließlich technische Konfiguration. Er liest sie
+aus Java-Systemproperties, danach aus der Datei, die `winlaufen.live.config`
+nennt (dieselben Schlüssel, eine Zeile `schlüssel=wert` je Wert). Das Secret
+liest er zuletzt aus der Umgebungsvariable `WINLAUFEN_LIVE_SECRET`. Im Betrieb
+steht das Secret nie in der Kommandozeile
+([Installation](INSTALLATION.md#4-prioritäten)); für die Entwicklung bleibt
+`-Dwinlaufen.live.secret` möglich.
 
 ```text
 winlaufen.live.http.bind       default 0.0.0.0
