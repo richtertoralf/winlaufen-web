@@ -2,11 +2,11 @@
 
 **Stand: 29.11.2026.** Auf Anweisung des Betreibers aktualisiert. Die Stufen gehen auf die vorläufige Betreiberpriorisierung vom 15.11.2026 zurück. Die Reihenfolge innerhalb der Stufen folgt den Abhängigkeiten aus der Durchsicht der offenen Issues vom 29.11.2026. Maßgeblich für Anforderungen und tatsächliche Umsetzung sind die verlinkten Issues und PRs. Ein offenes Issue ist nicht automatisch ein neuer Programmierauftrag. Bei früheren Festlegungen und Feldtests die im Issue dokumentierten Entscheidungen berücksichtigen.
 
-## Offene Entscheidung
+## Entschieden
 
-| Issue | Frage | Hängt davon ab |
-|---|---|---|
-| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Wie entstehen die Zugangsdaten einer Bridge im Internetbetrieb automatisch? Die Festlegung vom 16.10.2026 (ein zufälliger Schlüssel je Wettkampf in der Konfiguration) und die vom 13.11.2026 (keine manuelle Erzeugung oder Übertragung von Secrets) lassen die Vertrauensgrundlage offen. | #14, Verbindungsschlüssel je Instanz in #15, Internetteil von #34 |
+| Issue | Entscheidung |
+|---|---|
+| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Vertrauensgrundlage im Internetbetrieb (29.11.2026): Variante A, einmalige Freigabe je Bridge durch den Serverbetreiber am Live Server ([Kommentar](https://github.com/richtertoralf/winlaufen-web/issues/14#issuecomment-7247350919)). Damit sind auch #15 und der Internetteil von #34 nicht mehr blockiert. |
 
 ## P1 – nächste Arbeiten
 
@@ -17,7 +17,7 @@ In dieser Reihenfolge:
 | [#31](https://github.com/richtertoralf/winlaufen-web/issues/31) | Secret aus der Prozessliste entfernen | klein, unabhängig von #14 |
 | [#28](https://github.com/richtertoralf/winlaufen-web/issues/28) | Ausfälle in Bridge Control anzeigen | aus P2 vorgezogen: klein, unabhängig, verhindert eine Fehlanzeige am Wettkampftag |
 | [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Standard-Secret kennzeichnen, im Internetbetrieb ablehnen | zuerst die Kennzeichnung im LAN/VPN; die Ablehnung im Internetbetrieb erst mit #14 |
-| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | TLS/WSS und Authentifizierung je Betriebsart | erst nach der offenen Entscheidung oben |
+| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | TLS/WSS und Authentifizierung je Betriebsart | Variante A, siehe oben |
 | [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Wettkampfkanäle isolieren | baut auf #14 auf |
 | [#16](https://github.com/richtertoralf/winlaufen-web/issues/16) | Datenschutz und Veröffentlichung | Die Begrenzung muss auch `classes[].rounds` und `finishHistory` erfassen |
 
