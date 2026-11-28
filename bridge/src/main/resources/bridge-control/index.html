@@ -12,6 +12,9 @@
   <div class="status"><span id="health">Nicht verbunden</span><b id="clock">--:--:--</b></div>
 </header>
 <main>
+<!-- Erscheint, wenn diese Seite die Bridge selbst nicht mehr erreicht. Dann sind
+     alle angezeigten Zustände unbekannt, nicht mehr der zuletzt gesehene Wert. -->
+<p id="control-link" class="warn" role="alert" hidden></p>
 <form id="config">
   <section>
     <h1>WinLaufen</h1>

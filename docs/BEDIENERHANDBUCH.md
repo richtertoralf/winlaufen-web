@@ -154,6 +154,14 @@ Die Frage lautet: **Wo läuft WinLaufen?**
 Darunter sehen Sie den aktuellen Verbindungszustand. Ist er „Nicht verbunden",
 erinnert Sie ein Hinweis an **Abwicklung → Sprecher-PC… → Verbinden**.
 
+Erreicht die Seite die Bridge selbst nicht mehr, etwa weil die Bridge beendet
+oder das Netz zum Bridge-Rechner unterbrochen ist, erscheint nach wenigen
+Sekunden oben der Hinweis **„Keine Verbindung zur Bridge seit HH:MM:SS“**. Die
+Uhrzeit ist die des letzten erfolgreichen Abrufs. Alle Zustände stehen dann auf
+„Unbekannt – Bridge nicht erreichbar“, nicht auf dem zuletzt gesehenen Wert.
+Sobald die Bridge wieder antwortet, verschwindet der Hinweis von selbst. Ein
+einzelner kurzer Aussetzer löst ihn nicht aus.
+
 ### Abschnitt „Live-Ergebnisse im Browser"
 
 Zeigt die Adressen, unter denen die Ergebnisanzeige erreichbar ist, und ob sie
@@ -446,6 +454,7 @@ Netzwerkstörungen.
 |---|---|
 | Installer bricht mit `PSSecurityException` ab | [Skriptausführung prüfen](INSTALLATION.md#installer-starten). |
 | Installer meldet fehlende Administratorrechte | PowerShell nicht über „Als Administrator ausführen" gestartet. |
+| Bridge Control zeigt „Keine Verbindung zur Bridge seit …“ | Die Bridge läuft nicht oder ihr Rechner ist nicht erreichbar. Dienst bzw. geplante Aufgabe „WinLaufen Web Bridge“ prüfen; die Seite verbindet selbst wieder. |
 | Bridge Control zeigt dauerhaft „Nicht verbunden" | In WinLaufen fehlt **Abwicklung → Sprecher-PC… → Verbinden**, oder die eingetragene Adresse des WinLaufen-PCs stimmt nicht. |
 | Ergebnisseite lokal erreichbar, aus dem WLAN nicht | Netzwerkprofil oder Firewall prüfen; nur ein vertrauenswürdiges Netz als „Privat“ einstufen. [Netzwerkhilfe](INSTALLATION.md#fehlerdiagnose). |
 | Zeit läuft, aber keine Ergebnisse | WinLaufen hat noch keinen Ergebnisstand gesendet. Erscheint mit dem ersten Zieleinlauf. |

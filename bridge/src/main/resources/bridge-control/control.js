@@ -637,4 +637,65 @@ form.onsubmit = async event => {
 };
 
 load().catch(error => { message.textContent = `Initialisierung fehlgeschlagen: ${error.message}`; });
-setInterval(() => fetch('/api/v1/status').then(json).then(showStatus).catch(() => {}), 1000);
+/**
+ * Verbindung dieser Seite zur Bridge selbst. Ein einzelner Aussetzer bleibt still;
+ * erst nach STATUS_FAILURES_BEFORE_NOTICE Fehlschlägen in Folge zeigt die Seite,
+ * seit wann sie die Bridge nicht erreicht, und meldet alle Zustände als unbekannt.
+ * Der zuletzt gesehene Wert, etwa "Verbunden", würde sonst stehen bleiben.
+ */
+const STATUS_INTERVAL_MS = 1000;
+const STATUS_TIMEOUT_MS = 2000;
+const STATUS_FAILURES_BEFORE_NOTICE = 3;
+const UNKNOWN_TEXT = 'Unbekannt – Bridge nicht erreichbar';
+let statusFailures = 0;
+let lastStatusAt = new Date();
+
+function timeOfDay(date) {
+  return date.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+}
+
+function showBridgeReachable() {
+  statusFailures = 0;
+  lastStatusAt = new Date();
+  document.querySelector('#control-link').hidden = true;
+}
+
+function showBridgeUnreachable() {
+  const notice = document.querySelector('#control-link');
+  notice.textContent = `Keine Verbindung zur Bridge seit ${timeOfDay(lastStatusAt)}`;
+  notice.hidden = false;
+  for (const node of [document.querySelector('#health'), document.querySelector('#source-status')]) {
+    node.textContent = UNKNOWN_TEXT;
+    node.className = 'warn';
+  }
+  document.querySelector('#clock').textContent = '--:--:--';
+  document.querySelector('#source-help').hidden = true;
+  targetNodes().forEach(node => {
+    if (node.dataset.saved === 'false') return;
+    const output = node.querySelector('output');
+    output.textContent = UNKNOWN_TEXT;
+    output.className = 'warn';
+  });
+}
+
+/**
+ * Ein Abruf nach dem anderen, jeder mit Zeitgrenze: Ein hängender Abruf bei
+ * unterbrochenem Netz zählt so ebenfalls als Fehlschlag, statt nie zu enden.
+ */
+async function pollStatus() {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), STATUS_TIMEOUT_MS);
+  try {
+    const status = await fetch('/api/v1/status', {signal: abort.signal}).then(json);
+    showBridgeReachable();
+    showStatus(status);
+  } catch (error) {
+    statusFailures += 1;
+    if (statusFailures >= STATUS_FAILURES_BEFORE_NOTICE) showBridgeUnreachable();
+  } finally {
+    clearTimeout(timer);
+    setTimeout(pollStatus, STATUS_INTERVAL_MS);
+  }
+}
+
+setTimeout(pollStatus, STATUS_INTERVAL_MS);
