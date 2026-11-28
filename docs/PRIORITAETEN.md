@@ -6,7 +6,7 @@
 
 | Issue | Entscheidung |
 |---|---|
-| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Vertrauensgrundlage im Internetbetrieb (29.11.2026): Variante A, einmalige Freigabe je Bridge durch den Serverbetreiber am Live Server ([Kommentar](https://github.com/richtertoralf/winlaufen-web/issues/14)). Damit sind auch #15 und der Internetteil von #34 nicht mehr blockiert. |
+| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Vertrauensgrundlage im Internetbetrieb (29.11.2026): Variante A, einmalige Freigabe je Bridge durch den Serverbetreiber am Live Server ([Kommentar](https://github.com/richtertoralf/winlaufen-web/issues/14#issuecomment-7247350919)). Damit sind auch #15 und der Internetteil von #34 nicht mehr blockiert. |
 
 ## P1 – nächste Arbeiten
 
