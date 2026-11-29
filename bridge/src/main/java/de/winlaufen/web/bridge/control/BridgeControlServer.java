@@ -190,6 +190,7 @@ public final class BridgeControlServer implements AutoCloseable {
     private void handleGet(HttpExchange exchange, String path) throws IOException {
         switch (path) {
             case "/" -> resource(exchange, "/bridge-control/index.html", "text/html; charset=utf-8");
+            case "/assets/ui-tokens.css" -> resource(exchange, "/bridge-control/ui-tokens.css", "text/css; charset=utf-8");
             case "/assets/control.css" -> resource(exchange, "/bridge-control/control.css", "text/css; charset=utf-8");
             case "/assets/control.js" -> resource(exchange, "/bridge-control/control.js", "text/javascript; charset=utf-8");
             case "/api/v1/config" -> json(exchange, 200, BridgeControlJson.config(config.get()));

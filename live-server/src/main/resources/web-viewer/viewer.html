@@ -1,15 +1,21 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-mode="light" data-density="comfortable">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Live-Ergebnisse · Sprecher-Web</title>
+<link rel="stylesheet" href="/assets/ui-tokens.css">
 <link rel="stylesheet" href="/assets/viewer.css">
+<!-- Gewählter Modus vor dem ersten Zeichnen, damit die Seite nicht im falschen Modus aufblitzt. -->
+<script>
+  try { var m = localStorage.getItem('rp-mode');
+        if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-mode', m); } catch (e) {}
+</script>
 </head>
 <body>
 <header>
   <span class="brand">Sprecher-Web<span>Live-Ergebnisse aus WinLaufen</span></span>
-  <div class="status"><span id="health" class="pill disconnected">DISCONNECTED</span><strong id="clock">--:--:--</strong></div>
+  <div class="status"><span id="health" class="pill disconnected" title="DISCONNECTED">Keine Verbindung</span><span class="clock" title="Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts"><small>Wettkampfzeit (WinLaufen)</small><strong id="clock">--:--:--</strong></span><button type="button" id="mode-toggle" class="mode-toggle">Dunkel</button></div>
 </header>
 <main>
 <div id="link-notice" class="notice" role="status" hidden>Keine Verbindung zum Live-Server.

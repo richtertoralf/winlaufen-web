@@ -78,6 +78,7 @@ public final class PublicHttpServer implements AutoCloseable {
                     exchange.getResponseHeaders().set("Location", "/");
                     exchange.sendResponseHeaders(302, -1);
                 }
+                case "/assets/ui-tokens.css" -> resource(exchange, "/web-viewer/ui-tokens.css", "text/css; charset=utf-8");
                 case "/assets/viewer.css" -> resource(exchange, "/web-viewer/viewer.css", "text/css; charset=utf-8");
                 case "/assets/viewer.js" -> resource(exchange, "/web-viewer/viewer.js", "text/javascript; charset=utf-8");
                 case "/api/v1/state" -> json(exchange, apiState());

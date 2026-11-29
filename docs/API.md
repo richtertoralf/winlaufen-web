@@ -54,11 +54,11 @@ Vollständige Endpunktmatrix:
 | Live Server | HTTP 44440 | GET | `/api/v1/runtime` | Laufzeitkonfiguration des Web Viewers (nennt Port und Pfad des Browser-WebSockets) | Web Viewer |
 | Live Server | HTTP 44440 | GET | `/`, `/viewer` | HTML des Web Viewers | Browser |
 | Live Server | HTTP 44440 | GET | `/renderer` | Weiterleitung auf `/` | alte Lesezeichen |
-| Live Server | HTTP 44440 | GET | `/assets/viewer.css`, `/assets/viewer.js` | Viewer-Ressourcen | Browser |
+| Live Server | HTTP 44440 | GET | `/assets/ui-tokens.css`, `/assets/viewer.css`, `/assets/viewer.js` | Viewer-Ressourcen | Browser |
 | Live Server | WebSocket 44441 | — | `/live/v1` | Live-Nachrichten an Browser | Browser |
 | Live Server | WebSocket 44441 | — | `/bridge/v1/channels/<channel>` | authentifizierter Ingest | ausschließlich die Bridge |
 | Bridge Control | HTTP 44442 | GET | `/` | Oberfläche | Veranstalter |
-| Bridge Control | HTTP 44442 | GET | `/assets/control.css`, `/assets/control.js` | Oberflächen-Ressourcen | Veranstalter |
+| Bridge Control | HTTP 44442 | GET | `/assets/ui-tokens.css`, `/assets/control.css`, `/assets/control.js` | Oberflächen-Ressourcen | Veranstalter |
 | Bridge Control | HTTP 44442 | GET | `/api/v1/config` | aktuelle Konfiguration | Veranstalter |
 | Bridge Control | HTTP 44442 | GET | `/api/v1/status` | Laufzeitzustand von Quelle, Targets, Startliste | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/config` | Konfiguration speichern | Veranstalter |
@@ -961,6 +961,7 @@ Bedeutung.
 |---|---|
 | `GET /` und `GET /viewer` | HTML des Web Viewers |
 | `GET /renderer` | `302` auf `/`; Kompatibilitätsroute der früheren Renderer-URL |
+| `GET /assets/ui-tokens.css` | Farben, Schrift und Raster (gemeinsame Token-Datei) |
 | `GET /assets/viewer.css` | Stylesheet |
 | `GET /assets/viewer.js` | Skript |
 

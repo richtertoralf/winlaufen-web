@@ -1,3 +1,12 @@
+// Zustand der WinLaufen-Quelle als Wort; derselbe Text in Bridge Control und Web View
+// (PRODUCT_SPEC, Verbindungszustand). Der Maschinenwert steht im Tooltip. Ein unbekannter
+// Zustand wird roh gezeigt, statt ihn zu verschlucken.
+const SOURCE_HEALTH_TEXT = {
+  CONNECTED: 'Daten aktuell',
+  STALE: 'Keine aktuellen Daten',
+  DISCONNECTED: 'Keine Verbindung'
+};
+
 let state = null;
 let display = null;
 let liveClassIndex = null;
@@ -63,7 +72,8 @@ function renderChrome() {
   // Ohne funktionierende Verbindung ist die zuletzt gemeldete Quellenlage keine Aussage mehr
   // ueber das Jetzt; dann gilt allein der Zustand dieser Verbindung.
   const shown = linkLive && state ? state.health : 'DISCONNECTED';
-  health.textContent = shown;
+  health.textContent = SOURCE_HEALTH_TEXT[shown] || shown;
+  health.title = shown;
   health.className = `pill ${shown.toLowerCase()}`;
   clock.textContent = state?.clock || '--:--:--';
   // Die letzten Ergebnisse bleiben lesbar, werden aber sichtbar als nicht aktuell markiert.
@@ -341,3 +351,19 @@ function start() {
 // Vor der ersten Nachricht steht bereits ein verstaendlicher Zustand statt einer Luecke.
 renderStartList();
 start();
+
+// Umschalter Hell/Dunkel: nur data-mode am html-Element, gespeichert je Browser unter rp-mode.
+// Die Schaltfläche nennt den Zielmodus.
+function rpToggleMode() {
+  var el = document.documentElement;
+  var next = el.getAttribute('data-mode') === 'light' ? 'dark' : 'light';
+  el.setAttribute('data-mode', next);
+  try { localStorage.setItem('rp-mode', next); } catch (e) {}
+  showModeToggle();
+}
+function showModeToggle() {
+  document.querySelector('#mode-toggle').textContent =
+    document.documentElement.getAttribute('data-mode') === 'dark' ? 'Hell' : 'Dunkel';
+}
+document.querySelector('#mode-toggle').addEventListener('click', rpToggleMode);
+showModeToggle();

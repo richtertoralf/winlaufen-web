@@ -36,7 +36,7 @@ class PublicRouteContractTest {
 
     /** Every path the live server answers on, other than the WebSocket port. */
     private static final List<String> PUBLIC_ROUTES = List.of(
-            "/", "/viewer", "/renderer", "/assets/viewer.css", "/assets/viewer.js",
+            "/", "/viewer", "/renderer", "/assets/ui-tokens.css", "/assets/viewer.css", "/assets/viewer.js",
             "/api/v1/state", "/api/v1/startlist", "/api/v1/runtime");
 
     private PublicHttpServer server;

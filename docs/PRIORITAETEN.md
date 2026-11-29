@@ -35,8 +35,8 @@ In dieser Reihenfolge:
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#27](https://github.com/richtertoralf/winlaufen-web/issues/27) | UI-Standard | als ein Paket mit #24 und #36; der Zustandstext entsteht einmal, hier |
-| [#24](https://github.com/richtertoralf/winlaufen-web/issues/24) | Web View: Wettkampfzeit beschriften, aktuellen Einlauf hervorheben | mit #27 |
+| [#27](https://github.com/richtertoralf/winlaufen-web/issues/27) | UI-Standard | umgesetzt mit #24 (PR zu #27/#24); #36 folgt getrennt |
+| [#24](https://github.com/richtertoralf/winlaufen-web/issues/24) | Web View: Wettkampfzeit beschriften, aktuellen Einlauf hervorheben | umgesetzt (PR zu #27/#24) |
 | [#36](https://github.com/richtertoralf/winlaufen-web/issues/36) | Fachbegriffe aus dem WinLaufen-Handbuch | mit #27 |
 | [#23](https://github.com/richtertoralf/winlaufen-web/issues/23) | Wettkampf-Zeitzone in Bridge Control | nur das Feld im Abschnitt „WinLaufen“ |
 | [#33](https://github.com/richtertoralf/winlaufen-web/issues/33) | Purge auf eigene Dateien begrenzen | |

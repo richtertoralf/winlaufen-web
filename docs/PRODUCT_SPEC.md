@@ -147,6 +147,22 @@ WinLaufen-Web-Listener. Der Live Server besitzt weiterhin genau einen
 WebSocket-Listener auf 44441; Browser und Ingest werden über Pfade und
 unterschiedliche Handshake-Regeln getrennt.
 
+### Oberfläche
+
+Bridge Control und Web View folgen dem gemeinsamen UI-Standard der
+technischen Bedienoberflächen von RICHTER.PROJECTS:
+
+- Farben, Schrift und Radius kommen aus `ui-tokens.css` Version 1.0
+  (SHA-256 `cd7da85f4c01e9d97067f9369d596c3f71a1a677c3f3122589cf2cd8913441b2`),
+  unverändert in beide Module kopiert. Ein Test vergleicht die Prüfsumme; eine
+  neue Version ersetzt Datei und Prüfsumme im selben Pull Request.
+- Außerhalb dieser Datei steht kein Farbwert, ausgenommen der Block
+  „Fachfarben“ der Web View für den aktuellen Einlauf.
+- Vorgabe ist hell. Die Schaltfläche „Dunkel“/„Hell“ im Kopf wechselt ohne
+  Neuladen und speichert die Wahl je Browser in `localStorage` unter
+  `rp-mode`; kein Serverzustand, kein Wechsel nach Betriebssystem.
+- Zustände stehen immer als Wort; Farbe ist nie der einzige Bedeutungsträger.
+
 Beim Upgrade einer vormodularen Konfiguration bleiben WinLaufen-Host,
 Presentation-Werte und der frühere LOCAL-Output erhalten; der alte
 Browser-WebSocket-Port wird zum Port des lokalen Ingest-Endpunkts. Der alte
@@ -240,8 +256,9 @@ Wenn ein neuer Finish-/Ergebnissnapshot eintrifft:
 - das vollständige aktuelle Klassenergebnis anzeigen,
 - den übermittelten Current-Finish-Index verwenden, um den aktuellen Sportler zu
   kennzeichnen,
-- diese Zeile temporär hervorheben; die Hervorhebung klingt aus und wird
-  unterdrückt, wenn der Betrachter reduzierte Bewegung bevorzugt.
+- diese Zeile blau hervorheben wie der WinLaufen-Sprecher-PC; ein kurzes
+  Aufleuchten klingt aus und entfällt, wenn der Betrachter reduzierte Bewegung
+  bevorzugt. Grün bleibt dem Verbindungszustand vorbehalten.
 
 Der Current-Finish-Index ist nicht der Rang des Sportlers.
 
@@ -363,6 +380,18 @@ verändern.
 Die API-Health-Werte sind exakt `DISCONNECTED`, `CONNECTED` und `STALE`.
 `CONNECTED` beschreibt ausschließlich fortgesetzten Telegrammempfang, nicht den
 Uhrenverlauf.
+
+Bridge Control und Web View zeigen den Zustand der WinLaufen-Quelle mit
+denselben Wörtern; der Maschinenwert steht im Tooltip:
+
+| Wert | Anzeige | Stufe |
+|---|---|---|
+| `CONNECTED` | Daten aktuell | normal: neutrale Schrift, grüner Punkt |
+| `STALE` | Keine aktuellen Daten | Warnung |
+| `DISCONNECTED` | Keine Verbindung | Fehler |
+
+Die Zeit im Kopf beider Oberflächen trägt die Beschriftung „Wettkampfzeit
+(WinLaufen)“.
 
 ## 14. Einfachheit
 
