@@ -215,6 +215,8 @@ Internet getrennten Vereinsnetz der Normalfall und kein Fehlerzustand ist.
 ## Bekannte Prototyp-Einschränkung
 
 Bridge-Ingest ist authentifiziert: Schreiben darf nur eine am Live Server
-freigegebene Bridge (#14, #34). Änderungen in Bridge Control verlangen eine
+freigegebene Bridge (#14, #34), und zwar nur eine zugleich: Eine zweite
+Verbindung weist der Live Server ab, solange die erste offen ist (#15,
+[API.md](API.md#12-websocket-bridgev1channelschannel--bridge-ingest)). Änderungen in Bridge Control verlangen eine
 Anmeldung (#56).
 Details: [INSTALLATION.md, Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen).

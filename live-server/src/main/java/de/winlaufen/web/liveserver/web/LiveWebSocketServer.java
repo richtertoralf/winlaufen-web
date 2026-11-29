@@ -26,6 +26,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Single WebSocket port with two strictly separated handshake policies.
@@ -58,10 +59,22 @@ public final class LiveWebSocketServer extends WebSocketServer {
      */
     public static final int CLOSE_APPROVAL_PENDING = 4001;
     public static final int CLOSE_APPROVAL_REVOKED = 4003;
+    /**
+     * One writer per instance (#15): while a bridge connection is open, a second one is refused
+     * with this code. A handover happens by the first one ending.
+     */
+    public static final int CLOSE_WRITER_ACTIVE = 4009;
+
+    /**
+     * Seconds after which a connection that no longer answers WebSocket pings counts as lost. It
+     * bounds how long a writer whose network vanished without a close keeps the instance blocked
+     * for its replacement; browsers and the bridge answer pings automatically.
+     */
+    static final int CONNECTION_LOST_TIMEOUT_SECONDS = 10;
     /** Optional, shown to the operator next to the short id; it comes from the sender. */
     public static final String BRIDGE_NAME_HEADER = "X-Bridge-Name";
 
-    private enum Role { BROWSER, INGEST, PENDING }
+    private enum Role { BROWSER, INGEST, PENDING, REFUSED }
 
     private final PublishedStateStore store;
     private final PublishedStartListStore startLists;
@@ -71,6 +84,8 @@ public final class LiveWebSocketServer extends WebSocketServer {
     /** The key hash each ingest session was accepted with; a revocation ends exactly these. */
     private final ConcurrentMap<WebSocket, String> ingestKeys = new ConcurrentHashMap<>();
     private final ConcurrentMap<WebSocket, String> pendingIds = new ConcurrentHashMap<>();
+    /** The one ingest connection that may write; {@code null} while no bridge is attached. */
+    private final AtomicReference<WebSocket> writer = new AtomicReference<>();
     private final ConcurrentMap<WebSocket, Long> delivered = new ConcurrentHashMap<>();
     /**
      * Start lists have their own publication revision, so a browser that connects while an import
@@ -128,6 +143,7 @@ public final class LiveWebSocketServer extends WebSocketServer {
         this.ingestPath = ingestPath(channelId);
         this.keepaliveMillis = keepaliveMillis;
         setReuseAddr(true);
+        setConnectionLostTimeout(CONNECTION_LOST_TIMEOUT_SECONDS);
         store.addListener(this::publish);
         startLists.addListener(this::publishStartList);
     }
@@ -198,6 +214,12 @@ public final class LiveWebSocketServer extends WebSocketServer {
         if (connection.getAttachment() == Role.BROWSER) {
             send(connection, store.get());
             send(connection, startLists.get());
+        } else if (!writer.compareAndSet(null, connection)) {
+            // A second writer would mix two streams into one published state, and its later
+            // disconnect would degrade the state of the one still writing. It is refused instead.
+            ingestKeys.remove(connection);
+            connection.setAttachment(Role.REFUSED);
+            connection.close(CLOSE_WRITER_ACTIVE, "Andere Bridge schreibt bereits");
         } else {
             // The read API must be able to tell "WinLaufen is gone" from "the bridge is gone", so
             // the link itself is recorded, not only what arrives over it.
@@ -262,9 +284,10 @@ public final class LiveWebSocketServer extends WebSocketServer {
         deliveredStartLists.remove(connection);
         pendingIds.remove(connection);
         ingestKeys.remove(connection);
-        // A browser leaving changes nothing for anyone else; the bridge leaving means the
-        // published copy is no longer current and must stop claiming a connected source.
-        if (connection.getAttachment() == Role.INGEST) {
+        // A browser leaving changes nothing for anyone else; the writer leaving means the
+        // published copy is no longer current and must stop claiming a connected source. Only
+        // the writer itself can end that: a refused second connection changes nothing.
+        if (connection.getAttachment() == Role.INGEST && writer.compareAndSet(connection, null)) {
             store.ingestDisconnected();
         }
     }
