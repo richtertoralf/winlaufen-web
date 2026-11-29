@@ -68,10 +68,13 @@ public final class StartListParser {
         }
         String label = label(fileName);
         return switch (extension(label)) {
-            case "csv", "txt" -> new StartListImport(StartListSource.IMPORT_CSV, label,
-                    entries(csvRows(decode(data))));
+            case "csv", "txt" -> {
+                Decoded text = decode(data);
+                yield new StartListImport(StartListSource.IMPORT_CSV, label,
+                        entries(csvRows(text.text())), text.encoding());
+            }
             case "xlsx" -> new StartListImport(StartListSource.IMPORT_XLSX, label,
-                    entries(XlsxSheetReader.readFirstSheet(data)));
+                    entries(XlsxSheetReader.readFirstSheet(data)), "XLSX");
             case "xls" -> throw new StartListFormatException(
                     "Das alte Format .xls wird nicht unterstützt; bitte als CSV oder XLSX "
                             + "exportieren");
@@ -87,8 +90,15 @@ public final class StartListParser {
      * UTF-8 is read as Windows-1252. That order matters because the observed real CSV exports are
      * Windows-1252 while hand-made files are usually UTF-8, and a wrong guess would corrupt umlauts
      * in club and class names.
+     *
+     * <p>Windows-1252 is read strictly (#38, rule shared with gfx-engine): five byte values are
+     * not assigned in it, and a file containing one is in another encoding, typically Windows-1250
+     * with Czech or Polish names. Such a file is refused with byte, line and remedy instead of
+     * taking over a replacement character. No further encodings are guessed.
      */
-    private static String decode(byte[] data) {
+    record Decoded(String text, String encoding) { }
+
+    private static Decoded decode(byte[] data) {
         byte[] content = data;
         if (content.length >= UTF8_BOM.length
                 && content[0] == UTF8_BOM[0] && content[1] == UTF8_BOM[1]
@@ -96,13 +106,26 @@ public final class StartListParser {
             content = Arrays.copyOfRange(content, UTF8_BOM.length, content.length);
         }
         try {
-            return StandardCharsets.UTF_8.newDecoder()
+            return new Decoded(StandardCharsets.UTF_8.newDecoder()
                     .onMalformedInput(CodingErrorAction.REPORT)
                     .onUnmappableCharacter(CodingErrorAction.REPORT)
                     .decode(ByteBuffer.wrap(content))
-                    .toString();
+                    .toString(), "UTF-8");
         } catch (CharacterCodingException notUtf8) {
-            return new String(content, Charset.forName("windows-1252"));
+            int line = 1;
+            for (byte value : content) {
+                int unsigned = value & 0xFF;
+                if (unsigned == '\n') {
+                    line++;
+                } else if (unsigned == 0x81 || unsigned == 0x8D || unsigned == 0x8F
+                        || unsigned == 0x90 || unsigned == 0x9D) {
+                    throw new StartListFormatException(String.format(
+                            "Zeichen nicht lesbar: Byte 0x%02X in Zeile %d. Die Datei ist weder UTF-8 "
+                                    + "noch Windows-1252, etwa mit tschechischen oder polnischen Namen. "
+                                    + "Bitte als XLSX exportieren oder als UTF-8 speichern.", unsigned, line));
+                }
+            }
+            return new Decoded(new String(content, Charset.forName("windows-1252")), "Windows-1252");
         }
     }
 

@@ -629,7 +629,8 @@ document.querySelector('#startlist-import').onclick = async () => {
       body: file
     }).then(json);
     startListMessage.textContent = `Startliste erfolgreich importiert: ${result.entryCount} `
-      + `Teilnehmer, ${result.classCount} Klassen, Generation ${result.generation}`;
+      + `Teilnehmer, ${result.classCount} Klassen, Generation ${result.generation}`
+      + (result.encoding ? `, gelesen als ${result.encoding}` : '');
     startListMessage.className = 'ok';
     startListFile.value = '';
     showStartList(result);

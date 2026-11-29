@@ -231,14 +231,20 @@ aber noch kein Laufzeitstatus vorliegt.
 So importieren Sie eine Startliste:
 
 1. **In WinLaufen exportieren.** Unterstützt werden **CSV**, **TXT** und
-   **XLSX**. Das alte binäre Format `.xls` wird abgelehnt — exportieren Sie in
-   diesem Fall neu als CSV oder XLSX.
+   **XLSX**; am sichersten ist **XLSX**. Eine CSV-Datei, wie WinLaufen sie
+   schreibt (Windows-1252), genügt für deutsche und westeuropäische Namen wie
+   Søren oder Lefèvre. Tschechische, polnische und andere mitteleuropäische
+   Namen übergeben Sie als XLSX oder als UTF-8-Datei; eine CSV in einer anderen
+   Kodierung lehnt der Import mit der betroffenen Zeile ab, statt Buchstaben zu
+   verfälschen. Das alte binäre Format `.xls` wird abgelehnt — exportieren Sie
+   in diesem Fall neu als CSV oder XLSX.
 2. **Bridge Control öffnen** unter `http://<bridge-ip>:44442/` und zum
    Abschnitt *Startliste* blättern.
 3. **Datei auswählen.**
 4. **Startliste importieren** anklicken.
 5. **Status prüfen.** Bei Erfolg erscheint eine Bestätigung mit Teilnehmerzahl,
-   Klassenzahl und Generation; darüber steht der neue Bestand.
+   Klassenzahl, Generation und der gelesenen Kodierung (UTF-8, Windows-1252
+   oder XLSX); darüber steht der neue Bestand.
 
 Nach dem Import steht dort zum Beispiel:
 

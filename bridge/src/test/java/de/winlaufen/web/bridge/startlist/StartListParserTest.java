@@ -91,6 +91,32 @@ class StartListParserTest {
         assertEquals("Schüler U12 m", parsed.entries().getFirst().className());
     }
 
+    /** #38: Windows-1252 is read strictly; Scandinavian and French letters stay readable. */
+    @Test
+    void namesTheEncodingAndKeepsWesternEuropeanLetters() {
+        StartListImport western = StartListParser.parse(windows1252(HEADER + "\r\n"
+                + "LEFÈVRE,Søren,Åre Ski,NOR,9,Herren,10,10:00:00,1990,m,NOR,\r\n"), "startliste.csv");
+        assertEquals("Windows-1252", western.encoding());
+        assertEquals("Søren", western.entries().getFirst().firstName());
+        assertEquals("LEFÈVRE", western.entries().getFirst().lastName());
+
+        assertEquals("UTF-8", parseCsv(HEADER + "\r\nMÜLLER,Anna,V,S,7,U16,5,10:00:15,2010,w,GER,\r\n").encoding());
+    }
+
+    /** #38: a byte Windows-1252 does not assign is refused with byte, line and remedy. */
+    @Test
+    void refusesAFileInAnotherEncodingInsteadOfGuessing() {
+        byte[] data = (HEADER + "\r\nTAPAL,Jan,V,CZE,3,Herren,10,10:00:00,1990,m,CZE,\r\n")
+                .getBytes(Charset.forName("windows-1250"));
+        data[HEADER.length() + 2] = (byte) 0x8D; // Windows-1250: Ť, unassigned in Windows-1252
+
+        StartListFormatException refused = assertThrows(StartListFormatException.class,
+                () -> StartListParser.parse(data, "startliste.csv"));
+        assertTrue(refused.getMessage().contains("Byte 0x8D in Zeile 2"), refused.getMessage());
+        assertTrue(refused.getMessage().contains("als XLSX exportieren"), refused.getMessage());
+        assertEquals((byte) 0x8D, "Ť".getBytes(Charset.forName("windows-1250"))[0], "the fixture is real Windows-1250");
+    }
+
     @Test
     void crlfAndLfProduceTheSameEntries() {
         String rows = HEADER + "\n"
@@ -287,6 +313,7 @@ class StartListParserTest {
 
         assertEquals(StartListSource.IMPORT_XLSX, parsed.source());
         assertEquals("01_Einzelstart_15s.xlsx", parsed.sourceLabel());
+        assertEquals("XLSX", parsed.encoding(), "#38: the import result names the format");
         StartListEntry entry = parsed.entries().getFirst();
         assertEquals("5", entry.bib());
         assertEquals("Schüler U12 m", entry.className());

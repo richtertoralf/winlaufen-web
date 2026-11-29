@@ -1145,14 +1145,19 @@ Bestand vollständig**.
 - Unlesbare oder unplausible Datei: `400` mit verständlicher Meldung ohne
   Java-Stacktrace
 - Erfolg: `200` mit `generation`, `source`, `sourceLabel`, `entryCount`,
-  `classCount`
+  `classCount` und `encoding` (`UTF-8`, `Windows-1252` oder `XLSX`; nur in dieser
+  Antwort, nicht gespeichert)
 
 Der `name` bestimmt ausschließlich das Format und die Beschriftung; es wird
 niemals ein vom Client gelieferter Pfad verwendet und nichts unter dem
 Originalnamen gespeichert.
 
 Unterstützt sind **CSV**, **TXT** und **XLSX**. Das alte binäre `.xls` wird
-abgelehnt. Maximal **20 000** Teilnehmer — dieselbe Grenze wie auf dem
+abgelehnt. CSV und TXT: Eine UTF-8-BOM wird entfernt, dann wird UTF-8 strikt
+gelesen, sonst Windows-1252, ebenfalls strikt. Enthält die Datei ein Byte, das
+Windows-1252 nicht belegt (`0x81`, `0x8D`, `0x8F`, `0x90`, `0x9D`), lautet die
+Antwort `400` mit Byte und Zeile; weitere Kodierungen werden nicht erraten. Dieselbe
+Regel gilt im Dateiimport der gfx-engine. Maximal **20 000** Teilnehmer — dieselbe Grenze wie auf dem
 Transportweg, damit ein angenommener Import immer auch veröffentlichbar ist.
 
 **Ein fehlgeschlagener Import ändert nichts.** Erst eine vollständig geprüfte

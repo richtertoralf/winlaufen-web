@@ -135,6 +135,6 @@ class CanonicalStartListTest {
     @Test
     void anImportWithoutEntriesIsRejected() {
         assertThrows(StartListFormatException.class,
-                () -> new StartListImport(StartListSource.IMPORT_CSV, "s.csv", List.of()));
+                () -> new StartListImport(StartListSource.IMPORT_CSV, "s.csv", List.of(), "UTF-8"));
     }
 }

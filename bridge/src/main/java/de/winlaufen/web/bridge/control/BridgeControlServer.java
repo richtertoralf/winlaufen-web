@@ -301,9 +301,9 @@ public final class BridgeControlServer implements AutoCloseable {
                     "Startliste konnte nicht gespeichert werden. Bisherige Startliste bleibt gültig."));
             return;
         }
-        System.out.printf("Startliste übernommen: %s, %d Teilnehmer, Generation %d%n",
-                adopted.sourceLabel(), adopted.entries().size(), adopted.generation());
-        json(exchange, 200, BridgeControlJson.startListResult(adopted));
+        System.out.printf("Startliste übernommen: %s, %d Teilnehmer, Generation %d, gelesen als %s%n",
+                adopted.sourceLabel(), adopted.entries().size(), adopted.generation(), parsed.encoding());
+        json(exchange, 200, BridgeControlJson.startListResult(adopted, parsed.encoding()));
     }
 
     /**
