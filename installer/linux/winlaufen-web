@@ -256,6 +256,14 @@ source_status() {
         printf '%s\n' "$targets" | while read -r id state; do
             printf '  %-15s %s\n' "$id" "$state"
         done
+        # Über ws:// geht der Schlüssel der Bridge unverschlüsselt (#14); der Text
+        # kommt unverändert aus Bridge Control.
+        printf '%s' "$config_json" \
+            | grep -o '"id"[[:space:]]*:[[:space:]]*"[^"]*"[^}]*"transportWarning"[[:space:]]*:[[:space:]]*"[^"]*"' \
+            | sed 's/.*"id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*"transportWarning"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1 \2/' \
+            | while read -r id warning; do
+                printf '  HINWEIS %s: %s\n' "$id" "$warning"
+            done || true
     fi
     return 0
 }
