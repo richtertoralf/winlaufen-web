@@ -69,8 +69,8 @@ Firewall eingehend freigeben. Der Linux-Installer ändert keine Firewallregeln:
 | TCP 44441 | Verbindung Ihrer Bridge zum Server |
 | TCP 22 | nur, soweit Sie SSH zur Administration brauchen |
 
-**TCP 44442 wird nicht freigegeben.** Das ist Bridge Control; es hat keine
-Anmeldung und läuft ohnehin nur auf Ihrem eigenen Rechner im Vereinsnetz.
+**TCP 44442 wird nicht freigegeben.** Das ist Bridge Control; es läuft auf
+Ihrem eigenen Rechner im Vereinsnetz, nicht auf dem Cloud-Server.
 
 **5. Bridge im Vereinsnetz mit dem Cloud-Server verbinden**
 

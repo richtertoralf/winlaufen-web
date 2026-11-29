@@ -136,10 +136,13 @@ http://localhost:44442/              auf dem Rechner selbst
 http://<IP-des-Rechners>:44442/      aus dem Netzwerk
 ```
 
-> Bridge Control besitzt bewusst **keine Anmeldung**. Wer die Seite erreicht,
-> kann die Einrichtung ändern. Der Port 44442 darf deshalb nur in Ihrem
-> vertrauenswürdigen Netz erreichbar sein — niemals im Gäste-WLAN und niemals
-> aus dem Internet.
+> Ansehen können Sie Bridge Control ohne Anmeldung. **Zum Speichern fragt der
+> Browser einmal nach Benutzer und Passwort.** Benutzer ist `admin`; das
+> Passwort hat der Installer am Ende der Installation einmal angezeigt.
+> Vergessen? Unter Linux `sudo winlaufen-web --reset-admin-password`, unter
+> Windows siehe [Installation](INSTALLATION.md#bridge-control-anmeldung). Die
+> Anmeldedaten gehen über `http` unverschlüsselt; machen Sie den Port 44442 nur
+> dort erreichbar, wo Sie das zulassen.
 
 ### Abschnitt „WinLaufen"
 
@@ -480,8 +483,9 @@ Netzwerkstörungen.
 Wo Sie Sprecher-Web betreiben und welche Daten Sie damit veröffentlichen,
 entscheiden Sie als Betreiber. Drei Punkte sind dafür wichtig:
 
-* **Bridge Control (TCP 44442) hat noch keine Anmeldung.** Wer die Seite
-  erreicht, kann die Einrichtung ändern. Machen Sie den Port nur dort
+* **Bridge Control (TCP 44442) verlangt zum Speichern eine Anmeldung.**
+  Ansehen kann die Einrichtung jeder, der den Port erreicht, und die
+  Anmeldedaten gehen über `http` unverschlüsselt. Machen Sie den Port nur dort
   erreichbar, wo Sie das zulassen — nicht über eine Portweiterleitung ins
   Internet.
 * **Web-Ansicht und Schnittstelle sind ohne Anmeldung lesbar**, einschließlich

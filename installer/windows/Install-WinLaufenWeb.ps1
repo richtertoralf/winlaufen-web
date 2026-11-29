@@ -855,6 +855,25 @@ winlaufen.live.pending=$pendingFile
     if ($installBridge) { Register-LocalBridge }
 }
 
+# Konten von Bridge Control (#56, Standard „Lokale Benutzerkonten“): Der Installer
+# legt admin mit eigenem Zufallspasswort an und zeigt es genau einmal an; vorhandene
+# Konten bleiben. Gehasht wird in der Bridge selbst. java.exe statt javaw.exe, weil
+# nur so die Ausgabe ankommt.
+$accountsFile = Join-Path $ConfigDir 'bridge-control-users'
+$initialAccount = $null
+if ($installBridge -and [string]::IsNullOrWhiteSpace($StagingRoot)) {
+    $consoleJava = Join-Path (Split-Path -Parent $javaExe) 'java.exe'
+    $accountOutput = & $consoleJava "-D$BridgeConfigProperty=$bridgeConfig" -jar (Join-Path $InstallPrefix "lib\$BridgeJar") --create-initial-account 2>&1
+    if ($LASTEXITCODE -eq 0) {
+        $initialAccount = ($accountOutput | Out-String).Trim()
+    } elseif ($LASTEXITCODE -eq 1) {
+        Write-Note "BEIBEHALTEN: Konten von Bridge Control ($accountsFile)"
+    } else {
+        Write-Warning "Konto für Bridge Control nicht angelegt: $($accountOutput | Out-String)"
+    }
+    if (Test-Path -LiteralPath $accountsFile) { Protect-SecretFile -Path $accountsFile }
+}
+
 # Die Startliste gehört dem Veranstalter und wird nie angefasst. Sie hier zu
 # nennen, erspart die Frage, ob sie das Upgrade überlebt hat.
 if (Test-Path -LiteralPath (Get-StagedPath (Join-Path $ConfigDir 'startlist.properties'))) {
@@ -1251,12 +1270,19 @@ Write-Host "Windows Defender Firewall: erforderliche eingehende TCP-Regeln wurde
 Write-Host "für die Netzwerkprofile Private und Domain eingerichtet. Es wurde keine"
 Write-Host "Freigabe für das Profil Public angelegt."
 
+if ($initialAccount) {
+    Write-Host @"
+
+Anmeldung an Bridge Control (wird nur jetzt angezeigt, bitte notieren):
+  $($initialAccount -replace '^Bridge Control: ', '')
+Ändern siehe INSTALLATION.md, Abschnitt „Bridge Control: Anmeldung“.
+"@
+}
+
 if ($installLive) {
     Write-Host @"
 
-Hinweis zur Sicherheit: Diese Version ist ein Prototyp für kontrollierte Netze
-und verwendet ein bekanntes Ingest-Secret. Port $LiveWsPort darf nicht aus nicht
-vertrauenswürdigen Netzen erreichbar sein. Details in README.md, Abschnitt
-"Known prototype security limitation".
+Bridges auf anderen Rechnern schreiben erst nach einer Freigabe an diesen Live
+Server; siehe INSTALLATION.md, Abschnitt „Bridge am Live Server freigeben“.
 "@
 }

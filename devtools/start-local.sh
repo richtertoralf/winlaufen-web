@@ -23,3 +23,6 @@ for index in $(sed -n 's/^outputs\.\([0-9][0-9]*\)\.type=LOCAL$/\1/p' "$config" 
   grep -q "^$hash " "$approvals" || printf '%s %s lokale Bridge (Entwicklung)\n' "$hash" \
     "$(printf '%s' "${hash:0:8}" | tr 'a-f' 'A-F' | sed 's/^\(....\)/\1-/')" >> "$approvals"
 done
+
+# Erstes Konto für Bridge Control (#56), wie der Installer; vorhandene Konten bleiben.
+java -jar "$(component_jar bridge)" --create-initial-account || true

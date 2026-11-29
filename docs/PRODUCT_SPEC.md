@@ -432,12 +432,9 @@ Konfigurationsänderungen in Bridge Control verwenden ausschließlich `POST` mit
 `application/x-www-form-urlencoded` und erfordern einen gültigen Origin.
 Browser-WebSocket-Verbindungen erfordern ebenfalls einen gültigen Origin.
 
-Bridge Control auf TCP 44442 ist ein Administrationsport und besitzt in v0.1
-bewusst keine Benutzer- oder Login-Authentifizierung. Jeder Teilnehmer im
-erreichbaren Netz kann grundsätzlich die Oberfläche öffnen und Konfigurationen
-ändern. Deshalb darf der Port nur im vertrauenswürdigen LAN erreichbar sein,
-nicht im Gäste-WLAN, über unkontrollierte Portweiterleitungen oder direkt aus
-dem öffentlichen Internet. Die Control-API gibt Target-Secrets nicht aus; dies
+Bridge Control auf TCP 44442 ist ein Administrationsport. Jede Änderung
+verlangt eine Anmeldung mit lokalem Konto (#56); Ansehen bleibt offen
+([Anmeldung](INSTALLATION.md#bridge-control-anmeldung)). Die Control-API gibt Target-Secrets nicht aus; dies
 ersetzt keine Zugriffsbeschränkung auf Netzwerkebene.
 
 HTTP und WebSocket verwenden unterschiedliche Ports. Browser-Verbindungen und

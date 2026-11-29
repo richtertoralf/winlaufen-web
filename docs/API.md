@@ -1056,9 +1056,16 @@ Details zu Revisionen, Reconnect und Resync:
 
 ## 13. Bridge Control API
 
-Port 44442, **administrativ**. Bridge Control besitzt in dieser Prototypversion
-**keine Benutzeranmeldung**; der Port gehört ausschließlich in ein
-vertrauenswürdiges LAN. Details unter [Sicherheit](#16-sicherheit).
+Port 44442, **administrativ**. Lesende Aufrufe (`GET`) brauchen keine
+Anmeldung. **Jeder `POST` verlangt eine Anmeldung** mit HTTP Basic (#56):
+
+| Antwort | Bedeutung |
+|---|---|
+| `401` mit `WWW-Authenticate: Basic realm="Bridge Control", charset="UTF-8"` | Anmeldedaten fehlen oder sind falsch |
+| `503` mit Fehlertext | keine gültige Kontendatei; Speichern gesperrt, Abhilfe `winlaufen-web --reset-admin-password` |
+
+Details unter [Sicherheit](#16-sicherheit) und
+[Installation](INSTALLATION.md#bridge-control-anmeldung).
 
 Schreibende Aufrufe sind ausschließlich `POST` und verlangen einen `Origin`, der
 zum `Host` der Anfrage passt. **CORS wird nie aktiviert.**
@@ -1194,7 +1201,7 @@ Die Viewer-Ressourcen werden mit `Cache-Control: no-cache` ausgeliefert.
 | **Read API** (44440) | read-only, nicht authentifiziert, nur `GET`. Kein Endpunkt ändert etwas: keine Konfiguration, kein Import, keine Bridge-Steuerung. |
 | **Browser-WebSocket** (44441) | `Origin` muss zum Host passen; Browser dürfen nichts senden. |
 | **Bridge-Ingest** (44441) | `Authorization: Bearer <schlüssel>`; nur freigegebene oder ausdrücklich konfigurierte Schlüssel schreiben ([Abschnitt 12](#12-websocket-bridgev1channelschannel--bridge-ingest)). |
-| **Bridge Control** (44442) | nur `POST` schreibt, mit Origin-Prüfung. **Keine Benutzeranmeldung.** |
+| **Bridge Control** (44442) | nur `POST` schreibt, mit Origin-Prüfung und Anmeldung (HTTP Basic, lokale Konten). |
 
 **CORS wird nie aktiviert.**
 

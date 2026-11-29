@@ -9,6 +9,8 @@
 #   sudo winlaufen-web --uninstall --purge   zusätzlich Konfiguration und Startliste entfernen
 #   sudo winlaufen-web --approve KENNUNG     wartende Bridge am Live Server freigeben
 #   sudo winlaufen-web --revoke KENNUNG      Freigabe einer Bridge entziehen
+#   sudo winlaufen-web --reset-admin-password [BENUTZER]
+#                                            Passwort für Bridge Control setzen
 #
 #   --yes                Rückfrage vor Upgrade oder Deinstallation überspringen
 #   --staging-root DIR   Testmodus ohne root und ohne systemd
@@ -30,6 +32,7 @@ INSTALL_PREFIX="/opt/winlaufen-web"
 CONFIG_DIR="/etc/winlaufen-web"
 STATE_DIR="/var/lib/winlaufen-web"
 APPROVALS_FILE="$CONFIG_DIR/live-server-bridges"
+ACCOUNTS_FILE="$CONFIG_DIR/bridge-control-users"
 PENDING_FILE="$STATE_DIR/live-server-pending"
 SYSTEMD_DIR="/etc/systemd/system"
 BRIDGE_UNIT="winlaufen-bridge.service"
@@ -42,6 +45,7 @@ ORIGIN=""
 PURGE=0
 ASSUME_YES=0
 BRIDGE_ID=""
+ACCOUNT_USER=""
 STAGING_ROOT=""
 
 usage() {
@@ -388,6 +392,24 @@ bridge_approval_status() {
     return 0
 }
 
+# Anmeldung an Bridge Control (#56): eingerichtet oder gesperrt. Nur lesend; ein
+# gesperrter Zustand ist ein Hinweis, kein technischer Fehler (Standard, Abschnitt 8).
+login_status() {
+    local file
+    file=$(staged "$ACCOUNTS_FILE")
+    echo
+    if [[ ! -e "$file" ]]; then
+        echo "Anmeldung Bridge Control: gesperrt, keine Kontendatei; Speichern ist nicht möglich (sudo winlaufen-web --reset-admin-password)"
+    elif [[ ! -r "$file" ]]; then
+        echo "Anmeldung Bridge Control: Kontendatei vorhanden, nicht lesbar (sudo winlaufen-web --status)"
+    elif grep -qE '^[A-Za-z0-9._-]{1,64}:pbkdf2-sha256\$[0-9]+\$[0-9a-f]+\$[0-9a-f]{64}$' "$file"; then
+        echo "Anmeldung Bridge Control: eingerichtet · Anmeldedaten gehen über http unverschlüsselt"
+    else
+        echo "Anmeldung Bridge Control: gesperrt, kein gültiges Konto; Speichern ist nicht möglich (sudo winlaufen-web --reset-admin-password)"
+    fi
+    return 0
+}
+
 show_status() {
     local profile rc
     profile=$(installed_profile)
@@ -411,6 +433,7 @@ show_status() {
     fi
     address_status "$profile"
     has_live "$profile" && bridge_approval_status
+    has_bridge "$profile" && login_status
 
     echo
     if ((status_config_invalid)); then
@@ -590,6 +613,24 @@ bridge_approval() {
         -jar "$(staged "$INSTALL_PREFIX/lib/$WINLAUFEN_LIVE_JAR")" "--$action" "$BRIDGE_ID"
 }
 
+reset_admin_password() {
+    local unit java status=0 file
+    require_root --reset-admin-password
+    has_bridge "$(installed_profile)" || fail "Auf diesem Rechner ist keine Bridge installiert."
+    unit=$(staged "$SYSTEMD_DIR/$BRIDGE_UNIT")
+    java=$(sed -n 's/^ExecStart=\([^ ]*\).*/\1/p' "$unit" | head -n 1)
+    [[ -n "$java" ]] || fail "Java der Bridge nicht gefunden ($unit)."
+    local args=(--reset-admin-password)
+    [[ -n "$ACCOUNT_USER" ]] && args+=("$ACCOUNT_USER")
+    "$java" -D"$WINLAUFEN_BRIDGE_CONFIG_PROPERTY=$(staged "$CONFIG_DIR/bridge.properties")" \
+        -jar "$(staged "$INSTALL_PREFIX/lib/$WINLAUFEN_BRIDGE_JAR")" "${args[@]}" || status=$?
+    file=$(staged "$ACCOUNTS_FILE")
+    if [[ -f "$file" && -z "$STAGING_ROOT" ]]; then
+        chmod 0640 "$file"; chown root:winlaufen "$file"
+    fi
+    return "$status"
+}
+
 set_action() {
     [[ -z "$ACTION" || "$ACTION" == "$1" ]] || invalid "Nur eine Aktion angeben, nicht --$ACTION und --$1."
     ACTION=$1
@@ -604,6 +645,9 @@ main() {
                 set_action upgrade; shift
                 if (($#)) && [[ "$1" != --* ]]; then PACKAGE=$(readlink -m -- "$1"); shift; fi ;;
             --uninstall) set_action uninstall; shift ;;
+            --reset-admin-password)
+                set_action reset-admin-password; shift
+                if (($#)) && [[ "$1" != --* ]]; then ACCOUNT_USER=$1; shift; fi ;;
             --approve|--revoke)
                 set_action "${1#--}"
                 [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || invalid "Option $1 braucht eine Kennung (Form XXXX-XXXX)."
@@ -625,6 +669,7 @@ main() {
         upgrade) upgrade ;;
         uninstall) uninstall ;;
         approve|revoke) bridge_approval "$ACTION" ;;
+        reset-admin-password) reset_admin_password ;;
         *) usage 2 ;;
     esac
 }

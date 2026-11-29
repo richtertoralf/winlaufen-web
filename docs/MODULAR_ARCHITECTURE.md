@@ -643,12 +643,11 @@ Vier unabhängige Zustandsmaschinen sind verbindlich:
   Authentifizierung und ist nicht von einem Browser-Origin abhängig.
 - Keine Java-Deserialisierung wird über die Ingest- oder Public-Grenze
   exponiert.
-- Bridge Control auf TCP 44442 ist ein Administrationsport. v0.1 besitzt
-  dort bewusst keine Benutzer- oder Login-Authentifizierung; jeder
-  Teilnehmer im erreichbaren Netz kann grundsätzlich Konfigurationen
-  ändern. Der Port ist daher auf ein vertrauenswürdiges LAN zu begrenzen
-  und darf weder im Gäste-WLAN noch über unkontrollierte
-  Portweiterleitungen oder direkt im öffentlichen Internet erreichbar sein.
+- Bridge Control auf TCP 44442 ist ein Administrationsport. Jede Änderung
+  verlangt eine Anmeldung nach dem Standard „Lokale Benutzerkonten“ (#56):
+  Kontendatei neben `bridge.properties`, PBKDF2-HMAC-SHA-256, HTTP Basic,
+  fail closed nur für das Schreiben. Lesende Abfragen bleiben offen
+  (ADR-005 Punkt 2).
   Die Control-API gibt Target-Secrets nicht aus; das ist kein Ersatz für
   diese Netzgrenze.
 

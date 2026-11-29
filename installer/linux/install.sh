@@ -1167,6 +1167,35 @@ if [[ -z "$STAGING_ROOT" ]]; then
     [[ -f "$approvals_file" ]] && chown root:"$SERVICE_GROUP" "$approvals_file"
 fi
 
+# ------------------------------------------------------------ Konten von Bridge Control
+
+# Der Standard „Lokale Benutzerkonten“ (#56): Der Installer legt das Konto admin mit
+# eigenem Zufallspasswort an und zeigt es genau einmal an; der Dienst legt keine
+# Konten an. Vorhandene Konten bleiben unverändert. Gehasht wird in der Bridge selbst
+# (PBKDF2-HMAC-SHA-256), damit es nur eine Implementierung gibt.
+accounts_file="$CONFIG_DIR/bridge-control-users"
+initial_account=""
+create_initial_account() {
+    local output status=0
+    if [[ -n "$STAGING_ROOT" ]]; then
+        note "Testmodus: Konten von Bridge Control werden nicht angelegt"
+        return 0
+    fi
+    output=$("$JAVA_BIN" -D"$WINLAUFEN_BRIDGE_CONFIG_PROPERTY=$bridge_config" \
+        -jar "$INSTALL_PREFIX/lib/$WINLAUFEN_BRIDGE_JAR" --create-initial-account 2>&1) || status=$?
+    case "$status" in
+        0) initial_account=$output ;;
+        1) note "BEIBEHALTEN: Konten von Bridge Control ($accounts_file)" ;;
+        *) echo "WARNUNG: Konto für Bridge Control nicht angelegt: $output" >&2
+           echo "         Nachholen: sudo winlaufen-web --reset-admin-password" >&2 ;;
+    esac
+    if [[ -f "$accounts_file" ]]; then
+        chmod 0640 "$accounts_file"
+        chown root:"$SERVICE_GROUP" "$accounts_file"
+    fi
+}
+((install_bridge)) && create_initial_account
+
 # ------------------------------------------------------------ Dienste starten
 
 http_body() {
@@ -1484,12 +1513,20 @@ fi
 
 show_firewall_notice
 
+if [[ -n "$initial_account" ]]; then
+    cat <<EOF
+
+Anmeldung an Bridge Control (wird nur jetzt angezeigt, bitte notieren):
+  ${initial_account#Bridge Control: }
+Ändern: sudo winlaufen-web --reset-admin-password
+EOF
+fi
+
 if ((install_live)); then
     cat <<EOF
 
-Hinweis zur Sicherheit: Diese Version ist ein Prototyp für kontrollierte Netze
-und verwendet ein bekanntes Ingest-Secret. Port $WINLAUFEN_LIVE_WS_PORT darf nicht aus nicht
-vertrauenswürdigen Netzen erreichbar sein. Details in README.md, Abschnitt
-"Known prototype security limitation".
+Bridges auf anderen Rechnern schreiben erst nach einer Freigabe an diesen Live
+Server: sudo winlaufen-web --status zeigt wartende Bridges mit Kennung,
+sudo winlaufen-web --approve <Kennung> gibt sie frei.
 EOF
 fi

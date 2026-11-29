@@ -263,7 +263,30 @@ public final class BridgeConfigStore {
         values.setProperty("presentation.showNation", Boolean.toString(presentation.showNation()));
         values.setProperty("presentation.showShooting", Boolean.toString(presentation.showShooting()));
         values.setProperty("presentation.showMessages", Boolean.toString(presentation.showPublicMessages()));
+        keepOperatorKeys(values);
         writeAtomically(values);
+    }
+
+    /**
+     * Keys the bridge does not interpret itself but an operator sets by hand: the password limits
+     * of Bridge Control (#56). Saving from Bridge Control must not drop them.
+     */
+    static final List<String> OPERATOR_KEYS = List.of("auth.password_min_length", "auth.password_max_length");
+
+    private void keepOperatorKeys(Properties values) throws IOException {
+        if (!Files.exists(path)) {
+            return;
+        }
+        Properties previous = new Properties();
+        try (InputStream input = Files.newInputStream(path)) {
+            previous.load(input);
+        }
+        for (String key : OPERATOR_KEYS) {
+            String value = previous.getProperty(key);
+            if (value != null) {
+                values.setProperty(key, value);
+            }
+        }
     }
 
     private void writeAtomically(Properties values) throws IOException {

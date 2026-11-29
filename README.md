@@ -265,7 +265,8 @@ Veranstaltungsnetze.** Testen Sie Ihren Aufbau vor dem Wettkampftag.
 
 <a id="known-prototype-security-limitation"></a>
 Wo Sprecher-Web läuft und was es veröffentlicht, entscheidet der Betreiber.
-Die Veranstalter-Oberfläche hat noch keine Anmeldung. An einen Live Server
+Änderungen in der Veranstalter-Oberfläche verlangen eine Anmeldung; das erste
+Passwort zeigt der Installer einmal an. An einen Live Server
 schreiben nur Bridges, die dort einmal freigegeben wurden; ohne `wss://` ist die
 Übertragung unverschlüsselt. Über die Ergebnisadresse sind auch importierte
 Teilnehmerdaten zugänglich. Einzelheiten:

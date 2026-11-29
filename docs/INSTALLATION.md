@@ -17,6 +17,7 @@ verbindlichen Betriebsdetails. [Dokumentationsübersicht](INDEX.md).
 - [Prüfung und Fehlerdiagnose](#8-prüfung-nach-der-installation)
 - [Deinstallation](#9-deinstallation)
 - [Bridge am Live Server freigeben](#bridge-am-live-server-freigeben)
+- [Bridge Control: Anmeldung](#bridge-control-anmeldung)
 - [HTTPS über einen Reverse Proxy](#https-über-einen-reverse-proxy)
 - [Einsatzgrenzen](#einsatzgrenzen)
 
@@ -546,6 +547,7 @@ weiterhin gelesen und übernommen.
 | `outputs.<n>.endpoint` | WebSocket-Adresse des Live Servers | `ws://` oder `wss://` nach Wahl des Betreibers; `RICHTER_PROJECTS` nur `wss://`. Bei `ws://` außerhalb dieses Rechners ein dauerhafter Hinweis | `ws://127.0.0.1:44441/bridge/v1/channels/local` | ja |
 | `outputs.<n>.channelId` | Channel auf dem Live Server | `A–Z a–z 0–9 . _ -`, 1–128 Zeichen | `local` | ja |
 | `outputs.<n>.secret` | Schlüssel dieser Bridge für das Ziel; der Live Server nimmt ihn nach einer [Freigabe](#bridge-am-live-server-freigeben) an | 8–512 Zeichen | entsteht automatisch, beim Anlegen des Ziels bzw. bei All-in-One durch den Installer | ja (leeres Feld behält den Wert) |
+| `auth.password_min_length`, `auth.password_max_length` | Längengrenzen für neue Passwörter von Bridge Control ([Anmeldung](#bridge-control-anmeldung)) | 1 ≤ Minimum ≤ Maximum ≤ 1024 | 5, 1024 | nein; bleiben beim Speichern erhalten |
 | `presentation.showClub` | Verein anzeigen | `true`, `false` | `true` | ja |
 | `presentation.showAssociation` | Verband anzeigen | `true`, `false` | `true` | ja |
 | `presentation.showNation` | Nation anzeigen | `true`, `false` | `false` | ja |
@@ -680,8 +682,11 @@ erhalten, **Kommentare und unbekannte Schlüssel gehen verloren**.
   damit für lokale Benutzer lesbar.
 - Kein Secret steht in einer Prozesskommandozeile oder einer Aktion einer
   geplanten Aufgabe (#31).
-- Bridge Control hat keine Anmeldung; wer den Port 44442 erreicht, kann die
-  Konfiguration ändern, siehe [Einsatzgrenzen](#bridge-control-auf-tcp-44442-hat-keine-anmeldung).
+- Bridge Control verlangt für jede Änderung eine Anmeldung
+  ([Bridge Control: Anmeldung](#bridge-control-anmeldung)). Die Kontendatei
+  `bridge-control-users` liegt neben `bridge.properties`: Linux `0640
+  root:winlaufen`, Windows mit Rechten nur für SYSTEM und Administratoren; sie
+  enthält nur gesalzene Hashes.
 
 ### 8. Installation, Aktualisierung, Entfernen
 
@@ -811,13 +816,12 @@ Auf Port 44441 schreiben nur freigegebene Bridges
 ([Bridge freigeben](#bridge-am-live-server-freigeben)). Ohne `wss://` ist die
 Übertragung unverschlüsselt, siehe [Einsatzgrenzen](#einsatzgrenzen).
 
-TCP 44442 ist der Administrationsport der Bridge. Bridge Control besitzt in
-dieser Prototypversion bewusst keine Benutzer- oder Login-Authentifizierung. Jeder Teilnehmer im
-erreichbaren Netz kann die Oberfläche grundsätzlich öffnen und Konfigurationen
-ändern. Der Port gehört daher nur in ein vertrauenswürdiges LAN, nicht in ein
-Gäste-WLAN, hinter eine unkontrollierte Portweiterleitung oder direkt ins
-öffentliche Internet. Die Control-API gibt Target-Secrets nicht aus; das ersetzt
-keine Netzgrenze für den Administrationszugriff.
+TCP 44442 ist der Administrationsport der Bridge. Ansehen kann Bridge Control
+jeder, der den Port erreicht; jede Änderung verlangt eine Anmeldung
+([Bridge Control: Anmeldung](#bridge-control-anmeldung)). Die Anmeldedaten gehen
+über `http` unverschlüsselt; der Port sollte deshalb nur dort erreichbar sein,
+wo der Betreiber das zulässt, nicht über eine Portweiterleitung ins Internet.
+Die Control-API gibt Target-Schlüssel nicht aus.
 
 ### 7.2 Firewall unter Linux
 
@@ -839,7 +843,7 @@ Router-, VLAN- oder Cloud-Firewall die Verbindung aus dem LAN zulässt.
 Läuft ein Presentation Node auf einer Cloud-VM, werden dieselben zwei Ports in
 der Firewall des Anbieters freigegeben: TCP 44440 für die Web View und TCP 44441
 für den Bridge-Ingest. **TCP 44442 wird dort nicht freigegeben**; Bridge Control
-besitzt keine Anmeldung und läuft ohnehin auf der Bridge, nicht auf dem Node.
+läuft auf der Bridge, nicht auf dem Node.
 
 ### 7.3 Windows Defender Firewall
 
@@ -1083,6 +1087,50 @@ wartet dann, bis sie einmal freigegeben ist; bis dahin überträgt sie nichts.
 Ein eigener, von Hand gesetzter Schlüssel (`WINLAUFEN_LIVE_SECRET`) bleibt
 gültig.
 
+## Bridge Control: Anmeldung
+
+Bridge Control verlangt für jede Änderung Benutzer und Passwort (#56, Standard
+„Lokale Benutzerkonten“ der Produktfamilie). Ansehen bleibt ohne Anmeldung; die
+Oberfläche zeigt keine Schlüssel. Der Browser fragt beim ersten Speichern einmal
+nach den Anmeldedaten (HTTP Basic).
+
+* **Erstes Konto:** Der Installer legt `admin` mit einem Zufallspasswort von
+  mindestens 16 Zeichen an und zeigt es am Ende der Installation **einmal** an.
+  Ein Upgrade behält vorhandene Konten; fehlt noch keines, legt es ebenso eines
+  an und zeigt das Passwort.
+* **Passwort setzen oder vergessen:**
+
+  ```bash
+  sudo winlaufen-web --reset-admin-password            # für admin
+  sudo winlaufen-web --reset-admin-password sprecher   # legt ein weiteres Konto an
+  ```
+
+  Das Passwort wird verdeckt und zweimal eingegeben, nie als Argument. Ohne
+  Terminal ändert der Befehl nichts. Er wirkt ohne Neustart. Eine defekte
+  Kontendatei sichert er vorher als `bridge-control-users.defekt-<Zeitpunkt>`;
+  gültige Konten bleiben, nicht übernommene Zeilen nennt er.
+
+  Unter Windows in einer PowerShell als Administrator:
+
+  ```powershell
+  & "C:\Program Files\WinLaufen Web\runtime\bin\java.exe" `
+    "-Dwinlaufen.bridge.config=C:\ProgramData\WinLaufen Web\bridge.properties" `
+    -jar "C:\Program Files\WinLaufen Web\lib\winlaufen-web-bridge.jar" --reset-admin-password
+  ```
+* **Passwortlänge:** für neue Passwörter 5 bis 1024 Zeichen. Abweichend in
+  `bridge.properties`: `auth.password_min_length` und `auth.password_max_length`
+  (1 ≤ Minimum ≤ Maximum ≤ 1024). Ein ungültiger Wert stoppt nichts; es gelten
+  die Standardwerte, und der Befehl nennt sie. Unter 12 Zeichen gibt es einen
+  Hinweis, keine Sperre.
+* **Ohne gültiges Konto** ist Speichern gesperrt (HTTP 503 mit dem Befehl zum
+  Zurücksetzen). WinLaufen-Quelle, Übertragung zum Live Server, Web View und
+  Read API laufen unverändert weiter. `winlaufen-web --status` zeigt den
+  Zustand der Anmeldung.
+
+Die Kontendatei `bridge-control-users` liegt neben `bridge.properties` und
+enthält je Zeile Benutzer und gesalzenen Hash (PBKDF2-HMAC-SHA-256, 600 000
+Durchläufe), nie ein Passwort.
+
 ## HTTPS über einen Reverse Proxy
 
 Der Live Server spricht selbst kein TLS. Für `https://` und `wss://` steht ein
@@ -1178,14 +1226,16 @@ Ob ein Live Server im LAN, über VPN oder im Internet erreichbar ist,
 entscheidet der Betreiber; Sprecher-Web behandelt alle gleich. Für den
 Datenschutz ist der Betreiber verantwortlich. Diese Fakten braucht er dafür:
 
-### Bridge Control auf TCP 44442 hat keine Anmeldung
+### Bridge Control auf TCP 44442
 
-Diese Oberfläche besitzt derzeit keine Benutzer- oder Login-Authentifizierung
-(geplant: #56). Wer den Port erreicht, kann Bridge Control öffnen und die
-Konfiguration ändern — WinLaufen-Quelle, Output Targets und die öffentliche
-Darstellung — und damit Daten an ein anderes Ziel leiten. Target-Schlüssel gibt
-die Control-API nicht aus. Port 44442 sollte deshalb nur dort erreichbar sein,
-wo der Betreiber das zulässt; nicht über eine Portweiterleitung ins Internet.
+Jede Änderung — WinLaufen-Quelle, Output Targets, öffentliche Darstellung,
+Startlistenimport — verlangt eine Anmeldung
+([Bridge Control: Anmeldung](#bridge-control-anmeldung)). Ansehen kann die
+Einrichtung jeder, der den Port erreicht; Target-Schlüssel gibt die Control-API
+nicht aus. Die Anmeldung läuft über HTTP Basic und damit über `http`
+unverschlüsselt: Wer mitliest, kann Benutzer und Passwort übernehmen. Port 44442
+sollte deshalb nur dort erreichbar sein, wo der Betreiber das zulässt; nicht
+über eine Portweiterleitung ins Internet.
 
 ### Web View und Read API sind ohne Anmeldung lesbar
 
