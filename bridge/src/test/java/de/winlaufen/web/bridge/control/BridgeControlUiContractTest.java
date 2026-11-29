@@ -579,6 +579,22 @@ class BridgeControlUiContractTest {
         assertFalse(script.contains(".catch(() => {})"), "no poll failure is swallowed silently");
     }
 
+    /** #22: one discreet line under the source state, and the time of the last ACK per target. */
+    @Test
+    void showsWhyTheSourceIsInItsStateAndWhenATargetLastConfirmed() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String script = resource("/bridge-control/control.js");
+
+        assertTrue(html.contains("<p id=\"source-diagnostics\" class=\"hint\" hidden></p>"));
+        assertTrue(html.contains("<p id=\"source-rejected\" class=\"warn\" hidden></p>"));
+        assertTrue(script.contains("showSourceDiagnostics(status.sourceDiagnostics, status.sourceHealth);"));
+        assertTrue(script.contains("parts.push(`letzte Daten ${ageText(value.lastDataAt)}`);"));
+        assertTrue(script.contains("parts.push(`Wiederverbindungen: ${value.reconnects}`);"));
+        assertTrue(script.contains("`Ungültige Daten in der letzten Minute: ${value.rejectedLastMinute}`"),
+                "discarded data is a hint of its own and never changes the state text");
+        assertTrue(script.contains("` · letzte Bestätigung ${ageText(runtime.lastAckAt)}`"));
+    }
+
     private static String resource(String name) throws Exception {
         try (var input = BridgeControlUiContractTest.class.getResourceAsStream(name)) {
             assertNotNull(input, "missing resource " + name);

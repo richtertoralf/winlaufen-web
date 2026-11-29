@@ -15,6 +15,7 @@ import de.winlaufen.web.contract.PresentationConfig;
 
 import java.util.List;
 import de.winlaufen.web.bridge.source.winlaufen.ProtocolVariant;
+import de.winlaufen.web.bridge.source.winlaufen.SourceDiagnostics;
 
 /**
  * JSON views of the Bridge Control API.
@@ -40,7 +41,11 @@ public final class BridgeControlJson {
                              List<TargetView> targets, PresentationConfig presentation) { }
 
     public record OutputView(String targetId, String state, long lastAckedSourceRevision,
-                             int retryAttempt, String lastError) { }
+                             int retryAttempt, String lastError, String lastAckAt) { }
+
+    /** Local diagnosis of the WinLaufen source (#22); see {@link SourceDiagnostics}. */
+    public record SourceDiagnosticsView(String reason, String lastDataAt, int reconnects,
+                                        int rejectedLastMinute) { }
 
     /**
      * The imported start list at a glance. {@code generation == 0} means none was imported yet;
@@ -56,7 +61,8 @@ public final class BridgeControlJson {
     public record StatusView(long sourceRevision, String sourceHealth, String clock,
                              List<OutputView> outputs, StartListView startList,
                              TimeZoneView competitionTimeZone, List<String> notices,
-                             ProtocolVariant protocolVariant, String protocolWarning) { }
+                             ProtocolVariant protocolVariant, String protocolWarning,
+                             SourceDiagnosticsView sourceDiagnostics) { }
 
     /**
      * The zone the bridge actually reads the competition time in, and where it came from.
@@ -93,16 +99,29 @@ public final class BridgeControlJson {
                                 CanonicalStartList startList, String competitionTimeZone,
                                 CompetitionTimeZoneSource competitionTimeZoneSource,
                                 List<String> notices, ProtocolVariant protocolVariant) {
+        return status(snapshot, runtimes, startList, competitionTimeZone, competitionTimeZoneSource, notices,
+                protocolVariant, SourceDiagnostics.none());
+    }
+
+    public static String status(CanonicalSnapshot snapshot, List<OutputTargetRuntime> runtimes,
+                                CanonicalStartList startList, String competitionTimeZone,
+                                CompetitionTimeZoneSource competitionTimeZoneSource,
+                                List<String> notices, ProtocolVariant protocolVariant,
+                                SourceDiagnostics diagnostics) {
         List<OutputView> outputs = runtimes.stream()
                 .map(runtime -> new OutputView(runtime.targetId(), runtime.state().name(),
-                        runtime.lastAckedSourceRevision(), runtime.retryAttempt(), runtime.lastError()))
+                        runtime.lastAckedSourceRevision(), runtime.retryAttempt(), runtime.lastError(),
+                        runtime.lastAckAt() == null ? null : runtime.lastAckAt().toString()))
                 .toList();
+        SourceDiagnosticsView source = new SourceDiagnosticsView(diagnostics.reason(),
+                diagnostics.lastDataAt() == null ? null : diagnostics.lastDataAt().toString(),
+                diagnostics.reconnects(), diagnostics.rejectedLastMinute());
         return ContractJson.write(new StatusView(snapshot.sourceRevision(),
                 snapshot.state().sourceHealth().name(), snapshot.state().clock(), outputs,
                 startList(startList),
                 new TimeZoneView(competitionTimeZone, competitionTimeZoneSource.name()),
                 List.copyOf(notices), protocolVariant, protocolVariant == ProtocolVariant.LEGACY
-                        ? "Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen." : null));
+                        ? "Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen." : null, source));
     }
 
     /** The result of one accepted import, shown to the operator right after the upload. */

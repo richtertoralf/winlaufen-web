@@ -128,7 +128,7 @@ public final class BridgeConfigStore {
 
         BridgeConfig config = new BridgeConfig("WINLAUFEN", host,
                 values.getProperty("bridge.control.bind", DEFAULT_CONTROL_BIND),
-                port(values.getProperty("bridge.control.port"), DEFAULT_CONTROL_PORT),
+                controlPort(values.getProperty("bridge.control.port"), notices),
                 keyed, presentation(values), competitionTimeZone(values, notices));
         return new LoadResult(config, List.copyOf(notices), keysCreated);
     }
@@ -364,6 +364,16 @@ public final class BridgeConfigStore {
         } catch (NumberFormatException ex) {
             return fallback;
         }
+    }
+
+    /** #32: an unusable port is reported instead of silently replaced by the default. */
+    private static int controlPort(String value, List<String> notices) {
+        int port = port(value, DEFAULT_CONTROL_PORT);
+        if (value != null && !value.isBlank() && !Integer.toString(port).equals(value.trim())) {
+            notices.add("Ungültiger bridge.control.port \"" + value.trim() + "\"; Bridge Control verwendet "
+                    + DEFAULT_CONTROL_PORT + ".");
+        }
+        return port;
     }
 
     private static int port(String value, int fallback) {

@@ -5,10 +5,18 @@ import de.winlaufen.web.contract.SourceHealth;
 
 import java.io.EOFException;
 import java.io.ObjectInputStream;
+import java.net.ConnectException;
 import java.net.InetSocketAddress;
+import java.net.NoRouteToHostException;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class WinLaufenClient implements AutoCloseable {
@@ -26,6 +34,12 @@ public final class WinLaufenClient implements AutoCloseable {
     private volatile String host;
     private volatile Socket socket;
     private Thread thread;
+    // Local diagnosis for Bridge Control and --status (#22); never part of the published state.
+    private final Clock clock = Clock.systemUTC();
+    private volatile String reason;
+    private volatile Instant lastDataAt;
+    private final AtomicInteger connections = new AtomicInteger();
+    private final Deque<Instant> rejected = new ArrayDeque<>();
 
     public WinLaufenClient(String host, CanonicalStateStore store) {
         this(host, WINLAUFEN_PORT, store);
@@ -47,6 +61,60 @@ public final class WinLaufenClient implements AutoCloseable {
     public ProtocolVariant protocolVariant() {
         return protocolVariant.get();
     }
+
+    public SourceDiagnostics diagnostics() {
+        int rejectedNow;
+        synchronized (rejected) {
+            forgetOldRejections();
+            rejectedNow = rejected.size();
+        }
+        return new SourceDiagnostics(reason, lastDataAt, Math.max(0, connections.get() - 1), rejectedNow);
+    }
+
+    private void dataArrived() {
+        lastDataAt = clock.instant();
+        reason = null;
+    }
+
+    private void rejectedObject() {
+        synchronized (rejected) {
+            rejected.addLast(clock.instant());
+            forgetOldRejections();
+        }
+    }
+
+    private void forgetOldRejections() {
+        Instant oldest = clock.instant().minusSeconds(60);
+        while (!rejected.isEmpty() && rejected.peekFirst().isBefore(oldest)) {
+            rejected.removeFirst();
+        }
+    }
+
+    /** The reason in the words an operator acts on; the technical detail stays in the log. */
+    static String describe(Exception failure, String host) {
+        if (failure instanceof UnknownHostException) {
+            return "Rechner nicht gefunden: " + host;
+        }
+        if (failure instanceof ConnectException) {
+            return "Verbindung abgelehnt – ist in WinLaufen die Sprecher-PC-Verbindung aktiviert?";
+        }
+        if (failure instanceof NoRouteToHostException) {
+            return "Rechner nicht erreichbar: " + host;
+        }
+        if (failure instanceof SocketTimeoutException timeout && STALE_MESSAGE.equals(timeout.getMessage())) {
+            return "Keine Uhrzeit mehr von WinLaufen – Verbindung wird erneuert";
+        }
+        if (failure instanceof SocketTimeoutException) {
+            return "Keine Antwort von " + host + " (Zeitüberschreitung)";
+        }
+        if (failure instanceof EOFException) {
+            return "WinLaufen hat die Verbindung beendet";
+        }
+        String message = failure.getMessage();
+        return failure.getClass().getSimpleName() + (message == null ? "" : ": " + message);
+    }
+
+    private static final String STALE_MESSAGE = "WinLaufen clock stale";
 
     private void recognizeProtocolVariant(ProtocolVariant detected) {
         if (detected == ProtocolVariant.UNKNOWN) return;
@@ -77,6 +145,7 @@ public final class WinLaufenClient implements AutoCloseable {
         while (running.get()) {
             if (host.isEmpty()) {
                 failure = 0;
+                reason = null;
                 protocolVariant.set(ProtocolVariant.UNKNOWN);
                 store.health(SourceHealth.DISCONNECTED);
                 sleep(500);
@@ -89,6 +158,7 @@ public final class WinLaufenClient implements AutoCloseable {
                 failure = 0;
             } catch (Exception ex) {
                 if (!running.get()) break;
+                reason = describe(ex, host);
                 boolean tcpWasConnected = socket != null && socket.isConnected();
                 store.health(SourceHealth.DISCONNECTED);
                 failure = tcpWasConnected ? 0 : failure + 1;
@@ -109,23 +179,33 @@ public final class WinLaufenClient implements AutoCloseable {
             socket = connection;
         }
         connection.connect(new InetSocketAddress(targetHost, port), 5_000);
+        connections.incrementAndGet();
         connection.setSoTimeout(500);
         ObjectInputStream objects = new ObjectInputStream(connection.getInputStream());
         Heartbeat heartbeat = new Heartbeat(System.nanoTime());
-        WinLaufenProtocolReader reader = new WinLaufenProtocolReader(objects, clock -> {
+        WinLaufenProtocolReader reader = new WinLaufenProtocolReader(objects, value -> {
             heartbeat.accept(System.nanoTime());
-            store.clock(clock.wireValue());
-        }, store::result, store::message, this::recognizeProtocolVariant);
+            dataArrived();
+            store.clock(value.wireValue());
+        }, block -> {
+            dataArrived();
+            store.result(block);
+        }, text -> {
+            dataArrived();
+            store.message(text);
+        }, this::recognizeProtocolVariant);
         while (running.get() && targetHost.equals(host)) {
             try { reader.readNext(); }
             catch (WinLaufenProtocolReader.ProtocolException ignored) {
-                // Unsupported application data does not invalidate Java serialization or TCP.
+                // Unsupported application data does not invalidate Java serialization or TCP;
+                // it is counted, so a disturbed source shows without changing the state.
+                rejectedObject();
             }
             catch (SocketTimeoutException ignored) { }
             catch (EOFException ex) { throw ex; }
             if (heartbeat.isStale(System.nanoTime())) {
                 store.health(SourceHealth.STALE);
-                throw new SocketTimeoutException("WinLaufen clock stale");
+                throw new SocketTimeoutException(STALE_MESSAGE);
             }
         }
     }

@@ -777,6 +777,24 @@ if run_install bridge-only "$root"; then
 fi
 
 echo
+echo "=== --status fragt die konfigurierten Ports ab (#32) ==="
+root="$work/status-ports"
+if run_install all-in-one "$root"; then
+    cli="$root/opt/winlaufen-web/installer/linux/winlaufen-web"
+    sed -i 's/^WINLAUFEN_LIVE_WS_PORT=.*/WINLAUFEN_LIVE_WS_PORT=45999/' "$root/etc/winlaufen-web/live-server.env"
+    bash "$cli" --status --staging-root "$root" > "$work/status-ports.log" 2>&1
+    assert_equals "$?" "0" "Geänderte gültige Ports sind keine ungültige Konfiguration"
+    if grep -q "Output Target:" "$work/status-ports.log"; then
+        assert_contains "$work/status-ports.log" ":45999/bridge/v1/channels/" \
+            "--status nennt den konfigurierten WebSocket-Port statt des Standards"
+    fi
+    sed -i 's/^bridge\.control\.port=.*/bridge.control.port=70000/' "$root/etc/winlaufen-web/bridge.properties"
+    bash "$cli" --status --staging-root "$root" > "$work/status-ports.log" 2>&1
+    assert_equals "$?" "2" "Ein ungültiger Port ist eine ungültige Konfiguration (Rückgabe 2)"
+    assert_contains "$work/status-ports.log" "ungültiger Port in" "--status nennt Datei und Schlüssel des ungültigen Ports"
+fi
+
+echo
 echo "=== Profilwechsel entfernt verwaiste Dienste ==="
 root="$work/switch"
 if run_install all-in-one "$root"; then
