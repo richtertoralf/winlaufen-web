@@ -13,7 +13,7 @@ Was bereits automatisiert geprüft ist, steht in
 
 Ein Szenario mit WinLaufen setzt voraus, dass die Sprecher-PC-Schnittstelle in
 WinLaufen unter **Abwicklung → Sprecher-PC… → Verbinden** aktiviert wurde. Vorher
-ist `Nicht verbunden` der erwartete Zustand und kein Fehler.
+ist „Keine Verbindung“ (`DISCONNECTED`) der erwartete Zustand und kein Fehler.
 
 Erwartete HTTP-/WebSocket-Endpunkte: [API.md](API.md#2-ports-und-endpunkte).
 WinLaufen wird read-only über TCP 4444 angesprochen.
@@ -46,11 +46,14 @@ auf demselben Windows-11-PC
    `WinLaufenWeb-WebSocket-44441` und `WinLaufenWeb-BridgeControl-44442` nur für
    Private-/Domain-Netze existieren. Keine Public-Regel darf angelegt sein.
 4. WinLaufen starten.
-5. `http://localhost:44442/` öffnen: Source-Health wechselt auf `CONNECTED`,
+5. `http://localhost:44442/` öffnen: Source-Health wechselt auf „Daten aktuell“ (`CONNECTED`),
    die WinLaufen-Uhr läuft, das Target `local` steht auf `CONNECTED` mit
    fortschreitender ACK-Revision.
 6. `http://localhost:44440/` öffnen: LIVE zeigt die aktuelle Klasse, die
-   Current-Finish-Zeile ist hervorgehoben.
+   Current-Finish-Zeile ist blau hervorgehoben. Die Schaltfläche **Dunkel**
+   wechselt Bridge Control und Web View ohne Neuladen in den dunklen Modus; die
+   Wahl bleibt nach dem Neuladen erhalten, Zustandswörter, Tabellen und
+   Formulare bleiben in beiden Modi lesbar.
 7. Web View und Bridge Control zusätzlich von einem vorgesehenen LAN-Gerät über
    die Host-IP aufrufen.
 8. **Ohne jede weitere Konfiguration** muss dieser Zustand erreicht werden.

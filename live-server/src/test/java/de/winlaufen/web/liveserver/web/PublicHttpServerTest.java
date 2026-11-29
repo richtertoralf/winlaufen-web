@@ -41,6 +41,7 @@ class PublicHttpServerTest {
         assertBody("/viewer", "Startliste");
         assertBody("/assets/viewer.js", "/api/v1/state");
         assertBody("/assets/viewer.css", "sticky");
+        assertBody("/assets/ui-tokens.css", "--rp-bg");
         assertBody("/api/v1/state", "publicationRevision");
         assertBody("/api/v1/runtime", "/live/v1");
 

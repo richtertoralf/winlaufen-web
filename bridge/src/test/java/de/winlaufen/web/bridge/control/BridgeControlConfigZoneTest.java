@@ -196,6 +196,7 @@ class BridgeControlConfigZoneTest {
     @Test
     void theSurfaceRendersConfigNotices() throws Exception {
         assertTrue(get("/").body().contains("config-notices"));
+        assertTrue(get("/assets/ui-tokens.css").body().contains("--rp-bg"), "the token file is served");
         assertTrue(get("/assets/control.js").body().contains("showConfigNotices"));
         assertTrue(get("/").body().contains("competition-timezone"));
 

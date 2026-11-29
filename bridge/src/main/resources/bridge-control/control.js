@@ -7,14 +7,17 @@ const template = document.querySelector('#target-template');
 const localTemplate = document.querySelector('#local-target-template');
 const message = document.querySelector('#message');
 
-// Die Runtime-Zustände des Backends bleiben unverändert; hier werden sie nur für
-// die normale Benutzeransicht übersetzt. Ein unbekannter Zustand wird bewusst roh
-// durchgereicht, statt ihn zu verschlucken.
+// Zustand der WinLaufen-Quelle als Wort; derselbe Text in Bridge Control und Web View
+// (PRODUCT_SPEC, Verbindungszustand). Der Maschinenwert steht im Tooltip. Ein unbekannter
+// Zustand wird roh gezeigt, statt ihn zu verschlucken.
 const SOURCE_HEALTH_TEXT = {
-  CONNECTED: 'Verbunden',
-  DISCONNECTED: 'Nicht verbunden',
-  STALE: 'Keine Daten – Verbindung wird erneuert'
+  CONNECTED: 'Daten aktuell',
+  STALE: 'Keine aktuellen Daten',
+  DISCONNECTED: 'Keine Verbindung'
 };
+
+// Die Runtime-Zustände der Ziele bleiben unverändert; hier werden sie nur für die
+// normale Benutzeransicht übersetzt.
 
 const TARGET_STATE_TEXT = {
   CONNECTED: 'Verbunden',
@@ -473,11 +476,13 @@ function showConfig(config, includeSourceAndPresentation = true) {
 function showStatus(status) {
   const health = document.querySelector('#health');
   health.textContent = sourceHealthText(status.sourceHealth);
+  health.title = status.sourceHealth;
   health.className = stateClass(status.sourceHealth);
   document.querySelector('#clock').textContent = status.clock || '--:--:--';
 
   const sourceStatus = document.querySelector('#source-status');
   sourceStatus.textContent = sourceHealthText(status.sourceHealth);
+  sourceStatus.title = status.sourceHealth;
   sourceStatus.className = stateClass(status.sourceHealth);
   const protocolLabels = {UNKNOWN: 'Erkennung läuft', CURRENT: 'Aktuell', LEGACY: 'Legacy'};
   document.querySelector('#protocol-variant').textContent =
@@ -699,6 +704,7 @@ function showBridgeUnreachable() {
   notice.hidden = false;
   for (const node of [document.querySelector('#health'), document.querySelector('#source-status')]) {
     node.textContent = UNKNOWN_TEXT;
+    node.title = '';
     node.className = 'warn';
   }
   document.querySelector('#clock').textContent = '--:--:--';
@@ -734,3 +740,19 @@ async function pollStatus() {
 }
 
 setTimeout(pollStatus, STATUS_INTERVAL_MS);
+
+// Umschalter Hell/Dunkel: nur data-mode am html-Element, gespeichert je Browser unter rp-mode.
+// Die Schaltfläche nennt den Zielmodus.
+function rpToggleMode() {
+  var el = document.documentElement;
+  var next = el.getAttribute('data-mode') === 'light' ? 'dark' : 'light';
+  el.setAttribute('data-mode', next);
+  try { localStorage.setItem('rp-mode', next); } catch (e) {}
+  showModeToggle();
+}
+function showModeToggle() {
+  document.querySelector('#mode-toggle').textContent =
+    document.documentElement.getAttribute('data-mode') === 'dark' ? 'Hell' : 'Dunkel';
+}
+document.querySelector('#mode-toggle').addEventListener('click', rpToggleMode);
+showModeToggle();

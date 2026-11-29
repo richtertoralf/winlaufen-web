@@ -149,7 +149,7 @@ class WebViewerContractTest {
         assertTrue(css.contains(".table-wrap{width:100%;overflow:auto"));
         assertTrue(css.contains("table{width:100%;border-collapse:collapse;font-size:16px;"),
                 "table content stays readable on the standard display");
-        assertTrue(css.contains("th{position:sticky;top:0;background:var(--head);color:#fff;font-size:13px;"),
+        assertTrue(css.contains("th{position:sticky;top:0;background:var(--surface-alt);color:var(--ink);font-size:13px;"),
                 "headers remain smaller than table content");
         assertTrue(css.contains("th.numeric-cell,td.numeric-cell{text-align:right}"),
                 "numeric cells are right aligned semantically");
@@ -286,7 +286,8 @@ class WebViewerContractTest {
 
         assertTrue(script.contains("const shown = linkLive && state ? state.health : 'DISCONNECTED';"),
                 "without a working link the last reported source health is not shown as current");
-        assertTrue(script.contains("health.textContent = shown;")
+        assertTrue(script.contains("health.textContent = SOURCE_HEALTH_TEXT[shown] || shown;")
+                        && script.contains("health.title = shown;")
                         && script.contains("health.className = `pill ${shown.toLowerCase()}`;"),
                 "the pill renders the decided value, not the raw source health");
         assertFalse(script.contains("health.textContent = state.health"),
@@ -455,6 +456,59 @@ class WebViewerContractTest {
         List<String> row = new ArrayList<>(BIATHLON_ROW);
         row.remove(index);
         return row;
+    }
+
+    /** #27: tokens copied unchanged, no colour value outside "Fachfarben", one switch for light and dark. */
+    @Test
+    void followsTheUiStandardOfTheProductFamily() throws Exception {
+        assertEquals("cd7da85f4c01e9d97067f9369d596c3f71a1a677c3f3122589cf2cd8913441b2",
+                java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(resource("/web-viewer/ui-tokens.css").getBytes(StandardCharsets.UTF_8))),
+                "ui-tokens.css is copied unchanged; a new version replaces file and checksum together");
+        String html = resource("/web-viewer/viewer.html");
+        String css = resource("/web-viewer/viewer.css");
+        String script = resource("/web-viewer/viewer.js");
+
+        assertTrue(html.contains("<html lang=\"de\" data-mode=\"light\" data-density=\"comfortable\">"),
+                "light is the default for speakers and spectators");
+        assertTrue(html.indexOf("/assets/ui-tokens.css") < html.indexOf("/assets/viewer.css"));
+        assertTrue(html.contains("localStorage.getItem('rp-mode')"), "the stored mode applies before the first paint");
+        assertTrue(html.contains("<button type=\"button\" id=\"mode-toggle\" class=\"mode-toggle\">Dunkel</button>"));
+        assertTrue(script.contains("try { localStorage.setItem('rp-mode', next); } catch (e) {}"));
+        assertTrue(script.contains("=== 'dark' ? 'Hell' : 'Dunkel'"), "the button names the target mode");
+        String outsideDomainColours = css.replaceAll("(?s)/\\* Fachfarben:.*?\\*/\\n[^\\n]*\\n[^\\n]*\\n", "");
+        assertTrue(outsideDomainColours.length() < css.length(), "the named block Fachfarben exists");
+        assertFalse(java.util.regex.Pattern.compile(":[^;{}]*(#[0-9a-fA-F]{3,8}\\b|rgb\\(|hsl\\()")
+                .matcher(outsideDomainColours).find(), "no colour value outside ui-tokens.css and Fachfarben");
+        assertFalse(css.contains("prefers-color-scheme"), "the operator decides, not the operating system");
+    }
+
+    /** #24: the time says where it comes from; the current finish is blue, connected stays green. */
+    @Test
+    void labelsTheCompetitionTimeAndHighlightsTheCurrentFinishInBlue() throws Exception {
+        String html = resource("/web-viewer/viewer.html");
+        String css = resource("/web-viewer/viewer.css");
+        assertTrue(html.contains("title=\"Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts\"><small>Wettkampfzeit (WinLaufen)</small><strong id=\"clock\">"));
+        assertTrue(css.contains("tbody tr.current{background:var(--current);box-shadow:inset 4px 0 var(--current-bar);"));
+        assertTrue(css.contains("[data-mode=\"light\"]{--current:#d7e7f8;"));
+        assertTrue(css.contains(".connected:before{background:var(--rp-ok)}"));
+    }
+
+    /** #27: the words for the source health exist once in meaning: Bridge Control shows the same. */
+    @Test
+    void bridgeControlAndWebViewShowTheSameSourceHealthText() throws Exception {
+        java.util.regex.Pattern block = java.util.regex.Pattern.compile("(?s)const SOURCE_HEALTH_TEXT = \\{.*?\\};");
+        var viewer = block.matcher(resource("/web-viewer/viewer.js"));
+        var control = block.matcher(java.nio.file.Files.readString(java.nio.file.Path.of(
+                "..", "bridge", "src", "main", "resources", "bridge-control", "control.js")));
+        assertTrue(viewer.find() && control.find());
+        assertEquals(control.group(), viewer.group());
+        for (SourceHealth health : SourceHealth.values()) {
+            assertTrue(viewer.group().contains(health.name() + ": '"), "missing text for " + health);
+        }
+        assertTrue(viewer.group().contains("CONNECTED: 'Daten aktuell'"));
+        assertTrue(viewer.group().contains("STALE: 'Keine aktuellen Daten'"));
+        assertTrue(viewer.group().contains("DISCONNECTED: 'Keine Verbindung'"));
     }
 
     private static String resource(String name) throws Exception {

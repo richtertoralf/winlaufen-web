@@ -74,9 +74,10 @@ class BridgeControlUiContractTest {
             assertTrue(script.contains(state.name() + ": '"),
                     "missing target translation for " + state);
         }
-        assertTrue(script.contains("CONNECTED: 'Verbunden'"));
-        assertTrue(script.contains("DISCONNECTED: 'Nicht verbunden'"));
-        assertTrue(script.contains("STALE: 'Keine Daten – Verbindung wird erneuert'"));
+        assertTrue(script.contains("CONNECTED: 'Daten aktuell'"));
+        assertTrue(script.contains("DISCONNECTED: 'Keine Verbindung'"));
+        assertTrue(script.contains("STALE: 'Keine aktuellen Daten'"));
+        assertTrue(script.contains("CONNECTED: 'Verbunden'"), "targets keep their own words");
         assertTrue(script.contains("CONNECTING: 'Verbinde …'"));
         assertTrue(script.contains("RETRY_WAIT: 'Nicht erreichbar – neuer Versuch läuft'"));
         assertTrue(script.contains("STALE: 'Verbunden, aber keine Bestätigung'"));
@@ -602,6 +603,43 @@ class BridgeControlUiContractTest {
         assertTrue(html.contains("Eine geänderte Adresse verbindet beim Speichern neu mit WinLaufen."));
         assertTrue(html.contains("Speichern verbindet nur geänderte Ziele neu; die übrigen bleiben verbunden."));
         assertTrue(html.contains("Wirkt nach dem Speichern sofort in allen Browsern."));
+    }
+
+    /** #27: tokens copied unchanged, no colour value of its own, one switch for light and dark. */
+    @Test
+    void followsTheUiStandardOfTheProductFamily() throws Exception {
+        assertEquals(UI_TOKENS_SHA256, sha256(resource("/bridge-control/ui-tokens.css")),
+                "ui-tokens.css is copied unchanged; a new version replaces file and checksum together");
+        String html = resource("/bridge-control/index.html");
+        String css = resource("/bridge-control/control.css");
+        String script = resource("/bridge-control/control.js");
+
+        assertTrue(html.contains("<html lang=\"de\" data-mode=\"light\" data-density=\"comfortable\">"),
+                "light is the default of a setup page");
+        assertTrue(html.indexOf("/assets/ui-tokens.css") < html.indexOf("/assets/control.css"));
+        assertTrue(html.contains("localStorage.getItem('rp-mode')"), "the stored mode applies before the first paint");
+        assertTrue(html.contains("<button type=\"button\" id=\"mode-toggle\" class=\"mode-toggle\">Dunkel</button>"));
+        assertTrue(script.contains("try { localStorage.setItem('rp-mode', next); } catch (e) {}"));
+        assertTrue(script.contains("=== 'dark' ? 'Hell' : 'Dunkel'"), "the button names the target mode");
+        assertFalse(java.util.regex.Pattern.compile(":[^;{}]*(#[0-9a-fA-F]{3,8}\\b|rgb\\(|hsl\\()").matcher(css).find(),
+                "no colour value outside ui-tokens.css");
+        assertFalse(css.contains("prefers-color-scheme"), "the operator decides, not the operating system");
+        assertTrue(css.contains("#health.ok,#source-status.ok{color:var(--ink)}"),
+                "green is a dot, never the text of the normal source state");
+    }
+
+    /** #24: the time in the header says where it comes from. */
+    @Test
+    void labelsTheCompetitionTime() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        assertTrue(html.contains("title=\"Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts\"><small>Wettkampfzeit (WinLaufen)</small><b id=\"clock\">"));
+    }
+
+    static final String UI_TOKENS_SHA256 = "cd7da85f4c01e9d97067f9369d596c3f71a1a677c3f3122589cf2cd8913441b2";
+
+    private static String sha256(String text) throws Exception {
+        return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                .digest(text.getBytes(StandardCharsets.UTF_8)));
     }
 
     private static String resource(String name) throws Exception {

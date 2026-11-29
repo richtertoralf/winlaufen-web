@@ -119,10 +119,10 @@ Sie müssen sie in WinLaufen freigeben:
 3. **Abwicklung → Sprecher-PC… → Verbinden**
 4. WinLaufen stellt die Schnittstelle jetzt auf TCP 4444 bereit
 5. Sprecher-Web verbindet sich von selbst dorthin
-6. Bridge Control wechselt auf **Verbunden**
+6. Bridge Control wechselt auf **Daten aktuell**
 7. die Ergebnisse erscheinen im Browser
 
-Solange Schritt 3 fehlt, zeigt Bridge Control **Nicht verbunden**. Das ist ein
+Solange Schritt 3 fehlt, zeigt Bridge Control **Keine Verbindung**. Das ist ein
 normaler Betriebszustand und kein Installationsfehler.
 
 ---
@@ -158,8 +158,8 @@ Darunter sehen Sie den aktuellen Verbindungszustand und in einer Zeile, warum:
 etwa „Verbindung abgelehnt – ist in WinLaufen die Sprecher-PC-Verbindung
 aktiviert?“ oder „Rechner nicht gefunden“, dazu wann zuletzt Daten kamen und
 wie oft neu verbunden wurde. Verwirft die Bridge Daten, die sie nicht versteht,
-steht das als eigener Hinweis darunter; der Zustand bleibt „Verbunden“.
-Ist er „Nicht verbunden",
+steht das als eigener Hinweis darunter; der Zustand bleibt „Daten aktuell“.
+Ist er „Keine Verbindung“,
 erinnert Sie ein Hinweis an **Abwicklung → Sprecher-PC… → Verbinden**.
 
 Erreicht die Seite die Bridge selbst nicht mehr, etwa weil die Bridge beendet
@@ -337,7 +337,8 @@ Schießfehler mitbringt, ist noch nicht geprüft. Belege aus dem WinLaufen-Handb
 
 ## 9. Die angezeigte Wettkampfzeit
 
-Oben rechts steht eine Zeit. Das ist die **Wettkampfzeit aus WinLaufen**.
+Oben rechts steht eine Zeit mit der Beschriftung „Wettkampfzeit (WinLaufen)“.
+Das ist die **Wettkampfzeit aus WinLaufen**.
 
 Sie ist **nicht**:
 
@@ -364,8 +365,15 @@ Sie wird nicht künstlich weitergezählt. Das ist ausdrücklich so gewollt.
 
 ## 10. Statusanzeigen verstehen
 
-Auf der Ergebnisseite stehen oben rechts eine farbige Statusanzeige und die
-Wettkampfzeit. Es gibt zwei voneinander unabhängige Ebenen.
+Auf der Ergebnisseite stehen oben rechts eine Statusanzeige und die
+Wettkampfzeit. Es gibt zwei voneinander unabhängige Ebenen. Bridge Control
+zeigt für die WinLaufen-Quelle dieselben Wörter. Der technische Wert, etwa
+`CONNECTED`, erscheint, wenn Sie mit der Maus auf das Wort zeigen.
+
+Der aktuelle Einlauf ist in den Tabellen blau hinterlegt. Die Schaltfläche
+**Dunkel** bzw. **Hell** oben rechts wechselt die Darstellung, etwa für einen
+abgedunkelten Raum. Der Browser merkt sich die Wahl; andere Geräte sind davon
+nicht betroffen.
 
 ### Roter Hinweis „Keine Verbindung zum Live-Server"
 
@@ -386,11 +394,11 @@ Statusanzeige beschreibt dann die Verbindung von Sprecher-Web zu **WinLaufen**:
 
 | Anzeige | Bedeutung | Was zu tun ist |
 |---|---|---|
-| `CONNECTED` | WinLaufen liefert aktuelle Daten. | Nichts. Normalbetrieb. |
-| `STALE` | Seit einigen Sekunden kein Lebenszeichen aus WinLaufen. | Kurz beobachten. |
-| `DISCONNECTED` | Keine Verbindung zu WinLaufen. | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** prüfen. |
+| **Daten aktuell** (`CONNECTED`) | WinLaufen liefert aktuelle Daten. | Nichts. Normalbetrieb. |
+| **Keine aktuellen Daten** (`STALE`) | Seit einigen Sekunden kein Lebenszeichen aus WinLaufen. | Kurz beobachten. |
+| **Keine Verbindung** (`DISCONNECTED`) | Keine Verbindung zu WinLaufen. | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** prüfen. |
 
-Bei `STALE` und `DISCONNECTED` bleiben die letzten Ergebnisse und die letzte
+Bei „Keine aktuellen Daten“ und „Keine Verbindung“ bleiben die letzten Ergebnisse und die letzte
 Wettkampfzeit sichtbar stehen.
 
 **Die beiden Ebenen nicht verwechseln:** Der rote Hinweis betrifft *Ihren
@@ -408,8 +416,8 @@ hält und dass Sie nichts von Hand nachstarten müssen.
 |---|---|---|
 | **Live-Server hält an oder startet neu** | roter Hinweis, Daten abgeblendet, Wettkampfzeit steht | Der Browser verbindet automatisch neu und zeigt danach die aktuelle Wettkampfzeit. Kein Reload nötig. |
 | **Der ganze Server-Rechner startet neu** | nach wenigen Sekunden roter Hinweis | Sobald der Rechner zurück ist, verbindet der Browser von selbst. Kein Reload nötig. |
-| **WinLaufen wird getrennt** | kein roter Hinweis, Status `STALE`/`DISCONNECTED`, Wettkampfzeit steht | Ergebnisse bleiben sichtbar. Nach **Verbinden** in WinLaufen läuft alles von selbst weiter. |
-| **Sprecher-Web-Bridge hält an oder startet neu** | Status `DISCONNECTED`, Wettkampfzeit steht, Ergebnisse bleiben sichtbar | Nach dem Neustart läuft die Wettkampfzeit wieder. Die bisherigen Ergebnisse bleiben stehen, bis WinLaufen den nächsten Ergebnisstand liefert. |
+| **WinLaufen wird getrennt** | kein roter Hinweis, Status „Keine aktuellen Daten“ bzw. „Keine Verbindung“, Wettkampfzeit steht | Ergebnisse bleiben sichtbar. Nach **Verbinden** in WinLaufen läuft alles von selbst weiter. |
+| **Sprecher-Web-Bridge hält an oder startet neu** | Status „Keine Verbindung“, Wettkampfzeit steht, Ergebnisse bleiben sichtbar | Nach dem Neustart läuft die Wettkampfzeit wieder. Die bisherigen Ergebnisse bleiben stehen, bis WinLaufen den nächsten Ergebnisstand liefert. |
 | **Der Browser wird geschlossen** | — | Nichts. Andere Browser und WinLaufen laufen unverändert weiter. |
 
 Der Neustart der Bridge verdient eine Erklärung: Nach einem Neustart der Bridge kennt
@@ -449,7 +457,7 @@ ob das für Ihre Veranstaltung passt, entscheiden Sie als Betreiber.
 - [ ] Rechner starten — Sprecher-Web startet automatisch mit
 - [ ] WinLaufen starten, Wettkampf öffnen
 - [ ] **Abwicklung → Sprecher-PC… → Verbinden**
-- [ ] Bridge Control zeigt **Verbunden**
+- [ ] Bridge Control zeigt **Daten aktuell**
 - [ ] Ergebnisseite öffnen und prüfen: **Läuft die Wettkampfzeit?**
 
 ### Während der Veranstaltung
@@ -473,10 +481,10 @@ Netzwerkstörungen.
 | Installer meldet fehlende Administratorrechte | PowerShell nicht über „Als Administrator ausführen" gestartet. |
 | Ein Übertragungsziel zeigt „Wartet auf Freigabe am Live Server“ | Die Bridge ist dort noch nicht freigegeben. Auf dem Live-Server-Rechner `sudo winlaufen-web --approve <Kennung>`; die Kennung steht am Ziel ([Bridge freigeben](INSTALLATION.md#bridge-am-live-server-freigeben)). |
 | Bridge Control zeigt „Keine Verbindung zur Bridge seit …“ | Die Bridge läuft nicht oder ihr Rechner ist nicht erreichbar. Dienst bzw. geplante Aufgabe „WinLaufen Web Bridge“ prüfen; die Seite verbindet selbst wieder. |
-| Bridge Control zeigt dauerhaft „Nicht verbunden" | In WinLaufen fehlt **Abwicklung → Sprecher-PC… → Verbinden**, oder die eingetragene Adresse des WinLaufen-PCs stimmt nicht. |
+| Bridge Control zeigt dauerhaft „Keine Verbindung“ | In WinLaufen fehlt **Abwicklung → Sprecher-PC… → Verbinden**, oder die eingetragene Adresse des WinLaufen-PCs stimmt nicht. |
 | Ergebnisseite lokal erreichbar, aus dem WLAN nicht | Netzwerkprofil oder Firewall prüfen; nur ein vertrauenswürdiges Netz als „Privat“ einstufen. [Netzwerkhilfe](INSTALLATION.md#fehlerdiagnose). |
 | Zeit läuft, aber keine Ergebnisse | WinLaufen hat noch keinen Ergebnisstand gesendet. Erscheint mit dem ersten Zieleinlauf. |
-| Wettkampfzeit steht still, Status `CONNECTED` | Sollte nicht auftreten. Ergebnisseite einmal neu laden und den Zustand melden. |
+| Wettkampfzeit steht still, Status „Daten aktuell“ | Sollte nicht auftreten. Ergebnisseite einmal neu laden und den Zustand melden. |
 | Seite zeigt roten Verbindungshinweis | Der Browser erreicht den Live-Server nicht. Nichts tun — die Seite verbindet selbst neu. |
 | Nach einem Upgrade verhält sich eine offene Seite seltsam | Diese eine Seite einmal neu laden; sie führt noch das alte Skript aus. |
 | Adresse mit Port eingetragen und Speichern schlägt fehl | Im Adressfeld gehört nur die IP-Adresse, ohne `http://` und ohne `:44441`. |
