@@ -960,7 +960,29 @@ des Rechners. Ein nur lokal gebundener Dienst erscheint dort nicht.
 |---|---|
 | 0 | kein technischer Fehler, auch bei bewusst gestopptem Dienst oder getrennter WinLaufen-Quelle |
 | 1 | technischer Fehler: Dienst fehlgeschlagen oder in einer Neustartschleife, aktiver Dienst antwortet nicht per HTTP, Bridge-Status nicht lesbar |
-| 2 | ungültiger Aufruf oder fehlende Konfigurationsdatei (nur erkennbar, wenn `/etc/winlaufen-web` lesbar ist, also mit `sudo`) |
+| 2 | ungültiger Aufruf, fehlende Konfigurationsdatei oder ungültiger Port (nur erkennbar, wenn `/etc/winlaufen-web` lesbar ist, also mit `sudo`) |
+
+### Konfiguration prüfen
+
+```sh
+sudo winlaufen-web --check                                # alle Dateien des installierten Profils
+sudo winlaufen-web --check /etc/winlaufen-web/bridge.properties
+```
+
+`--check` liest `bridge.properties` und `live-server.env` mit dem Code der
+Dienste, ändert nichts und startet nichts. Es prüft Werte und Ports, die
+Kontendatei von Bridge Control und die Freigabedatei des Live Servers und weist
+auf Dateien hin, die für alle lokalen Konten zugänglich sind. Geheimwerte gibt es
+nie aus. Nicht installierte Komponenten sind kein Fehler. Eine geänderte Datei
+lässt sich vor dem Neustart des Dienstes prüfen.
+
+| Exitcode | Bedeutung |
+|---|---|
+| 0 | Konfiguration gültig; Hinweise ändern daran nichts |
+| 1 | technischer Fehler, etwa eine nicht lesbare Datei |
+| 2 | ungültige Konfiguration oder ungültiger Aufruf, mit Datei und Schlüssel |
+
+Windows hat noch kein Verwaltungskommando.
 
 ### Fehlerdiagnose
 

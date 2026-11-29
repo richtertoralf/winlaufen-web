@@ -19,6 +19,9 @@ public final class LiveServerMain {
     private LiveServerMain() { }
 
     public static void main(String[] args) {
+        if (args.length == 1 && "--check".equals(args[0])) {
+            System.exit(LiveConfigCheck.run(LiveServerConfig::system, System.out));
+        }
         if (args.length > 0) {
             System.exit(BridgeApprovalCommand.run(args, LiveServerConfig.system(), System.out, System.err));
         }
