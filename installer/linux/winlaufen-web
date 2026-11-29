@@ -3,6 +3,7 @@
 #
 #   winlaufen-web --version                  installierte und laufende Version, Herkunft
 #   winlaufen-web --status                   Dienste, Erreichbarkeit, WinLaufen-Quelle, Adressen
+#   sudo winlaufen-web --check [DATEI]       Konfiguration prüfen, ohne etwas zu ändern
 #   sudo winlaufen-web --upgrade             neuestes Release herunterladen und installieren
 #   sudo winlaufen-web --upgrade <paket>     aus heruntergeladenem winlaufen-web-*-linux-amd64.tar.gz
 #   sudo winlaufen-web --uninstall           Dienste und Programmdateien entfernen
@@ -46,6 +47,7 @@ PURGE=0
 ASSUME_YES=0
 BRIDGE_ID=""
 ACCOUNT_USER=""
+CHECK_FILE=""
 STAGING_ROOT=""
 
 usage() {
@@ -655,6 +657,126 @@ bridge_approval() {
         -jar "$(staged "$INSTALL_PREFIX/lib/$WINLAUFEN_LIVE_JAR")" "--$action" "$BRIDGE_ID"
 }
 
+# ------------------------------------------------------------- --check (#12)
+#
+# Strikt lesend: prüft je installierter Komponente ihre Dateien mit dem Code des
+# Dienstes (java -jar … --check), dazu Ports und Rechte. Gibt nie einen Geheimwert
+# aus. 0 gültig, 1 technischer Fehler, 2 ungültige Konfiguration.
+
+check_rc=0
+check_result() {
+    local rc=$1
+    if ((rc == 2 || check_rc == 2)); then check_rc=2
+    elif ((rc > check_rc)); then check_rc=$rc
+    fi
+}
+
+unit_java() {
+    sed -n 's/^ExecStart=\([^ ]*\).*/\1/p' "$(staged "$SYSTEMD_DIR/$1")" 2>/dev/null | head -n 1
+}
+
+# Schreib- und Leserechte für alle: Hinweis, keine ungültige Konfiguration.
+check_rights() {
+    local file=$1 mode
+    [[ -e "$file" ]] || return 0
+    mode=$(stat -c %a "$file" 2>/dev/null) || return 0
+    ((8#$mode & 8#007)) && echo "  HINWEIS: $file ist für alle lokalen Konten zugänglich (Rechte $mode)"
+    return 0
+}
+
+check_bridge_file() {
+    local file=$1 java rc=0
+    echo "Bridge: $file"
+    configured_port "$file" 'bridge\.control\.port' "$WINLAUFEN_CONTROL_PORT" >/dev/null || check_result 2
+    check_rights "$file"
+    check_rights "$(dirname -- "$file")/bridge-control-users"
+    if [[ -n "$STAGING_ROOT" ]]; then
+        echo "  Testmodus: Prüfung mit dem Code der Bridge übersprungen"
+        return 0
+    fi
+    java=$(unit_java "$BRIDGE_UNIT")
+    [[ -n "$java" ]] || { echo "  FEHLER: Java der Bridge nicht gefunden"; check_result 1; return 0; }
+    "$java" -D"$WINLAUFEN_BRIDGE_CONFIG_PROPERTY=$file" -jar "$INSTALL_PREFIX/lib/$WINLAUFEN_BRIDGE_JAR" --check \
+        | sed 's/^/  /' || rc=${PIPESTATUS[0]}
+    check_result "$rc"
+}
+
+env_value() {
+    local value
+    value=$(sed -n "s/^[[:space:]]*$2=//p" "$1" | tail -n 1)
+    value=${value%$'\r'}
+    if [[ "$value" == \"*\" || "$value" == \'*\' ]] && ((${#value} >= 2)); then
+        value=${value:1:${#value}-2}
+    fi
+    printf '%s' "$value"
+}
+
+check_live_file() {
+    local file=$1 java rc=0
+    echo "Live Server: $file"
+    configured_port "$file" WINLAUFEN_LIVE_HTTP_PORT "$WINLAUFEN_LIVE_HTTP_PORT" >/dev/null || check_result 2
+    configured_port "$file" WINLAUFEN_LIVE_WS_PORT "$WINLAUFEN_LIVE_WS_PORT" >/dev/null || check_result 2
+    check_rights "$file"
+    check_rights "$(staged "$APPROVALS_FILE")"
+    if [[ -n "$STAGING_ROOT" ]]; then
+        echo "  Testmodus: Prüfung mit dem Code des Live Servers übersprungen"
+        return 0
+    fi
+    [[ -r "$file" ]] || { echo "  FEHLER: nicht lesbar: $file"; check_result 1; return 0; }
+    java=$(unit_java "$LIVE_UNIT")
+    [[ -n "$java" ]] || { echo "  FEHLER: Java des Live Servers nicht gefunden"; check_result 1; return 0; }
+    # Dieselben Werte wie die systemd-Unit. Die Datei wird gelesen, nicht ausgeführt:
+    # KEY=VALUE je Zeile, die letzte Zuweisung gilt, umschließende Anführungszeichen
+    # fallen weg, wie bei EnvironmentFile.
+    local secret
+    secret=$(env_value "$file" WINLAUFEN_LIVE_SECRET)
+    WINLAUFEN_LIVE_SECRET="$secret" "$java" \
+        -Dwinlaufen.live.http.bind="$(env_value "$file" WINLAUFEN_LIVE_HTTP_BIND)" \
+        -Dwinlaufen.live.http.port="$(env_value "$file" WINLAUFEN_LIVE_HTTP_PORT)" \
+        -Dwinlaufen.live.websocket.bind="$(env_value "$file" WINLAUFEN_LIVE_WS_BIND)" \
+        -Dwinlaufen.live.websocket.port="$(env_value "$file" WINLAUFEN_LIVE_WS_PORT)" \
+        -Dwinlaufen.live.channel="$(env_value "$file" WINLAUFEN_LIVE_CHANNEL)" \
+        -Dwinlaufen.live.approvals="$(staged "$APPROVALS_FILE")" -Dwinlaufen.live.pending="$(staged "$PENDING_FILE")" \
+        -jar "$INSTALL_PREFIX/lib/$WINLAUFEN_LIVE_JAR" --check | sed 's/^/  /' || rc=${PIPESTATUS[0]}
+    check_result "$rc"
+}
+
+check_configuration_files() {
+    local profile file
+    profile=$(installed_profile)
+    if [[ -n "$CHECK_FILE" ]]; then
+        [[ -f "$CHECK_FILE" ]] || invalid "Datei nicht gefunden: $CHECK_FILE"
+        case "$(basename -- "$CHECK_FILE")" in
+            *.properties) if grep -q '^winlaufen\.live\.' "$CHECK_FILE"; then
+                              invalid "Die Live-Server-Datei unter Windows prüft dieses Kommando nicht."
+                          fi
+                          check_bridge_file "$CHECK_FILE" ;;
+            *.env) check_live_file "$CHECK_FILE" ;;
+            *) invalid "Unbekannte Datei: $CHECK_FILE (erwartet bridge.properties oder live-server.env)" ;;
+        esac
+    else
+        [[ -n "$profile" ]] || fail "Keine $WINLAUFEN_PRODUCT_NAME-Installation gefunden."
+        echo "$WINLAUFEN_PRODUCT_NAME · Profil $profile"
+        if has_bridge "$profile"; then
+            file=$(staged "$CONFIG_DIR/bridge.properties")
+            if [[ -f "$file" ]]; then check_bridge_file "$file"
+            else echo "FEHLER: Konfiguration fehlt: $CONFIG_DIR/bridge.properties"; check_result 2; fi
+        fi
+        if has_live "$profile"; then
+            file=$(staged "$CONFIG_DIR/live-server.env")
+            if [[ -f "$file" ]]; then check_live_file "$file"
+            else echo "FEHLER: Konfiguration fehlt: $CONFIG_DIR/live-server.env"; check_result 2; fi
+        fi
+    fi
+    echo
+    case "$check_rc" in
+        0) echo "Ergebnis: Konfiguration gültig" ;;
+        1) echo "Ergebnis: technischer Fehler" ;;
+        *) echo "Ergebnis: ungültige Konfiguration" ;;
+    esac
+    return "$check_rc"
+}
+
 reset_admin_password() {
     local unit java status=0 file
     require_root --reset-admin-password
@@ -687,6 +809,9 @@ main() {
                 set_action upgrade; shift
                 if (($#)) && [[ "$1" != --* ]]; then PACKAGE=$(readlink -m -- "$1"); shift; fi ;;
             --uninstall) set_action uninstall; shift ;;
+            --check)
+                set_action check; shift
+                if (($#)) && [[ "$1" != --* ]]; then CHECK_FILE=$(readlink -m -- "$1"); shift; fi ;;
             --reset-admin-password)
                 set_action reset-admin-password; shift
                 if (($#)) && [[ "$1" != --* ]]; then ACCOUNT_USER=$1; shift; fi ;;
@@ -712,6 +837,7 @@ main() {
         uninstall) uninstall ;;
         approve|revoke) bridge_approval "$ACTION" ;;
         reset-admin-password) reset_admin_password ;;
+        check) check_configuration_files ;;
         *) usage 2 ;;
     esac
 }

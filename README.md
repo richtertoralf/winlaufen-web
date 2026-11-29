@@ -154,10 +154,15 @@ Verwaltung einer installierten WinLaufen-Web-Installation unter Linux.
 
   winlaufen-web --version                  installierte und laufende Version, Herkunft
   winlaufen-web --status                   Dienste, Erreichbarkeit, WinLaufen-Quelle, Adressen
+  sudo winlaufen-web --check [DATEI]       Konfiguration prüfen, ohne etwas zu ändern
   sudo winlaufen-web --upgrade             neuestes Release herunterladen und installieren
   sudo winlaufen-web --upgrade <paket>     aus heruntergeladenem winlaufen-web-*-linux-amd64.tar.gz
   sudo winlaufen-web --uninstall           Dienste und Programmdateien entfernen
   sudo winlaufen-web --uninstall --purge   zusätzlich Konfiguration und Startliste entfernen
+  sudo winlaufen-web --approve KENNUNG     wartende Bridge am Live Server freigeben
+  sudo winlaufen-web --revoke KENNUNG      Freigabe einer Bridge entziehen
+  sudo winlaufen-web --reset-admin-password [BENUTZER]
+                                           Passwort für Bridge Control setzen
 
   --yes                Rückfrage vor Upgrade oder Deinstallation überspringen
   --staging-root DIR   Testmodus ohne root und ohne systemd

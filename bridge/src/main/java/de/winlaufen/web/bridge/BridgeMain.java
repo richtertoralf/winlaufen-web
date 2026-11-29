@@ -26,6 +26,9 @@ public final class BridgeMain {
     private BridgeMain() { }
 
     public static void main(String[] args) {
+        if (args.length == 1 && "--check".equals(args[0])) {
+            System.exit(ConfigCheck.run(BridgeConfigStore.fromSystemProperties().path(), System.out));
+        }
         if (args.length > 0) {
             System.exit(AccountCommand.run(args, BridgeConfigStore.fromSystemProperties().path(),
                     System.console(), System.out, System.err));

@@ -595,6 +595,15 @@ class BridgeControlUiContractTest {
         assertTrue(script.contains("` · letzte Bestätigung ${ageText(runtime.lastAckAt)}`"));
     }
 
+    /** #12: each section says briefly what saving does (decision of 02.11.2026). */
+    @Test
+    void eachSectionNamesTheEffectOfSaving() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        assertTrue(html.contains("Eine geänderte Adresse verbindet beim Speichern neu mit WinLaufen."));
+        assertTrue(html.contains("Speichern verbindet nur geänderte Ziele neu; die übrigen bleiben verbunden."));
+        assertTrue(html.contains("Wirkt nach dem Speichern sofort in allen Browsern."));
+    }
+
     private static String resource(String name) throws Exception {
         try (var input = BridgeControlUiContractTest.class.getResourceAsStream(name)) {
             assertNotNull(input, "missing resource " + name);

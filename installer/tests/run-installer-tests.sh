@@ -795,6 +795,31 @@ if run_install all-in-one "$root"; then
 fi
 
 echo
+echo "=== --check prüft die Konfiguration, ohne etwas zu ändern (#12) ==="
+root="$work/check"
+if run_install all-in-one "$root"; then
+    cli="$root/opt/winlaufen-web/installer/linux/winlaufen-web"
+    before=$(sha256sum "$root/etc/winlaufen-web/bridge.properties" "$root/etc/winlaufen-web/live-server.env")
+    bash "$cli" --check --staging-root "$root" > "$work/check.log" 2>&1
+    assert_equals "$?" "0" "--check: eine frische Installation ist gültig"
+    assert_contains "$work/check.log" "Bridge: " "--check prüft die Bridge-Datei"
+    assert_contains "$work/check.log" "Live Server: " "--check prüft die Live-Server-Datei"
+    assert_equals "$(sha256sum "$root/etc/winlaufen-web/bridge.properties" "$root/etc/winlaufen-web/live-server.env")" \
+        "$before" "--check ändert keine Datei"
+    sed -i 's/^WINLAUFEN_LIVE_HTTP_PORT=.*/WINLAUFEN_LIVE_HTTP_PORT=abc/' "$root/etc/winlaufen-web/live-server.env"
+    bash "$cli" --check --staging-root "$root" > "$work/check.log" 2>&1
+    assert_equals "$?" "2" "--check: ungültiger Port ergibt Rückgabe 2"
+    bash "$cli" --check "$root/etc/winlaufen-web/live-server.env" --staging-root "$root" > "$work/check-file.log" 2>&1
+    assert_equals "$?" "2" "--check DATEI prüft genau diese Datei"
+    printf 'x\n' > "$work/fremd.txt"
+    bash "$cli" --check "$work/fremd.txt" --staging-root "$root" > "$work/check-file.log" 2>&1
+    assert_equals "$?" "2" "--check lehnt eine unbekannte Datei ab"
+    rm "$root/etc/winlaufen-web/bridge.properties"
+    bash "$cli" --check --staging-root "$root" > "$work/check.log" 2>&1
+    assert_equals "$?" "2" "--check: fehlende Konfiguration ergibt Rückgabe 2"
+fi
+
+echo
 echo "=== Profilwechsel entfernt verwaiste Dienste ==="
 root="$work/switch"
 if run_install all-in-one "$root"; then
