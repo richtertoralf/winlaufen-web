@@ -161,9 +161,15 @@ Verwaltung einer installierten WinLaufen-Web-Installation unter Linux.
   sudo winlaufen-web --uninstall --purge   zusätzlich Konfiguration und Startliste entfernen
   sudo winlaufen-web --approve KENNUNG     wartende Bridge am Live Server freigeben
   sudo winlaufen-web --revoke KENNUNG      Freigabe einer Bridge entziehen
+  sudo winlaufen-web --add-instance NAME   weiteren Live Server für einen Wettkampf
+                                           einrichten (Rolle Presentation Node)
+  sudo winlaufen-web --remove-instance NAME
+                                           diese Instanz samt ihren Dateien entfernen
   sudo winlaufen-web --reset-admin-password [BENUTZER]
                                            Passwort für Bridge Control setzen
 
+  --instance NAME      --approve und --revoke für diese Instanz statt des
+                       bisherigen Live Servers
   --yes                Rückfrage vor Upgrade oder Deinstallation überspringen
   --staging-root DIR   Testmodus ohne root und ohne systemd
 

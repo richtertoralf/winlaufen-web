@@ -11,9 +11,15 @@
 #                                            (--purge allein bedeutet dasselbe)
 #   sudo winlaufen-web --approve KENNUNG     wartende Bridge am Live Server freigeben
 #   sudo winlaufen-web --revoke KENNUNG      Freigabe einer Bridge entziehen
+#   sudo winlaufen-web --add-instance NAME   weiteren Live Server für einen Wettkampf
+#                                            einrichten (Rolle Presentation Node)
+#   sudo winlaufen-web --remove-instance NAME
+#                                            diese Instanz samt ihren Dateien entfernen
 #   sudo winlaufen-web --reset-admin-password [BENUTZER]
 #                                            Passwort für Bridge Control setzen
 #
+#   --instance NAME      --approve und --revoke für diese Instanz statt des
+#                        bisherigen Live Servers
 #   --yes                Rückfrage vor Upgrade oder Deinstallation überspringen
 #   --staging-root DIR   Testmodus ohne root und ohne systemd
 #
@@ -49,6 +55,8 @@ ASSUME_YES=0
 BRIDGE_ID=""
 ACCOUNT_USER=""
 CHECK_FILE=""
+INSTANCE=""
+INSTANCE_OPTION=0
 STAGING_ROOT=""
 
 usage() {
@@ -59,6 +67,9 @@ usage() {
 fail() { echo "FEHLER: $*" >&2; exit 1; }
 invalid() { echo "$*" >&2; echo "Hilfe: winlaufen-web --help" >&2; exit 2; }
 staged() { printf '%s' "${STAGING_ROOT}$1"; }
+
+# shellcheck source=own-files.sh
+source "$script_dir/own-files.sh"
 
 # Im Testmodus nur mit WINLAUFEN_INSTALL_TEST_SYSTEMD=1 und einem Fake-systemctl.
 use_systemd() {
@@ -398,21 +409,24 @@ address_status() {
 # Freigegebene und wartende Bridges des Live Servers (#14). Nur lesend; die
 # wartenden schreibt der Live Server als Dienstkonto, also braucht das Lesen root.
 bridge_approval_status() {
-    local approvals pending approved_hashes count line hash id rest seen name
-    approvals=$(staged "$APPROVALS_FILE")
-    pending=$(staged "$PENDING_FILE")
+    local approvals_path=${1:-$APPROVALS_FILE} pending_path=${2:-$PENDING_FILE} instance=${3:-}
+    local approvals pending approved_hashes count line hash id rest seen name title suffix=""
+    approvals=$(staged "$approvals_path")
+    pending=$(staged "$pending_path")
+    title="Bridges am Live Server"
+    [[ -n "$instance" ]] && title="Bridges an Instanz $instance" && suffix=" --instance $instance"
     echo
     if [[ ! -r "$approvals" ]]; then
         if [[ -e "$approvals" ]]; then
-            echo "Bridges am Live Server: nicht lesbar (sudo winlaufen-web --status)"
+            echo "$title: nicht lesbar (sudo winlaufen-web --status)"
         else
-            echo "Bridges am Live Server: keine Freigabedatei ($APPROVALS_FILE)"
+            echo "$title: keine Freigabedatei ($approvals_path)"
         fi
         return 0
     fi
     approved_hashes=$(grep -oE '^[0-9a-f]{64}' "$approvals" || true)
     count=$(printf '%s' "$approved_hashes" | grep -c . || true)
-    echo "Bridges am Live Server: $count freigegeben"
+    echo "$title: $count freigegeben"
     while read -r hash id rest; do
         [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || continue
         printf '  freigegeben  %s%s\n' "$id" "${rest:+ ($rest)}"
@@ -431,7 +445,7 @@ bridge_approval_status() {
     done < "$pending"
     if ((waiting)); then
         echo "  Freigeben, nachdem die Kennung mit Bridge Control verglichen ist:"
-        echo "    sudo winlaufen-web --approve <Kennung>"
+        echo "    sudo winlaufen-web --approve <Kennung>$suffix"
     fi
     return 0
 }
@@ -451,6 +465,31 @@ login_status() {
     else
         echo "Anmeldung Bridge Control: gesperrt, kein gültiges Konto; Speichern ist nicht möglich (sudo winlaufen-web --reset-admin-password)"
     fi
+    return 0
+}
+
+# Weitere Instanzen des Live Servers (#15), je Wettkampf eine: Dienst, Ports und
+# Freigaben. Ohne Instanzen erscheint nichts.
+instance_status() {
+    local name file http ws bind
+    while read -r name; do
+        [[ -n "$name" ]] || continue
+        file=$(staged "$CONFIG_DIR/instances/$name/live-server.env")
+        echo
+        if [[ ! -f "$file" ]]; then
+            echo "Instanz $name"
+            echo "  FEHLER: Konfiguration fehlt: $CONFIG_DIR/instances/$name/live-server.env"
+            status_config_invalid=1
+            continue
+        fi
+        http=$(configured_port "$file" WINLAUFEN_LIVE_HTTP_PORT 0) || status_config_invalid=1
+        ws=$(configured_port "$file" WINLAUFEN_LIVE_WS_PORT 0) || status_config_invalid=1
+        bind=$(env_value "$file" WINLAUFEN_LIVE_HTTP_BIND)
+        echo "Instanz $name · Channel $name · HTTP $http, WebSocket $ws, gebunden an ${bind:-?}"
+        service_status "Dienst" "$(instance_unit "$name")" "$http" "Web View"
+        bridge_approval_status "$CONFIG_DIR/instances/$name/live-server-bridges" \
+            "$STATE_DIR/instances/$name/live-server-pending" "$name" | sed '1d'
+    done < <(instance_names)
     return 0
 }
 
@@ -478,6 +517,7 @@ show_status() {
     fi
     address_status "$profile"
     has_live "$profile" && bridge_approval_status
+    instance_status
     has_bridge "$profile" && login_status
 
     echo
@@ -636,7 +676,7 @@ uninstall() {
     # uninstall.sh entfernt das Verzeichnis, in dem es liegt; deshalb eine Kopie ausführen.
     work=$(mktemp -d "${TMPDIR:-/tmp}/winlaufen-web-uninstall.XXXXXX")
     mkdir -p "$work/linux" "$work/common"
-    cp -- "$script_dir/uninstall.sh" "$work/linux/"
+    cp -- "$script_dir/uninstall.sh" "$script_dir/own-files.sh" "$work/linux/"
     cp -- "$script_dir/../common/dist-manifest.env" "$work/common/"
     local args=()
     ((PURGE)) && args+=(--purge)
@@ -647,15 +687,122 @@ uninstall() {
 # --approve und --revoke gehen über den Live Server selbst, damit Freigabe und
 # Prüfung dieselbe Implementierung nutzen (BridgeApprovalCommand).
 bridge_approval() {
-    local action=$1 unit java
+    local action=$1 unit java approvals=$APPROVALS_FILE pending=$PENDING_FILE
     require_root "--$action"
     has_live "$(installed_profile)" || fail "Auf diesem Rechner ist kein Live Server installiert."
+    if [[ -n "$INSTANCE" ]]; then
+        [[ -d "$(staged "$CONFIG_DIR/instances/$INSTANCE")" ]] || invalid "Keine Instanz $INSTANCE eingerichtet."
+        approvals="$CONFIG_DIR/instances/$INSTANCE/live-server-bridges"
+        pending="$STATE_DIR/instances/$INSTANCE/live-server-pending"
+    fi
     unit=$(staged "$SYSTEMD_DIR/$LIVE_UNIT")
     java=$(sed -n 's/^ExecStart=\([^ ]*\).*/\1/p' "$unit" | head -n 1)
     [[ -n "$java" ]] || fail "Java des Live Servers nicht gefunden ($unit)."
-    "$java" -Dwinlaufen.live.approvals="$(staged "$APPROVALS_FILE")" \
-        -Dwinlaufen.live.pending="$(staged "$PENDING_FILE")" \
+    "$java" -Dwinlaufen.live.approvals="$(staged "$approvals")" \
+        -Dwinlaufen.live.pending="$(staged "$pending")" \
         -jar "$(staged "$INSTALL_PREFIX/lib/$WINLAUFEN_LIVE_JAR")" "--$action" "$BRIDGE_ID"
+}
+
+# ------------------------------------------------------------- Instanzen (#15)
+#
+# Je Wettkampf ein eigener Live Server aus der Vorlage winlaufen-live-server@.service.
+# Der Name ist zugleich die Channel-ID. Eine Instanz hört nur auf 127.0.0.1 und ist
+# über einen Reverse Proxy mit eigener Subdomain erreichbar. Ihre Ergebnisse liegen
+# nur im Speicher; ein Neustart der Instanz beginnt leer.
+
+# Ports, die schon vergeben sind: Konfiguration des Rechners und, außerhalb des
+# Testmodus, alles, was gerade lauscht.
+used_ports() {
+    local dir file name
+    dir=$(staged "$CONFIG_DIR")
+    configured_port "$dir/bridge.properties" 'bridge\.control\.port' "$WINLAUFEN_CONTROL_PORT" 2>/dev/null || true
+    echo
+    for file in "$dir/live-server.env" "$dir"/instances/*/live-server.env; do
+        [[ -f "$file" ]] || continue
+        configured_port "$file" WINLAUFEN_LIVE_HTTP_PORT 0 2>/dev/null || true; echo
+        configured_port "$file" WINLAUFEN_LIVE_WS_PORT 0 2>/dev/null || true; echo
+    done
+    printf '%s\n%s\n' "$WINLAUFEN_LIVE_HTTP_PORT" "$WINLAUFEN_LIVE_WS_PORT"
+    if [[ -z "$STAGING_ROOT" ]] && command -v ss >/dev/null 2>&1; then
+        ss -Hltn 2>/dev/null | awk '{ n = split($4, part, ":"); print part[n] }'
+    fi
+}
+
+add_instance() {
+    local name=$INSTANCE config state http ws used offset
+    require_root --add-instance
+    [[ "$(installed_profile)" == "presentation-node" ]] \
+        || fail "Instanzen gibt es nur in der Rolle Presentation Node."
+    [[ -f "$(staged "$SYSTEMD_DIR/$INSTANCE_TEMPLATE")" ]] \
+        || fail "Vorlage $INSTANCE_TEMPLATE fehlt; bitte zuerst sudo winlaufen-web --upgrade."
+    [[ "$name" != "$WINLAUFEN_LIVE_CHANNEL" ]] || invalid "Der Name $name gehört dem bisherigen Live Server."
+    config="$CONFIG_DIR/instances/$name"
+    state="$STATE_DIR/instances/$name"
+    [[ ! -e "$(staged "$config")" && ! -e "$(staged "$state")" ]] || invalid "Instanz $name ist bereits eingerichtet."
+
+    # Vorschlag 44440+10n / 44441+10n; der erste Block, dessen beide Ports frei sind.
+    used=$(used_ports | sort -u)
+    for ((offset = 10; ; offset += 10)); do
+        http=$((WINLAUFEN_LIVE_HTTP_PORT + offset))
+        ws=$((WINLAUFEN_LIVE_WS_PORT + offset))
+        ((ws <= 65535)) || fail "Kein freies Portpaar gefunden."
+        grep -qx "$http" <<< "$used" || grep -qx "$ws" <<< "$used" || break
+    done
+
+    mkdir -p "$(staged "$config")" "$(staged "$state")"
+    cat > "$(staged "$config/live-server.env")" <<EOF
+# $WINLAUFEN_PRODUCT_NAME - Live Server, Instanz $name
+# Erstellt mit winlaufen-web --add-instance. Channel-ID ist der Name der Instanz.
+# Nur lokal gebunden; erreichbar ueber einen Reverse Proxy mit eigener Subdomain.
+# Nach einer Aenderung: sudo systemctl restart $(instance_unit "$name")
+WINLAUFEN_LIVE_HTTP_BIND=127.0.0.1
+WINLAUFEN_LIVE_HTTP_PORT=$http
+WINLAUFEN_LIVE_WS_BIND=127.0.0.1
+WINLAUFEN_LIVE_WS_PORT=$ws
+EOF
+    printf '%s\n' "# Freigegebene Bridges der Instanz $name. Verwaltet mit winlaufen-web --approve und --revoke mit --instance $name; je Zeile Hash des Schlüssels, Kennung, Name. Enthält keinen verwendbaren Schlüssel." \
+        > "$(staged "$config/live-server-bridges")"
+    chmod 0750 "$(staged "$config")" "$(staged "$state")"
+    chmod 0640 "$(staged "$config/live-server.env")" "$(staged "$config/live-server-bridges")"
+    if [[ -z "$STAGING_ROOT" ]]; then
+        chown root:winlaufen "$config" "$config/live-server.env" "$config/live-server-bridges"
+        chown winlaufen:winlaufen "$state"
+    fi
+
+    echo "Instanz $name eingerichtet."
+    printf '  %-15s %s\n' "Dienst:" "$(instance_unit "$name")" \
+        "Channel-ID:" "$name" \
+        "Ports:" "HTTP $http, WebSocket $ws, nur 127.0.0.1" \
+        "Konfiguration:" "$config/live-server.env"
+    if use_systemd; then
+        systemctl enable --now "$(instance_unit "$name")" >/dev/null \
+            || fail "Dienst $(instance_unit "$name") startet nicht (journalctl -u $(instance_unit "$name")); entfernen mit sudo winlaufen-web --remove-instance $name"
+        echo "  Dienst gestartet, Autostart an."
+    fi
+    cat <<EOF
+
+Weiter:
+  1. Reverse Proxy: eine eigene Subdomain auf 127.0.0.1:$http (HTTP) und
+     127.0.0.1:$ws (WebSocket /live/v1 und /bridge/), siehe INSTALLATION.md,
+     Abschnitt "Mehrere Wettkämpfe auf einem Server".
+  2. Bridge Control: Live Server mit dieser Subdomain und Channel $name eintragen.
+  3. Bridge freigeben: sudo winlaufen-web --approve <Kennung> --instance $name
+EOF
+}
+
+remove_instance() {
+    local name=$INSTANCE
+    require_root --remove-instance
+    [[ -d "$(staged "$CONFIG_DIR/instances/$name")" || -d "$(staged "$STATE_DIR/instances/$name")" ]] \
+        || invalid "Keine Instanz $name eingerichtet."
+    confirm "Instanz $name beenden und ihre Konfiguration und Freigaben entfernen?"
+    if use_systemd; then
+        systemctl disable --now "$(instance_unit "$name")" >/dev/null 2>&1 || true
+    fi
+    echo "  beendet: $(instance_unit "$name")"
+    purge_dir "$CONFIG_DIR/instances/$name" "${OWN_CONFIG_FILES[@]}"
+    purge_dir "$STATE_DIR/instances/$name" "${OWN_STATE_FILES[@]}"
+    echo "Instanz $name entfernt."
 }
 
 # ------------------------------------------------------------- --check (#12)
@@ -713,12 +860,12 @@ env_value() {
 }
 
 check_live_file() {
-    local file=$1 java rc=0
-    echo "Live Server: $file"
+    local file=$1 approvals=${2:-$APPROVALS_FILE} pending=${3:-$PENDING_FILE} channel=${4:-} java rc=0
+    echo "Live Server${channel:+, Instanz $channel}: $file"
     configured_port "$file" WINLAUFEN_LIVE_HTTP_PORT "$WINLAUFEN_LIVE_HTTP_PORT" >/dev/null || check_result 2
     configured_port "$file" WINLAUFEN_LIVE_WS_PORT "$WINLAUFEN_LIVE_WS_PORT" >/dev/null || check_result 2
     check_rights "$file"
-    check_rights "$(staged "$APPROVALS_FILE")"
+    check_rights "$(staged "$approvals")"
     if [[ -n "$STAGING_ROOT" ]]; then
         echo "  Testmodus: Prüfung mit dem Code des Live Servers übersprungen"
         return 0
@@ -736,10 +883,33 @@ check_live_file() {
         -Dwinlaufen.live.http.port="$(env_value "$file" WINLAUFEN_LIVE_HTTP_PORT)" \
         -Dwinlaufen.live.websocket.bind="$(env_value "$file" WINLAUFEN_LIVE_WS_BIND)" \
         -Dwinlaufen.live.websocket.port="$(env_value "$file" WINLAUFEN_LIVE_WS_PORT)" \
-        -Dwinlaufen.live.channel="$(env_value "$file" WINLAUFEN_LIVE_CHANNEL)" \
-        -Dwinlaufen.live.approvals="$(staged "$APPROVALS_FILE")" -Dwinlaufen.live.pending="$(staged "$PENDING_FILE")" \
+        -Dwinlaufen.live.channel="${channel:-$(env_value "$file" WINLAUFEN_LIVE_CHANNEL)}" \
+        -Dwinlaufen.live.approvals="$(staged "$approvals")" -Dwinlaufen.live.pending="$(staged "$pending")" \
         -jar "$INSTALL_PREFIX/lib/$WINLAUFEN_LIVE_JAR" --check | sed 's/^/  /' || rc=${PIPESTATUS[0]}
     check_result "$rc"
+}
+
+# Zwei Dienste dieses Rechners mit demselben Port: einer von beiden startet nicht.
+check_port_overlaps() {
+    local dir file key port owner duplicates
+    declare -A owner_of=()
+    dir=$(staged "$CONFIG_DIR")
+    duplicates=0
+    for file in "$dir/bridge.properties" "$dir/live-server.env" "$dir"/instances/*/live-server.env; do
+        [[ -f "$file" ]] || continue
+        for key in 'bridge\.control\.port' WINLAUFEN_LIVE_HTTP_PORT WINLAUFEN_LIVE_WS_PORT; do
+            grep -q "^$key=" "$file" || continue
+            port=$(configured_port "$file" "$key" 0 2>/dev/null) || continue
+            owner="${file#"$dir"/}"
+            if [[ -n "${owner_of[$port]:-}" && "${owner_of[$port]}" != "$owner" ]]; then
+                echo "FEHLER: Port $port doppelt vergeben: ${owner_of[$port]} und $owner"
+                duplicates=1
+            fi
+            owner_of[$port]=$owner
+        done
+    done
+    ((duplicates == 0)) || check_result 2
+    return 0
 }
 
 check_configuration_files() {
@@ -768,6 +938,18 @@ check_configuration_files() {
             if [[ -f "$file" ]]; then check_live_file "$file"
             else echo "FEHLER: Konfiguration fehlt: $CONFIG_DIR/live-server.env"; check_result 2; fi
         fi
+        local name
+        while read -r name; do
+            [[ -n "$name" ]] || continue
+            file=$(staged "$CONFIG_DIR/instances/$name/live-server.env")
+            if [[ -f "$file" ]]; then
+                check_live_file "$file" "$CONFIG_DIR/instances/$name/live-server-bridges" \
+                    "$STATE_DIR/instances/$name/live-server-pending" "$name"
+            else
+                echo "FEHLER: Konfiguration fehlt: $CONFIG_DIR/instances/$name/live-server.env"; check_result 2
+            fi
+        done < <(instance_names)
+        check_port_overlaps
     fi
     echo
     case "$check_rc" in
@@ -820,6 +1002,13 @@ main() {
                 set_action "${1#--}"
                 [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || invalid "Option $1 braucht eine Kennung (Form XXXX-XXXX)."
                 BRIDGE_ID=$2; shift 2 ;;
+            --add-instance|--remove-instance)
+                set_action "${1#--}"
+                [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || invalid "Option $1 braucht einen Namen."
+                INSTANCE=$2; shift 2 ;;
+            --instance)
+                [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || invalid "Option --instance braucht einen Namen."
+                INSTANCE=$2; INSTANCE_OPTION=1; shift 2 ;;
             --purge) PURGE=1; shift ;;
             --yes|-y) ASSUME_YES=1; shift ;;
             --staging-root)
@@ -832,6 +1021,10 @@ main() {
     # --purge allein bedeutet --uninstall --purge (ADR-002 Punkt 9, #77).
     ((PURGE == 0)) || [[ -n "$ACTION" ]] || ACTION=uninstall
     ((PURGE == 0)) || [[ "$ACTION" == "uninstall" ]] || invalid "--purge gehört zu --uninstall."
+    ((INSTANCE_OPTION == 0)) || [[ "$ACTION" == "approve" || "$ACTION" == "revoke" ]] \
+        || invalid "--instance gehört zu --approve oder --revoke."
+    [[ -z "$INSTANCE" || "$INSTANCE" =~ $INSTANCE_NAME_PATTERN ]] \
+        || invalid "Ungültiger Name: $INSTANCE (Kleinbuchstaben, Ziffern und -, höchstens 63 Zeichen, nicht mit - beginnend)."
 
     case "$ACTION" in
         version) show_version ;;
@@ -840,6 +1033,8 @@ main() {
         uninstall) uninstall ;;
         approve|revoke) bridge_approval "$ACTION" ;;
         reset-admin-password) reset_admin_password ;;
+        add-instance) add_instance ;;
+        remove-instance) remove_instance ;;
         check) check_configuration_files ;;
         *) usage 2 ;;
     esac

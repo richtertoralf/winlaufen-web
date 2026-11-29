@@ -19,6 +19,7 @@ verbindlichen Betriebsdetails. [Dokumentationsübersicht](INDEX.md).
 - [Bridge am Live Server freigeben](#bridge-am-live-server-freigeben)
 - [Bridge Control: Anmeldung](#bridge-control-anmeldung)
 - [HTTPS über einen Reverse Proxy](#https-über-einen-reverse-proxy)
+- [Mehrere Wettkämpfe auf einem Server](#mehrere-wettkämpfe-auf-einem-server)
 - [Einsatzgrenzen](#einsatzgrenzen)
 
 Installation und Einrichtung sind getrennt: Der Installer fragt nur nach der
@@ -432,6 +433,9 @@ Benötigt während der Installation keine Bridge-Adresse. Nach der Installation
 wird dieser Node auf der zuständigen Bridge als Output Target eingetragen und
 die Bridge hier einmal freigegeben ([Bridge freigeben](#bridge-am-live-server-freigeben)).
 
+Mehrere Wettkämpfe gleichzeitig bekommen auf einem Presentation Node je eine
+eigene Instanz ([Mehrere Wettkämpfe auf einem Server](#mehrere-wettkämpfe-auf-einem-server)).
+
 Der Node darf im LAN stehen oder eine für einige Stunden gemietete Cloud-VM mit
 öffentlicher IPv4-Adresse sein. Für den Cloud-Fall gibt es eine eigene
 Kurzanleitung: [QUICKSTART_CLOUD.md](QUICKSTART_CLOUD.md). Dort werden nur
@@ -736,7 +740,7 @@ Betrieb über `systemd`. Je nach Rolle:
 |---|---|
 | All-in-One | `winlaufen-bridge.service`, `winlaufen-live-server.service` |
 | Bridge only | `winlaufen-bridge.service` |
-| Presentation Node | `winlaufen-live-server.service` |
+| Presentation Node | `winlaufen-live-server.service`; dazu die Vorlage `winlaufen-live-server@.service` für [weitere Instanzen](#mehrere-wettkämpfe-auf-einem-server) |
 
 Die Dienste starten automatisch beim Boot (`WantedBy=multi-user.target`),
 laufen unter dem eigenen Systembenutzer `winlaufen` ohne Login-Shell und ohne
@@ -794,6 +798,7 @@ Start-ScheduledTask   -TaskName 'WinLaufen Web Bridge'
 | Browser | Live Server | TCP 44441 | Live-Aktualisierung im Browser |
 | Bridge | Live Server | TCP 44441 | Datenübertragung der Bridge |
 | Admin | Bridge | TCP 44442 | Bridge Control |
+| Reverse Proxy | Instanz des Live Servers | 127.0.0.1, TCP 44450/44451, 44460/44461 … | [weitere Wettkämpfe](#mehrere-wettkämpfe-auf-einem-server), nur lokal |
 
 Welche Endpunkte auf welchem Port liegen — HTTP wie WebSocket —, steht
 vollständig in [API.md](API.md#2-ports-und-endpunkte).
@@ -1261,6 +1266,85 @@ ergebnisse.example.org {
     reverse_proxy 127.0.0.1:44440
 }
 ```
+
+## Mehrere Wettkämpfe auf einem Server
+
+Laufen auf einem Server mehrere Wettkämpfe gleichzeitig, bekommt jeder einen
+eigenen Live Server, eine **Instanz** (#15). Jede Instanz hat eigene Ports,
+eine eigene Freigabeliste und einen eigenen veröffentlichten Stand; was eine
+Bridge an eine Instanz schickt, erscheint in keiner anderen. Der bisherige Live
+Server (44440/44441, Channel `local`) bleibt unverändert daneben bestehen.
+
+Nur unter Linux in der Rolle [Presentation Node](#presentation-node). Unter
+Windows und bei All-in-One gibt es einen Live Server.
+
+**Einrichten:**
+
+```sh
+sudo winlaufen-web --add-instance oberhof-2026
+```
+
+- Der Name ist zugleich die Channel-ID: Kleinbuchstaben, Ziffern und `-`,
+  höchstens 63 Zeichen, nicht mit `-` beginnend. `local` gehört dem bisherigen
+  Live Server.
+- Dienst: `winlaufen-live-server@oberhof-2026.service`, gestartet und mit
+  Autostart. Er entsteht aus der Vorlage `winlaufen-live-server@.service`, die
+  der Installer in dieser Rolle anlegt und beim Upgrade erneuert.
+- Ports: das erste freie Paar aus 44450/44451, 44460/44461 und so weiter. Frei
+  heißt: in keiner Konfiguration dieses Rechners eingetragen und nicht belegt.
+  Die Ports stehen danach in der Konfiguration der Instanz und lassen sich dort
+  ändern; danach `sudo systemctl restart winlaufen-live-server@oberhof-2026`.
+- Die Instanz hört nur auf `127.0.0.1`. Erreichbar ist sie über den
+  [Reverse Proxy](#https-über-einen-reverse-proxy) mit **einer eigenen
+  Subdomain je Wettkampf**, etwa `oberhof-2026.example.org`, mit denselben
+  Wegen wie dort beschrieben, nur mit den Ports der Instanz. Ein Pfadpräfix je
+  Wettkampf statt einer Subdomain geht nicht, weil die Web-Ansicht absolute
+  Pfade verwendet.
+
+| Datei | Inhalt |
+|---|---|
+| `/etc/winlaufen-web/instances/<name>/live-server.env` | Bindung und Ports der Instanz |
+| `/etc/winlaufen-web/instances/<name>/live-server-bridges` | Bridges, die an diese Instanz schreiben dürfen |
+| `/var/lib/winlaufen-web/instances/<name>/live-server-pending` | wartende Bridges, schreibt die Instanz selbst |
+
+**Bridge verbinden:** In Bridge Control unter „Weiteren Live-Server verbinden“
+die Subdomain und als Channel den Namen der Instanz eintragen. Daraus entsteht
+`wss://oberhof-2026.example.org/bridge/v1/channels/oberhof-2026`. Freigegeben
+wird an der Instanz:
+
+```sh
+sudo winlaufen-web --status                                    # zeigt wartende Bridges je Instanz
+sudo winlaufen-web --approve 2E58-2088 --instance oberhof-2026
+sudo winlaufen-web --revoke 2E58-2088 --instance oberhof-2026
+```
+
+**Eine Bridge je Instanz:** Solange eine Bridge an eine Instanz schreibt, weist
+die Instanz jede weitere ab
+([API.md](API.md#12-websocket-bridgev1channelschannel--bridge-ingest)).
+
+**Neuer Wettkampf:** eine neue Instanz einrichten oder die vorhandene neu
+starten. Der veröffentlichte Stand liegt nur im Speicher; nach einem Neustart
+ist die Instanz leer, bis die Bridge sendet.
+
+**Prüfen:** `winlaufen-web --status` nennt je Instanz Dienst, Ports, Bindung
+und Freigaben. `sudo winlaufen-web --check` prüft jede Instanz und meldet einen
+Port, der auf diesem Rechner doppelt vergeben ist (Rückgabe 2).
+
+**Upgrade:** Laufende Instanzen werden nach dem Upgrade neu gestartet,
+gestoppte bleiben gestoppt. Startet eine Instanz danach nicht, meldet das
+Upgrade das; zurückgerollt wird deswegen nichts.
+
+**Entfernen:**
+
+```sh
+sudo winlaufen-web --remove-instance oberhof-2026
+```
+
+Beendet den Dienst und entfernt Konfiguration, Freigaben und Zustand der
+Instanz. Fremde Dateien in ihren Verzeichnissen bleiben und werden genannt.
+`--uninstall` beendet alle Instanzen; `--purge` entfernt auch ihre Dateien. Ein
+Rollenwechsel weg von Presentation Node beendet die Instanzen und behält ihre
+Konfiguration.
 
 ## Einsatzgrenzen
 
