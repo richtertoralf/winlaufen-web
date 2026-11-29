@@ -171,4 +171,26 @@ class BridgeControlJsonTest {
                                 "local", BridgeConfigStore.DEFAULT_LOCAL_SECRET)),
                 PresentationConfig.defaults());
     }
+
+    /** #22: the source diagnosis and the time of the last ACK are local status, never published. */
+    @Test
+    void theStatusCarriesTheSourceDiagnosisAndTheTimeOfTheLastAck() throws Exception {
+        var snapshot = new CanonicalSnapshot(1, new CanonicalState(SourceHealth.DISCONNECTED, null, null, null, null),
+                PresentationConfig.defaults());
+        var runtime = new OutputTargetRuntime("local", OutputConnectionState.CONNECTED, "s", 1, 0, null,
+                java.time.Instant.parse("2026-11-29T03:00:00Z"));
+        JsonNode parsed = MAPPER.readTree(BridgeControlJson.status(snapshot, List.of(runtime),
+                CanonicalStartList.empty(), "Europe/Berlin", CompetitionTimeZoneSource.CONFIGURED, List.of(),
+                de.winlaufen.web.bridge.source.winlaufen.ProtocolVariant.UNKNOWN,
+                new de.winlaufen.web.bridge.source.winlaufen.SourceDiagnostics("Verbindung abgelehnt",
+                        java.time.Instant.parse("2026-11-29T02:59:00Z"), 2, 3)));
+
+        JsonNode source = parsed.get("sourceDiagnostics");
+        assertEquals("Verbindung abgelehnt", source.get("reason").asText());
+        assertEquals("2026-11-29T02:59:00Z", source.get("lastDataAt").asText());
+        assertEquals(2, source.get("reconnects").asInt());
+        assertEquals(3, source.get("rejectedLastMinute").asInt());
+        assertEquals("2026-11-29T03:00:00Z", parsed.get("outputs").get(0).get("lastAckAt").asText());
+    }
+
 }

@@ -1099,8 +1099,9 @@ Der Laufzeitzustand:
 | `protocolVariant` | lokale Erkennung: `UNKNOWN`, `CURRENT` oder `LEGACY`; wird bei jedem neuen Verbindungsversuch zurückgesetzt |
 | `protocolWarning` | bei `LEGACY`: „Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen.“; sonst `null` |
 | `clock` | zuletzt gemeldete Wettkampfzeit oder `null` |
-| `outputs` | je Ziel: `targetId`, `state` (`DISABLED`, `CONNECTING`, `CONNECTED`, `STALE`, `RETRY_WAIT`, `AWAITING_APPROVAL`), `lastAckedSourceRevision`, `retryAttempt`, `lastError`. `AWAITING_APPROVAL`: Der Live Server wartet auf die Freigabe dieser Bridge; `lastError` nennt den Befehl mit der Kennung |
+| `outputs` | je Ziel: `targetId`, `state` (`DISABLED`, `CONNECTING`, `CONNECTED`, `STALE`, `RETRY_WAIT`, `AWAITING_APPROVAL`), `lastAckedSourceRevision`, `retryAttempt`, `lastError`, `lastAckAt`. `AWAITING_APPROVAL`: Der Live Server wartet auf die Freigabe dieser Bridge; `lastError` nennt den Befehl mit der Kennung. `lastAckAt`: Zeit der letzten Bestätigung (UTC) oder `null` |
 | `startList` | `generation`, `source`, `sourceLabel`, `entryCount`, `classCount` |
+| `sourceDiagnostics` | lokale Diagnose der WinLaufen-Quelle (#22): `reason` (Grund einer Störung als Text oder `null`), `lastDataAt` (letzte gültige Daten, UTC, oder `null`), `reconnects` (Wiederverbindungen seit dem Start), `rejectedLastMinute` (verworfene Objekte der letzten 60 s; ändert den Zustand nicht) |
 
 Die Protokolldiagnose bleibt in Bridge Control. Sie wird nicht an den Live
 Server oder dessen externe Verbraucher übertragen. Erkennung und Evidenz:

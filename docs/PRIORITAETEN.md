@@ -26,8 +26,8 @@ In dieser Reihenfolge:
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#22](https://github.com/richtertoralf/winlaufen-web/issues/22) | Quellenalter diagnostizieren | zusammen mit #32 |
-| [#32](https://github.com/richtertoralf/winlaufen-web/issues/32) | `--status` mit den konfigurierten Ports | Wertprüfung nur an einer Stelle, siehe #12 |
+| [#22](https://github.com/richtertoralf/winlaufen-web/issues/22) | Quellenalter diagnostizieren | umgesetzt (PR zu #22/#32) |
+| [#32](https://github.com/richtertoralf/winlaufen-web/issues/32) | `--status` mit den konfigurierten Ports | umgesetzt (PR zu #22/#32); `--check` (#12) nutzt dieselbe Portprüfung |
 | [#12](https://github.com/richtertoralf/winlaufen-web/issues/12) | Prüfbefehl `--check` | Ziel der gemeinsamen Regel „Verwaltung“ |
 | [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | |
 

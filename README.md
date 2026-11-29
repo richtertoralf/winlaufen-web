@@ -226,8 +226,8 @@ Einige technische Werte stehen nur in Dateien:
 Nach einer Änderung von Hand den betroffenen Dienst neu starten, unter Windows
 die geplante Aufgabe. Upgrades
 erhalten beide Dateien und die importierte Startliste. Unter Linux zeigt
-`winlaufen-web --status` den Zustand; er meldet fehlende Dateien, prüft aber
-keine Werte.
+`winlaufen-web --status` den Zustand; er fragt die konfigurierten Ports ab und
+meldet fehlende Dateien und ungültige Ports.
 
 Alle Schlüssel mit zulässigen Werten, Standardwerten, Wirksamkeit und Rechten:
 [Konfiguration](docs/INSTALLATION.md#konfiguration).

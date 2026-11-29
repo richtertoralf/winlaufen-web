@@ -134,9 +134,10 @@ show_version() {
     local profile
     profile=$(installed_profile)
     [[ -n "$profile" ]] || fail "Keine $WINLAUFEN_PRODUCT_NAME-Installation gefunden."
+    resolve_ports
     installation_header "$profile"
-    has_bridge "$profile" && running_component "Bridge" "$BRIDGE_UNIT" "$WINLAUFEN_CONTROL_PORT"
-    has_live "$profile" && running_component "Live Server" "$LIVE_UNIT" "$WINLAUFEN_LIVE_HTTP_PORT"
+    has_bridge "$profile" && running_component "Bridge" "$BRIDGE_UNIT" "$CONTROL_PORT"
+    has_live "$profile" && running_component "Live Server" "$LIVE_UNIT" "$LIVE_HTTP_PORT"
     return 0
 }
 
@@ -149,6 +150,37 @@ show_version() {
 status_error=0
 status_config_invalid=0
 bridge_reachable=0
+CONTROL_PORT=$WINLAUFEN_CONTROL_PORT
+LIVE_HTTP_PORT=$WINLAUFEN_LIVE_HTTP_PORT
+LIVE_WS_PORT=$WINLAUFEN_LIVE_WS_PORT
+
+# #32: Die Ports aus der Konfiguration, nicht die Vorgaben. Ein ungültiger Wert ist eine
+# ungültige Konfiguration (Rückgabe 2); abgefragt wird dann der Standardport.
+configured_port() {
+    local file=$1 key=$2 fallback=$3 value=""
+    [[ -r "$file" ]] && value=$(sed -n "s/^$key=//p" "$file" | tail -n 1 | tr -d '[:space:]')
+    if [[ -z "$value" ]]; then
+        printf '%s' "$fallback"
+    elif [[ "$value" =~ ^[0-9]{1,5}$ ]] && ((10#$value >= 1 && 10#$value <= 65535)); then
+        printf '%s' "$((10#$value))"
+    else
+        echo "  FEHLER: ungültiger Port in $file: $key=$value (verwendet: $fallback)" >&2
+        printf '%s' "$fallback"
+        return 1
+    fi
+}
+
+resolve_ports() {
+    local dir
+    dir=$(staged "$CONFIG_DIR")
+    CONTROL_PORT=$(configured_port "$dir/bridge.properties" 'bridge\.control\.port' "$WINLAUFEN_CONTROL_PORT") \
+        || status_config_invalid=1
+    LIVE_HTTP_PORT=$(configured_port "$dir/live-server.env" WINLAUFEN_LIVE_HTTP_PORT "$WINLAUFEN_LIVE_HTTP_PORT") \
+        || status_config_invalid=1
+    LIVE_WS_PORT=$(configured_port "$dir/live-server.env" WINLAUFEN_LIVE_WS_PORT "$WINLAUFEN_LIVE_WS_PORT") \
+        || status_config_invalid=1
+    return 0
+}
 
 status_problem() { echo "  FEHLER: $*"; status_error=1; }
 
@@ -231,18 +263,27 @@ source_status() {
         echo "WinLaufen-Quelle: nicht abrufbar, Bridge Control antwortet nicht"
         return 0
     fi
-    if ! status_json=$(curl -fsS --max-time 3 "http://127.0.0.1:$WINLAUFEN_CONTROL_PORT/api/v1/status" 2>/dev/null); then
+    if ! status_json=$(curl -fsS --max-time 3 "http://127.0.0.1:$CONTROL_PORT/api/v1/status" 2>/dev/null); then
         echo "WinLaufen-Quelle:"
-        status_problem "Bridge-Status nicht lesbar (http://127.0.0.1:$WINLAUFEN_CONTROL_PORT/api/v1/status)"
+        status_problem "Bridge-Status nicht lesbar (http://127.0.0.1:$CONTROL_PORT/api/v1/status)"
         return 0
     fi
-    config_json=$(curl -fsS --max-time 3 "http://127.0.0.1:$WINLAUFEN_CONTROL_PORT/api/v1/config" 2>/dev/null || true)
+    config_json=$(curl -fsS --max-time 3 "http://127.0.0.1:$CONTROL_PORT/api/v1/config" 2>/dev/null || true)
     source=$(json_string_field "$status_json" sourceHealth)
     host=$(json_string_field "$config_json" sourceHost)
     port=$(json_number_field "$config_json" sourcePort)
     # Eine getrennte Quelle ist Betriebszustand, kein technischer Fehler.
     printf 'WinLaufen-Quelle: %s · Ziel %s:%s\n' "${source:-UNBEKANNT}" "${host:-unbekannt}" \
         "${port:-$WINLAUFEN_SOURCE_PORT}"
+    # #22: Grund und Alter der letzten Daten, eine Zeile; der Rückgabewert ändert sich nicht.
+    local reason last_data since line=""
+    reason=$(json_string_field "$status_json" reason)
+    last_data=$(json_string_field "$status_json" lastDataAt)
+    [[ -n "$reason" ]] && line=$reason
+    if [[ -n "$last_data" ]] && since=$(date -d "$last_data" +%s 2>/dev/null); then
+        line="${line:+$line · }letzte Daten vor $(( $(date +%s) - since )) s"
+    fi
+    [[ -n "$line" ]] && printf '  %s\n' "$line"
     label=$(json_string_field "$status_json" sourceLabel)
     entries=$(json_number_field "$status_json" entryCount)
     if [[ -n "$entries" ]]; then
@@ -330,22 +371,22 @@ address_status() {
         echo "  keine Netzwerkadresse gefunden"
         return 0
     fi
-    has_bridge "$profile" && control_bound=$(bound_addresses "$WINLAUFEN_CONTROL_PORT")
+    has_bridge "$profile" && control_bound=$(bound_addresses "$CONTROL_PORT")
     if has_live "$profile"; then
-        http_bound=$(bound_addresses "$WINLAUFEN_LIVE_HTTP_PORT")
-        ws_bound=$(bound_addresses "$WINLAUFEN_LIVE_WS_PORT")
+        http_bound=$(bound_addresses "$LIVE_HTTP_PORT")
+        ws_bound=$(bound_addresses "$LIVE_WS_PORT")
         channel=$(live_channel)
     fi
     while read -r kind ifname address; do
         echo "  $kind $ifname $address"
         if has_bridge "$profile" && reachable_on "$control_bound" "$address"; then
-            echo "    Bridge Control: http://$address:$WINLAUFEN_CONTROL_PORT/"
+            echo "    Bridge Control: http://$address:$CONTROL_PORT/"
         fi
         if has_live "$profile"; then
             reachable_on "$http_bound" "$address" \
-                && echo "    Web View:       http://$address:$WINLAUFEN_LIVE_HTTP_PORT/"
+                && echo "    Web View:       http://$address:$LIVE_HTTP_PORT/"
             reachable_on "$ws_bound" "$address" \
-                && echo "    Output Target:  ws://$address:$WINLAUFEN_LIVE_WS_PORT$WINLAUFEN_INGEST_PATH_PREFIX$channel"
+                && echo "    Output Target:  ws://$address:$LIVE_WS_PORT$WINLAUFEN_INGEST_PATH_PREFIX$channel"
         fi
     done <<< "$addresses"
     return 0
@@ -419,14 +460,15 @@ show_status() {
     fi
     installation_header "$profile"
     check_configuration "$profile"
+    resolve_ports
 
     echo
     echo "Dienste:"
     if has_bridge "$profile"; then
-        service_status "Bridge" "$BRIDGE_UNIT" "$WINLAUFEN_CONTROL_PORT" "Bridge Control"
+        service_status "Bridge" "$BRIDGE_UNIT" "$CONTROL_PORT" "Bridge Control"
     fi
     if has_live "$profile"; then
-        service_status "Live Server" "$LIVE_UNIT" "$WINLAUFEN_LIVE_HTTP_PORT" "Web View"
+        service_status "Live Server" "$LIVE_UNIT" "$LIVE_HTTP_PORT" "Web View"
     fi
     if use_systemd; then
         source_status "$profile"

@@ -154,7 +154,12 @@ Die Frage lautet: **Wo läuft WinLaufen?**
   Tragen Sie dort die IPv4-Adresse oder den Rechnernamen ein, zum Beispiel
   `192.168.95.20` oder `WINLAUFEN-PC`. **Ohne** `http://` und **ohne** Port.
 
-Darunter sehen Sie den aktuellen Verbindungszustand. Ist er „Nicht verbunden",
+Darunter sehen Sie den aktuellen Verbindungszustand und in einer Zeile, warum:
+etwa „Verbindung abgelehnt – ist in WinLaufen die Sprecher-PC-Verbindung
+aktiviert?“ oder „Rechner nicht gefunden“, dazu wann zuletzt Daten kamen und
+wie oft neu verbunden wurde. Verwirft die Bridge Daten, die sie nicht versteht,
+steht das als eigener Hinweis darunter; der Zustand bleibt „Verbunden“.
+Ist er „Nicht verbunden",
 erinnert Sie ein Hinweis an **Abwicklung → Sprecher-PC… → Verbinden**.
 
 Erreicht die Seite die Bridge selbst nicht mehr, etwa weil die Bridge beendet

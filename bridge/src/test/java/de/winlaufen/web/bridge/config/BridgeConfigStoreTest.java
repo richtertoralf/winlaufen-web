@@ -188,6 +188,19 @@ class BridgeConfigStoreTest {
         assertTrue(saved.contains("auth.password_max_length=64"), saved);
     }
 
+    /** #32: an unusable Bridge Control port is reported, not silently replaced. */
+    @Test
+    void anInvalidControlPortIsReported() throws Exception {
+        Path path = temp.resolve("port.properties");
+        Files.writeString(path, "bridge.control.port=70000\noutputs.count=0\n");
+
+        BridgeConfigStore.LoadResult loaded = new BridgeConfigStore(path).loadWithNotices();
+
+        assertEquals(BridgeConfigStore.DEFAULT_CONTROL_PORT, loaded.config().controlPort());
+        assertTrue(loaded.notices().stream().anyMatch(notice -> notice.contains("bridge.control.port \"70000\"")),
+                loaded.notices().toString());
+    }
+
     @Test
     void persistsMultipleTargetsAndPresentation() throws Exception {
         var targets = List.of(

@@ -486,6 +486,7 @@ function showStatus(status) {
   protocolWarning.textContent = status.protocolWarning || '';
   protocolWarning.hidden = !status.protocolWarning;
   document.querySelector('#source-help').hidden = status.sourceHealth !== 'DISCONNECTED';
+  showSourceDiagnostics(status.sourceDiagnostics, status.sourceHealth);
 
   showCompetitionTimeZone(status.competitionTimeZone);
   showConfigNotices(status.notices);
@@ -506,9 +507,38 @@ function showStatus(status) {
       return;
     }
     const error = runtime.lastError ? ` · ${runtime.lastError}` : '';
-    output.textContent = `${targetStateText(runtime.state)}${error}`;
+    const ack = runtime.lastAckAt ? ` · letzte Bestätigung ${ageText(runtime.lastAckAt)}` : '';
+    output.textContent = `${targetStateText(runtime.state)}${error}${ack}`;
     output.className = stateClass(runtime.state);
   });
+}
+
+/** „vor 12 s“, „vor 3 min“ — relativ zur Uhr dieses Browsers. */
+function ageText(isoInstant) {
+  const seconds = Math.max(0, Math.round((Date.now() - Date.parse(isoInstant)) / 1000));
+  if (seconds < 120) return `vor ${seconds} s`;
+  if (seconds < 7200) return `vor ${Math.round(seconds / 60)} min`;
+  return `vor ${Math.round(seconds / 3600)} h`;
+}
+
+/**
+ * Warum die Quelle in ihrem Zustand ist (#22), als eine Zeile unter dem Zustand. Verworfene
+ * Daten stehen getrennt als Hinweis; der Zustand bleibt davon unberührt.
+ */
+function showSourceDiagnostics(diagnostics, health) {
+  const line = document.querySelector('#source-diagnostics');
+  const rejectedLine = document.querySelector('#source-rejected');
+  const value = diagnostics || {};
+  const parts = [];
+  if (value.reason) parts.push(value.reason);
+  if (value.lastDataAt) parts.push(`letzte Daten ${ageText(value.lastDataAt)}`);
+  else if (health !== 'CONNECTED' && value.reason) parts.push('noch keine Daten');
+  if (value.reconnects > 0) parts.push(`Wiederverbindungen: ${value.reconnects}`);
+  line.textContent = parts.join(' · ');
+  line.hidden = parts.length === 0;
+  rejectedLine.textContent = value.rejectedLastMinute > 0
+    ? `Ungültige Daten in der letzten Minute: ${value.rejectedLastMinute}` : '';
+  rejectedLine.hidden = !(value.rejectedLastMinute > 0);
 }
 
 /**
@@ -673,6 +703,8 @@ function showBridgeUnreachable() {
   }
   document.querySelector('#clock').textContent = '--:--:--';
   document.querySelector('#source-help').hidden = true;
+  document.querySelector('#source-diagnostics').hidden = true;
+  document.querySelector('#source-rejected').hidden = true;
   targetNodes().forEach(node => {
     if (node.dataset.saved === 'false') return;
     const output = node.querySelector('output');

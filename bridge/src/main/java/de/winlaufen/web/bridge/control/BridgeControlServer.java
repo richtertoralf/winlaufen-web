@@ -3,6 +3,7 @@ package de.winlaufen.web.bridge.control;
 import de.winlaufen.web.contract.BridgeKey;
 
 import de.winlaufen.web.bridge.source.winlaufen.ProtocolVariant;
+import de.winlaufen.web.bridge.source.winlaufen.SourceDiagnostics;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -45,6 +46,7 @@ public final class BridgeControlServer implements AutoCloseable {
 
     private final Supplier<ProtocolVariant> protocolVariant;
     private final BridgeControlAccounts accounts;
+    private final Supplier<SourceDiagnostics> sourceDiagnostics;
     private final HttpServer server;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final CanonicalStateStore state;
@@ -99,6 +101,21 @@ public final class BridgeControlServer implements AutoCloseable {
                                Supplier<List<String>> configNotices,
                                Supplier<ProtocolVariant> protocolVariant,
                                BridgeControlAccounts accounts) throws IOException {
+        this(bind, port, state, store, startLists, config, runtimes, changed, configNotices, protocolVariant,
+                accounts, SourceDiagnostics::none);
+    }
+
+    /** @param sourceDiagnostics why the WinLaufen source is in its state (#22); local only */
+    public BridgeControlServer(String bind, int port, CanonicalStateStore state,
+                               BridgeConfigStore store, StartListStore startLists,
+                               Supplier<BridgeConfig> config,
+                               Supplier<List<OutputTargetRuntime>> runtimes,
+                               Consumer<BridgeConfig> changed,
+                               Supplier<List<String>> configNotices,
+                               Supplier<ProtocolVariant> protocolVariant,
+                               BridgeControlAccounts accounts,
+                               Supplier<SourceDiagnostics> sourceDiagnostics) throws IOException {
+        this.sourceDiagnostics = sourceDiagnostics;
         this.accounts = accounts;
         this.protocolVariant = protocolVariant;
         this.state = state;
@@ -179,7 +196,7 @@ public final class BridgeControlServer implements AutoCloseable {
             case "/api/v1/status" -> json(exchange, 200,
                     BridgeControlJson.status(state.get(), runtimes.get(), startLists.current(),
                             state.competitionTimeZone(), state.competitionTimeZoneSource(),
-                            configNotices.get(), protocolVariant.get()));
+                            configNotices.get(), protocolVariant.get(), sourceDiagnostics.get()));
             default -> text(exchange, 404, "Nicht gefunden");
         }
     }

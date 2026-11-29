@@ -538,7 +538,7 @@ weiterhin gelesen und übernommen.
 |---|---|---|---|---|
 | `source.host` | Adresse des WinLaufen-PCs; Port fest 4444 | Hostname oder IP-Adresse; leer = noch nicht konfiguriert | `127.0.0.1` (Installer) | ja |
 | `bridge.control.bind` | Adresse von Bridge Control | IP-Adresse | `0.0.0.0` | nein |
-| `bridge.control.port` | Port von Bridge Control | 1–65535; ein ungültiger Wert fällt ohne Meldung auf den Standard zurück | `44442` | nein |
+| `bridge.control.port` | Port von Bridge Control | 1–65535; ein ungültiger Wert fällt auf den Standard zurück und erscheint als Hinweis in Bridge Control | `44442` | nein |
 | `competition.timezone` | Wettkampf-Zeitzone, siehe unten | IANA-Zonenname, z. B. `Europe/Prague` | leer = `Europe/Berlin` | nein |
 | `outputs.count` | Anzahl der Output Targets | ganze Zahl ≥ 0 | 1 (All-in-One), 0 (Bridge only) | ja |
 | `outputs.<n>.id` | Name des Targets | `A–Z a–z 0–9 . _ -`, 1–64 Zeichen | `local` | ja |
@@ -575,7 +575,7 @@ Rechte: `live-server.env` gehört `root` und der Gruppe des Dienstkontos
 
 Die Ports sind Teil des festen [Netzwerkvertrags](#71-netzwerkvertrag). Wer sie
 ändert, muss Firewall, Target-Adressen und Lesezeichen anpassen;
-`winlaufen-web --status` fragt weiterhin die Standardports ab (siehe 9).
+`winlaufen-web --status` fragt die Ports aus den Dateien ab (siehe 9).
 
 ### Wettkampf-Zeitzone
 
@@ -701,11 +701,14 @@ erhalten, **Kommentare und unbekannte Schlüssel gehen verloren**.
 ### 9. Prüfung und Fehlerdiagnose
 
 - Linux: `winlaufen-web --status`, siehe [Betriebszustand prüfen](#betriebszustand-prüfen).
-  Er meldet eine **fehlende** Konfigurationsdatei mit Exitcode 2, prüft aber
-  weder Syntax noch Werte und fragt die Dienste auf den Standardports ab; nach
-  geänderten Ports ist seine Aussage unzuverlässig. Windows hat noch kein
-  Statuskommando.
-- Bridge Control zeigt WinLaufen-Adresse, Targets mit Zustand, verwendete
+  Er fragt die Dienste auf den Ports aus `bridge.properties` und
+  `live-server.env` ab. Eine fehlende Konfigurationsdatei oder ein ungültiger
+  Port ergibt Exitcode 2, mit Datei und Schlüssel. Zur WinLaufen-Quelle nennt
+  er den Grund einer Störung und das Alter der letzten Daten. Windows hat noch
+  kein Statuskommando.
+- Bridge Control zeigt WinLaufen-Adresse, Zustand der Quelle mit Grund, Alter
+  der letzten Daten, Wiederverbindungen und verworfenen Daten der letzten
+  Minute, dazu Targets mit Zustand und Zeit der letzten Bestätigung, verwendete
   Zeitzone und Hinweise zur Übernahme älterer Dateien.
 - Startfehler durch ungültige Werte (etwa ein zu kurzes Secret oder eine
   ungültige Channel-ID) stehen im Journal: `journalctl -u winlaufen-bridge -u
