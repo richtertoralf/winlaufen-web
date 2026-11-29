@@ -11,6 +11,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class BridgeApprovalsTest {
 
@@ -39,6 +40,8 @@ class BridgeApprovalsTest {
 
     @Test
     void writingKeepsThePermissionsOfTheExistingFile(@TempDir Path dir) throws Exception {
+        assumeTrue(java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix"),
+                "POSIX file permissions only; Windows keeps the rights of the folder");
         Path file = dir.resolve("live-server-bridges");
         BridgeApprovals.add(file, new BridgeApprovals.Approval(BridgeKey.hash("a-key-1234"), null, ""));
         assertEquals("rw-r-----", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)),

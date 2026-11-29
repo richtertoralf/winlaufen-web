@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** #56, standard "Lokale Benutzerkonten", section 9. */
 class BridgeControlAccountsTest {
@@ -112,6 +113,8 @@ class BridgeControlAccountsTest {
 
     @Test
     void aNewFileIsReadableByOwnerAndGroupOnlyAndKeepsItsRights() throws Exception {
+        assumeTrue(java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix"),
+                "POSIX file permissions only; Windows keeps the rights of the folder");
         Path file = dir.resolve(BridgeControlAccounts.FILE_NAME);
         BridgeControlAccounts.setPassword(file, "admin", "erstes-passwort", BridgeControlAccounts.PasswordRules.DEFAULT);
         assertEquals("rw-r-----", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)));

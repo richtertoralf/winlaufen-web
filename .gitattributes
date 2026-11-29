@@ -1,0 +1,6 @@
+# Web resources are checked against checksums and patterns with LF line endings
+# (ui-tokens.css is copied unchanged from the product family). Keep LF on every
+# platform, also with core.autocrlf=true on Windows.
+*.css  text eol=lf
+*.js   text eol=lf
+*.html text eol=lf

@@ -119,7 +119,7 @@ class BridgeApprovalTest {
         var out = new java.io.ByteArrayOutputStream();
         assertEquals(0, de.winlaufen.web.liveserver.BridgeApprovalCommandAccess.run(
                 new String[]{"--list"}, config(), new java.io.PrintStream(out, true), System.err));
-        String text = out.toString();
+        String text = out.toString().replace("\r\n", "\n");
         assertTrue(text.contains("Freigegebene Bridges: 1\n  " + BridgeKey.id(approved) + " (A)"), text);
         assertTrue(text.contains("Wartende Bridges: 1\n  " + BridgeKey.id(waiting) + " (B)"), text);
     }
