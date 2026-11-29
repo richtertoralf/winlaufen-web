@@ -151,7 +151,9 @@ Vor-/Zurück-Navigation und direkter Klassenauswahl. Reihenfolge der Klassen und
 der Teilnehmer bleibt die des Imports.
 
 **Read API** — der Live Server stellt den veröffentlichten Zustand zusätzlich
-über die [in API.md beschriebene Schnittstelle](API.md) bereit. Die Startliste
+über die [in API.md beschriebene Schnittstelle](API.md) bereit. Ein Ereignisstrom
+(`/api/v1/events`, Server-Sent Events) sagt externen Consumern, wann sie neu
+lesen sollen; er trägt nur Revisionen. Die Startliste
 wird erst beim HTTP-Read mit dem laufenden State zusammengeführt, nie mit einem
 eingefrorenen Zeitblock gespeichert.
 
@@ -217,6 +219,6 @@ Internet getrennten Vereinsnetz der Normalfall und kein Fehlerzustand ist.
 Bridge-Ingest ist authentifiziert: Schreiben darf nur eine am Live Server
 freigegebene Bridge (#14, #34), und zwar nur eine zugleich: Eine zweite
 Verbindung weist der Live Server ab, solange die erste offen ist (#15,
-[API.md](API.md#12-websocket-bridgev1channelschannel--bridge-ingest)). Änderungen in Bridge Control verlangen eine
+[API.md](API.md#13-websocket-bridgev1channelschannel--bridge-ingest)). Änderungen in Bridge Control verlangen eine
 Anmeldung (#56).
 Details: [INSTALLATION.md, Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen).

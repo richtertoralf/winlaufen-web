@@ -518,7 +518,9 @@ Abgleich der Wettkampfzeit gegen eine andere Uhr, gehört dorthin und nicht
 hierher. Vollständig: [API.md](API.md).
 
 Ein allgemeiner Event-Bus oder ein zusätzliches Delta-Protokoll ist nicht
-erforderlich.
+erforderlich. Wann sich ein Abruf lohnt, sagt externen Consumern der
+Ereignisstrom [`/api/v1/events`](API.md#10-get-apiv1events) (#93). Er trägt
+keinen Zustand, nur Revisionen; der Zustand bleibt bei der Read API.
 
 Jeder WebSocket-`snapshot`, auch nach einem Reconnect, ist autoritativ und
 synchronisiert die Browsertabellen vollständig. Innerhalb **einer** Verbindung
@@ -529,7 +531,7 @@ bei jeder neuen Verbindung zurück — sonst verwürfe er nach einem Neustart de
 Live Servers jeden neuen Snapshot als veraltet.
 
 Der Live Server sendet Browsern zusätzlich alle 2 s ein zustandsloses
-Lebenszeichen Browser-Heartbeat gemäß [API.md](API.md#11-websocket-livev1--browser). Es ist das einzige Signal, an dem ein
+Lebenszeichen Browser-Heartbeat gemäß [API.md](API.md#12-websocket-livev1--browser). Es ist das einzige Signal, an dem ein
 Browser einen verschwundenen Live Server erkennen kann: eine tote
 TCP-Verbindung meldet sich nicht, WebSocket-Ping/Pong ist für Seitenskripte
 unsichtbar, und der veröffentlichte State taugt nicht als Ersatz, weil die
@@ -546,7 +548,7 @@ selbständig neu (sofort, 2 s, 5 s, dann 10 s).
 | | technisches Lebenszeichen | fachliches Lebenszeichen |
 |---|---|---|
 | Frage | Trägt die Verbindung Browser ↔ Live Server? | Liefert WinLaufen noch aktuelle Daten? |
-| Träger | Browser-Heartbeat gemäß [API.md](API.md#11-websocket-livev1--browser) alle 2 s | WinLaufen-Wettkampfzeit im Snapshot |
+| Träger | Browser-Heartbeat gemäß [API.md](API.md#12-websocket-livev1--browser) alle 2 s | WinLaufen-Wettkampfzeit im Snapshot |
 | Grenzwert | 6 s ohne Nachricht | `SourceHealth` der Bridge, 4 s ohne Uhrentelegramm |
 | Anzeige | roter Verbindungshinweis, Daten abgeblendet | `CONNECTED` / `STALE` / `DISCONNECTED` |
 
