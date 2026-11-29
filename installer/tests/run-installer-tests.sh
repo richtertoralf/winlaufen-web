@@ -484,8 +484,8 @@ if run_install all-in-one "$root"; then
     fi
     assert_absent "$config" 'Ã' "Frische Bridge-Konfiguration enthält keine Mojibake-Sequenz Ã"
     assert_absent "$config" 'Â' "Frische Bridge-Konfiguration enthält keine Mojibake-Sequenz Â"
-    assert_contains "$config" "# $WINLAUFEN_PRODUCT_NAME - Bridge (Profil: All-in-One)" \
-        "Frische Bridge-Konfiguration nennt Produkt und Profil"
+    assert_contains "$config" "# $WINLAUFEN_PRODUCT_NAME - Bridge (Rolle: All-in-One)" \
+        "Frische Bridge-Konfiguration nennt Produkt und Rolle"
     assert_contains "$config" "# Erstellt bei der Installation." \
         "Frische Bridge-Konfiguration nennt ihre Herkunft"
     assert_contains "$config" "# Konfiguration und Status: http://<bridge-ip>:$WINLAUFEN_CONTROL_PORT/" \
@@ -905,7 +905,7 @@ if run_install all-in-one "$root"; then
         "/opt/winlaufen-web/installer/linux/winlaufen-web" "winlaufen-web liegt im PATH"
 
     bash "$cli" --version --staging-root "$root" > "$work/cli-version.log" 2>&1
-    assert_contains "$work/cli-version.log" "Profil all-in-one" "--version nennt das installierte Profil"
+    assert_contains "$work/cli-version.log" "Rolle all-in-one" "--version nennt die installierte Rolle"
     assert_contains "$work/cli-version.log" "Herkunft:    Verzeichnis $fake_dist" \
         "--version nennt die Herkunft der Installation"
     grep -qE '^  Installiert: [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}[+-][0-9:]{5}$' "$work/cli-version.log" \
@@ -953,7 +953,7 @@ if run_install all-in-one "$root"; then
         "Gleicher Stand lässt die Installation unverändert"
 
     bash "$cli" --version --staging-root "$root" > "$work/cli-version-release.log" 2>&1
-    assert_contains "$work/cli-version-release.log" "WinLaufen Web v1.2.3 · Profil all-in-one" \
+    assert_contains "$work/cli-version-release.log" "WinLaufen Web v1.2.3 · Rolle all-in-one" \
         "--version nennt die Releaseversion ohne Zusatz"
     assert_absent "$work/cli-version-release.log" "Entwicklungsstand" \
         "--version kennzeichnet ein Releasepaket nicht als Entwicklungsstand"

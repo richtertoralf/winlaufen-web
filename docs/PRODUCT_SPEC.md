@@ -174,7 +174,7 @@ als Hinweis mit der passenden Live-Server-Option.
 
 Installation und Netzwerk-/Runtime-Konfiguration sind strikt getrennt.
 
-Der Installer fragt ausschließlich das Installationsprofil ab: **All-in-One**,
+Der Installer fragt ausschließlich die Rolle des Rechners (Installationsprofil) ab: **All-in-One**,
 **Bridge only** oder **Presentation Node**. Er fragt zu keinem Zeitpunkt nach
 WinLaufen-IP-Adressen, Target-IP-Adressen, Hostnamen, URLs oder WSS-Zielen und
 blockiert die Installation nicht, wenn diese Angaben noch unbekannt sind.
@@ -190,7 +190,7 @@ Eine vorhandene Veranstalterkonfiguration wird bei einer Neuinstallation oder
 einem Upgrade nicht überschrieben. Exakt frühere Installer-Netzwerkdefaults
 werden auf den festen Portblock migriert.
 
-Der Installer prüft vor dem Start ausschließlich die für das Profil benötigten
+Der Installer prüft vor dem Start ausschließlich die für die Rolle benötigten
 lokalen Listenerports und validiert danach Dienste, Listener und lokale
 HTTP-Erreichbarkeit. Fehler dieser lokalen Installationsintegrität sind harte
 Installationsfehler. Erst danach diagnostiziert er Quelle und konfigurierte
@@ -603,7 +603,7 @@ Distribution kann dafür eine per `jlink` reduzierte Runtime bündeln.
 
 Zielerfahrung:
 
-Sprecher-Web installieren und Profil wählen,
+Sprecher-Web installieren und Rolle wählen,
 gegebenenfalls WinLaufen-Host in Bridge Control anpassen,
 Live-Ergebnisse öffnen,
 im LAN verwenden.

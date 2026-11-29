@@ -17,7 +17,7 @@
 #   --staging-root DIR   Testmodus ohne root und ohne systemd
 #
 # Upgrade und Deinstallation verwenden die vorhandenen Skripte install.sh und
-# uninstall.sh; das Profil der bestehenden Installation bleibt erhalten. Laufende
+# uninstall.sh; die Rolle der bestehenden Installation bleibt erhalten. Laufende
 # Dienste werden neu gestartet, gestoppte bleiben gestoppt, der Autostart bleibt
 # unverändert. Schlägt der Start fehl, stellt install.sh den bisherigen Stand her.
 #
@@ -127,7 +127,7 @@ running_component() {
 installation_header() {
     local profile=$1 version
     version=$(installed_version)
-    echo "$WINLAUFEN_PRODUCT_NAME $version$(development_marker "$version") · Profil $profile"
+    echo "$WINLAUFEN_PRODUCT_NAME $version$(development_marker "$version") · Rolle $profile"
     printf '  %-12s %s\n' "Herkunft:" "$(installation_field origin)"
     printf '  %-12s %s\n' "Installiert:" "$(installation_field installed_at)"
 }
@@ -258,7 +258,7 @@ source_status() {
     local profile=$1 status_json config_json source host port label entries targets
     echo
     if ! has_bridge "$profile"; then
-        echo "WinLaufen-Quelle: auf dem Bridge-Rechner abrufbar (Profil $profile)"
+        echo "WinLaufen-Quelle: auf dem Bridge-Rechner abrufbar (Rolle $profile)"
         return 0
     fi
     if ((bridge_reachable == 0)); then
@@ -596,7 +596,7 @@ upgrade() {
     fi
 
     echo
-    echo "Installiert:  $current (Profil $profile)"
+    echo "Installiert:  $current (Rolle $profile)"
     echo "Neu:          $new$(development_marker "$new")"
     if [[ "$current" != "unbekannt" && "$new" != "unbekannt" ]] && newer_than "$current" "$new"; then
         echo "HINWEIS: Das Paket ist älter als die installierte Version (Downgrade)."
@@ -756,7 +756,7 @@ check_configuration_files() {
         esac
     else
         [[ -n "$profile" ]] || fail "Keine $WINLAUFEN_PRODUCT_NAME-Installation gefunden."
-        echo "$WINLAUFEN_PRODUCT_NAME · Profil $profile"
+        echo "$WINLAUFEN_PRODUCT_NAME · Rolle $profile"
         if has_bridge "$profile"; then
             file=$(staged "$CONFIG_DIR/bridge.properties")
             if [[ -f "$file" ]]; then check_bridge_file "$file"

@@ -76,11 +76,11 @@ Diese Variante funktioniert ebenfalls, ist aber für den regelmäßigen Wettkamp
 
 Eine All-in-One-Installation im lokalen Netzwerk kann die Ergebnisse **gleichzeitig vor Ort bereitstellen und an einen zusätzlichen Live-Server in der Cloud weiterleiten**.
 
-Dazu wird auf dem Cloud-Server das Profil **Presentation Node** installiert. Die lokale All-in-One-Installation bleibt unverändert und übernimmt weiterhin die Verbindung zu WinLaufen.
+Dazu wird auf dem Cloud-Server die Rolle (Installationsprofil) **Presentation Node** installiert. Die lokale All-in-One-Installation bleibt unverändert und übernimmt weiterhin die Verbindung zu WinLaufen.
 
 `WinLaufen-PC → All-in-One im LAN → Cloud-Server → Internet-Browser`
 
-Für spezielle Installationen kann statt All-in-One auch das Profil **Bridge only** verwendet werden. Dieses empfängt die WinLaufen-Daten und leitet sie weiter, ohne selbst die Browseranzeige bereitzustellen.
+Für spezielle Installationen kann statt All-in-One auch die Rolle **Bridge only** verwendet werden. Dieses empfängt die WinLaufen-Daten und leitet sie weiter, ohne selbst die Browseranzeige bereitzustellen.
 
 Weitere Informationen stehen in der [Anleitung für temporäre Cloud-Server](docs/QUICKSTART_CLOUD.md).
 
@@ -168,7 +168,7 @@ Verwaltung einer installierten WinLaufen-Web-Installation unter Linux.
   --staging-root DIR   Testmodus ohne root und ohne systemd
 
 Upgrade und Deinstallation verwenden die vorhandenen Skripte install.sh und
-uninstall.sh; das Profil der bestehenden Installation bleibt erhalten. Laufende
+uninstall.sh; die Rolle der bestehenden Installation bleibt erhalten. Laufende
 Dienste werden neu gestartet, gestoppte bleiben gestoppt, der Autostart bleibt
 unverändert. Schlägt der Start fehl, stellt install.sh den bisherigen Stand her.
 
@@ -179,7 +179,7 @@ WinLaufen-Quelle), 1 technischer Fehler, 2 ungültiger Aufruf oder Konfiguration
 ### Aktualisieren
 
 Eine bestehende Installation aktualisieren Sie mit denselben Befehlen und dem
-neuen Paket. Verwenden Sie dasselbe Profil wie bisher. Der Installer erkennt
+neuen Paket. Verwenden Sie dieselbe Rolle wie bisher. Der Installer erkennt
 die bestehende Installation, ersetzt die Programmdateien und startet die
 laufenden Dienste neu; Einstellungen und importierte Startliste bleiben
 erhalten. Unter Linux bleiben gestoppte Dienste gestoppt, und startet die neue
@@ -251,7 +251,7 @@ an Entwickler und Integratoren.
 - [Bedienerhandbuch](docs/BEDIENERHANDBUCH.md): Einrichtung, Anzeigen,
   Startlisten, Wettkampftag und schnelle Hilfe.
 - [Installation](docs/INSTALLATION.md): fertige Pakete installieren und
-  aktualisieren; für Administratoren außerdem Profile, Netzwerk, Firewall,
+  aktualisieren; für Administratoren außerdem Rollen, Netzwerk, Firewall,
   Dienste, Fehlerdiagnose und Deinstallation.
 - [Temporärer Internetserver](docs/QUICKSTART_CLOUD.md): für Administratoren
   und technisch versierte Anwender.
@@ -282,7 +282,7 @@ Sprecher-Web steht unter der [GNU AGPL-3.0](LICENSE).
 ## Mitmachen
 
 - **Fehler und Wünsche:** als [Issue auf GitHub](https://github.com/richtertoralf/winlaufen-web/issues)
-  melden, gern mit WinLaufen-Version und Profil.
+  melden, gern mit WinLaufen-Version und Rolle.
 - **Erfahrungen vom Wettkampf:** Rückmeldungen aus dem Einsatz helfen, die
   Bedienung und die Anleitungen zu verbessern.
 - **Code und Dokumentation:** Der Einstieg steht unter

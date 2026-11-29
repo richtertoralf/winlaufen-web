@@ -3,12 +3,12 @@
     WinLaufen Web Setup für Windows 11.
 
 .DESCRIPTION
-    Der Installer fragt ausschließlich das Installationsprofil ab. Es werden zu
+    Der Installer fragt ausschließlich die Rolle (Installationsprofil) ab. Es werden zu
     keinem Zeitpunkt WinLaufen-Adressen, Target-Adressen, Hostnamen, URLs oder
     WSS-Ziele abgefragt: diese Werte gehören in die spätere Runtime-Konfiguration
     über Bridge Control.
 
-    Unterstützte Profile unter Windows: AllInOne und BridgeOnly.
+    Unterstützte Rollen unter Windows: AllInOne und BridgeOnly.
     Presentation Node wird unter Windows bewusst nicht unterstützt; dafür Linux
     verwenden.
 
@@ -244,7 +244,7 @@ if (-not $Profile) {
     Write-Host ""
     Write-Host "$ProductName Setup"
     Write-Host ""
-    Write-Host "Installationsprofil:"
+    Write-Host "Rolle dieses Rechners (Installationsprofil):"
     Write-Host ""
     Write-Host "  [1] All-in-One"
     Write-Host "      Bridge + Live Server"
@@ -556,7 +556,7 @@ if ($installMode -eq 'Upgrade') {
     Write-Host "Es wurde keine bestehende $ProductName-Installation gefunden."
 }
 Write-Host ""
-Write-Note "Profil:        $Profile"
+Write-Note "Rolle:         $Profile"
 Write-Note "Quelle:        $DistPath ($($layout.Kind))"
 Write-Note "Java:          $javaExe"
 Write-Note "Programm:      $(Get-StagedPath $InstallPrefix)"
@@ -775,7 +775,7 @@ if ($installBridge) {
             # eine falsche Codepage sichtbar wird - ohne dass er irgendetwas erklaeren
             # wuerde, was ohne ihn unklar waere.
             $content = @"
-# $ProductName - Bridge (Profil: All-in-One)
+# $ProductName - Bridge (Rolle: All-in-One)
 # Erstellt bei der Installation.
 # Konfiguration und Status: http://<bridge-ip>:$ControlPort/
 # Erweiterte Einstellungen koennen hier direkt vorgenommen werden, zum Beispiel
@@ -802,7 +802,7 @@ presentation.showMessages=false
             # Bridge only: gültig auch ohne Output Target. Kommentare wieder ASCII-only,
             # aus demselben Grund wie oben.
             $content = @"
-# $ProductName - Bridge (Profil: Bridge only)
+# $ProductName - Bridge (Rolle: Bridge only)
 # Erstellt bei der Installation. Noch ohne Output Target - das ist gueltig.
 # Konfiguration und Status: http://<bridge-ip>:$ControlPort/
 # Erweiterte Einstellungen koennen hier direkt vorgenommen werden, zum Beispiel
@@ -979,7 +979,7 @@ function Remove-BackgroundTask {
     if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
         Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
         Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
-        Write-Note "Nicht zum Profil gehörenden Dienst entfernt: $TaskName"
+        Write-Note "Nicht zur Rolle gehörenden Dienst entfernt: $TaskName"
     }
 }
 
@@ -1268,7 +1268,7 @@ Write-InstallationReport
 Write-Host ""
 Write-Host "Windows Defender Firewall: erforderliche eingehende TCP-Regeln wurden"
 Write-Host "für die Netzwerkprofile Private und Domain eingerichtet. Es wurde keine"
-Write-Host "Freigabe für das Profil Public angelegt."
+Write-Host "Freigabe für das Netzwerkprofil Public angelegt."
 
 if ($initialAccount) {
     Write-Host @"

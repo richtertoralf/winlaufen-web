@@ -9,7 +9,7 @@ verbindlichen Betriebsdetails. [Dokumentationsübersicht](INDEX.md).
 
 - [Releasepakete installieren](#1-installation-aus-dem-releasepaket)
 - [Upgrade](#3-upgrade)
-- [Profile und Plattformen](#4-installationsprofile)
+- [Rollen und Plattformen](#4-rollen-installationsprofile)
 - [Verzeichnisse](#5-verzeichnisse)
 - [Konfiguration und Wettkampf-Zeitzone](#konfiguration)
 - [Dienste](#6-dienste)
@@ -22,7 +22,8 @@ verbindlichen Betriebsdetails. [Dokumentationsübersicht](INDEX.md).
 - [Einsatzgrenzen](#einsatzgrenzen)
 
 Installation und Einrichtung sind getrennt: Der Installer fragt nur nach der
-Rolle des Rechners. Adressen tragen Sie später in Bridge Control ein.
+Rolle des Rechners (Installationsprofil). Adressen tragen Sie später in Bridge
+Control ein.
 Eine nicht erreichbare WinLaufen-Quelle oder ein entferntes Ziel verhindert
 die Installation nicht; lokale Dienst- und Startfehler tun dies dagegen schon.
 
@@ -38,7 +39,7 @@ Laden Sie für eine Prüfsummenkontrolle zusätzlich `SHA256SUMS` aus demselben
 Release herunter. Der berechnete SHA256-Wert muss mit dem Eintrag für genau
 Ihre Paketdatei übereinstimmen.
 
-Vor Installation oder Upgrade eines Profils mit Bridge (**All-in-One** oder
+Vor Installation oder Upgrade einer Rolle mit Bridge (**All-in-One** oder
 **Bridge only**) eine aktive Sprecher-PC-Verbindung in WinLaufen mit
 **Abwicklung → Sprecher-PC… → Trennen** lösen. WinLaufen selbst bleibt geöffnet.
 Nach erfolgreicher Installation wieder **Verbinden** wählen. Ob ein Upgrade
@@ -67,7 +68,7 @@ sudo ./installer/linux/install.sh --profile all-in-one
 
 Bei der Passwortabfrage erscheinen keine Zeichen. Weitere Profilwerte sind
 `bridge-only` und `presentation-node`; ohne `--profile` fragt der Installer
-interaktiv. Wählen Sie genau das Profil für die Rolle dieses Rechners.
+interaktiv. Wählen Sie genau die Rolle dieses Rechners.
 
 Für Administratoren, alternativ im Downloadordner mit den tatsächlichen
 Dateinamen anstelle von `<version>`:
@@ -131,7 +132,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 Bestätigen Sie eine Nachfrage mit **J**. Die Freigabe endet beim Schließen
 des Fensters; es wird keine dauerhafte systemweite Richtlinie geändert.
 
-4. Starten Sie das gewählte Profil, für den Normalfall:
+4. Starten Sie den Installer mit der gewählten Rolle, für den Normalfall:
 
 ```powershell
 .\installer\windows\Install-WinLaufenWeb.ps1 -Profile AllInOne
@@ -202,7 +203,7 @@ Sprecher-Web – Upgrade
 
 Bestehende Sprecher-Web-Installation gefunden.
 
-  Profil:        all-in-one
+  Rolle:         all-in-one
   Java:          /opt/winlaufen-web/runtime/bin/java
   Programm:      /opt/winlaufen-web
   Konfiguration: /etc/winlaufen-web
@@ -238,7 +239,7 @@ Upgrade durch. Der Weg bleibt dabei derselbe wie bei der Installation — eine
 aus einem Releasepaket installierte Anlage wird mit dem nächsten Releasepaket
 aktualisiert, eine Entwicklerinstallation über den Git-Stand.
 
-Das Profil muss dem bereits installierten entsprechen; ein anderer Wert ist ein
+Die Rolle muss der bereits installierten entsprechen; ein anderer Wert ist ein
 bewusster Profilwechsel. Läuft auf diesem Rechner WinLaufen mit aktiver
 Sprecher-PC-Verbindung, diese vorher **trennen** und danach wieder
 **verbinden**.
@@ -247,15 +248,15 @@ Sprecher-PC-Verbindung, diese vorher **trennen** und danach wieder
 
 Laden Sie das neue Paket herunter und folgen Sie erneut der
 [Linux-Anleitung](#11-linux) oder [Windows-Anleitung](#12-windows-11).
-Verwenden Sie dasselbe Profil wie bisher. So ist auch der Wechsel in den
+Verwenden Sie dieselbe Rolle wie bisher. So ist auch der Wechsel in den
 richtigen entpackten Ordner beschrieben.
 
 Das alte entpackte Paket kann nach erfolgreichem Upgrade entfernt werden.
 Bewahren Sie das neue Paket unter Windows für eine spätere Deinstallation auf.
 
 **Linux mit dem Kommando `winlaufen-web`:** Installationen ab Version 0.4.4
-bringen ein Verwaltungskommando mit. Es übernimmt das
-Profil der bestehenden Installation selbst:
+bringen ein Verwaltungskommando mit. Es übernimmt die
+Rolle der bestehenden Installation selbst:
 
 ```sh
 sudo winlaufen-web --upgrade                                   # neuestes Release laden
@@ -278,7 +279,7 @@ Für Updates eines Entwicklungsstands siehe
 
 ### 3.5 Getrennte Rechner: erst Live Server, dann Bridge
 
-Stehen Bridge und Live Server auf **verschiedenen** Rechnern — Profile
+Stehen Bridge und Live Server auf **verschiedenen** Rechnern — Rollen
 **Bridge only** und **Presentation Node** —, laufen sie beim Upgrade kurz in
 verschiedenen Versionen. Eine ältere Bridge kann an einen neueren Live Server
 liefern, umgekehrt nicht. Das gilt für den Übergang von 0.4.0 auf die Versionen
@@ -314,10 +315,10 @@ systemd-Units.
 | JARs unter `/opt/winlaufen-web/lib/` | werden ersetzt |
 | gebündelte Runtime unter `/opt/winlaufen-web/runtime/` | wird ersetzt, wenn die Distribution eine mitbringt |
 | systemd-Units | werden ersetzt, nicht dupliziert |
-| laufende Dienste des Profils | werden neu gestartet und geprüft |
-| gestoppte Dienste des Profils | bleiben gestoppt (Linux) |
+| laufende Dienste der Rolle | werden neu gestartet und geprüft |
+| gestoppte Dienste der Rolle | bleiben gestoppt (Linux) |
 | Autostart bestehender Dienste | bleibt unverändert (Linux); aktiviert werden nur neu hinzugekommene Dienste |
-| Dienst eines nicht gewählten Profils | wird deaktiviert und entfernt, statt verwaist zurückzubleiben |
+| Dienst einer nicht gewählten Rolle | wird deaktiviert und entfernt, statt verwaist zurückzubleiben |
 
 **Rückweg unter Linux.** Vor dem Austausch prüft der Installer eine
 mitgebrachte Java-Runtime und sichert Programmdateien, Runtime, Kommando,
@@ -348,11 +349,12 @@ das Releasepaket — ist möglich: Beide schreiben in dieselben Pfade und
 ersetzen Programmdateien und Units. Konfiguration und Startliste bleiben dabei
 ebenfalls erhalten.
 
-## 4. Installationsprofile
+## 4. Rollen (Installationsprofile)
 
-Der Installer fragt genau eine Sache ab: das Profil.
+Der Installer fragt genau eine Sache ab: die Rolle des Rechners, das
+Installationsprofil (Option `--profile` bzw. `-Profile`).
 
-| Profil | Installiert | Typischer Einsatz |
+| Rolle | Installiert | Typischer Einsatz |
 |---|---|---|
 | **All-in-One** | Bridge + Live Server | Standard; ein Rechner im lokalen Netz |
 | **Bridge only** | nur Bridge | eigener Rechner nur für die WinLaufen-Anbindung |
@@ -473,7 +475,7 @@ Windows x64. Für Raspberry Pi OS auf ARM ist der [Entwicklerweg](DEVELOPMENT.md
 /etc/winlaufen-web/              Konfiguration und persistente Veranstalterdaten
     bridge.properties            Veranstalter-Konfiguration der Bridge
                                  (competition.timezone nur für das Ausland)
-    startlist.properties         importierte Startliste (nur bei Profilen mit Bridge)
+    startlist.properties         importierte Startliste (nur bei Rollen mit Bridge)
     live-server.env              technische Live-Server-Parameter
 /var/lib/winlaufen-web/          Arbeitsverzeichnis des Dienstkontos
 ```
@@ -507,8 +509,8 @@ Sprecher-Web hat zwei Programme mit je einer Konfiguration:
 | Bridge | `bridge.properties` | WinLaufen-Adresse, Output Targets, öffentliche Darstellung, Wettkampf-Zeitzone, Adresse von Bridge Control | Veranstalter in Bridge Control; einzelne Werte nur in der Datei |
 | Live Server | Linux `live-server.env`, Windows `live-server.properties` | Ports, Bindadressen, Channel und Ingest-Secret | Administrator in der Datei |
 
-Welche Programme laufen, legt die Rolle (das Installationsprofil) fest, siehe
-[Installationsprofile](#4-installationsprofile). Die Rolle wird nicht in einer
+Welche Programme laufen, legt die Rolle fest, siehe
+[Rollen](#4-rollen-installationsprofile). Die Rolle wird nicht in einer
 Datei gespeichert; sie ergibt sich aus den installierten Diensten. Die
 importierte Startliste (`startlist.properties`) ist Veranstaltungsdatum, keine
 Einstellung; sie entsteht beim Import in Bridge Control.
@@ -728,9 +730,9 @@ erhalten, **Kommentare und unbekannte Schlüssel gehen verloren**.
 
 ### 6.1 Linux — systemd
 
-Betrieb über `systemd`. Je nach Profil:
+Betrieb über `systemd`. Je nach Rolle:
 
-| Profil | Units |
+| Rolle | Units |
 |---|---|
 | All-in-One | `winlaufen-bridge.service`, `winlaufen-live-server.service` |
 | Bridge only | `winlaufen-bridge.service` |
@@ -758,7 +760,7 @@ Dienstkonto. Der Pfad wird der Bridge über die Systemproperty
 Bridge und Live Server laufen als **geplante Aufgaben (Scheduled Tasks)** mit
 dem Trigger „Beim Systemstart" unter dem Konto `LocalSystem`:
 
-| Aufgabe | Profil |
+| Aufgabe | Rolle |
 |---|---|
 | `WinLaufen Web Bridge` | All-in-One, Bridge only |
 | `WinLaufen Web Live Server` | All-in-One |
@@ -809,8 +811,8 @@ die LAN-Adresse des Rechners auf, also `http://<live-server-ip>:44440/`.
 Verbindung der Bridge zum WinLaufen-PC. Der gemeinsame Port 44441 bleibt über
 Pfade, Browser-Originprüfung und Ingest-Authentifizierung getrennt.
 
-Vor dem Start prüft der Installer ausschließlich die Listenerports des gewählten
-Profils. Ein Konflikt nennt Port, Zweck und soweit ermittelbar Prozess/PID sowie
+Vor dem Start prüft der Installer ausschließlich die Listenerports der gewählten
+Rolle. Ein Konflikt nennt Port, Zweck und soweit ermittelbar Prozess/PID sowie
 den systemd-Dienst; sind mehrere Ports belegt, werden **alle** in einem Lauf
 gemeldet. Es wird kein Ersatzport gewählt. TCP 4444 wird nicht geprüft, weil die
 Bridge sich dorthin ausgehend verbindet. Ports, die bereits der bestehenden
@@ -837,11 +839,11 @@ Die Control-API gibt Target-Schlüssel nicht aus.
 
 Der Installer aktiviert weder UFW noch firewalld und ändert keine UFW-,
 nftables- oder firewalld-Regeln. Er erkennt bekannte aktive lokale Firewalls
-soweit möglich und gibt nur Hinweise aus. Je nach Profil müssen lokale oder
+soweit möglich und gibt nur Hinweise aus. Je nach Rolle müssen lokale oder
 externe Firewalls folgende Verbindungen für die vorgesehenen LAN-Clients
 zulassen:
 
-| Profil | Eingehend | Ausgehend |
+| Rolle | Eingehend | Ausgehend |
 |---|---|---|
 | All-in-One | TCP 44440, 44441, 44442 | TCP 4444 zum WinLaufen-PC |
 | Bridge only | TCP 44442 | TCP 4444 zum WinLaufen-PC |
@@ -857,7 +859,7 @@ läuft auf der Bridge, nicht auf dem Node.
 
 ### 7.3 Windows Defender Firewall
 
-Der Installer legt nur die für das Profil erforderlichen eingehenden TCP-Regeln
+Der Installer legt nur die für die Rolle erforderlichen eingehenden TCP-Regeln
 an. Sie sind auf die Netzwerkprofile `Private` und `Domain` beschränkt; für
 `Public` wird keine Freigabe erzeugt. Bridge only erhält nur TCP 44442,
 All-in-One TCP 44440, 44441 und 44442. Der Uninstaller entfernt ausschließlich
@@ -912,7 +914,7 @@ Seite neu laden. Unter Linux geht es auch im Terminal:
 winlaufen-web --version
 ```
 
-Das Kommando nennt die installierte Version, das Profil, Herkunft und Zeitpunkt
+Das Kommando nennt die installierte Version, die Rolle, Herkunft und Zeitpunkt
 der Installation sowie die Version der laufenden Dienste. Ein lokal gebauter
 Stand trägt den Zusatz `(Entwicklungsstand)`, etwa
 `v0.4.4-3-g6b8385e (Entwicklungsstand)`; ein Releasepaket zeigt nur `vX.Y.Z`.
@@ -926,7 +928,7 @@ curl -fsS http://localhost:44440/ | grep -o 'Version [0-9][0-9.]*'
 
 Danach:
 
-| Profil | Nächster Schritt |
+| Rolle | Nächster Schritt |
 |---|---|
 | All-in-One | Nichts, wenn WinLaufen lokal läuft. Sonst WinLaufen-Adresse in Bridge Control ändern. |
 | Bridge only | WinLaufen-Adresse prüfen und mindestens ein Output Target eintragen. |
@@ -957,8 +959,8 @@ nächsten Upgrade:
 winlaufen-web --status
 ```
 
-Es zeigt Version, Herkunft und Profil, je Dienst Laufzustand, Autostart,
-lokale HTTP-Erreichbarkeit und laufende Version, bei Profilen mit Bridge die
+Es zeigt Version, Herkunft und Rolle, je Dienst Laufzustand, Autostart,
+lokale HTTP-Erreichbarkeit und laufende Version, bei Rollen mit Bridge die
 WinLaufen-Quelle, die Startliste und die Output Targets sowie die URLs für
 Bridge Control, Web View und Output Target an den LAN- und WireGuard-Adressen
 des Rechners. Ein nur lokal gebundener Dienst erscheint dort nicht.
@@ -972,7 +974,7 @@ des Rechners. Ein nur lokal gebundener Dienst erscheint dort nicht.
 ### Konfiguration prüfen
 
 ```sh
-sudo winlaufen-web --check                                # alle Dateien des installierten Profils
+sudo winlaufen-web --check                                # alle Dateien der installierten Rolle
 sudo winlaufen-web --check /etc/winlaufen-web/bridge.properties
 ```
 

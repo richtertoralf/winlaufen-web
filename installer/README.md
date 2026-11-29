@@ -51,14 +51,14 @@ Ports, Pfade, Artefaktnamen und Java-Version. Der Windows-Installer enthält die
 entsprechenden PowerShell-Konstanten. `tests/run-installer-tests.sh` prüft, dass
 beide mit dem Anwendungscode übereinstimmen.
 
-## Profile
+## Rollen (Installationsprofile)
 
 Die unterstützten Rollen und Plattformen stehen zentral in
-[INSTALLATION.md](../docs/INSTALLATION.md#4-installationsprofile).
+[INSTALLATION.md](../docs/INSTALLATION.md#4-rollen-installationsprofile).
 
 ## Grundsatz
 
-Der Installer fragt ausschließlich das Profil ab. Er fragt **niemals** nach
+Der Installer fragt ausschließlich die Rolle ab. Er fragt **niemals** nach
 WinLaufen-IP, Target-IP, Hostnamen, URL, Domain oder WSS-Adresse und blockiert
 die Installation nicht, wenn diese Angaben noch unbekannt sind. Sie gehören in
 die spätere Runtime-Konfiguration über Bridge Control.

@@ -16,7 +16,7 @@ jeweilige Referenz.
 
 | Dokument | Primärer Inhalt |
 |---|---|
-| [Installation und Administration](INSTALLATION.md) | Profile, Plattformen, Pfade, Dienste, Netzwerk, Firewall, Zeitzone, Upgrade, Fehlerdiagnose, Deinstallation und verbindliche Einsatzgrenzen |
+| [Installation und Administration](INSTALLATION.md) | Rollen, Plattformen, Pfade, Dienste, Netzwerk, Firewall, Zeitzone, Upgrade, Fehlerdiagnose, Deinstallation und verbindliche Einsatzgrenzen |
 | [Cloud-Kurzanleitung](QUICKSTART_CLOUD.md) | zusätzlicher temporärer Internetserver; verweist für allgemeine Betriebsdetails auf die Installation |
 
 ## Entwickler und Integratoren
