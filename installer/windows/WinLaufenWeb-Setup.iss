@@ -69,6 +69,9 @@ var
   RolePage: TInputOptionWizardPage;
   ReportPage: TOutputMsgMemoWizardPage;
   ProgressPage: TOutputProgressWizardPage;
+  AccountPage: TWizardPage;
+  AccountUser, AccountPassword: TNewEdit;
+  AccountNoted: TNewCheckBox;
   DetectedRole: Integer;
 
 function PowerShellExe: String;
@@ -178,6 +181,11 @@ begin
   end;
 end;
 
+procedure AccountNotedClick(Sender: TObject);
+begin
+  WizardForm.NextButton.Enabled := AccountNoted.Checked;
+end;
+
 procedure InitializeWizard;
 var
   Info: String;
@@ -207,10 +215,85 @@ begin
   ProgressPage := CreateOutputProgressPage('WinLaufen Web wird eingerichtet',
     'Bitte warten, das dauert etwa eine Minute.');
 
-  ReportPage := CreateOutputMsgMemoPage(wpInfoAfter, 'Ergebnis',
-    'Bericht des Installers',
-    'Wird hier eine Anmeldung an Bridge Control angezeigt, bitte jetzt notieren: ' +
-    'Sie erscheint nur dieses eine Mal.', '');
+  // Eigene Seite für ein neu angelegtes Konto: Im langen Bericht würde das
+  // Passwort leicht überlesen. Weiter erst nach dem Häkchen.
+  AccountPage := CreateCustomPage(wpInfoAfter, 'Anmeldung an Bridge Control',
+    'Bitte jetzt notieren: Das Passwort wird nur dieses eine Mal angezeigt.');
+  with TNewStaticText.Create(AccountPage) do
+  begin
+    Parent := AccountPage.Surface;
+    WordWrap := True;
+    Width := AccountPage.SurfaceWidth;
+    Caption := 'Ohne diese Anmeldung lassen sich in Bridge Control keine Einstellungen speichern, ' +
+      'etwa die Adresse von WinLaufen oder eine Startliste.';
+  end;
+  with TNewStaticText.Create(AccountPage) do
+  begin
+    Parent := AccountPage.Surface;
+    Top := ScaleY(48);
+    Caption := 'Benutzer:';
+  end;
+  AccountUser := TNewEdit.Create(AccountPage);
+  AccountUser.Parent := AccountPage.Surface;
+  AccountUser.Top := ScaleY(66);
+  AccountUser.Width := AccountPage.SurfaceWidth;
+  AccountUser.ReadOnly := True;
+  AccountUser.Font.Name := 'Consolas';
+  AccountUser.Font.Size := 14;
+  with TNewStaticText.Create(AccountPage) do
+  begin
+    Parent := AccountPage.Surface;
+    Top := ScaleY(108);
+    Caption := 'Passwort:';
+  end;
+  AccountPassword := TNewEdit.Create(AccountPage);
+  AccountPassword.Parent := AccountPage.Surface;
+  AccountPassword.Top := ScaleY(126);
+  AccountPassword.Width := AccountPage.SurfaceWidth;
+  AccountPassword.ReadOnly := True;
+  AccountPassword.Font.Name := 'Consolas';
+  AccountPassword.Font.Size := 14;
+  AccountNoted := TNewCheckBox.Create(AccountPage);
+  AccountNoted.Parent := AccountPage.Surface;
+  AccountNoted.Top := ScaleY(176);
+  AccountNoted.Width := AccountPage.SurfaceWidth;
+  AccountNoted.Caption := 'Ich habe Benutzer und Passwort notiert.';
+  AccountNoted.OnClick := @AccountNotedClick;
+
+  ReportPage := CreateOutputMsgMemoPage(AccountPage.ID, 'Ergebnis',
+    'Bericht des Installers', 'Der vollständige Bericht des PowerShell-Installers.', '');
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := (AccountPage <> nil) and (PageID = AccountPage.ID) and (AccountPassword.Text = '');
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (AccountPage <> nil) and (CurPageID = AccountPage.ID) then
+    WizardForm.NextButton.Enabled := AccountNoted.Checked;
+end;
+
+// Der PowerShell-Installer gibt ein neu angelegtes Konto als Zeile
+// "Benutzer <Name>, Passwort <Passwort>" unter dieser Überschrift aus
+// (AccountCommand, Install-WinLaufenWeb.ps1).
+procedure ReadNewAccount(Lines: TStringList);
+var
+  I, Comma: Integer;
+  Line: String;
+begin
+  for I := 0 to Lines.Count - 2 do
+    if Pos('Anmeldung an Bridge Control (wird nur jetzt angezeigt', Lines[I]) = 1 then
+    begin
+      Line := Trim(Lines[I + 1]);
+      Comma := Pos(', Passwort ', Line);
+      if (Pos('Benutzer ', Line) = 1) and (Comma > 0) then
+      begin
+        AccountUser.Text := Copy(Line, 10, Comma - 10);
+        AccountPassword.Text := Trim(Copy(Line, Comma + 11, Length(Line)));
+      end;
+    end;
 end;
 
 function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo,
@@ -278,6 +361,7 @@ begin
       exit;
     end;
     ReportPage.RichEditViewer.Lines.Assign(Output);
+    ReadNewAccount(Output);
   finally
     Output.Free;
     ProgressPage.Hide;

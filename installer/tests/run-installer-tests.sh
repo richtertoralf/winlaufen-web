@@ -2356,6 +2356,13 @@ assert_contains "$setup_windows" "Params := Params + ' -Purge'" \
 assert_contains "$setup_windows" "MB_YESNO or MB_DEFBUTTON2" "Rückfragen sind standardmäßig mit Nein vorbelegt"
 assert_contains "$setup_windows" "'\"sourceHealth\":\"CONNECTED\"'" \
     "Setup-EXE warnt, wenn WinLaufen gerade Daten liefert"
+assert_contains "$setup_windows" "WizardForm.NextButton.Enabled := AccountNoted.Checked" \
+    "Setup-EXE zeigt ein neues Konto auf eigener Seite; Weiter erst nach dem Häkchen"
+# Die Setup-EXE liest das neue Konto aus dieser Überschrift und der Folgezeile.
+assert_contains "$setup_windows" "'Anmeldung an Bridge Control (wird nur jetzt angezeigt'" \
+    "Setup-EXE sucht die Kontozeile unter der Überschrift des PowerShell-Installers"
+assert_contains "$installer_windows" "Anmeldung an Bridge Control (wird nur jetzt angezeigt, bitte notieren):" \
+    "PowerShell-Installer gibt die Überschrift aus, die die Setup-EXE erwartet"
 
 echo
 echo "=== Packaging: keine Entwicklerpfade, keine Build-Artefakte ==="

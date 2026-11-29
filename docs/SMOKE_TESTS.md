@@ -447,8 +447,10 @@ einer Kopie einer Wettkampfdatei mit fiktiven Namen; nur Uhrtelegramme.
 | Deinstallation mit Oberfläche, Rückfrage zu den Daten mit **Nein** | Eintrag unter „Apps“, Programm- und Setup-Ordner entfernt, Datenordner erhalten |
 | Neuinstallation mit Oberfläche | Ergebnisseite mit dem vollständigen Bericht des PowerShell-Installers, Umlaute korrekt; Konten erhalten, deshalb keine neue Anmeldung; lokale Bridge verbunden |
 
-**Grenzen:** Die Anzeige einer neuen Anmeldung auf der Ergebnisseite ist nicht
-eigens gesehen; sie steht im selben Bericht.
+| Neuinstallation ohne Daten, mit Oberfläche | Eigene Seite „Anmeldung an Bridge Control“ mit Benutzer und Passwort; **Weiter** erst nach dem Häkchen „notiert“; danach Ergebnisseite |
+
+Die eigene Seite für das Konto entstand aus diesem Lauf: Im Bericht allein
+würde das Passwort beim Durchklicken leicht übersehen.
 
 ---
 

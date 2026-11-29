@@ -108,10 +108,12 @@ Eine Installation über `winget` oder ein `.msi` gibt es nicht.
 3. Liefert WinLaufen gerade Daten an WinLaufen Web, warnt der Assistent vor dem
    Fortfahren, weil die Einrichtung die Live-Anzeige für etwa eine Minute
    unterbricht. Ohne ausdrückliches **Ja** bricht er ab.
-4. Der Assistent ruft den PowerShell-Installer auf und zeigt danach dessen
-   Bericht. Steht dort eine Anmeldung an Bridge Control, notieren Sie sie: Sie
-   erscheint nur dieses eine Mal. Scheitert die Einrichtung, zeigt der
-   Assistent das Ende des Berichts und trägt sich nicht unter „Apps“ ein.
+4. Der Assistent ruft den PowerShell-Installer auf. Legt dieser ein neues Konto
+   für Bridge Control an, zeigt eine eigene Seite Benutzer und Passwort; weiter
+   geht es erst nach dem Häkchen „Ich habe Benutzer und Passwort notiert“. Das
+   Passwort erscheint nur dieses eine Mal. Danach folgt der vollständige
+   Bericht. Scheitert die Einrichtung, zeigt der Assistent das Ende des
+   Berichts und trägt sich nicht unter „Apps“ ein.
 
 Ein Update ist derselbe Ablauf mit der Setup-Datei der neuen Version;
 Konfiguration, Startliste und Veranstaltungsdaten bleiben erhalten. Eine
