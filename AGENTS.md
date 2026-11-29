@@ -41,7 +41,8 @@ Dokumente des betroffenen Bereichs, nicht alle.
 - Keine spekulativen Features und keine unbeauftragten Refactors.
 - Einfachen, funktionierenden Code nicht ohne Bedarf abstrahieren.
 - Klarer Code vor cleverem Code.
-- Die Begriffe verwenden, die in den Dokumenten stehen.
+- Die Begriffe verwenden, die in den Dokumenten stehen. Für WinLaufen-
+  Fachbegriffe gilt [PRODUCT_SPEC.md §18](docs/PRODUCT_SPEC.md#18-sprache-und-winlaufen-fachbegriffe).
 
 ## Auftragsgrenze
 
@@ -61,19 +62,20 @@ Gemeinsam beschlossene Regeln der Produktfamilie. **Heute** beschreibt den
 vorhandenen Stand, **Ziel** eine beschlossene, noch offene Umsetzung mit
 Issue. Ein Ziel ist kein Auftrag, es nebenbei oder im Vorgriff umzusetzen.
 
-- Verwaltung heute: `winlaufen-web --help | --version | --status | --upgrade
-  [PAKET] | --uninstall [--purge] [--yes]`; Rückgabecodes 0/1/2, eine
-  getrennte WinLaufen-Quelle ist kein Fehler. Ziel: `--check` (#12).
+- Verwaltung heute: `winlaufen-web --help | --version | --status | --check |
+  --upgrade [PAKET] | --uninstall [--purge] [--yes]`; Rückgabecodes 0/1/2,
+  eine getrennte WinLaufen-Quelle ist kein Fehler.
 - Releasebasiert: `--upgrade` installiert das neueste geeignete Release. Bei
   einem beauftragten Release Tag `vX.Y.Z` und GitHub Release nach
   `docs/RELEASE.md`.
 - Oberflächen: Ziel sind gemeinsame Token-Datei und Umschalter Hell/Dunkel
   (#27).
-- Zugang heute: Bridge Control ohne Anmeldung. Ziel: Anmeldung für Bridge
-  Control; Web-Ansicht und Read-API bleiben ohne Anmeldung und ohne
-  Geheimnisse.
-  Konten nach dem Standard „Lokale Benutzerkonten“; keine Sitzungs-, Rollen-
-  oder Kopplungsverfahren auf Vorrat.
+- Zugang heute: Bridge Control verlangt für jeden schreibenden Aufruf
+  Benutzername und Passwort (Konten nach dem Standard „Lokale
+  Benutzerkonten“); lesende Aufrufe, Web-Ansicht und Read API sind ohne
+  Anmeldung, ohne Geheimnisse und ohne Nebenwirkungen. Eine Bridge schreibt
+  erst nach einmaliger Freigabe am Live Server. Keine Sitzungs-, Rollen- oder
+  Kopplungsverfahren auf Vorrat.
 - Daten: Fehlendes bleibt unbekannt; ein autoritativ leerer Stand ist nicht
   dasselbe wie ein fehlender.
 - Neue technische Bezeichner englisch; vorhandene deutsche Bezeichner nur in
