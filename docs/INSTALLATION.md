@@ -120,7 +120,7 @@ Konfiguration, Startliste und Veranstaltungsdaten bleiben erhalten. Eine
 Installation aus dem ZIP-Paket erkennt der Assistent und übernimmt sie, ohne
 deren Version zu kennen.
 
-#### Aktualisieren und verwalten (Startmenü und Terminal)
+#### Aktualisieren und verwalten (Startmenü und Terminal, ab 0.5.1)
 
 WinLaufen Web läuft als Hintergrunddienst und startet mit Windows; bedient wird
 es im Browser. Der Setup-Assistent legt im Startmenü unter **WinLaufen Web**

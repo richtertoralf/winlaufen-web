@@ -99,7 +99,7 @@ WinLaufen selbst kann geöffnet bleiben.
 
 ### Windows 11
 
-**Mit dem Setup-Assistenten (ab Version 0.5.0):** Laden Sie
+**Mit dem Setup-Assistenten (ab Version 0.5.0; Startmenü-Einträge, `winlaufen-web` und die Passwortseite ab 0.5.1):** Laden Sie
 `winlaufen-web-<version>-windows-x64-setup.exe` herunter, starten Sie die
 Datei per Doppelklick, bestätigen Sie die Windows-Abfrage und wählen Sie die
 Rolle, im Normalfall **All-in-One**. WinLaufen Web läuft danach im Hintergrund
