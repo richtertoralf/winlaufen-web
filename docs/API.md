@@ -1082,12 +1082,12 @@ Die aktuelle Konfiguration:
 | `sourcePort` | immer `4444` |
 | `targets` | je Ziel: `id`, `type` (`LOCAL`/`SELFHOST`/`RICHTER_PROJECTS`), `enabled`, `endpoint`, `channelId`, `secretConfigured`, `transportWarning`, `keyId` |
 | `presentation` | `showClub`, `showAssociation`, `showNation`, `showShooting`, `showPublicMessages` |
+| `competitionTimeZone` | eingestellte Wettkampf-Zeitzone (IANA-Name) oder `null`; dann gilt `Europe/Berlin` (#23) |
 
 **Verbindungsschlüssel werden nie ausgegeben.** `secretConfigured` sagt nur, ob
 einer hinterlegt ist. `keyId` ist die Kennung des Schlüssels für die
 [Freigabe am Live Server](#12-websocket-bridgev1channelschannel--bridge-ingest),
-aus seinem Hash gebildet und kein Geheimnis. Die Wettkampf-Zeitzone ist nicht Teil dieser Antwort; sie
-wird in `bridge.properties` gepflegt.
+aus seinem Hash gebildet und kein Geheimnis.
 
 ### GET /api/v1/status
 
@@ -1122,10 +1122,14 @@ Speichert die Konfiguration aus dem Formular der Oberfläche.
   „Remote-Quelle noch nicht konfiguriert“. Nichtleere Hosts werden weiterhin
   validiert; fehlende oder ungültige Felder ergeben `400` mit
   `{"error": "..."}`
+- Optionales `competitionTimeZone` (nur bei `all`): IANA-Name der
+  Wettkampf-Zeitzone; `""` setzt den Standard `Europe/Berlin`. Eine unbekannte
+  Kennung ergibt `400`, und nichts wird gespeichert. Fehlt das Feld, bleibt der
+  gespeicherte Wert erhalten. Die Zone gilt ab dem nächsten Uhrtelegramm.
 - Erfolg: `200` mit derselben Struktur wie `GET /api/v1/config`
 
-Die Konfiguration wird vollständig neu geschrieben. Werte ohne Formularfeld —
-etwa `competition.timezone` — bleiben dabei erhalten.
+Die Konfiguration wird vollständig neu geschrieben. Werte ohne Formularfeld
+bleiben dabei erhalten.
 
 ### POST /api/v1/startlist?name=&lt;datei&gt;
 

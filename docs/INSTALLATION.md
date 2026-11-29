@@ -539,7 +539,7 @@ weiterhin gelesen und übernommen.
 | `source.host` | Adresse des WinLaufen-PCs; Port fest 4444 | Hostname oder IP-Adresse; leer = noch nicht konfiguriert | `127.0.0.1` (Installer) | ja |
 | `bridge.control.bind` | Adresse von Bridge Control | IP-Adresse | `0.0.0.0` | nein |
 | `bridge.control.port` | Port von Bridge Control | 1–65535; ein ungültiger Wert fällt auf den Standard zurück und erscheint als Hinweis in Bridge Control | `44442` | nein |
-| `competition.timezone` | Wettkampf-Zeitzone, siehe unten | IANA-Zonenname, z. B. `Europe/Prague` | leer = `Europe/Berlin` | nein |
+| `competition.timezone` | Wettkampf-Zeitzone, siehe unten | IANA-Zonenname, z. B. `Europe/Prague` | leer = `Europe/Berlin` | ja |
 | `outputs.count` | Anzahl der Output Targets | ganze Zahl ≥ 0 | 1 (All-in-One), 0 (Bridge only) | ja |
 | `outputs.<n>.id` | Name des Targets | `A–Z a–z 0–9 . _ -`, 1–64 Zeichen | `local` | ja |
 | `outputs.<n>.type` | Art des Ziels | `LOCAL`, `SELFHOST`, `RICHTER_PROJECTS` | `LOCAL` | ja |
@@ -587,10 +587,16 @@ Die Angabe betrifft ausschließlich die Zeitmessungen der Read API: Sie legt fes
 in welcher Zone die WinLaufen-Wettkampfzeit gelesen wird, wenn die Differenz zur
 Systemzeit bestimmt wird. Für Uhr, Ergebnisse, Startliste und Web Viewer ist sie
 ohne Bedeutung. Bridge Control zeigt die verwendete Zone im Abschnitt WinLaufen
-an. Eine Einstellung in Bridge Control ist geplant (#23).
+an.
 
-**Nur für eine Veranstaltung in einer anderen Zeitzone** wird sie in
-`bridge.properties` eingetragen:
+**Nur für eine Veranstaltung in einer anderen Zeitzone** wird sie in Bridge
+Control im Abschnitt „WinLaufen“ unter **Wettkampf-Zeitzone ändern** eingetragen,
+etwa `America/New_York`. Leer bedeutet `Europe/Berlin`. Eine unbekannte Kennung
+lehnt Bridge Control beim Speichern ab. Die Änderung gilt ab der nächsten
+Wettkampfzeit, ohne Neustart.
+
+Wer die Datei bearbeitet, trägt denselben Wert in `bridge.properties` ein und
+startet die Bridge danach neu:
 
 Linux:
 
@@ -610,12 +616,12 @@ Eintrag:
 competition.timezone=America/New_York
 ```
 
-Weitere Beispiele: `Europe/Prague`, `Australia/Sydney`. Nach der Änderung die
-Bridge neu starten.
+Weitere Beispiele: `Europe/Prague`, `Australia/Sydney`.
 
-Ist der Wert **unbrauchbar** — etwa `America/New_Yrok` —, startet die Bridge
-trotzdem, verwendet wieder `Europe/Berlin` und zeigt in Bridge Control eine
-Warnung mit dem falschen Wert und beiden Konfigurationspfaden. Es wird **nicht**
+Steht in der Datei ein **unbrauchbarer** Wert — etwa `America/New_Yrok` —,
+startet die Bridge trotzdem, verwendet wieder `Europe/Berlin` und zeigt in
+Bridge Control eine Warnung mit dem falschen Wert. Nach dem Speichern einer
+gültigen Zone in Bridge Control verschwindet sie. Es wird **nicht**
 auf die Zeitzone des Rechners zurückgefallen.
 
 Sprecher-Web funktioniert auch ohne Internet oder eingerichteten Zeitserver.
@@ -642,7 +648,8 @@ Die Bedeutung für externe Anwendungen beschreibt das [Zeitmodell](API.md#5-zeit
 | Was | Weg |
 |---|---|
 | WinLaufen-Adresse, Output Targets, öffentliche Darstellung | Bridge Control, Bedienung im [Bedienerhandbuch](BEDIENERHANDBUCH.md#7-bridge-control-bedienen) |
-| Wettkampf-Zeitzone, Adresse/Port von Bridge Control | `bridge.properties` bearbeiten, Bridge neu starten |
+| Wettkampf-Zeitzone | Bridge Control, Abschnitt „WinLaufen“, siehe [Wettkampf-Zeitzone](#wettkampf-zeitzone) |
+| Adresse/Port von Bridge Control | `bridge.properties` bearbeiten, Bridge neu starten |
 | Live-Server-Werte, eigenes Ingest-Secret | Live-Server-Datei bearbeiten, wirksam machen wie in 6; danach dasselbe Secret im Target der Bridge eintragen |
 | Rolle | Installer mit anderem `--profile` erneut ausführen; Dienste der nicht mehr gewählten Rolle werden entfernt, ihre Dateien bleiben |
 

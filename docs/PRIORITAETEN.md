@@ -33,7 +33,6 @@ In dieser Reihenfolge:
 | Issue | Ziel | Hinweis |
 |---|---|---|
 | [#36](https://github.com/richtertoralf/winlaufen-web/issues/36) | Fachbegriffe aus dem WinLaufen-Handbuch | Regel und Abgleich in PRODUCT_SPEC 18; offen: Verweis in der AGENTS.md (Bestätigung des Produktverantwortlichen) |
-| [#23](https://github.com/richtertoralf/winlaufen-web/issues/23) | Wettkampf-Zeitzone in Bridge Control | nur das Feld im Abschnitt „WinLaufen“ |
 | [#33](https://github.com/richtertoralf/winlaufen-web/issues/33) | Purge auf eigene Dateien begrenzen | |
 | [#25](https://github.com/richtertoralf/winlaufen-web/issues/25) | Begriff „Rolle“ und Störungstabelle | nur Dokumentation und Installertexte |
 | [#38](https://github.com/richtertoralf/winlaufen-web/issues/38) | Kodierung beim Startlisten-Import | mit gfx-engine abgestimmt |
@@ -60,6 +59,7 @@ In dieser Reihenfolge:
 | [#12](https://github.com/richtertoralf/winlaufen-web/issues/12) | Prüfbefehl `--check` | [#66](https://github.com/richtertoralf/winlaufen-web/pull/66) |
 | [#27](https://github.com/richtertoralf/winlaufen-web/issues/27) | UI-Standard | [#67](https://github.com/richtertoralf/winlaufen-web/pull/67) |
 | [#24](https://github.com/richtertoralf/winlaufen-web/issues/24) | Web View: Wettkampfzeit beschriften, aktuellen Einlauf hervorheben | [#67](https://github.com/richtertoralf/winlaufen-web/pull/67) |
+| [#23](https://github.com/richtertoralf/winlaufen-web/issues/23) | Wettkampf-Zeitzone in Bridge Control | PR zu #23 |
 | [#42](https://github.com/richtertoralf/winlaufen-web/issues/42) | Regel „Prüfen“ | [#43](https://github.com/richtertoralf/winlaufen-web/pull/43) |
 | [#44](https://github.com/richtertoralf/winlaufen-web/issues/44) | Runde je Klassentabelle und je Einlaufhinweis | [#45](https://github.com/richtertoralf/winlaufen-web/pull/45) |
 | [#48](https://github.com/richtertoralf/winlaufen-web/issues/48) | Regeln „Zusammenarbeit“ und „Projektseiten“, Anfragen an die Referenzumgebung | [#49](https://github.com/richtertoralf/winlaufen-web/pull/49), [#50](https://github.com/richtertoralf/winlaufen-web/pull/50) |

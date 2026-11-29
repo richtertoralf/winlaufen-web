@@ -111,15 +111,49 @@ class BridgeControlConfigZoneTest {
         assertTrue(Files.readString(configFile).contains("competition.timezone=Europe/Berlin"));
     }
 
-    /** The zone is organiser configuration, not something the public control API hands out. */
+    /** #23: the zone is a technical parameter of the source, in the section „WinLaufen“. */
     @Test
-    void theFormItselfDoesNotOfferTheZone() throws Exception {
-        HttpResponse<String> page = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create(base() + "/")).GET().build(),
-                HttpResponse.BodyHandlers.ofString());
-        assertEquals(200, page.statusCode());
-        assertTrue(page.body().contains("sourceHost"));
-        assertTrue(!page.body().contains("competition.timezone"));
+    void theWinLaufenSectionOffersTheZone() throws Exception {
+        String page = get("/").body();
+        int section = page.indexOf("<h1>WinLaufen</h1>");
+        int field = page.indexOf("name=\"competitionTimeZone\"");
+        assertTrue(section > 0 && field > section && field < page.indexOf("</section>", section),
+                "the field sits in the section WinLaufen, not in a section of its own");
+        assertTrue(page.contains("placeholder=\"Europe/Berlin\""));
+        assertTrue(get("/assets/control.js").body()
+                .contains("form.elements.competitionTimeZone.value = config.competitionTimeZone || '';"));
+        assertEquals("Europe/Berlin", new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(get("/api/v1/config").body()).get("competitionTimeZone").asText());
+    }
+
+    @Test
+    void aZoneSetInBridgeControlIsSavedAndAppliesWithoutRestart() throws Exception {
+        HttpResponse<String> response = post("sourceHost=192.168.95.198&showClub=on&targetCount=0"
+                + "&competitionTimeZone=America%2FNew_York");
+
+        assertEquals(200, response.statusCode(), response.body());
+        assertEquals("America/New_York", current.get().competitionTimeZone());
+        assertTrue(Files.readString(configFile).contains("competition.timezone=America/New_York"));
+        assertTrue(response.body().contains("\"competitionTimeZone\":\"America/New_York\""));
+    }
+
+    @Test
+    void anUnknownZoneIsRefusedBeforeAnythingIsSaved() throws Exception {
+        String before = Files.readString(configFile);
+        HttpResponse<String> response = post("sourceHost=192.168.95.199&targetCount=0"
+                + "&competitionTimeZone=Europe%2FBerln");
+
+        assertEquals(400, response.statusCode());
+        assertTrue(response.body().contains("Unbekannte Wettkampf-Zeitzone"), response.body());
+        assertEquals(before, Files.readString(configFile), "nothing is written");
+        assertEquals("192.168.95.198", current.get().sourceHost(), "the rest of the form is not applied either");
+    }
+
+    @Test
+    void anEmptyZoneReturnsToTheDefault() throws Exception {
+        assertEquals(200, post("sourceHost=192.168.95.198&targetCount=0&competitionTimeZone=").statusCode());
+        assertNull(current.get().competitionTimeZone());
+        assertTrue(!Files.readString(configFile).contains("competition.timezone"));
     }
 
     /**
@@ -156,7 +190,7 @@ class BridgeControlConfigZoneTest {
         String notices = status.get("notices").toString();
         assertTrue(notices.contains("Europe/Berln"), notices);
         assertTrue(notices.contains("Europe/Berlin"), notices);
-        assertTrue(notices.contains("bridge.properties"), notices);
+        assertTrue(notices.contains("Bridge Control im Abschnitt „WinLaufen“"), notices);
     }
 
     /**

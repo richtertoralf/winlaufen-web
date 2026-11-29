@@ -236,9 +236,10 @@ public final class BridgeControlServer implements AutoCloseable {
                         : new PresentationConfig(on(form, "showClub"), on(form, "showAssociation"),
                         on(form, "showNation"), on(form, "showShooting"),
                         on(form, "showPublicMessages")),
-                // Not on this form, and it still has to survive a save: the whole configuration is
-                // rewritten from what is passed here, so a value left out would silently vanish.
-                old.competitionTimeZone());
+                // A client without the field (older page, outputs-only save) keeps the stored zone:
+                // the whole configuration is rewritten from what is passed here.
+                outputsOnly || !form.containsKey("competitionTimeZone") ? old.competitionTimeZone()
+                        : BridgeConfigStore.validateCompetitionTimeZone(form.get("competitionTimeZone")));
         store.save(next);
         changed.accept(next);
         logWarnings(next);

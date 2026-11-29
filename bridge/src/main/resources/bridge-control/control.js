@@ -462,6 +462,7 @@ async function load() {
 function showConfig(config, includeSourceAndPresentation = true) {
   if (includeSourceAndPresentation) {
     showSourceHost(config.sourceHost);
+    form.elements.competitionTimeZone.value = config.competitionTimeZone || '';
     for (const [name, checked] of Object.entries(config.presentation)) {
       form.elements[name].checked = checked;
     }
@@ -756,3 +757,10 @@ function showModeToggle() {
 }
 document.querySelector('#mode-toggle').addEventListener('click', rpToggleMode);
 showModeToggle();
+
+// Vorschläge für die Wettkampf-Zeitzone aus dem Browser. Maßgeblich ist die Prüfung der
+// Bridge beim Speichern; fehlt die Liste im Browser, bleibt das Feld frei beschreibbar.
+try {
+  document.querySelector('#timezones').replaceChildren(
+    ...Intl.supportedValuesOf('timeZone').map(zone => new Option(zone)));
+} catch (e) {}

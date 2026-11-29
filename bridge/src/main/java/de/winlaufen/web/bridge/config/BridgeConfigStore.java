@@ -205,6 +205,22 @@ public final class BridgeConfigStore {
      * WinLaufen, never to the zone of this machine — a typo must not silently turn into whatever
      * zone the computer happens to be set to.
      */
+    /**
+     * Checks a zone entered in Bridge Control (#23). Empty means: Sprecher-Web's default for
+     * WinLaufen. Anything else must be a zone id Java knows, or the save is refused.
+     */
+    public static String validateCompetitionTimeZone(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return ZoneId.of(value.trim()).getId();
+        } catch (RuntimeException ex) {
+            throw new IllegalArgumentException("Unbekannte Wettkampf-Zeitzone \"" + value.trim()
+                    + "\" (Form Kontinent/Stadt, z. B. Europe/Berlin)");
+        }
+    }
+
     private static String competitionTimeZone(Properties values, List<String> notices) {
         String configured = values.getProperty(COMPETITION_TIMEZONE_KEY);
         if (configured == null || configured.isBlank()) {
@@ -219,9 +235,7 @@ public final class BridgeConfigStore {
             notices.add("Ungültige Wettkampf-Zeitzone \"" + configured.trim()
                     + "\". Es wird der WinLaufen-Standard \""
                     + CompetitionTimeZoneSource.APPLICATION_DEFAULT_ZONE + "\" verwendet. "
-                    + "Einstellbar in " + COMPETITION_TIMEZONE_KEY + " unter Linux in "
-                    + "/etc/winlaufen-web/bridge.properties, unter Windows in "
-                    + "C:\\ProgramData\\WinLaufen Web\\bridge.properties.");
+                    + "Einstellbar in Bridge Control im Abschnitt „WinLaufen“.");
             return null;
         }
     }
