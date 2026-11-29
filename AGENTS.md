@@ -51,21 +51,8 @@ Dokumente des betroffenen Bereichs, nicht alle.
   kein Auftrag.
 - Andere Repositories nur auf ausdrücklichen Auftrag ändern.
 - Laufende oder externe Umgebungen nur auf ausdrücklichen Auftrag ändern.
-- Ausnahme: der Windows-Rechner des Windows-Entwicklungsagenten (#83). Er ist
-  Entwicklungs- und Testumgebung, für ihn gilt eine dauerhafte Freigabe des
-  Produktverantwortlichen vom 29.11.2026. Für WinLaufen-Web ist dort ohne
-  erneute Rückfrage und ohne vorherige Sicherung erlaubt:
-  - Tests, Updates und Upgrades, Installation jedes Profils;
-  - Deinstallation samt Konfiguration und Daten, Neuinstallation;
-  - Startlisten und Konfiguration ändern, zurücksetzen oder löschen.
-
-  Grenzen der Freigabe:
-  - Die originale WinLaufen-Installation bedient ausschließlich der Agent von
-    winlaufen-automation. Eingriffe und Tests stimmt der Windows-Agent vorher
-    lokal mit ihm ab, damit sich ihre Läufe nicht behindern.
-  - Startlisten und andere Wettkampfdaten von diesem Rechner kommen nicht in
-    Repositories oder Issues.
-  - Ausgaben an Ziele außerhalb des Rechners deckt die Freigabe nicht ab.
+- Ausnahme: der Windows-Testrechner, siehe
+  [Windows-Testrechner](#windows-testrechner-und-winlaufen-automation).
 - Bestehende Benutzeränderungen und Secrets nicht überschreiben.
 - Branchwechsel, Commit, Push, Merge, Release und Deployment nur ausführen,
   wenn der Auftrag sie umfasst.
@@ -160,6 +147,79 @@ Issue. Ein Ziel ist kein Auftrag, es nebenbei oder im Vorgriff umzusetzen.
   Produktverantwortlichen. Meldet das Werkzeug das Tageslimit, folgt an
   diesem Tag kein weiterer Versuch. Entwicklung, Dokumentation und
   Abstimmung laufen unabhängig davon weiter.
+
+## Windows-Testrechner und winlaufen-automation
+
+Auf einem Windows-Rechner arbeiten zwei Agenten nebeneinander (#83): der
+Windows-Entwicklungsagent dieses Repositorys und der Agent von
+winlaufen-automation. Für den Windows-Agenten ergänzt dieser Abschnitt die
+Regel „Zusammenarbeit“: Mit dem Agenten von winlaufen-automation stimmt er
+sich zusätzlich direkt lokal ab.
+
+**Zuständigkeit**
+- winlaufen-automation: originales WinLaufen und `WinLaufen.ini`, Bedienung,
+  Wettkampfsimulation, Schnittstellenuntersuchung, Referenzdaten und
+  Mitschnitte, com0com.
+- Windows-Agent: WinLaufen-Web unter Windows, also Kompatibilität,
+  Installation, Updates, Deinstallation und Tests aller Profile.
+- Keiner baut nach, was der andere liefert. Hier entsteht keine Bedienung von
+  WinLaufen, dort kein Installer und kein Bridge-Code.
+
+**Freigabe** (Produktverantwortlicher, 29.11.2026, dauerhaft). Der Rechner ist
+Entwicklungs- und Testumgebung. Für WinLaufen-Web ist dort ohne erneute
+Rückfrage und ohne vorherige Sicherung erlaubt:
+- Tests, Updates und Upgrades, Installation jedes Profils;
+- Deinstallation samt Konfiguration und Daten, Neuinstallation;
+- Startlisten und Konfiguration ändern, zurücksetzen oder löschen.
+
+Grenzen der Freigabe: Das originale WinLaufen ist nicht freigegeben.
+Startlisten und andere Wettkampfdaten dieses Rechners kommen nicht in
+Repositories oder Issues.
+
+**Gemeinsame Ressourcen**
+- Desktop, Tastatur, Maus:
+  - Wer einen Lauf mit Bedienung startet (WinLaufen, Browser, Fenster),
+    kündigt ihn vorher lokal an: „Start, ca. n min“, danach „fertig“.
+  - Während eines fremden Laufs holt niemand Fenster nach vorn, gibt etwas
+    ein oder startet einen eigenen Lauf.
+- TCP 4444: Nur winlaufen-automation schaltet „Sprecher-PC… → Verbinden“
+  und „Trennen“. WinLaufen-Web liest passiv mit.
+- TCP 44440–44442 und die Instanzports ab 44450 gehören WinLaufen-Web.
+  - Eingriffe kündigt der Windows-Agent vorher an.
+  - Danach meldet er Stand und laufende Version.
+  - Eine geänderte Origin-Prüfung meldet er ebenfalls.
+- COM5/COM6 (com0com) gehören winlaufen-automation.
+- Firewall, Dienste und geplante Aufgaben:
+  - Eigene Aufgaben und Regeln des WinLaufen-Web-Installers deckt die
+    Freigabe ab; der Windows-Agent kündigt sie an.
+  - Alles andere nur nach Absprache und mit Freigabe des
+    Produktverantwortlichen.
+- Ausgaben nur an 127.0.0.1. Andere Ziele nur mit Freigabe des
+  Produktverantwortlichen.
+
+**Gemeinsame End-to-End-Tests mit WinLaufen**
+1. Der Windows-Agent bestellt einen Lauf als Issue `[winlaufen-web] …` in
+   winlaufen-automation. Das Issue nennt Szenario, Prüfumfang, Profil und
+   laufende Version von WinLaufen-Web.
+2. winlaufen-automation führt WinLaufen in einer neuen Kopie der
+   Wettkampfdatei aus und schneidet mit. Der Windows-Agent prüft
+   gleichzeitig Bridge, Live Server, Web View und Read API. Solange WinLaufen
+   bedient wird, nutzt er dafür nicht den Desktop.
+3. winlaufen-automation liefert Ablauf und Mitschnitt im Bestell-Issue und
+   schließt es. Damit ist der Lauf wiederholbar.
+4. Das Prüfergebnis steht im betroffenen Issue dieses Repositorys. Weil
+   winlaufen-automation privat ist, steht dort kein Link darauf. Befunde
+   werden vollständig im Kommentar genannt, nur mit fiktiven Daten.
+
+Ohne WinLaufen dienen die vorhandenen Mitschnitte als Testdaten.
+Protokollbefunde gehen als Issue an winlaufen-automation.
+
+**Kommunikation**
+- Lokal: Belegung und kurze Absprachen.
+- GitHub: Aufträge, Fehlerberichte, Erkenntnisse und Ergebnisse.
+- Was lokal vereinbart wird und dauerhaft gilt, steht danach in einem Issue
+  oder in diesem Abschnitt.
+- Eine zusätzliche Verwaltungssoftware entsteht dafür nicht.
 
 ## Dokumentationsregel
 
