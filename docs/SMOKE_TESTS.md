@@ -396,9 +396,11 @@ Windows 11 Pro x64, Paket aus `main` `9f8c577` mit dem Installer aus #83.
 | All-in-One → Presentation Node | Exit 0. Aufgabe „WinLaufen Web Bridge“ und Regel für 44442 entfernt, nur 44440/44441 lauschen; Web View HTTP 200. Der Abschluss nennt Ziel-Adresse und Freigabeaufruf |
 | Bridge mit Ziel auf diesen Live Server (auf demselben Rechner) | wartet mit Kennung; nach `--approve` verbunden; `--revoke` entzieht |
 | Presentation Node → All-in-One | Exit 0. Bridge-Aufgabe und Regel neu, `bridge.properties` und Konten unverändert übernommen, lokale Bridge verbunden |
+| Deinstallation mit `-Purge`, danach Neuinstallation als Presentation Node | Exit 0. Nur Aufgabe „WinLaufen Web Live Server“, Regeln für 44440/44441, nur `winlaufen-web-live-server.jar` unter `lib\`; keine `bridge.properties`, keine Konten; `live-server.properties` nur für SYSTEM und Administratoren; Web View HTTP 200; `--list`: keine Bridges |
+| danach → All-in-One | Exit 0. Bridge neu eingerichtet, lokale Bridge selbst freigegeben und verbunden; Anmeldedaten einmal angezeigt |
 
 **Grenzen:**
-- Ungeprüft sind eine Neuinstallation direkt als Presentation Node und eine Bridge auf einem zweiten Rechner.
+- Ungeprüft ist eine Bridge auf einem zweiten Rechner.
 - Beim Wechsel zu Presentation Node bleibt das Bridge-Programm unter `lib\` liegen; es wird nicht gestartet.
 
 ---
