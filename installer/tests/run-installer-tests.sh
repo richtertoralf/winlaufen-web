@@ -2363,6 +2363,39 @@ assert_contains "$setup_windows" "'Anmeldung an Bridge Control (wird nur jetzt a
     "Setup-EXE sucht die Kontozeile unter der Überschrift des PowerShell-Installers"
 assert_contains "$installer_windows" "Anmeldung an Bridge Control (wird nur jetzt angezeigt, bitte notieren):" \
     "PowerShell-Installer gibt die Überschrift aus, die die Setup-EXE erwartet"
+account_line=$(grep -n 'BITTE NOTIEREN: Anmeldung an Bridge Control' "$installer_windows" | head -1 | cut -d: -f1)
+last_output_line=$(grep -n 'Write-Host' "$installer_windows" | tail -1 | cut -d: -f1)
+if [[ -n "$account_line" && -n "$last_output_line" ]] && ((account_line > last_output_line - 12)); then
+    ok "Windows: neues Konto steht als eingerahmter letzter Block der Ausgabe"
+else
+    bad "Windows: neues Konto steht als eingerahmter letzter Block der Ausgabe" \
+        "Block in Zeile ${account_line:-?}, letzte Ausgabe in Zeile ${last_output_line:-?}"
+fi
+
+echo
+echo "=== Windows: Verwaltungskommando und Startmenü (#13, #56) ==="
+command_windows="$repository_root/installer/windows/winlaufen-web.ps1"
+assert_file "$command_windows" "Windows-Verwaltungskommando vorhanden"
+assert_file "$repository_root/installer/windows/winlaufen-web.cmd" "Aufruf winlaufen-web für cmd und PowerShell vorhanden"
+assert_contains "$repository_root/installer/windows/winlaufen-web.cmd" '-File "%~dp0winlaufen-web.ps1" %*' \
+    "winlaufen-web.cmd reicht alle Argumente an das Skript weiter"
+assert_contains "$command_windows" "'--help', '--version', '--upgrade', '--reset-admin-password'" \
+    "Windows-Kommando kennt --help, --version, --upgrade und --reset-admin-password"
+assert_contains "$command_windows" "releases/latest" "--upgrade fragt das neueste Release ab"
+assert_contains "$command_windows" "Get-FileHash -LiteralPath \$setupPath -Algorithm SHA256" \
+    "--upgrade prüft die Setup-EXE gegen SHA256SUMS"
+assert_contains "$command_windows" "'/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', \"/REPORT=" \
+    "--upgrade im Terminal führt die Setup-EXE ohne Oberfläche aus und zeigt deren Bericht"
+assert_absent "$command_windows" "Install-WinLaufenWeb.ps1 -" "Windows-Kommando enthält keine eigene Installationslogik"
+assert_contains "$command_windows" "'--reset-admin-password')" "Passwort setzen ruft die Bridge auf"
+assert_contains "$setup_windows" 'Source: "{#DistDir}\installer\windows\winlaufen-web.ps1"' \
+    "Setup-EXE installiert das Verwaltungskommando"
+assert_contains "$setup_windows" "AddToPath(ExpandConstant('{app}'))" "Setup-EXE nimmt das Kommando in den PATH auf"
+assert_contains "$setup_windows" "RemoveFromPath(ExpandConstant('{app}'))" "Deinstallation entfernt den PATH-Eintrag wieder"
+assert_contains "$setup_windows" '--upgrade --start-menu' "Startmenü: WinLaufen Web aktualisieren"
+assert_contains "$setup_windows" '--reset-admin-password --start-menu' "Startmenü: Passwort für Bridge Control ändern"
+assert_contains "$setup_windows" "FileCopy(LogFile, ReportFile, False)" \
+    "Setup-EXE gibt den Bericht für winlaufen-web --upgrade weiter"
 
 echo
 echo "=== Packaging: keine Entwicklerpfade, keine Build-Artefakte ==="
@@ -2381,6 +2414,7 @@ for expected in installer/linux/install.sh installer/linux/uninstall.sh installe
                 installer/windows/Install-WinLaufenWeb.ps1 \
                 installer/windows/Uninstall-WinLaufenWeb.ps1 \
                 installer/windows/WinLaufenWeb-Setup.iss \
+                installer/windows/winlaufen-web.ps1 installer/windows/winlaufen-web.cmd \
                 installer/common/build-dist.sh installer/common/build-dist.ps1 \
                 installer/common/dist-manifest.env; do
     assert_file "$repository_root/$expected" "Erwartetes Installer-Artefakt: $expected"

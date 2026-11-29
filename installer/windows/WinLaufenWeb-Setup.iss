@@ -9,7 +9,11 @@
 ;
 ; Befehlszeile der EXE zusätzlich zu den Inno-Setup-Parametern:
 ;   /PROFILE=AllInOne|BridgeOnly|PresentationNode   Rolle vorwählen
+;   /REPORT=<Datei>   Bericht des Installers in diese Datei (für winlaufen-web --upgrade)
 ;   Deinstallation: /PURGE=yes entfernt bei /SILENT auch Konfiguration und Daten.
+;
+; Die Setup-EXE legt das Verwaltungskommando winlaufen-web (PATH) und zwei
+; Startmenü-Einträge an, die es aufrufen: aktualisieren und Passwort ändern.
 ;
 ; Diese Datei ist UTF-8 mit BOM gespeichert; Inno Setup liest sie sonst nicht
 ; als UTF-8.
@@ -48,6 +52,7 @@ OutputBaseFilename=winlaufen-web-{#AppVersion}-windows-x64-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+ChangesEnvironment=yes
 
 [Languages]
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"
@@ -58,6 +63,13 @@ Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Source: "{#DistDir}\*"; DestDir: "{tmp}\dist"; Excludes: "\installer\linux\*,\installer\common\*.sh"; Flags: dontcopy recursesubdirs
 ; Für die Deinstallation über „Apps“.
 Source: "{#DistDir}\installer\windows\Uninstall-WinLaufenWeb.ps1"; DestDir: "{app}"; Flags: ignoreversion
+; Verwaltungskommando winlaufen-web (--upgrade, --reset-admin-password), über PATH erreichbar.
+Source: "{#DistDir}\installer\windows\winlaufen-web.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DistDir}\installer\windows\winlaufen-web.cmd"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{autoprograms}\WinLaufen Web\WinLaufen Web aktualisieren"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\winlaufen-web.ps1"" --upgrade --start-menu"; WorkingDir: "{app}"; Comment: "Neuestes Release von WinLaufen Web installieren"
+Name: "{autoprograms}\WinLaufen Web\Passwort für Bridge Control ändern"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\winlaufen-web.ps1"" --reset-admin-password --start-menu"; WorkingDir: "{app}"; Comment: "Passwort für die Anmeldung an Bridge Control setzen"
 
 [Code]
 const
@@ -321,17 +333,19 @@ end;
 // er, bricht das Setup ab, ohne sich unter „Apps“ einzutragen.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
-  Dist, Script, LogFile, Params: String;
+  Dist, Script, LogFile, Params, ReportFile: String;
   Code: Integer;
   Output: TStringList;
 begin
   Result := '';
+  ReportFile := ExpandConstant('{param:REPORT|}');
   if SourceDeliversData then
     if SuppressibleMsgBox('WinLaufen liefert gerade Daten an WinLaufen Web, vermutlich läuft ein Wettkampf.' + #13#10#13#10 +
       'Die Einrichtung unterbricht die Live-Anzeige für etwa eine Minute. Trotzdem fortfahren?',
       mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then
     begin
       Result := 'Abgebrochen, weil WinLaufen gerade Daten liefert. Bitte nach dem Wettkampf erneut starten.';
+      if ReportFile <> '' then SaveStringToFile(ReportFile, Result + #13#10, False);
       exit;
     end;
 
@@ -354,6 +368,8 @@ begin
       exit;
     end;
     if FileExists(LogFile) then Output.LoadFromFile(LogFile);
+    // winlaufen-web --upgrade zeigt den Bericht im Terminal und löscht die Datei.
+    if (ReportFile <> '') and FileExists(LogFile) then FileCopy(LogFile, ReportFile, False);
     DeleteFile(LogFile);
     if Code <> 0 then
     begin
@@ -368,12 +384,49 @@ begin
   end;
 end;
 
+// Das Programmverzeichnis der Setup-Dateien steht im PATH, damit
+// winlaufen-web in jedem Terminal erreichbar ist.
+const
+  EnvironmentKey = 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment';
+
+function PathContains(const Paths, Dir: String): Boolean;
+begin
+  Result := Pos(';' + Uppercase(Dir) + ';', ';' + Uppercase(Paths) + ';') > 0;
+end;
+
+procedure AddToPath(const Dir: String);
+var
+  Paths: String;
+begin
+  if not RegQueryStringValue(HKLM, EnvironmentKey, 'Path', Paths) then Paths := '';
+  if PathContains(Paths, Dir) then exit;
+  if (Paths <> '') and (Copy(Paths, Length(Paths), 1) <> ';') then Paths := Paths + ';';
+  RegWriteExpandStringValue(HKLM, EnvironmentKey, 'Path', Paths + Dir);
+end;
+
+procedure RemoveFromPath(const Dir: String);
+var
+  Paths: String;
+begin
+  if not RegQueryStringValue(HKLM, EnvironmentKey, 'Path', Paths) then exit;
+  if not PathContains(Paths, Dir) then exit;
+  Paths := ';' + Paths + ';';
+  StringChangeEx(Paths, ';' + Dir + ';', ';', True);
+  RegWriteExpandStringValue(HKLM, EnvironmentKey, 'Path', Copy(Paths, 2, Length(Paths) - 2));
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then AddToPath(ExpandConstant('{app}'));
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Purge: Boolean;
   Params: String;
   Code: Integer;
 begin
+  if CurUninstallStep = usPostUninstall then RemoveFromPath(ExpandConstant('{app}'));
   if CurUninstallStep <> usUninstall then exit;
   if UninstallSilent then
     Purge := Lowercase(ExpandConstant('{param:PURGE|no}')) = 'yes'

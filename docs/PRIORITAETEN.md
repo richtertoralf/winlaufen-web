@@ -27,7 +27,7 @@ In dieser Reihenfolge:
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | Technik entschieden: Inno Setup; Setup-EXE mit Rollenwahl, Versionsanzeige, Wettkampfwarnung und Deinstallation über „Apps“ umgesetzt (PR zu #13); offen: Prüfung der Oberfläche, erster Release-Build, Aktualisierung aus dem Startmenü |
+| [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | Technik entschieden: Inno Setup; Setup-EXE mit Rollenwahl, Versionsanzeige, Wettkampfwarnung und Deinstallation über „Apps“ umgesetzt (#92) und unter Windows mit Oberfläche geprüft; Kommando `winlaufen-web` (`--upgrade`, `--reset-admin-password`) und Startmenü-Einträge (PR zu #13); offen: erster Release-Build |
 
 ## P3 – später und Wartung
 

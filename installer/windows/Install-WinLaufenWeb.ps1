@@ -1274,15 +1274,6 @@ Write-Host "Windows Defender Firewall: erforderliche eingehende TCP-Regeln wurde
 Write-Host "für die Netzwerkprofile Private und Domain eingerichtet. Es wurde keine"
 Write-Host "Freigabe für das Netzwerkprofil Public angelegt."
 
-if ($initialAccount) {
-    Write-Host @"
-
-Anmeldung an Bridge Control (wird nur jetzt angezeigt, bitte notieren):
-  $($initialAccount -replace '^Bridge Control: ', '')
-Ändern siehe INSTALLATION.md, Abschnitt „Bridge Control: Anmeldung“.
-"@
-}
-
 if ($installLive) {
     Write-Host @"
 
@@ -1304,4 +1295,22 @@ Freigeben hier in einer PowerShell als Administrator:
     "-D$LiveConfigProperty=$liveConfig" ``
     -jar "$(Join-Path $InstallPrefix "lib\$LiveJar")" --approve <Kennung>
 "@
+}
+
+# Ein neu angelegtes Konto steht als letzter, eingerahmter Block da, damit es im
+# Terminal nicht überlesen wird. Überschrift und Kontozeile liest die Setup-EXE
+# aus (WinLaufenWeb-Setup.iss); beide bleiben wörtlich so.
+if ($initialAccount) {
+    Write-Host @"
+
+============================================================
+  BITTE NOTIEREN: Anmeldung an Bridge Control
+============================================================
+Anmeldung an Bridge Control (wird nur jetzt angezeigt, bitte notieren):
+  $($initialAccount -replace '^Bridge Control: ', '')
+Ändern: winlaufen-web --reset-admin-password (Terminal als Administrator)
+        oder Startmenü → WinLaufen Web → Passwort für Bridge Control ändern;
+        siehe INSTALLATION.md, Abschnitt „Bridge Control: Anmeldung“.
+============================================================
+"@ -ForegroundColor Yellow
 }
