@@ -49,6 +49,7 @@ Derzeit keine offenen Punkte.
 
 | Issue | Ziel | PR |
 |---|---|---|
+| [#93](https://github.com/richtertoralf/winlaufen-web/issues/93) | Ereignisstrom `GET /api/v1/events` für externe Consumer, mit den Lesern von gfx-engine und LPE geprüft; erscheint mit 0.5.1 | [#96](https://github.com/richtertoralf/winlaufen-web/pull/96) |
 | [#31](https://github.com/richtertoralf/winlaufen-web/issues/31) | Secret aus der Prozessliste entfernen, unter Linux und Windows geprüft | [#59](https://github.com/richtertoralf/winlaufen-web/pull/59) |
 | [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, `ws`/`wss`, HTTPS über Reverse Proxy; unter Linux und Windows geprüft, Bridge auf einem zweiten Windows-Rechner ungeprüft | [#62](https://github.com/richtertoralf/winlaufen-web/pull/62), [#63](https://github.com/richtertoralf/winlaufen-web/pull/63) |
 | [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Festen Kopplungswert durch die Freigabe ersetzen, unter Linux und Windows geprüft | [#62](https://github.com/richtertoralf/winlaufen-web/pull/62) |
