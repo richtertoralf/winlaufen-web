@@ -82,7 +82,7 @@ final class BridgeApprovalCommand {
         BridgeApprovals.add(config.approvalsFile(),
                 new BridgeApprovals.Approval(request.get().hash(), null, request.get().name()));
         out.println("Bridge " + id + label(request.get().name()) + " freigegeben. Sie verbindet sich "
-                + "beim nächsten Versuch, spätestens nach einer Minute.");
+                + "beim nächsten Versuch, nach höchstens etwa zehn Sekunden.");
         return 0;
     }
 
