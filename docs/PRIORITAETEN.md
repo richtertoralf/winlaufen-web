@@ -26,7 +26,7 @@ In dieser Reihenfolge:
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | Technik entschieden: Inno Setup |
+| [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | Technik entschieden: Inno Setup; Setup-EXE mit Rollenwahl, Versionsanzeige, Wettkampfwarnung und Deinstallation über „Apps“ umgesetzt (PR zu #13); offen: Prüfung der Oberfläche, erster Release-Build, Aktualisierung aus dem Startmenü |
 
 ## P3 – später und Wartung
 

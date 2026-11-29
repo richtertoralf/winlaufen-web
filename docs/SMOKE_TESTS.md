@@ -405,6 +405,42 @@ Windows 11 Pro x64, Paket aus `main` `9f8c577` mit dem Installer aus #83.
 
 ---
 
+## G — Windows Setup-EXE
+
+1. Setup-EXE starten, UAC bestätigen, Rolle wählen. Bei vorhandener Installation
+   zeigt die Rollenseite installierte und neue Version und wählt die bisherige
+   Rolle vor.
+2. Der Bericht am Ende entspricht dem des PowerShell-Installers, einschließlich
+   der einmaligen Anmeldung an Bridge Control.
+3. Unter „Apps“ steht „WinLaufen Web“ mit der Version.
+4. Mit verbundener WinLaufen-Quelle erneut starten: Warnung vor dem Fortfahren,
+   **Nein** bricht ohne Änderung ab.
+5. Deinstallation über „Apps“, einmal ohne und einmal mit Entfernen der Daten.
+
+Ohne Oberfläche: `/VERYSILENT /SUPPRESSMSGBOXES /PROFILE=<Rolle>`; Deinstallation
+mit `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES [/PURGE=yes]`.
+
+### Protokoll: ohne Oberfläche, 29.11.2026
+
+Windows 11 Pro x64, Setup-EXE aus `main` `9e620d7` mit dem Skript aus #13, Inno Setup 6.7.3.
+
+| Schritt | Ergebnis |
+|---|---|
+| Upgrade einer Installation aus dem ZIP-Paket, ohne `/PROFILE` | Exit 0. Rolle All-in-One übernommen, Eintrag unter „Apps“ mit Version, lokale Bridge verbunden |
+| Deinstallation ohne Daten | Aufgaben, Programmordner, Setup-Ordner und Eintrag entfernt; Datenordner bleibt |
+| Port 44441 belegt, Setup mit `/PROFILE=AllInOne` | Exit 7: PowerShell-Installer scheitert am Port-Preflight; kein Eintrag unter „Apps“, keine Aufgaben |
+| Neuinstallation ohne `/PROFILE` bei erhaltener Konfiguration | Exit 0, All-in-One, Konfiguration übernommen |
+| `/PROFILE=PresentationNode`, danach Update ohne `/PROFILE` | Exit 0; die Rolle Presentation Node bleibt beim Update erhalten |
+| `/PROFILE=BridgeOnly` | Exit 0; nur die Bridge-Aufgabe |
+| Deinstallation mit `/PURGE=yes` | zusätzlich Datenordner entfernt |
+| Erstinstallation ohne `/PROFILE` | Exit 0, All-in-One, lokale Bridge selbst freigegeben und verbunden, Web View HTTP 200 |
+
+**Grenzen:** Ungeprüft sind die Oberfläche (Rollenseite, Bericht mit Umlauten,
+Rückfrage bei der Deinstallation) und die Warnung bei verbundener
+WinLaufen-Quelle.
+
+---
+
 ## E — Fan-out
 
 ```text

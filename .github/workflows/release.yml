@@ -115,11 +115,26 @@ jobs:
           .\installer\common\build-dist.ps1 -SkipBuild -WithRuntime -Output $output
           Compress-Archive -LiteralPath $output `
             -DestinationPath (Join-Path $env:GITHUB_WORKSPACE "$bundle.zip")
-      - name: Windows-Release-Asset bereitstellen
+      - name: Windows-Setup bauen (Inno Setup)
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $output = Join-Path $env:RUNNER_TEMP "winlaufen-web-$version-windows-x64"
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path -LiteralPath $iscc)) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup konnte nicht installiert werden" }
+          }
+          & $iscc /Q "/DAppVersion=$version" "/DDistDir=$output" "/O$env:GITHUB_WORKSPACE" `
+            installer\windows\WinLaufenWeb-Setup.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC fehlgeschlagen" }
+      - name: Windows-Release-Assets bereitstellen
         uses: actions/upload-artifact@v7
         with:
           name: windows-release
-          path: winlaufen-web-*-windows-x64.zip
+          path: |
+            winlaufen-web-*-windows-x64.zip
+            winlaufen-web-*-windows-x64-setup.exe
           if-no-files-found: error
 
   publish:
