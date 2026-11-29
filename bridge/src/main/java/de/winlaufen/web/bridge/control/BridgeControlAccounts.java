@@ -47,6 +47,21 @@ public final class BridgeControlAccounts {
     private static final Pattern STORED = Pattern.compile("pbkdf2-sha256\\$(\\d{1,9})\\$([0-9a-f]+)\\$([0-9a-f]{64})");
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    /**
+     * What the operator does while Bridge Control is locked (#87), for the platform this bridge runs
+     * on: Linux has the administration command, Windows calls the bridge itself.
+     */
+    public static String remedy() {
+        return remedy(System.getProperty("os.name", ""));
+    }
+
+    static String remedy(String osName) {
+        return osName.startsWith("Windows")
+                ? "Abhilfe: in einer PowerShell als Administrator die Bridge mit --reset-admin-password aufrufen, "
+                        + "siehe INSTALLATION.md, Abschnitt „Bridge Control: Anmeldung“"
+                : "Abhilfe: sudo winlaufen-web --reset-admin-password";
+    }
+
     /** Lengths for new passwords only; the defaults of the standard are 5 to 1024 characters. */
     public record PasswordRules(int min, int max) {
         public static final PasswordRules DEFAULT = new PasswordRules(5, 1024);

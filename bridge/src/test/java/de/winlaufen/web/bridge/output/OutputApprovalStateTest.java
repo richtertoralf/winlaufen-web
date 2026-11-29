@@ -59,6 +59,8 @@ class OutputApprovalStateTest {
                     "between attempts the target still says it waits for approval");
             assertTrue(runtime.lastError().contains("winlaufen-web --approve " + BridgeKey.id(key)),
                     runtime.lastError());
+            assertTrue(runtime.lastError().contains("unter Windows siehe INSTALLATION.md"),
+                    "the bridge does not know the live server's platform: " + runtime.lastError());
             assertTrue(name.get() != null, "the bridge names itself for the operator");
         } finally {
             adapter.close();

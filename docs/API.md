@@ -1122,7 +1122,7 @@ Anmeldung. **Jeder `POST` verlangt eine Anmeldung** mit HTTP Basic (#56):
 | Antwort | Bedeutung |
 |---|---|
 | `401` mit `WWW-Authenticate: Basic realm="Bridge Control", charset="UTF-8"` | Anmeldedaten fehlen oder sind falsch |
-| `503` mit Fehlertext | keine gültige Kontendatei; Speichern gesperrt, Abhilfe `winlaufen-web --reset-admin-password` |
+| `503` mit Fehlertext | keine gültige Kontendatei; Speichern gesperrt. Der Text nennt die Abhilfe der Plattform der Bridge: unter Linux `sudo winlaufen-web --reset-admin-password`, unter Windows den Aufruf der Bridge mit `--reset-admin-password` ([Anmeldung](INSTALLATION.md#bridge-control-anmeldung)) |
 
 Details unter [Sicherheit](#16-sicherheit) und
 [Installation](INSTALLATION.md#bridge-control-anmeldung).

@@ -177,7 +177,7 @@ public final class BridgeControlServer implements AutoCloseable {
                 return true;
             }
             case LOCKED -> json(exchange, 503, BridgeControlJson.error("Bridge Control ist gesperrt: keine "
-                    + "gültige Kontendatei. Abhilfe: sudo winlaufen-web --reset-admin-password"));
+                    + "gültige Kontendatei. " + BridgeControlAccounts.remedy()));
             case REJECTED -> {
                 exchange.getResponseHeaders().set("WWW-Authenticate",
                         "Basic realm=\"Bridge Control\", charset=\"UTF-8\"");

@@ -72,7 +72,7 @@ public final class LiveServerMain {
             if (config.namesFormerDefaultSecret()) {
                 System.out.println("WARNUNG: Die Konfiguration nennt den früheren Standardschlüssel. "
                         + "Er wird nicht mehr angenommen; Bridges brauchen eine Freigabe "
-                        + "(winlaufen-web --approve).");
+                        + "(" + BridgeApprovalCommand.howToApprove() + ").");
             }
             if (config.approvalsFile() == null && config.ingestSecret() == null) {
                 System.out.println("WARNUNG: Weder Freigabedatei (winlaufen.live.approvals) noch "

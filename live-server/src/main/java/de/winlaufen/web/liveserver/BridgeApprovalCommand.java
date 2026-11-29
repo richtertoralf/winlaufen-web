@@ -22,6 +22,21 @@ final class BridgeApprovalCommand {
 
     private BridgeApprovalCommand() { }
 
+    /**
+     * How the operator approves a bridge at this live server (#87), for the platform it runs on:
+     * Linux has the administration command, Windows calls the live server itself.
+     */
+    static String howToApprove() {
+        return howToApprove(System.getProperty("os.name", ""));
+    }
+
+    static String howToApprove(String osName) {
+        return osName.startsWith("Windows")
+                ? "in einer PowerShell als Administrator den Live Server mit --approve aufrufen, siehe "
+                        + "INSTALLATION.md, Abschnitt „Bridge am Live Server freigeben“"
+                : "winlaufen-web --approve";
+    }
+
     static int run(String[] args, LiveServerConfig config, PrintStream out, PrintStream err) {
         try {
             if (args.length == 1 && "--list".equals(args[0])) {

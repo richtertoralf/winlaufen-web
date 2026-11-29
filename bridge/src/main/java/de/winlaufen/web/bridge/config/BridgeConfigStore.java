@@ -147,7 +147,7 @@ public final class BridgeConfigStore {
         created[0] = true;
         notices.add("Output Target \"" + target.id() + "\": eigener Verbindungsschlüssel erzeugt, Kennung "
                 + BridgeKey.id(key) + ". Der frühere Standardschlüssel wird nicht mehr angenommen; "
-                + "am Live Server einmal freigeben (winlaufen-web --approve " + BridgeKey.id(key) + ").");
+                + "am Live Server einmal freigeben (" + OutputTargetConfig.approvalHint(BridgeKey.id(key)) + ").");
         return new OutputTargetConfig(target.id(), target.type(), target.enabled(), target.endpoint(),
                 target.channelId(), key);
     }
