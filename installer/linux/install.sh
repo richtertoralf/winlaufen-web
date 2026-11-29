@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # WinLaufen Web Setup für Linux (Debian, Ubuntu 24.04/26.04, Raspberry Pi OS).
 #
-# Der Installer fragt ausschließlich das Installationsprofil ab. Es werden zu
+# Der Installer fragt ausschließlich die Rolle (Installationsprofil) ab. Es werden zu
 # keinem Zeitpunkt WinLaufen-Adressen, Target-Adressen, Hostnamen, URLs oder
 # WSS-Ziele abgefragt: diese Werte gehören in die spätere Runtime-Konfiguration
 # über Bridge Control.
 #
-#   sudo ./install.sh                       interaktive Profilauswahl
+#   sudo ./install.sh                       interaktive Auswahl der Rolle
 #   sudo ./install.sh --profile all-in-one
 #   sudo ./install.sh --profile bridge-only
 #   sudo ./install.sh --profile presentation-node
@@ -317,14 +317,14 @@ preflight_ports() {
     return 0
 }
 
-# ------------------------------------------------------------ Profilauswahl
+# ------------------------------------------------------------ Auswahl der Rolle
 
 choose_profile() {
     cat <<EOF
 
 $WINLAUFEN_PRODUCT_NAME Setup
 
-Installationsprofil:
+Rolle dieses Rechners (Installationsprofil):
 
   [1] All-in-One
       Bridge + Live Server
@@ -356,7 +356,7 @@ case "$PROFILE" in
     bridge-only) install_bridge=1 ;;
     presentation-node) install_live=1 ;;
     "") ;;
-    *) echo "Unbekanntes Profil: $PROFILE (all-in-one | bridge-only | presentation-node)" >&2; exit 2 ;;
+    *) echo "Unbekannte Rolle: $PROFILE (all-in-one | bridge-only | presentation-node)" >&2; exit 2 ;;
 esac
 
 if [[ -z "$PROFILE" ]]; then
@@ -483,7 +483,7 @@ else
     echo "Es wurde keine bestehende $WINLAUFEN_PRODUCT_NAME-Installation gefunden."
 fi
 echo
-note "Profil:        $PROFILE"
+note "Rolle:         $PROFILE"
 note "Java:          $JAVA_BIN"
 note "Programm:      $(staged "$INSTALL_PREFIX")"
 note "Konfiguration: $(staged "$CONFIG_DIR")"
@@ -709,7 +709,7 @@ rollback() {
         systemctl daemon-reload || problems=1
         for unit in "$BRIDGE_UNIT" "$LIVE_UNIT"; do
             [[ -n "${unit_existed[$unit]:-}" ]] || continue
-            # Nur ein Profilwechsel (remove_unit) ändert den Autostart einer bestehenden Unit.
+            # Nur ein Rollenwechsel (remove_unit) ändert den Autostart einer bestehenden Unit.
             if [[ "${unit_was_enabled[$unit]}" == "enabled" \
                   && "$(systemctl is-enabled "$unit" 2>/dev/null || true)" != "enabled" ]]; then
                 systemctl enable "$unit" >/dev/null 2>&1 || problems=1
@@ -961,7 +961,7 @@ if ((install_bridge)); then
             # vorkonfiguriert und nutzt denselben Bridge->Live-Server-Pfad wie
             # ein entferntes Ziel.
             cat > "$(staged "$bridge_config")" <<EOF
-# $WINLAUFEN_PRODUCT_NAME - Bridge (Profil: All-in-One)
+# $WINLAUFEN_PRODUCT_NAME - Bridge (Rolle: All-in-One)
 # Erstellt bei der Installation.
 # Konfiguration und Status: http://<bridge-ip>:$WINLAUFEN_CONTROL_PORT/
 # Erweiterte Einstellungen koennen hier direkt vorgenommen werden, zum Beispiel
@@ -988,7 +988,7 @@ EOF
             # Bridge only: vollständig installiert, aber ohne Output Target.
             # Das ist ein gültiger Zustand, kein Installationsfehler.
             cat > "$(staged "$bridge_config")" <<EOF
-# $WINLAUFEN_PRODUCT_NAME - Bridge (Profil: Bridge only)
+# $WINLAUFEN_PRODUCT_NAME - Bridge (Rolle: Bridge only)
 # Erstellt bei der Installation. Noch ohne Output Target - das ist gueltig.
 # Konfiguration und Status: http://<bridge-ip>:$WINLAUFEN_CONTROL_PORT/
 # Erweiterte Einstellungen koennen hier direkt vorgenommen werden, zum Beispiel
@@ -1132,8 +1132,8 @@ if [[ -f "$(staged "$SYSTEMD_DIR/$BRIDGE_UNIT")" ]]; then unit_step="AKTUALISIER
 if [[ -f "$(staged "$SYSTEMD_DIR/$LIVE_UNIT")" ]]; then unit_step="AKTUALISIERT"; else unit_step="NEU"; fi
 ((install_live)) && write_live_unit && note "$unit_step: systemd-Unit $LIVE_UNIT"
 
-# Units eines nicht gewählten Profils aus einer früheren Installation entfernen,
-# damit eine Profiländerung keine verwaisten Dienste hinterlässt.
+# Units einer nicht gewählten Rolle aus einer früheren Installation entfernen,
+# damit ein Rollenwechsel keine verwaisten Dienste hinterlässt.
 remove_unit() {
     local unit=$1
     [[ -f "$(staged "$SYSTEMD_DIR/$unit")" ]] || return 0
@@ -1141,7 +1141,7 @@ remove_unit() {
         systemctl disable --now "$unit" >/dev/null 2>&1 || true
     fi
     rm -f -- "$(staged "$SYSTEMD_DIR/$unit")"
-    note "Nicht zum Profil gehörenden Dienst entfernt: $unit"
+    note "Nicht zur Rolle gehörenden Dienst entfernt: $unit"
 }
 ((install_bridge)) || remove_unit "$BRIDGE_UNIT"
 ((install_live)) || remove_unit "$LIVE_UNIT"

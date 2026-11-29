@@ -43,7 +43,7 @@ Veröffentlichung beschreibt [RELEASE.md](RELEASE.md).
 
 Ein Checkout installiert den ausgecheckten Entwicklungsstand, nicht zwingend
 eine veröffentlichte Version. Nach erfolgreichem Build den Installer aus dem
-Repository ausführen; jeweils genau ein passendes Profil wählen:
+Repository ausführen; jeweils genau eine passende Rolle (Installationsprofil) wählen:
 
 ```sh
 sudo ./installer/linux/install.sh --profile all-in-one
@@ -84,7 +84,7 @@ sudo ./installer/linux/install.sh --profile all-in-one
 `winlaufen-web --version` nennt danach als Herkunft den lokalen Checkout mit
 Branch; ein Stand ohne Release-Tag trägt den Zusatz `(Entwicklungsstand)`.
 Unter Windows stattdessen `.\mvnw.cmd clean package` und danach den
-Windows-Installer wie oben verwenden. Das gewählte Profil beibehalten.
+Windows-Installer wie oben verwenden. Die gewählte Rolle beibehalten.
 Ein Wechsel auf ein fertiges Releasepaket ist möglich: Beide Installerwege
 schreiben in dieselben Installationspfade. Erhalt der Konfiguration und
 Reihenfolge bei getrennten Rechnern: [Upgrade](INSTALLATION.md#3-upgrade).

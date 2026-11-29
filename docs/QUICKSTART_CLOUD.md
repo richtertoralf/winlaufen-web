@@ -24,7 +24,7 @@ WinLaufen-PC  ->  Bridge im Vereinsnetz  ->  Cloud-Server  ->  Zuschauer
                   (Ihr Notebook)             (gemietet)        (Browser)
 ```
 
-Der Cloud-Server bekommt das Profil **Presentation Node**. Ihre Bridge im
+Der Cloud-Server bekommt die Rolle (Installationsprofil) **Presentation Node**. Ihre Bridge im
 Vereinsnetz bleibt, wie sie ist, und schickt die Ergebnisse von sich aus dorthin.
 
 ## Schritt für Schritt
@@ -55,7 +55,7 @@ cd winlaufen-web-<version>-linux-amd64
 sudo ./installer/linux/install.sh
 ```
 
-Bei der Frage nach der Rolle des Rechners das Profil **[3] Presentation Node**
+Bei der Frage nach der Rolle des Rechners **[3] Presentation Node**
 wählen. Es wird nach keiner Adresse gefragt.
 
 **4. Firewall prüfen**

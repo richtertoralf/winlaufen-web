@@ -89,8 +89,8 @@ Java-Umgebung ist enthalten. Für Raspberry Pi gibt es noch kein fertiges Paket.
 Für die meisten Vereine passt **All-in-One auf dem WinLaufen-PC**.
 All-in-One kann auch auf einem separaten Rechner im selben Netz laufen.
 Die [Variantenübersicht](../README.md#welche-variante-brauche-ich) hilft bei der
-Auswahl; die [Installationsprofile](INSTALLATION.md#4-installationsprofile)
-beschreiben die Rollen für technisch versierte Anwender.
+Auswahl; die [Rollen (Installationsprofile)](INSTALLATION.md#4-rollen-installationsprofile)
+beschreibt die Installation für technisch versierte Anwender.
 
 ## 4. Windows: All-in-One installieren
 
@@ -399,16 +399,19 @@ abgeblendet dargestellt, damit niemand sie für aktuell hält.
 **Was Sie tun:** nichts. Die Seite verbindet sich selbständig wieder, sobald der
 Server erreichbar ist. Ein manueller Reload ist **nicht** nötig.
 
-### Statusanzeige ohne roten Hinweis
+### Störungstabelle
 
 Erscheint **kein** roter Hinweis, ist der Live-Server erreichbar. Die
-Statusanzeige beschreibt dann die Verbindung von Sprecher-Web zu **WinLaufen**:
+Statusanzeige beschreibt dann die Verbindung von Sprecher-Web zu **WinLaufen**.
+Die Tabelle geht von dem aus, was Sie sehen:
 
-| Anzeige | Bedeutung | Was zu tun ist |
-|---|---|---|
-| **Daten aktuell** (`CONNECTED`) | WinLaufen liefert aktuelle Daten. | Nichts. Normalbetrieb. |
-| **Keine aktuellen Daten** (`STALE`) | Seit einigen Sekunden kein Lebenszeichen aus WinLaufen. | Kurz beobachten. |
-| **Keine Verbindung** (`DISCONNECTED`) | Keine Verbindung zu WinLaufen. | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** prüfen. |
+| Anzeige | Bedeutung | Wahrscheinliche Ursache | Was tun |
+|---|---|---|---|
+| **Daten aktuell** (`CONNECTED`) | WinLaufen liefert laufend die Wettkampfzeit. | – | Nichts. Normalbetrieb. |
+| **Keine aktuellen Daten** (`STALE`) | Verbunden, aber seit über 4 Sekunden keine Wettkampfzeit aus WinLaufen. Sprecher-Web verbindet neu. | WinLaufen ist beschäftigt oder hängt; Netz kurz unterbrochen. | Kurz beobachten. Dauert es an, in Bridge Control nachsehen: Unter dem Zustand steht der Grund. |
+| **Keine Verbindung** (`DISCONNECTED`) | Sprecher-Web erreicht WinLaufen nicht. | In WinLaufen ist **Abwicklung → Sprecher-PC… → Verbinden** nicht aktiv; die eingetragene Adresse des WinLaufen-PCs stimmt nicht; eine Firewall am WinLaufen-PC sperrt TCP 4444; die Bridge läuft nicht. | In Bridge Control den Grund unter dem Zustand lesen, etwa „Verbindung abgelehnt“ oder „Rechner nicht gefunden“. Danach in WinLaufen **Verbinden** wählen oder die Adresse korrigieren. |
+| **WinLaufen noch nicht konfiguriert** (nur Bridge Control) | Es ist keine WinLaufen-Adresse eingetragen; Sprecher-Web versucht keine Verbindung. | „Auf einem anderen Computer“ gewählt, Adresse leer. | Adresse des WinLaufen-PCs eintragen und speichern. |
+| **Roter Hinweis** „Keine Verbindung zum Live-Server“ (nur Ergebnisseite) | Dieser Browser erreicht den Live-Server nicht. | WLAN oder Netz des Geräts; der Live-Server-Rechner startet neu. | Nichts; die Seite verbindet selbst neu. Dauert es an, das Netz dieses Geräts prüfen. |
 
 Bei „Keine aktuellen Daten“ und „Keine Verbindung“ bleiben die letzten Ergebnisse und die letzte
 Wettkampfzeit sichtbar stehen.
@@ -422,7 +425,8 @@ voneinander in Ordnung oder gestört sein.
 ## 11. Was bei Ausfällen passiert
 
 Sprecher-Web ist darauf ausgelegt, dass niemand veraltete Daten für aktuell
-hält und dass Sie nichts von Hand nachstarten müssen.
+hält und dass Sie nichts von Hand nachstarten müssen. Was eine einzelne Anzeige
+bedeutet und was zu tun ist, steht in der [Störungstabelle](#störungstabelle).
 
 | Was ausfällt | Was Sie sehen | Was passiert |
 |---|---|---|
@@ -487,17 +491,20 @@ Netzwerkstörungen.
 
 ## 14. Wenn etwas nicht funktioniert
 
+Zustände der WinLaufen-Verbindung und den roten Hinweis erklärt die
+[Störungstabelle](#störungstabelle); hier stehen die übrigen Beobachtungen.
+
 | Beobachtung | Wahrscheinliche Ursache |
 |---|---|
 | Installer bricht mit `PSSecurityException` ab | [Skriptausführung prüfen](INSTALLATION.md#installer-starten). |
 | Installer meldet fehlende Administratorrechte | PowerShell nicht über „Als Administrator ausführen" gestartet. |
 | Ein Übertragungsziel zeigt „Wartet auf Freigabe am Live Server“ | Die Bridge ist dort noch nicht freigegeben. Auf dem Live-Server-Rechner `sudo winlaufen-web --approve <Kennung>`; die Kennung steht am Ziel ([Bridge freigeben](INSTALLATION.md#bridge-am-live-server-freigeben)). |
 | Bridge Control zeigt „Keine Verbindung zur Bridge seit …“ | Die Bridge läuft nicht oder ihr Rechner ist nicht erreichbar. Dienst bzw. geplante Aufgabe „WinLaufen Web Bridge“ prüfen; die Seite verbindet selbst wieder. |
-| Bridge Control zeigt dauerhaft „Keine Verbindung“ | In WinLaufen fehlt **Abwicklung → Sprecher-PC… → Verbinden**, oder die eingetragene Adresse des WinLaufen-PCs stimmt nicht. |
+| Bridge Control zeigt dauerhaft „Keine Verbindung“ | Siehe [Störungstabelle](#störungstabelle); der Grund steht in Bridge Control unter dem Zustand. |
 | Ergebnisseite lokal erreichbar, aus dem WLAN nicht | Netzwerkprofil oder Firewall prüfen; nur ein vertrauenswürdiges Netz als „Privat“ einstufen. [Netzwerkhilfe](INSTALLATION.md#fehlerdiagnose). |
 | Zeit läuft, aber keine Ergebnisse | WinLaufen hat noch keinen Ergebnisstand gesendet. Erscheint mit dem ersten Zieleinlauf. |
 | Wettkampfzeit steht still, Status „Daten aktuell“ | Sollte nicht auftreten. Ergebnisseite einmal neu laden und den Zustand melden. |
-| Seite zeigt roten Verbindungshinweis | Der Browser erreicht den Live-Server nicht. Nichts tun — die Seite verbindet selbst neu. |
+| Seite zeigt roten Verbindungshinweis | Siehe [Störungstabelle](#störungstabelle). |
 | Nach einem Upgrade verhält sich eine offene Seite seltsam | Diese eine Seite einmal neu laden; sie führt noch das alte Skript aus. |
 | Adresse mit Port eingetragen und Speichern schlägt fehl | Im Adressfeld gehört nur die IP-Adresse, ohne `http://` und ohne `:44441`. |
 
