@@ -259,6 +259,28 @@ public final class ContractJson {
         startListValue(row.birthYear());
         startListValue(row.gender());
         startListValue(row.nation());
+        // Both team fields are absent from an older bridge, so null is valid; a value is bounded.
+        if (row.teamName() != null) {
+            startListValue(row.teamName());
+        }
+        if (row.members() == null) {
+            return;
+        }
+        if (row.members().size() > ContractLimits.MAX_TEAM_MEMBERS) {
+            throw new ContractViolationException("Too many team members");
+        }
+        int previous = 0;
+        for (StartListMember member : row.members()) {
+            // Ascending positions from 1: a reader can address a member unambiguously.
+            if (member.position() <= previous
+                    || member.position() > ContractLimits.MAX_TEAM_MEMBERS) {
+                throw new ContractViolationException("Invalid team member position");
+            }
+            previous = member.position();
+            startListValue(member.firstName());
+            startListValue(member.lastName());
+            startListValue(member.club());
+        }
     }
 
     private static void startListValue(String value) {

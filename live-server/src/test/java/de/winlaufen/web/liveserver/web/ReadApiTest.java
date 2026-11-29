@@ -14,6 +14,7 @@ import de.winlaufen.web.contract.PresentationConfig;
 import de.winlaufen.web.contract.SnapshotEnvelope;
 import de.winlaufen.web.contract.SourceHealth;
 import de.winlaufen.web.contract.StartListEnvelope;
+import de.winlaufen.web.contract.StartListMember;
 import de.winlaufen.web.contract.StartListRow;
 import de.winlaufen.web.contract.TimeReference;
 import de.winlaufen.web.contract.TimeReferenceSource;
@@ -194,6 +195,37 @@ class ReadApiTest {
         assertEquals("Verein", first.get("club").asText());
         assertFalse(first.has("id"));
         assertFalse(first.has("participantId"));
+    }
+
+    /** A relay team (#74): team name in its own field, members as a list, surname empty. */
+    @Test
+    void startListCarriesTeamNameAndMembers() throws Exception {
+        states.ingestConnected();
+        publishClockAndResults("10:00:01");
+        publishStartList(1, List.of(
+                new StartListRow("1", "Damen", "10:30:00", "", "", "", "SVS", "3x5", "", "", "",
+                        "Waldläufer I", List.of(new StartListMember(1, "Anna", "MUSTER", "SV"),
+                        new StartListMember(3, "Clara", "PROBE", ""))),
+                new StartListRow("7", "H30", "", "MUSTER", "Max", "", "", "", "", "", "", "",
+                        List.of()),
+                new StartListRow("8", "H30", "", "ALT", "Otto", "", "", "", "", "", "")));
+
+        JsonNode list = json("/api/v1/startlist").get("entries");
+        JsonNode team = list.get(0);
+        assertEquals("Waldläufer I", team.get("teamName").asText());
+        assertEquals("", team.get("lastName").asText());
+        assertEquals(2, team.get("members").size());
+        JsonNode third = team.get("members").get(1);
+        assertEquals(3, third.get("position").asInt());
+        assertEquals("Clara", third.get("firstName").asText());
+        assertEquals("PROBE", third.get("lastName").asText());
+        assertEquals("", third.get("club").asText());
+        // An individual from a current bridge: empty team fields.
+        assertEquals("", list.get(1).get("teamName").asText());
+        assertEquals(0, list.get(1).get("members").size());
+        // From an older bridge the fields are unknown, not empty.
+        assertTrue(list.get(2).get("teamName").isNull());
+        assertTrue(list.get(2).get("members").isNull());
     }
 
     /**

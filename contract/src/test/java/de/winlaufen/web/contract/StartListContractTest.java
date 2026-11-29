@@ -235,4 +235,57 @@ class StartListContractTest {
         }
         return rows;
     }
+    // --- Teams (#74) ---------------------------------------------------------------------------
+
+    private static StartListRow team(List<StartListMember> members) {
+        return new StartListRow("1", "Damen", "10:30:00", "", "", "", "SVS", "3x5", "", "", "",
+                "Waldläufer I", members);
+    }
+
+    @Test
+    void aTeamWithItsMembersSurvivesTheRoundTrip() throws Exception {
+        StartListRow row = team(List.of(new StartListMember(1, "Anna", "MUSTER", "SV Höhenweg"),
+                new StartListMember(3, "Clara", "PROBE", "")));
+
+        StartListEnvelope back = ContractJson.readStartList(
+                ContractJson.startList(envelope(List.of(row))));
+
+        assertEquals(row, back.entries().getFirst());
+    }
+
+    @Test
+    void anEntryFromAnOlderBridgeHasTheTeamFieldsUnknown() throws Exception {
+        String old = """
+                {"type":"startlist","schemaVersion":1,"channelId":"local","streamId":"s1",\
+                "generation":2,"source":"IMPORT_CSV","sourceLabel":"Startliste.csv",\
+                "entries":[{"bib":"201","className":"H30","startTime":"09:30:00",\
+                "lastName":"Mustermann","firstName":"Max","club":"SV","association":"SVS",\
+                "course":"10 km","birthYear":"1990","gender":"M","nation":"GER"}]}""";
+
+        StartListRow row = ContractJson.readStartList(old).entries().getFirst();
+        assertEquals(null, row.teamName());
+        assertEquals(null, row.members());
+    }
+
+    @Test
+    void memberPositionsAscendWithinTheBound() {
+        List<List<StartListMember>> invalid = List.of(
+                List.of(new StartListMember(0, "A", "", "")),
+                List.of(new StartListMember(2, "A", "", ""), new StartListMember(1, "B", "", "")),
+                List.of(new StartListMember(1, "A", "", ""), new StartListMember(1, "B", "", "")),
+                List.of(new StartListMember(ContractLimits.MAX_TEAM_MEMBERS + 1, "A", "", "")));
+        for (List<StartListMember> members : invalid) {
+            assertThrows(ContractViolationException.class,
+                    () -> ContractJson.startList(envelope(List.of(team(members)))), members.toString());
+        }
+    }
+
+    @Test
+    void aMemberValueIsBoundedAndNeverNull() {
+        String tooLong = "x".repeat(ContractLimits.MAX_START_LIST_VALUE_CHARS + 1);
+        assertThrows(ContractViolationException.class, () -> ContractJson.startList(
+                envelope(List.of(team(List.of(new StartListMember(1, tooLong, "", "")))))));
+        assertThrows(ContractViolationException.class, () -> ContractJson.startList(
+                envelope(List.of(team(List.of(new StartListMember(1, null, "", "")))))));
+    }
 }

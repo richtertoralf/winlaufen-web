@@ -1,6 +1,8 @@
 package de.winlaufen.web.bridge.startlist;
 
 import de.winlaufen.web.bridge.config.BridgeConfigStore;
+import de.winlaufen.web.contract.ContractLimits;
+import de.winlaufen.web.contract.StartListMember;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -167,6 +169,19 @@ public final class StartListStore {
             put(values, prefix + "birthYear", entry.birthYear());
             put(values, prefix + "gender", entry.gender());
             put(values, prefix + "nation", entry.nation());
+            put(values, prefix + "teamName", entry.teamName());
+            if (!entry.members().isEmpty()) {
+                values.setProperty(prefix + "members.count",
+                        Integer.toString(entry.members().size()));
+            }
+            for (int member = 0; member < entry.members().size(); member++) {
+                StartListMember value = entry.members().get(member);
+                String memberPrefix = prefix + "members." + member + ".";
+                values.setProperty(memberPrefix + "position", Integer.toString(value.position()));
+                put(values, memberPrefix + "firstName", value.firstName());
+                put(values, memberPrefix + "lastName", value.lastName());
+                put(values, memberPrefix + "club", value.club());
+            }
         }
         writeAtomically(values);
     }
@@ -240,7 +255,9 @@ public final class StartListStore {
                         values.getProperty(prefix + "course", ""),
                         values.getProperty(prefix + "birthYear", ""),
                         values.getProperty(prefix + "gender", ""),
-                        values.getProperty(prefix + "nation", "")));
+                        values.getProperty(prefix + "nation", ""),
+                        values.getProperty(prefix + "teamName", ""),
+                        members(values, prefix)));
             }
             return new CanonicalStartList(generation, source,
                     values.getProperty("startlist.sourceLabel", ""), entries);
@@ -248,6 +265,27 @@ public final class StartListStore {
             throw new IOException("Gespeicherte Startliste in " + path + " ist unbrauchbar: "
                     + ex.getMessage(), ex);
         }
+    }
+
+    /**
+     * The members of one entry. A file written before #74 has no member keys and reads as an
+     * entry without members, which is what it was.
+     */
+    private static List<StartListMember> members(Properties values, String prefix) {
+        int count = Integer.parseInt(values.getProperty(prefix + "members.count", "0"));
+        if (count < 0 || count > ContractLimits.MAX_TEAM_MEMBERS) {
+            throw new IllegalArgumentException("Ungültige Mitgliederzahl: " + count);
+        }
+        List<StartListMember> members = new ArrayList<>(count);
+        for (int member = 0; member < count; member++) {
+            String memberPrefix = prefix + "members." + member + ".";
+            members.add(new StartListMember(
+                    Integer.parseInt(required(values, memberPrefix + "position")),
+                    values.getProperty(memberPrefix + "firstName", ""),
+                    values.getProperty(memberPrefix + "lastName", ""),
+                    values.getProperty(memberPrefix + "club", "")));
+        }
+        return members;
     }
 
     private static String required(Properties values, String key) {

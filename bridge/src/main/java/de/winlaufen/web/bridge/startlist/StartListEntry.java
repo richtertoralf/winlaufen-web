@@ -1,5 +1,9 @@
 package de.winlaufen.web.bridge.startlist;
 
+import de.winlaufen.web.contract.ContractLimits;
+import de.winlaufen.web.contract.StartListMember;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -10,6 +14,11 @@ import java.util.regex.Pattern;
  * is {@code Name}, {@code firstName} is {@code Vorname}, {@code club} is {@code Verein},
  * {@code association} is {@code Verband}, {@code course} is {@code Strecke}, {@code birthYear}
  * is {@code Jahrgang}, {@code gender} is {@code Geschlecht} and {@code nation} is {@code Nation}.
+ *
+ * <p>A relay export yields one entry per team (#74): {@code teamName} is its {@code Name} column,
+ * {@code members} its numbered column groups {@code Vorname n}, {@code Name n}, {@code Verein n}
+ * with {@code n} as the position, and {@code lastName} and {@code firstName} stay empty. An
+ * individual entry has an empty {@code teamName} and no members.
  *
  * <p>Deliberate limits of this record:
  *
@@ -27,7 +36,8 @@ import java.util.regex.Pattern;
  */
 public record StartListEntry(String bib, String className, String startTime, String lastName,
                              String firstName, String club, String association, String course,
-                             String birthYear, String gender, String nation) {
+                             String birthYear, String gender, String nation, String teamName,
+                             List<StartListMember> members) {
 
     /** Longest accepted value of a single field. A defensive bound, not a competition rule. */
     public static final int MAX_VALUE_CHARS = 1_024;
@@ -51,9 +61,19 @@ public record StartListEntry(String bib, String className, String startTime, Str
         birthYear = optional(birthYear, "Jahrgang");
         gender = optional(gender, "Geschlecht");
         nation = optional(nation, "Nation");
+        teamName = optional(teamName, "Name");
+        members = members(members);
         if (!startTime.isEmpty() && !isValidStartTime(startTime)) {
             throw new StartListFormatException("Ungültige Startzeit: " + startTime);
         }
+    }
+
+    /** An individual entry: no team name, no members. */
+    public StartListEntry(String bib, String className, String startTime, String lastName,
+                          String firstName, String club, String association, String course,
+                          String birthYear, String gender, String nation) {
+        this(bib, className, startTime, lastName, firstName, club, association, course, birthYear,
+                gender, nation, "", List.of());
     }
 
     /**
@@ -70,6 +90,34 @@ public record StartListEntry(String bib, String className, String startTime, Str
     /** True when this entry carries a start time. */
     public boolean hasStartTime() {
         return !startTime.isEmpty();
+    }
+
+    /**
+     * Members in ascending position from 1, each value bounded like every other field. The
+     * position is the column group number and is kept as delivered, gaps included.
+     */
+    private static List<StartListMember> members(List<StartListMember> members) {
+        if (members == null || members.isEmpty()) {
+            return List.of();
+        }
+        if (members.size() > ContractLimits.MAX_TEAM_MEMBERS) {
+            throw new StartListFormatException("Mehr als " + ContractLimits.MAX_TEAM_MEMBERS
+                    + " Mitglieder in einer Mannschaft");
+        }
+        List<StartListMember> checked = new ArrayList<>(members.size());
+        int previous = 0;
+        for (StartListMember member : members) {
+            int position = member.position();
+            if (position <= previous || position > ContractLimits.MAX_TEAM_MEMBERS) {
+                throw new StartListFormatException("Ungültige Position eines Mitglieds: " + position);
+            }
+            previous = position;
+            checked.add(new StartListMember(position,
+                    optional(member.firstName(), "Vorname " + position),
+                    optional(member.lastName(), "Name " + position),
+                    optional(member.club(), "Verein " + position)));
+        }
+        return List.copyOf(checked);
     }
 
     private static String required(String value, String column) {

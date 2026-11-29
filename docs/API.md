@@ -819,7 +819,9 @@ Antwort mit `200`, `Content-Type: application/json; charset=utf-8`,
     "course" : "10 km",
     "birthYear" : "1990",
     "gender" : "M",
-    "nation" : "GER"
+    "nation" : "GER",
+    "teamName" : "",
+    "members" : [ ]
   } ]
 }
 ```
@@ -832,8 +834,7 @@ mit `/api/v1/state`; `type` lautet hier `"startlist"`. Dazu kommen:
 | `present`, `generation`, `source`, `sourceLabel`, `entryCount`, `classCount` | wie in den Startlisten-Metadaten von `/api/v1/state` |
 | `entries` | alle Teilnehmer in der Reihenfolge des Imports |
 
-Jeder Eintrag hat genau diese Felder, alle als Zeichenkette und unverändert aus
-dem WinLaufen-Export:
+Jeder Eintrag hat genau diese Felder, unverändert aus dem WinLaufen-Export:
 
 | Feld | Inhalt |
 |---|---|
@@ -846,8 +847,56 @@ dem WinLaufen-Export:
 | `birthYear` | Jahrgang |
 | `gender` | Geschlecht |
 | `nation` | Nation |
+| `teamName` | Mannschaftsname einer Staffel, sonst `""` (siehe unten) |
+| `members` | Mitglieder einer Staffel, sonst `[]` (siehe unten) |
 
-Nicht belegte Felder sind leere Zeichenketten, nicht `null`.
+Nicht belegte Felder sind leere Zeichenketten, nicht `null`. Einzige Ausnahme:
+`teamName` und `members` sind `null`, wenn die Bridge älter ist als diese
+Felder und sie nicht geliefert hat. `null` heißt dort „nicht geliefert“, nicht
+„keine Mannschaft“.
+
+**Staffeln (#74).** Der Startlisten-Export einer Staffel hat eine Zeile je
+Mannschaft und nummerierte Spaltengruppen `Vorname n`, `Name n`, `Verein n`,
+`Laufzeit n`, `Schießen n`. Daraus wird **ein Eintrag je Mannschaft**:
+
+| Feld | Inhalt bei einer Staffel |
+|---|---|
+| `teamName` | die Spalte `Name` des Exports, der Mannschaftsname |
+| `lastName`, `firstName` | leer; der Mannschaftsname steht nie im Nachnamensfeld |
+| `club`, `association`, `bib`, `className`, `course`, `startTime` | wie beim Einzelexport aus `Verein`, `Verband`, `StNr`, `Klasse`, `Strecke`, `Startzeit` |
+| `members` | je Spaltengruppe ein Objekt `{ "position", "firstName", "lastName", "club" }` |
+
+```json
+"teamName" : "Waldläufer I",
+"members" : [
+  { "position" : 1, "firstName" : "Anna", "lastName" : "MUSTER", "club" : "SV Höhenweg" },
+  { "position" : 3, "firstName" : "Clara", "lastName" : "PROBE", "club" : "" }
+]
+```
+
+- `position` ist die Nummer n der Spaltengruppe, beginnend bei 1, aufsteigend.
+  Sie wird nicht neu durchgezählt.
+- Eine Gruppe, in der Vorname, Name und Verein leer sind, ergibt kein Mitglied.
+  Eine Lücke bleibt eine Lücke: Im Beispiel ist Gruppe 2 leer, das dritte
+  Mitglied behält `position: 3`.
+- Ist nur ein Teil einer Gruppe gefüllt, entsteht das Mitglied mit den
+  vorhandenen Werten; die übrigen sind `""`.
+- `Laufzeit n` und `Schießen n` werden nicht übernommen; im Startlisten-Export
+  sind sie leer.
+- Höchstens 10 Gruppen; `Name 11` ist wie jede andere unbekannte Spalte ein
+  Ablehnungsgrund. Ein Wert hat wie alle Startlistenwerte höchstens 1 024
+  Zeichen.
+- Eine Spalte `Vorname` ohne Nummer neben den Staffel-Spalten lehnt der Import
+  ab: Der beobachtete Export hat sie nicht, und welcher Teil des
+  Mannschaftsnamens sie wäre, ist nicht belegt.
+- Ein Mitglied ist keine eigene Teilnahme und hat keine Kennung. Der Abgleich
+  mit dem Ergebnis bleibt `(className, bib)`; `StNr` ist im Ergebnis die
+  Staffelnummer ([Protokoll](WINLAUFEN_PROTOCOL.md)).
+
+Ein Leser, der `teamName` nicht auswertet, sieht bei einer Staffel einen
+leeren Namen. Für ältere Live Server gilt die
+[Upgrade-Reihenfolge](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern):
+Eine Startliste mit diesen Feldern lehnt ein Live Server `0.4.5` ab.
 
 **Reihenfolge und Identität.** `entries` steht exakt in der Reihenfolge der
 veröffentlichten `CanonicalStartList`, also in der des WinLaufen-Exports. Es

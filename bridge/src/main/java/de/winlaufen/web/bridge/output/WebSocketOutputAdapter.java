@@ -327,7 +327,8 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
     private static StartListRow row(StartListEntry entry) {
         return new StartListRow(entry.bib(), entry.className(), entry.startTime(),
                 entry.lastName(), entry.firstName(), entry.club(), entry.association(),
-                entry.course(), entry.birthYear(), entry.gender(), entry.nation());
+                entry.course(), entry.birthYear(), entry.gender(), entry.nation(),
+                entry.teamName(), entry.members());
     }
 
     private void evaluateAckLiveness() {

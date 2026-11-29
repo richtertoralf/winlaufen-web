@@ -111,9 +111,12 @@ class MixedVersionTest {
                 () -> ContractJson.readSnapshot(otherVersion));
     }
 
-    /** The start list was not touched by this change, so it stays compatible both ways. */
+    /**
+     * A start list as 0.4.x writes it, without {@code teamName} and {@code members} (#74), still
+     * reads; both team fields stay unknown. The other direction fails like every additive change.
+     */
     @Test
-    void theStartListMessageIsUnchanged() throws Exception {
+    void aStartListFromTheOlderBridgeIsAccepted() throws Exception {
         String startList = """
                 {"type":"startlist","schemaVersion":1,"channelId":"local","streamId":"s1",\
                 "generation":2,"source":"IMPORT_CSV","sourceLabel":"Startliste.csv",\
@@ -124,5 +127,7 @@ class MixedVersionTest {
         StartListEnvelope value = ContractJson.readStartList(startList);
         assertEquals(2, value.generation());
         assertEquals("201", value.entries().get(0).bib());
+        assertNull(value.entries().get(0).teamName());
+        assertNull(value.entries().get(0).members());
     }
 }

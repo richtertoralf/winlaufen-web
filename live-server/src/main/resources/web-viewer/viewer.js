@@ -190,7 +190,8 @@ const startListNext = document.querySelector('#startlist-next');
 const STARTLIST_FIELDS = [
   {header: 'Startzeit', value: entry => entry.startTime},
   {header: 'StNr', value: entry => entry.bib},
-  {header: 'Name', value: entry => [entry.firstName, entry.lastName].filter(Boolean).join(' ')},
+  // Bei einer Staffel steht der Mannschaftsname in teamName, Vor- und Nachname sind leer (#74).
+  {header: 'Name', value: entry => entry.teamName || [entry.firstName, entry.lastName].filter(Boolean).join(' ')},
   {header: 'Verein', value: entry => entry.club, shown: () => display?.showClub !== false},
   {header: 'Vbd', value: entry => entry.association, shown: () => display?.showAssociation !== false},
   {header: 'Nation', value: entry => entry.nation, shown: () => display?.showNation === true},

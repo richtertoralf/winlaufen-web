@@ -194,6 +194,13 @@ Dasselbe gilt für `rounds` je Klasse. Erneut gegen `v0.4.5` gemessen
 (`UnrecognizedPropertyException`). Einen Snapshot der Bridge `v0.4.5` liest der
 neue Live Server mit `rounds: null`.
 
+Dasselbe gilt für `teamName` und `members` je Startlisteneintrag (#74). Gegen
+`v0.4.5` gemessen (29.11.2026): Eine Startliste der neuen Bridge mit Einträgen
+wird mit `UnrecognizedPropertyException: Unrecognized field "teamName"`
+abgelehnt; die Meldung „keine Startliste“ (Generation 0, ohne Einträge) liest
+der alte Live Server weiter. Eine Startliste der Bridge `v0.4.5` liest der neue
+Live Server mit `teamName: null` und `members: null`.
+
 **Freigabe der Bridge (#14, #34).** Die nächste Version nimmt den früheren
 Standardschlüssel nicht mehr an. Bei getrennten Rechnern gilt deshalb:
 

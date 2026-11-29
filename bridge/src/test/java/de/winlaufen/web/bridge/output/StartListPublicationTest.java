@@ -19,6 +19,7 @@ import de.winlaufen.web.contract.AckEnvelope;
 import de.winlaufen.web.contract.ContractJson;
 import de.winlaufen.web.contract.PresentationConfig;
 import de.winlaufen.web.contract.StartListEnvelope;
+import de.winlaufen.web.contract.StartListMember;
 import org.java_websocket.WebSocket;
 import org.java_websocket.handshake.ClientHandshake;
 import org.java_websocket.server.WebSocketServer;
@@ -93,6 +94,30 @@ class StartListPublicationTest {
             assertEquals("stream", published.streamId());
             assertEquals(List.of("12", "13", "14"),
                     published.entries().stream().map(row -> row.bib()).toList());
+        }
+    }
+
+    /** A relay team reaches the target with team name and members, the surname empty (#74). */
+    @Test
+    void aRelayTeamIsPublishedWithTeamNameAndMembers() throws Exception {
+        StartListStore startLists = startLists();
+        importInto(startLists, """
+                Name;Vorname 1;Name 1;Verein 1;Vorname 2;Name 2;Verein 2;StNr;Klasse
+                Waldläufer I;Anna;MUSTER;SV;Berta;BEISPIEL;;1;Damen
+                """);
+        CanonicalStateStore state = new CanonicalStateStore(PresentationConfig.defaults(), null);
+
+        try (Fake target = new Fake();
+             OutputTargetManager manager = new OutputTargetManager(
+                     List.of(target("one", target.port())), "stream", state, startLists)) {
+            manager.start();
+
+            await(() -> !target.startLists.isEmpty());
+            var team = target.startLists.getFirst().entries().getFirst();
+            assertEquals("Waldläufer I", team.teamName());
+            assertEquals("", team.lastName());
+            assertEquals(List.of(new StartListMember(1, "Anna", "MUSTER", "SV"),
+                    new StartListMember(2, "Berta", "BEISPIEL", "")), team.members());
         }
     }
 

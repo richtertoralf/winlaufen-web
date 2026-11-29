@@ -6,6 +6,7 @@ import de.winlaufen.web.contract.Competition;
 import de.winlaufen.web.contract.CompetitionClass;
 import de.winlaufen.web.contract.CurrentFinish;
 import de.winlaufen.web.contract.PresentationConfig;
+import de.winlaufen.web.contract.StartListMember;
 import de.winlaufen.web.contract.StartListRow;
 import de.winlaufen.web.contract.ClockSample;
 import de.winlaufen.web.liveserver.state.ChainStatus;
@@ -265,9 +266,31 @@ public final class PublicJson {
                     .append(",\"birthYear\":").append(quote(row.birthYear()))
                     .append(",\"gender\":").append(quote(row.gender()))
                     .append(",\"nation\":").append(quote(row.nation()))
+                    .append(",\"teamName\":")
+                    .append(row.teamName() == null ? "null" : quote(row.teamName()))
+                    .append(",\"members\":").append(members(row.members()))
                     .append('}');
         }
         return entries.append(']').toString();
+    }
+
+    /** Team members of one entry; {@code null} when an older bridge did not supply the field. */
+    private static String members(List<StartListMember> members) {
+        if (members == null) {
+            return "null";
+        }
+        StringBuilder out = new StringBuilder("[");
+        for (StartListMember member : members) {
+            if (out.length() > 1) {
+                out.append(',');
+            }
+            out.append("{\"position\":").append(member.position())
+                    .append(",\"firstName\":").append(quote(member.firstName()))
+                    .append(",\"lastName\":").append(quote(member.lastName()))
+                    .append(",\"club\":").append(quote(member.club()))
+                    .append('}');
+        }
+        return out.append(']').toString();
     }
 
     /**
