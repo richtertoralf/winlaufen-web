@@ -25,3 +25,6 @@ Thumbs.db
 # Downloaded WinLaufen Web release artifacts
 /winlaufen-web-*.tar.gz
 /winlaufen-web-*.zip
+
+# Local, unversioned instructions
+CLAUDE.local.md

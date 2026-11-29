@@ -1,8 +1,8 @@
 # Relay reference stream
 
-Original WinLaufen Sprecher-PC TCP/4444 stream from the reference environment
-winlaufen-automation (original WinLaufen software, test installation with
-generated input). It is evidence of WinLaufen 20 output, not of a field event.
+Original WinLaufen Sprecher-PC TCP/4444 stream from a reference environment
+with the original WinLaufen software (test installation with generated
+input). It is evidence of WinLaufen 20 output, not of a field event.
 All names of runners, teams and associations are invented for the test.
 
 Scenario (28.11.2026, 20:54–21:07 UTC):

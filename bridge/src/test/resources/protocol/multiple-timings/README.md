@@ -1,8 +1,8 @@
 # Multiple timings per runner, reference streams
 
-Original WinLaufen Sprecher-PC TCP/4444 streams from the reference environment
-winlaufen-automation (original WinLaufen software, test installation with
-generated input). They are evidence of WinLaufen 20 output, not of a field
+Original WinLaufen Sprecher-PC TCP/4444 streams from a reference environment
+with the original WinLaufen software (test installation with generated
+input). They are evidence of WinLaufen 20 output, not of a field
 event. All names are invented for the test.
 
 Scenario (28.11.2026):
