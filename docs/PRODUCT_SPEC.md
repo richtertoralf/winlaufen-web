@@ -607,3 +607,44 @@ Sprecher-Web installieren und Profil wählen,
 gegebenenfalls WinLaufen-Host in Bridge Control anpassen,
 Live-Ergebnisse öffnen,
 im LAN verwenden.
+
+## 18. Sprache und WinLaufen-Fachbegriffe
+
+Festgelegt vom Produktverantwortlichen am 21.11.2026 (#36).
+
+- **WinLaufen-Fachbegriffe:** Für Begriffe, Bedienwege und Zustände von
+  WinLaufen verwendet Sprecher-Web die deutschen Bezeichnungen aus WinLaufen.
+  Wer zwischen WinLaufen, Sprecher-PC und Sprecher-Web wechselt, soll dieselbe
+  Sache unter demselben Wort finden. Maßgeblich ist das WinLaufen-Handbuch
+  ([WinLaufen-Handbuch](referenz/Handbuch%20WinLaufen.pdf)). Weicht die ausgelieferte Software
+  vom Handbuch ab, gilt das Wort der Software, belegt in der
+  Referenzumgebung mit der originalen WinLaufen-Software.
+- **Nicht davon erfasst:** Technische Bezeichner (Code, API-Felder, interne
+  Zustandswerte, Konfigurationsschlüssel, CLI-Optionen) bleiben englisch.
+  README und `docs/` bleiben deutsch. Die Regel legt weder die Sprache
+  allgemeiner Oberflächentexte noch eine spätere Mehrsprachigkeit fest, und sie
+  gilt nicht für andere Anwendungen.
+- **Ohne Beleg keine Vorgabe:** Nennt das Handbuch für etwas kein Wort, wird
+  keines als Handbuchbegriff ausgegeben; der Punkt steht unten als
+  ungeklärt.
+- Spaltenköpfe und Klassennamen kommen unverändert aus WinLaufen und werden
+  nicht übersetzt.
+
+### Abgleich vom 29.11.2026
+
+Geprüft wurden die Texte von Bridge Control und Web View gegen das Handbuch.
+Daraus folgt keine Umbenennung; Abweichungen sind benannt.
+
+| Sprecher-Web | Handbuch (Abschnitt) | Ergebnis |
+|---|---|---|
+| Sprecher-PC, Sprecher-PC-Schnittstelle | „Programm Sprecher-PC“ (3.7.6) | belegt |
+| *Abwicklung → Sprecher-PC… → Verbinden* | „ABWICKLUNG / SPRECHER-PC VERBINDEN“ (3.7.6) | Die Software zeigt *Sprecher-PC… → Verbinden* (Referenzumgebung); es gilt die Software |
+| Klasse, Runde | „Klassen und Runden bzw. Durchgänge“ (3.7.6) | belegt |
+| Startliste | „Startliste“ (4.4.2) | belegt |
+| Verein, Verband, Nation, Schießen | Felder in Meldeliste und Ergebnisliste | belegt |
+| WinLaufen-Nachrichten | „Sprecher-PC Nachricht“, „Nachrichten vom Server“ (3.7.6) | sinngleich, kein wörtlicher Begriff |
+| Ergebnisse (Reiter) | „Ergebnisliste“ (4.4.3), „Zwischenstand“ (3.7.6) | Reitername; ungeklärt, ob „Zwischenstand“ gemeint sein soll |
+| LIVE (Reiter) | „Zwischenstand für den aktuellen Ziel- oder Rundendurchlauf“ (3.7.6) | kein Handbuchbegriff; ungeklärt |
+| aktueller Einlauf | „der aktuelle Durchlauf erscheint unterlegt“ (Abwicklung, Zeitenprotokolle) | Handbuch sagt „Durchlauf“; ungeklärt |
+| Wettkampfzeit (WinLaufen) | „ggf. die Uhrzeit übertragen“ (3.7.6), „Uhrzeit-Anzeige“ | Handbuch sagt „Uhrzeit“; Beschriftung nach #24; ungeklärt |
+| Daten aktuell, Keine aktuellen Daten, Keine Verbindung | Nur Meldungen des Sprecher-PC: „Verbindung zum Server: … aufgebaut“, „Server: … ist nicht bereit“, „Unbekannter Servername“, „Timeout …“, „… wurde unterbrochen“ (3.7.6) | keine Handbuchvorgabe für diese Zustände; Wörter aus dem gemeinsamen UI-Standard; ungeklärt |
