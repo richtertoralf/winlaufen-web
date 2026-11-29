@@ -726,9 +726,8 @@ erhalten, **Kommentare und unbekannte Schlüssel gehen verloren**.
 - Startfehler durch ungültige Werte (etwa ein zu kurzes Secret oder eine
   ungültige Channel-ID) stehen im Journal: `journalctl -u winlaufen-bridge -u
   winlaufen-live-server`.
-- Eine lesende Konfigurationsprüfung gibt es noch nicht; eine bessere
-  Quellen-Diagnose ist geplant (#22), die Darstellung der Konfigurationswege je
-  Rolle verfolgt #12.
+- Linux: `sudo winlaufen-web --check [DATEI]` prüft die Konfiguration, ohne
+  etwas zu ändern, siehe [Konfiguration prüfen](#konfiguration-prüfen).
 
 ## 6. Dienste
 
