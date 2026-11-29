@@ -628,6 +628,13 @@ class BridgeControlUiContractTest {
                 "green is a dot, never the text of the normal source state");
     }
 
+    /** #38: the import result says how the file was read. */
+    @Test
+    void theImportResultNamesTheEncoding() throws Exception {
+        assertTrue(resource("/bridge-control/control.js")
+                .contains("(result.encoding ? `, gelesen als ${result.encoding}` : '')"));
+    }
+
     /** #24: the time in the header says where it comes from. */
     @Test
     void labelsTheCompetitionTime() throws Exception {

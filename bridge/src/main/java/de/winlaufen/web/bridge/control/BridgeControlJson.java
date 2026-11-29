@@ -128,8 +128,14 @@ public final class BridgeControlJson {
     }
 
     /** The result of one accepted import, shown to the operator right after the upload. */
-    public static String startListResult(CanonicalStartList startList) {
-        return ContractJson.write(startList(startList));
+    /** The import result: the adopted stock plus how the file was read (#38). */
+    public record StartListImportView(long generation, String source, String sourceLabel,
+                                      int entryCount, int classCount, String encoding) { }
+
+    public static String startListResult(CanonicalStartList startList, String encoding) {
+        StartListView view = startList(startList);
+        return ContractJson.write(new StartListImportView(view.generation(), view.source(),
+                view.sourceLabel(), view.entryCount(), view.classCount(), encoding));
     }
 
     public static StartListView startList(CanonicalStartList startList) {
