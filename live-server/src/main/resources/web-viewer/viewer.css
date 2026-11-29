@@ -13,7 +13,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;mi
 .brand{display:flex;flex-direction:column;font-size:16px;font-weight:800;line-height:1.15}
 .brand span{font-size:12px;font-weight:600;color:var(--muted)}
 .status{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;white-space:nowrap}
 .pill:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
 /* Normalbetrieb: neutrale Schrift, gruener Punkt; Warnung und Fehler farbig mit Wort. */
 .connected{color:var(--ink)}
@@ -63,5 +63,5 @@ tbody tr.current td{font-weight:700;border-bottom-color:var(--current-line)}
    blendet die Regel nichts aus. */
 @media(max-width:800px){th:nth-child(n+4):nth-last-child(n+3),td:nth-child(n+4):nth-last-child(n+3){display:none}}
 @media(max-width:700px){.context{flex-direction:column;align-items:flex-start}.class-picker{width:100%}.class-picker select{flex:1;max-width:none}}
-@media(max-width:520px){table{font-size:13px}th,td{max-width:27vw;padding:5px}th{font-size:11px}}
+@media(max-width:520px){.brand span{display:none}.status{gap:8px}table{font-size:13px}th,td{max-width:27vw;padding:5px}th{font-size:11px}}
 @media(prefers-reduced-motion:reduce){tbody tr.current{animation:none}*{scroll-behavior:auto!important}}

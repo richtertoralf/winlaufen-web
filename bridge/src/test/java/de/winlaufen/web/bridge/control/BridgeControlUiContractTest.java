@@ -624,6 +624,8 @@ class BridgeControlUiContractTest {
         assertFalse(java.util.regex.Pattern.compile(":[^;{}]*(#[0-9a-fA-F]{3,8}\\b|rgb\\(|hsl\\()").matcher(css).find(),
                 "no colour value outside ui-tokens.css");
         assertFalse(css.contains("prefers-color-scheme"), "the operator decides, not the operating system");
+        assertTrue(css.contains("#health.ok,#source-status.ok{color:var(--ink)}"),
+                "green is a dot, never the text of the normal source state");
     }
 
     /** #24: the time in the header says where it comes from. */
