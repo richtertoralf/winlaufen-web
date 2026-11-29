@@ -18,10 +18,7 @@ In dieser Reihenfolge:
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#31](https://github.com/richtertoralf/winlaufen-web/issues/31) | Secret aus der Prozessliste entfernen | umgesetzt mit [#59](https://github.com/richtertoralf/winlaufen-web/pull/59), unter Linux geprüft; offen ist der Lauf unter Windows |
-| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, Transport `ws`/`wss`, HTTPS über Reverse Proxy | umgesetzt (#62 und PR zum Reverse Proxy); offen: Windows-Lauf und Abnahme auf einem echten Server mit Zertifikat |
-| [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Festen Kopplungswert durch die Freigabe ersetzen | umgesetzt mit #14; offen ist der Lauf unter Windows |
-| [#56](https://github.com/richtertoralf/winlaufen-web/issues/56) | Anmeldung an Bridge Control | umgesetzt (PR zu #56); offen ist der Lauf unter Windows |
+| [#56](https://github.com/richtertoralf/winlaufen-web/issues/56) | Anmeldung an Bridge Control | umgesetzt (PR zu #56); Windows-Lauf am 29.11.2026 bestanden; offen: `--reset-admin-password` unter Windows und der Anmeldedialog im Browser |
 | [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | umgesetzt: ein Schreiber je Instanz ([#76](https://github.com/richtertoralf/winlaufen-web/pull/76)), Instanzen mit `--add-instance`/`--remove-instance` ([#79](https://github.com/richtertoralf/winlaufen-web/pull/79)); offen: Abnahme auf einem Linux-Server mit systemd und Reverse Proxy |
 
 ## P2 – danach
@@ -50,6 +47,9 @@ Derzeit keine offenen Punkte.
 
 | Issue | Ziel | PR |
 |---|---|---|
+| [#31](https://github.com/richtertoralf/winlaufen-web/issues/31) | Secret aus der Prozessliste entfernen, unter Linux und Windows geprüft | [#59](https://github.com/richtertoralf/winlaufen-web/pull/59) |
+| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, `ws`/`wss`, HTTPS über Reverse Proxy; unter Linux und Windows geprüft, Bridge auf einem zweiten Windows-Rechner ungeprüft | [#62](https://github.com/richtertoralf/winlaufen-web/pull/62), [#63](https://github.com/richtertoralf/winlaufen-web/pull/63) |
+| [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Festen Kopplungswert durch die Freigabe ersetzen, unter Linux und Windows geprüft | [#62](https://github.com/richtertoralf/winlaufen-web/pull/62) |
 | [#22](https://github.com/richtertoralf/winlaufen-web/issues/22) | Quellenalter diagnostizieren | [#65](https://github.com/richtertoralf/winlaufen-web/pull/65) |
 | [#32](https://github.com/richtertoralf/winlaufen-web/issues/32) | `--status` mit den konfigurierten Ports | [#65](https://github.com/richtertoralf/winlaufen-web/pull/65) |
 | [#12](https://github.com/richtertoralf/winlaufen-web/issues/12) | Prüfbefehl `--check` | [#66](https://github.com/richtertoralf/winlaufen-web/pull/66) |
