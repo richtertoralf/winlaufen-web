@@ -63,6 +63,14 @@ den Checkout statt des dort beschriebenen Paketordners. Eine aktive
 Sprecher-PC-Verbindung vor der Installation trennen und danach wieder verbinden.
 Profilwerte, Dienstverwaltung und Pfade werden dort zentral beschrieben.
 
+Die Setup-EXE entsteht aus einer Distribution mit Runtime und Inno Setup 6
+(`ISCC.exe`, zum Beispiel per `winget install JRSoftware.InnoSetup`):
+
+```powershell
+.\installer\common\build-dist.ps1 -WithRuntime
+ISCC.exe /DAppVersion=0.0.0-dev /DDistDir=$PWD\dist /O$PWD\dist-setup installer\windows\WinLaufenWeb-Setup.iss
+```
+
 Ein Checkout enthält keine gebündelte Runtime: Die Installer erkennen
 `bridge/target/` und `live-server/target/` und verlangen System-Java ≥ 25.
 Bei einer Distribution mit `runtime/` wird dagegen diese Runtime installiert

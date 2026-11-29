@@ -2330,6 +2330,41 @@ assert_contains "$uninstaller_windows" "Bitte PowerShell als Administrator ausf�
     "Umlaute im Windows-Uninstaller sind unversehrt"
 
 echo
+echo "=== Windows-Setup-EXE: Hülle um den PowerShell-Installer (#13) ==="
+setup_windows="$repository_root/installer/windows/WinLaufenWeb-Setup.iss"
+assert_file "$setup_windows" "Inno-Setup-Skript vorhanden"
+if head -c 3 -- "$setup_windows" | cmp -s - <(printf '\xef\xbb\xbf'); then
+    ok "UTF-8-BOM vorhanden: WinLaufenWeb-Setup.iss"
+else
+    bad "UTF-8-BOM vorhanden: WinLaufenWeb-Setup.iss" "Ohne BOM liest Inno Setup Umlaute falsch."
+fi
+assert_contains "$setup_windows" '#define AppIdValue "{DAE494E2-DFAE-4630-969B-78AD558E7CDA}"' \
+    "Setup-EXE behält die feste Kennung für die Erkennung vorhandener Installationen"
+assert_contains "$setup_windows" "PrivilegesRequired=admin" "Setup-EXE verlangt Administratorrechte (UAC)"
+assert_contains "$setup_windows" "'\\installer\\windows\\Install-WinLaufenWeb.ps1'" \
+    "Setup-EXE ruft den vorhandenen PowerShell-Installer auf"
+assert_contains "$setup_windows" "' -Profile ' + ProfileName(SelectedProfile)" \
+    "Setup-EXE übergibt die gewählte Rolle"
+assert_contains "$setup_windows" "Flags: dontcopy recursesubdirs" \
+    "Setup-EXE entpackt die Distribution nur vorübergehend und installiert sie nicht selbst"
+assert_absent "$setup_windows" 'DestDir: "{app}\lib' "Setup-EXE kopiert keine Programmdateien selbst"
+assert_contains "$setup_windows" "function PrepareToInstall" \
+    "Setup-EXE ruft den Installer vor dem Eintrag unter Apps auf"
+assert_contains "$setup_windows" "Uninstall-WinLaufenWeb.ps1" "Deinstallation über Apps ruft das vorhandene Skript"
+assert_contains "$setup_windows" "Params := Params + ' -Purge'" \
+    "Deinstallation entfernt Konfiguration und Daten nur auf Nachfrage"
+assert_contains "$setup_windows" "MB_YESNO or MB_DEFBUTTON2" "Rückfragen sind standardmäßig mit Nein vorbelegt"
+assert_contains "$setup_windows" "'\"sourceHealth\":\"CONNECTED\"'" \
+    "Setup-EXE warnt, wenn WinLaufen gerade Daten liefert"
+assert_contains "$setup_windows" "WizardForm.NextButton.Enabled := AccountNoted.Checked" \
+    "Setup-EXE zeigt ein neues Konto auf eigener Seite; Weiter erst nach dem Häkchen"
+# Die Setup-EXE liest das neue Konto aus dieser Überschrift und der Folgezeile.
+assert_contains "$setup_windows" "'Anmeldung an Bridge Control (wird nur jetzt angezeigt'" \
+    "Setup-EXE sucht die Kontozeile unter der Überschrift des PowerShell-Installers"
+assert_contains "$installer_windows" "Anmeldung an Bridge Control (wird nur jetzt angezeigt, bitte notieren):" \
+    "PowerShell-Installer gibt die Überschrift aus, die die Setup-EXE erwartet"
+
+echo
 echo "=== Packaging: keine Entwicklerpfade, keine Build-Artefakte ==="
 dev_paths=$(grep -rnE '/home/[a-z]+/|C:\\Users\\|/Users/[a-z]+/' \
     "$repository_root/installer" || true)
@@ -2345,6 +2380,7 @@ for expected in installer/linux/install.sh installer/linux/uninstall.sh installe
                 installer/linux/own-files.sh \
                 installer/windows/Install-WinLaufenWeb.ps1 \
                 installer/windows/Uninstall-WinLaufenWeb.ps1 \
+                installer/windows/WinLaufenWeb-Setup.iss \
                 installer/common/build-dist.sh installer/common/build-dist.ps1 \
                 installer/common/dist-manifest.env; do
     assert_file "$repository_root/$expected" "Erwartetes Installer-Artefakt: $expected"

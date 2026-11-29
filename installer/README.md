@@ -42,6 +42,7 @@ installer/
     windows/
         Install-WinLaufenWeb.ps1
         Uninstall-WinLaufenWeb.ps1
+        WinLaufenWeb-Setup.iss Setup-EXE (Inno Setup): Hülle um die beiden Skripte
     tests/
         run-installer-tests.sh automatisierte Prüfungen ohne root und systemd
 ```

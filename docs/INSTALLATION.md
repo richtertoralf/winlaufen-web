@@ -87,12 +87,46 @@ beachten Sie [Netzwerk und Firewall](#7-ports-netzwerkvertrag-und-firewall).
 
 ### 1.2 Windows 11
 
-Sie brauchen Windows 11 auf einem x64-PC und ein Administratorkonto.
-Das Paket heißt `winlaufen-web-<version>-windows-x64.zip`.
-Es enthält ein PowerShell-Skript; ein grafischer `.exe`-/`.msi`-Installer
-und eine Installation über `winget` stehen noch nicht zur Verfügung.
+Sie brauchen Windows 11 auf einem x64-PC und ein Administratorkonto. Es gibt
+zwei gleichwertige Wege, beide mit demselben Installer und derselben
+mitgelieferten Java-Laufzeit:
 
-#### Download finden und entpacken
+* **Setup-Assistent** `winlaufen-web-<version>-windows-x64-setup.exe`, ohne
+  PowerShell-Eingaben; ab dem ersten Release, das die Datei enthält.
+* **ZIP-Paket** `winlaufen-web-<version>-windows-x64.zip` mit dem
+  PowerShell-Skript.
+
+Eine Installation über `winget` oder ein `.msi` gibt es nicht.
+
+#### Mit dem Setup-Assistenten
+
+1. Starten Sie die heruntergeladene Setup-Datei per Doppelklick und bestätigen
+   Sie die Windows-Abfrage (Benutzerkontensteuerung).
+2. Wählen Sie die Rolle dieses Rechners. Vorgewählt ist All-in-One; bei einer
+   vorhandenen Installation die bisherige Rolle. Die Seite nennt dann auch die
+   installierte und die neue Version.
+3. Liefert WinLaufen gerade Daten an WinLaufen Web, warnt der Assistent vor dem
+   Fortfahren, weil die Einrichtung die Live-Anzeige für etwa eine Minute
+   unterbricht. Ohne ausdrückliches **Ja** bricht er ab.
+4. Der Assistent ruft den PowerShell-Installer auf. Legt dieser ein neues Konto
+   für Bridge Control an, zeigt eine eigene Seite Benutzer und Passwort; weiter
+   geht es erst nach dem Häkchen „Ich habe Benutzer und Passwort notiert“. Das
+   Passwort erscheint nur dieses eine Mal. Danach folgt der vollständige
+   Bericht. Scheitert die Einrichtung, zeigt der Assistent das Ende des
+   Berichts und trägt sich nicht unter „Apps“ ein.
+
+Ein Update ist derselbe Ablauf mit der Setup-Datei der neuen Version;
+Konfiguration, Startliste und Veranstaltungsdaten bleiben erhalten. Eine
+Installation aus dem ZIP-Paket erkennt der Assistent und übernimmt sie, ohne
+deren Version zu kennen.
+
+Für automatisierte Installationen versteht die Setup-Datei die üblichen
+Parameter von Inno Setup (`/VERYSILENT /SUPPRESSMSGBOXES`) und zusätzlich
+`/PROFILE=AllInOne|BridgeOnly|PresentationNode`. Ohne Oberfläche wird die
+Anmeldung an Bridge Control nicht angezeigt; neu setzen lässt sie sich wie in
+[Bridge Control: Anmeldung](#bridge-control-anmeldung) beschrieben.
+
+#### Mit dem ZIP-Paket: Download finden und entpacken
 
 1. Öffnen Sie nach dem Herunterladen die Downloadliste Ihres Browsers mit
    **Strg+J**. Wählen Sie bei der ZIP-Datei **In Ordner anzeigen** oder das
@@ -1060,6 +1094,14 @@ Windows:
 .\installer\windows\Uninstall-WinLaufenWeb.ps1
 .\installer\windows\Uninstall-WinLaufenWeb.ps1 -Purge
 ```
+
+Wurde mit dem Setup-Assistenten installiert, geht es auch über **Einstellungen
+→ Apps → Installierte Apps → WinLaufen Web → Deinstallieren**. Die
+Deinstallation ruft dasselbe Skript auf und fragt, ob Konfiguration,
+Startliste und Veranstaltungsdaten ebenfalls entfernt werden sollen
+(Voreinstellung: nein). Ohne Oberfläche: `unins000.exe /VERYSILENT` im Ordner
+`C:\Program Files\WinLaufen Web Setup`, mit `/PURGE=yes` samt Daten. Die
+Setup-Dateien liegen bewusst getrennt von den Programmdateien.
 
 Die Deinstallationsskripte liegen in beiden Installationswegen an derselben
 Stelle: im entpackten Releasepaket unter `installer/` und im Checkout ebenso.

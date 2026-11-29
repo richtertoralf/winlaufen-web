@@ -123,8 +123,10 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 Bestätigen Sie gegebenenfalls die Nachfrage zur Skriptausführung mit **J**.
 Diese Einstellung gilt nur für das geöffnete PowerShell-Fenster.
-Warten Sie auf die Erfolgsmeldung. Das ZIP enthält derzeit ein
-PowerShell-Installationsskript; einen grafischen Setup-Assistenten gibt es noch nicht.
+Warten Sie auf die Erfolgsmeldung. Ab dem nächsten Release liegt zusätzlich
+ein Setup-Assistent `winlaufen-web-<version>-windows-x64-setup.exe` bei, der
+ohne PowerShell-Eingaben installiert, aktualisiert und über „Apps“
+deinstalliert.
 Bei Problemen hilft die [ausführliche Windows-Anleitung](docs/INSTALLATION.md#12-windows-11).
 
 ### Linux

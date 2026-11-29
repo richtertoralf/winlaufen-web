@@ -405,6 +405,55 @@ Windows 11 Pro x64, Paket aus `main` `9f8c577` mit dem Installer aus #83.
 
 ---
 
+## G — Windows Setup-EXE
+
+1. Setup-EXE starten, UAC bestätigen, Rolle wählen. Bei vorhandener Installation
+   zeigt die Rollenseite installierte und neue Version und wählt die bisherige
+   Rolle vor.
+2. Der Bericht am Ende entspricht dem des PowerShell-Installers, einschließlich
+   der einmaligen Anmeldung an Bridge Control.
+3. Unter „Apps“ steht „WinLaufen Web“ mit der Version.
+4. Mit verbundener WinLaufen-Quelle erneut starten: Warnung vor dem Fortfahren,
+   **Nein** bricht ohne Änderung ab.
+5. Deinstallation über „Apps“, einmal ohne und einmal mit Entfernen der Daten.
+
+Ohne Oberfläche: `/VERYSILENT /SUPPRESSMSGBOXES /PROFILE=<Rolle>`; Deinstallation
+mit `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES [/PURGE=yes]`.
+
+### Protokoll: ohne Oberfläche, 29.11.2026
+
+Windows 11 Pro x64, Setup-EXE aus `main` `9e620d7` mit dem Skript aus #13, Inno Setup 6.7.3.
+
+| Schritt | Ergebnis |
+|---|---|
+| Upgrade einer Installation aus dem ZIP-Paket, ohne `/PROFILE` | Exit 0. Rolle All-in-One übernommen, Eintrag unter „Apps“ mit Version, lokale Bridge verbunden |
+| Deinstallation ohne Daten | Aufgaben, Programmordner, Setup-Ordner und Eintrag entfernt; Datenordner bleibt |
+| Port 44441 belegt, Setup mit `/PROFILE=AllInOne` | Exit 7: PowerShell-Installer scheitert am Port-Preflight; kein Eintrag unter „Apps“, keine Aufgaben |
+| Neuinstallation ohne `/PROFILE` bei erhaltener Konfiguration | Exit 0, All-in-One, Konfiguration übernommen |
+| `/PROFILE=PresentationNode`, danach Update ohne `/PROFILE` | Exit 0; die Rolle Presentation Node bleibt beim Update erhalten |
+| `/PROFILE=BridgeOnly` | Exit 0; nur die Bridge-Aufgabe |
+| Deinstallation mit `/PURGE=yes` | zusätzlich Datenordner entfernt |
+| Erstinstallation ohne `/PROFILE` | Exit 0, All-in-One, lokale Bridge selbst freigegeben und verbunden, Web View HTTP 200 |
+
+### Protokoll: mit Oberfläche und verbundenem WinLaufen, 29.11.2026
+
+Dieselbe Setup-EXE. WinLaufen 18 auf demselben Rechner, Sprecher-PC verbunden mit
+einer Kopie einer Wettkampfdatei mit fiktiven Namen; nur Uhrtelegramme.
+
+| Schritt | Ergebnis |
+|---|---|
+| Quelle verbunden, Setup ohne Oberfläche | Exit 7, „Abgebrochen, weil WinLaufen gerade Daten liefert“; keine Änderung, Quelle liefert weiter |
+| Quelle verbunden, Setup mit Oberfläche | Warnung mit vollständigem Text; nach **Ja** Upgrade in 17 s, danach Quelle wieder `CONNECTED` |
+| Deinstallation mit Oberfläche, Rückfrage zu den Daten mit **Nein** | Eintrag unter „Apps“, Programm- und Setup-Ordner entfernt, Datenordner erhalten |
+| Neuinstallation mit Oberfläche | Ergebnisseite mit dem vollständigen Bericht des PowerShell-Installers, Umlaute korrekt; Konten erhalten, deshalb keine neue Anmeldung; lokale Bridge verbunden |
+
+| Neuinstallation ohne Daten, mit Oberfläche | Eigene Seite „Anmeldung an Bridge Control“ mit Benutzer und Passwort; **Weiter** erst nach dem Häkchen „notiert“; danach Ergebnisseite |
+
+Die eigene Seite für das Konto entstand aus diesem Lauf: Im Bericht allein
+würde das Passwort beim Durchklicken leicht übersehen.
+
+---
+
 ## E — Fan-out
 
 ```text

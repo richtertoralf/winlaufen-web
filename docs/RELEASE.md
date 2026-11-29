@@ -113,7 +113,8 @@ Erwartete Assets für `v1.2.3`:
 | ----- | ----------- |
 | `winlaufen-web-1.2.3-linux-amd64.tar.gz` | Binary Distribution für Linux amd64 |
 | `winlaufen-web-1.2.3-windows-x64.zip` | Binary Distribution für Windows x64 |
-| `SHA256SUMS` | Prüfsummen beider Archive |
+| `winlaufen-web-1.2.3-windows-x64-setup.exe` | Setup-Assistent für Windows x64 (Inno Setup), enthält dieselbe Distribution |
+| `SHA256SUMS` | Prüfsummen aller Assets |
 
 Beide Archive sind **Binary Distributions**, keine plattformnativen
 Installationsprogramme. Ein Archiv enthält ein einziges Wurzelverzeichnis mit
@@ -123,10 +124,16 @@ wie im Repository) und `VERSION`. Installiert wird daraus mit
 `installer/linux/install.sh` bzw. `installer\windows\Install-WinLaufenWeb.ps1`;
 Git, Maven und ein JDK werden dafür nicht benötigt.
 
-Ausdrücklich **nicht** erzeugt werden ein nativer Windows-Installer (`.exe`,
-`.msi`), ein Linux-Paket (`.deb`, `.rpm`) oder ein `winget`-Manifest. Ein
-nativer Windows-Installer ist geplant; solange er fehlt, ist das ZIP mit dem
-enthaltenen PowerShell-Skript der Windows-Weg. Auch ein ARM64-Paket für den
+Die Setup-EXE baut der Job `windows-package` mit Inno Setup aus
+`installer\windows\WinLaufenWeb-Setup.iss` und derselben Distribution wie das
+ZIP (`ISCC.exe /DAppVersion=<version> /DDistDir=<distribution>`). Sie ist nur
+eine Hülle: Sie fragt die Rolle ab, ruft `Install-WinLaufenWeb.ps1` auf und
+trägt sich unter „Apps“ ein; die Deinstallation ruft
+`Uninstall-WinLaufenWeb.ps1`. Fehlt Inno Setup auf dem Runner, installiert der
+Job es über Chocolatey.
+
+Ausdrücklich **nicht** erzeugt werden ein `.msi`, ein Linux-Paket (`.deb`,
+`.rpm`) oder ein `winget`-Manifest. Auch ein ARM64-Paket für den
 Raspberry Pi wird derzeit nicht gebaut; dort gilt der Weg über den Quellcode.
 
 Die beiden Installationswege für Anwender und Entwickler sind in
