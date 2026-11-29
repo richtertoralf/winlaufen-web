@@ -11,8 +11,8 @@ Ergebnisse von überall auf.
 Eine eigene Domain ist dafür **nicht** nötig. Es genügt die öffentliche
 IPv4-Adresse des gemieteten Servers.
 
-Vorher lesen: [Verbindliche Einsatzgrenzen dieser Prototypversion](INSTALLATION.md#einsatzgrenzen).
-Die Übertragung ist in diesem einfachen Betrieb unverschlüsselt.
+Vorher lesen: [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen). Die
+Übertragung ist in diesem einfachen Betrieb unverschlüsselt.
 
 Diese Anleitung ergänzt das [Bedienerhandbuch](BEDIENERHANDBUCH.md); die
 Installation im Vereinsnetz und die Bedienung von Bridge Control stehen dort.
@@ -82,13 +82,30 @@ Dann:
 2. die IP-Adresse des Cloud-Servers eintragen, zum Beispiel `203.0.113.7`,
 3. **Speichern**.
 
-Mehr ist nicht nötig. Alles Weitere wird automatisch gesetzt.
+Alles Weitere wird automatisch gesetzt, auch ein eigener Schlüssel Ihrer Bridge
+für dieses Ziel. Am neuen Ziel steht dann **Wartet auf Freigabe am Live Server**
+und eine Kennung, zum Beispiel `2E58-2088`.
 
-Kurz darauf sollte am neuen Ziel **Verbunden** stehen. Darunter erscheint der
-Hinweis, dass unverschlüsselt übertragen wird — das ist in diesem Betrieb so
-gewollt.
+**6. Bridge auf dem Cloud-Server freigeben**
 
-**6. Live-Ergebnisse öffnen und weitergeben**
+Auf dem Cloud-Server:
+
+```sh
+sudo winlaufen-web --status
+```
+
+Unter „Bridges am Live Server“ steht Ihre Bridge als **wartet** mit derselben
+Kennung. Stimmt sie mit Bridge Control überein:
+
+```sh
+sudo winlaufen-web --approve 2E58-2088
+```
+
+Nach höchstens etwa zehn Sekunden steht am Ziel **Verbunden**. Darunter
+erscheint der Hinweis, dass unverschlüsselt übertragen wird. Die Freigabe gilt,
+bis Sie sie mit `sudo winlaufen-web --revoke <Kennung>` entziehen.
+
+**7. Live-Ergebnisse öffnen und weitergeben**
 
 ```text
 http://203.0.113.7:44440/
@@ -97,7 +114,7 @@ http://203.0.113.7:44440/
 Diese Adresse können Sie an Zuschauer weitergeben, zum Beispiel als Link oder
 QR-Code am Zielbereich.
 
-**7. Nach der Veranstaltung**
+**8. Nach der Veranstaltung**
 
 Den gemieteten Server **abschalten oder löschen**, wenn er nur für diesen Tag
 gebraucht wurde. Das beendet die Kosten und den offenen Zugang zugleich.
@@ -109,28 +126,13 @@ lesbar. Ausgeblendete Spalten der Browseranzeige sind keine Zugriffsbeschränkun
 Veröffentlichen Sie hier nur dafür vorgesehene Teilnehmerdaten.
 
 
-Die Verbindung zwischen Ihrer Bridge und dem Cloud-Server ist in diesem
-einfachen Betrieb **unverschlüsselt**, und der Verbindungsschlüssel ist ein
-öffentlich bekannter Standardwert.
-
-Daraus folgt zweierlei:
-
-* Auf dem Weg können sowohl die **übertragenen Daten** als auch der
-  **Verbindungsschlüssel** mitgelesen werden.
-* Wer den Verbindungsschlüssel kennt oder mitliest und Port 44441 erreicht, kann
-  unter Umständen **unerwünschte Daten einspeisen** — eingespielte Ergebnisse
-  sähen für alle Zuschauer echt aus.
-
-Für einen temporären Selfhost- oder Testserver, der nur für die Dauer einer
-Veranstaltung läuft, ist dieser bewusst einfache Betrieb vertretbar. Für einen
-dauerhaften oder zentral betriebenen Dienst ist verschlüsselte Übertragung
-vorgesehen; dafür sind eine Domain, `wss://` mit Zertifikat und ein eigener
-Verbindungsschlüssel erforderlich.
-
-Wenn Sie das Risiko verringern möchten, setzen Sie auf dem Cloud-Server in
-`/etc/winlaufen-web/live-server.env` einen eigenen Wert für
-`WINLAUFEN_LIVE_SECRET`, starten den Dienst neu und tragen denselben Wert in
-Bridge Control unter **Erweiterte Einstellungen** als Verbindungsschlüssel ein.
+Schreiben darf nur Ihre freigegebene Bridge. Die Verbindung zwischen Ihrer
+Bridge und dem Cloud-Server ist in diesem einfachen Betrieb aber
+**unverschlüsselt**: Auf dem Weg können die übertragenen Daten und der Schlüssel
+Ihrer Bridge mitgelesen werden, und wer ihn mitliest, kann damit Daten
+einspeisen. Verschlüsselt wird mit einer Domain und `wss://` über einen
+Reverse Proxy mit Zertifikat; die Anleitung dazu folgt mit #14. Ob der einfache
+Betrieb reicht, entscheiden Sie als Betreiber.
 
 ## Wenn etwas nicht funktioniert
 
@@ -138,6 +140,7 @@ Bridge Control unter **Erweiterte Einstellungen** als Verbindungsschlüssel ein.
 |---|---|
 | Web View nicht erreichbar | TCP 44440 in der Firewall des Anbieters nicht freigegeben |
 | Ziel bleibt „Nicht erreichbar" | TCP 44441 in der Firewall des Anbieters nicht freigegeben |
+| Ziel bleibt „Wartet auf Freigabe am Live Server" | Auf dem Cloud-Server `sudo winlaufen-web --approve <Kennung>` ausführen (Schritt 6) |
 | Ziel lässt sich nicht speichern | Adresse mit `http://` oder Port eingetragen — nur die IP-Adresse eintragen |
 | Seite bleibt leer | Die Bridge hat noch keine Verbindung zu WinLaufen; siehe [Bedienerhandbuch, Kapitel 6](BEDIENERHANDBUCH.md#6-winlaufen-verbinden) |
 

@@ -444,21 +444,24 @@ HTTP und WebSocket verwenden unterschiedliche Ports. Browser-Verbindungen und
 Bridge-Ingest haben getrennte Handshake-Regeln; die verbindliche
 Schnittstellenbeschreibung steht in [API.md](API.md).
 
-Klartext-`ws` wird für `localhost` und für Loopback-, Link-Local- und private
-IP-Adressliterale akzeptiert. Ein `SELFHOST`-Target darf zusätzlich per `ws` auf
-ein öffentliches IP-Adressliteral zeigen; das ist der temporäre selbst
-betriebene Presentation Node auf einer Cloud-VM ohne Domain. Er wird nicht
-blockiert, sondern dauerhaft gewarnt. Jeder andere Host, insbesondere jeder
-DNS-Name, und jede öffentliche Adresse für `LOCAL` erfordern `wss`;
-`RICHTER_PROJECTS` erfordert immer `wss`.
+`ws://` oder `wss://` wählt der Betreiber mit der Adresse; nach Art der
+Adresse wird nichts gesperrt (Entscheidung vom 29.11.2026, #14). `wss://` wird
+immer mit der regulären Zertifikats- und Hostnamenprüfung verbunden, ohne
+Rückfall auf `ws://`. Jedes `ws://`-Ziel außerhalb dieses Rechners trägt einen
+dauerhaften Hinweis (`EndpointPolicy.transportWarning`), sichtbar in Bridge
+Control und im Bridge-Log, weil mit der Verbindung auch der Schlüssel der
+Bridge unverschlüsselt übertragen wird. Wildcard- und Multicast-Adressen sind
+kein Ziel. `RICHTER_PROJECTS` erfordert immer `wss://`.
 
 Eingehende WebSocket-Nachrichten werden begrenzt, bevor sie im Speicher
 zusammengesetzt werden: Ingest auf höchstens einen Vertragssnapshot,
 Browser-Verbindungen auf eine kleine Nutzlast.
 
-Diese Prototypversion hält ein bekanntes Default-Ingest-Secret funktionsfähig.
-Das konkrete Manipulationsrisiko und die verbindlichen Einsatzgrenzen sind in
-[INSTALLATION.md, Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) dokumentiert.
+An einen Live Server schreiben nur Bridges, die dort einmal freigegeben wurden
+([Bridge freigeben](INSTALLATION.md#bridge-am-live-server-freigeben)). Ob ein
+Live Server im LAN oder im Internet steht und welche Daten er veröffentlicht,
+entscheidet der Betreiber; die Fakten dazu stehen in
+[INSTALLATION.md, Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen).
 
 ## 16. Browser-Synchronisation
 

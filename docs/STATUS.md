@@ -56,11 +56,11 @@ Bestand in der Bridge, Übertragung zum Live Server und klassenweise Anzeige im
 Web Viewer — sowie die ersten fertigen Releasepakete für Linux amd64 und
 Windows x64.
 
-Die Prototyp-Grenzen aus
-[Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen)
-gelten unverändert: Bridge Control hat keine Anmeldung, und der Bridge-Ingest
-verwendet weiterhin ein bekanntes Default-Secret. Das Release ist deshalb keine
-Freigabe für offenen Internetbetrieb.
+Die Grenzen aus [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) gelten für
+`0.4.5`: Bridge Control hat keine Anmeldung, und der Bridge-Ingest verwendet
+ein bekanntes Default-Secret. Auf `main` seit `0.4.5` ersetzt die Freigabe der
+Bridge am Live Server dieses Secret (#14, #34); Bridge Control hat weiterhin
+keine Anmeldung (#56).
 
 ## Abnahmestand
 

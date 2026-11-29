@@ -304,10 +304,12 @@ separater Presentation Node
      eintragen. Daraus müssen
      der [Ingest-Endpunkt](API.md#12-websocket-bridgev1channelschannel--bridge-ingest)
      auf Rechner 2 mit Channel `local` und
-     eine deterministische ID entstehen; der Verbindungsschlüssel entspricht
-     dem Standardwert aus `/etc/winlaufen-web/live-server.env` auf Rechner 2.
-     Ein abweichender Schlüssel wird unter Erweiterte Einstellungen eingetragen.
-5. Target wechselt auf `CONNECTED`, ACK-Revision steigt.
+     eine deterministische ID entstehen; die Bridge erzeugt dafür einen
+     eigenen Schlüssel.
+5. Target zeigt `AWAITING_APPROVAL` („Wartet auf Freigabe am Live Server“) mit
+   einer Kennung. Auf Rechner 2 zeigt `sudo winlaufen-web --status` dieselbe
+   Kennung als wartend; `sudo winlaufen-web --approve <Kennung>` gibt sie frei.
+   Danach wechselt das Target auf `CONNECTED`, ACK-Revision steigt.
 6. Live-Ergebnisse auf `http://<rechner-2>:44440/` zeigen die Daten.
 
 ---

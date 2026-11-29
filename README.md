@@ -84,8 +84,7 @@ Für spezielle Installationen kann statt All-in-One auch das Profil **Bridge onl
 
 Weitere Informationen stehen in der [Anleitung für temporäre Cloud-Server](docs/QUICKSTART_CLOUD.md).
 
-**Hinweis:** Die aktuelle Version ist für kontrollierte Veranstaltungsnetze ausgelegt. Ein öffentlich erreichbarer Cloud-Server sollte nur unter Beachtung der dokumentierten Sicherheits- und Einsatzgrenzen betrieben werden. 
-Ein dauerhaft öffentlich betriebener Dienst sollte zusätzliche Sicherheiten bekommen.
+**Hinweis:** Die Bridge wird auf dem Cloud-Server einmal freigegeben (`sudo winlaufen-web --approve <Kennung>`). Was dort öffentlich lesbar ist und wie die Übertragung geschützt ist, steht in den [Einsatzgrenzen](docs/INSTALLATION.md#einsatzgrenzen).
 
 ## Schnellinstallation
 
@@ -221,10 +220,11 @@ Einige technische Werte stehen nur in Dateien:
 | Datei | Linux | Windows | Inhalt |
 |---|---|---|---|
 | `bridge.properties` | `/etc/winlaufen-web/` | `C:\ProgramData\WinLaufen Web\` | alles aus Bridge Control, dazu Wettkampf-Zeitzone und Port von Bridge Control |
-| Live-Server-Datei | `/etc/winlaufen-web/live-server.env` | `C:\ProgramData\WinLaufen Web\live-server.properties` | Ports, Channel und Verbindungsschlüssel des Live Servers |
+| Live-Server-Datei | `/etc/winlaufen-web/live-server.env` | `C:\ProgramData\WinLaufen Web\live-server.properties` | Ports und Channel des Live Servers |
+| Freigegebene Bridges | `/etc/winlaufen-web/live-server-bridges` | `C:\ProgramData\WinLaufen Web\live-server-bridges` | Bridges, die an diesen Live Server schreiben dürfen; verwaltet mit `winlaufen-web --approve` und `--revoke` |
 
-Nach einer Änderung von Hand den betroffenen Dienst neu starten; unter Windows
-übernimmt erst ein erneuter Installerlauf die Live-Server-Datei. Upgrades
+Nach einer Änderung von Hand den betroffenen Dienst neu starten, unter Windows
+die geplante Aufgabe. Upgrades
 erhalten beide Dateien und die importierte Startliste. Unter Linux zeigt
 `winlaufen-web --status` den Zustand; er meldet fehlende Dateien, prüft aber
 keine Werte.
@@ -264,11 +264,12 @@ an Entwickler und Integratoren.
 Veranstaltungsnetze.** Testen Sie Ihren Aufbau vor dem Wettkampftag.
 
 <a id="known-prototype-security-limitation"></a>
-Die Veranstalter-Oberfläche hat keine Anmeldung; die Datenübertragung nutzt
-einen bekannten Standardschlüssel. Die Installation gehört deshalb in ein
-vertrauenswürdiges Netz. Über die Ergebnisadresse sind auch importierte
-Teilnehmerdaten zugänglich. Für Internetbetrieb beachten Sie die
-[verbindlichen Einsatzgrenzen](docs/INSTALLATION.md#einsatzgrenzen).
+Wo Sprecher-Web läuft und was es veröffentlicht, entscheidet der Betreiber.
+Die Veranstalter-Oberfläche hat noch keine Anmeldung. An einen Live Server
+schreiben nur Bridges, die dort einmal freigegeben wurden; ohne `wss://` ist die
+Übertragung unverschlüsselt. Über die Ergebnisadresse sind auch importierte
+Teilnehmerdaten zugänglich. Einzelheiten:
+[Einsatzgrenzen](docs/INSTALLATION.md#einsatzgrenzen).
 
 Sprecher-Web steht unter der [GNU AGPL-3.0](LICENSE).
 
