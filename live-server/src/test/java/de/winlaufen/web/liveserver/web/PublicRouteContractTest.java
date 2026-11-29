@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -37,7 +38,7 @@ class PublicRouteContractTest {
     /** Every path the live server answers on, other than the WebSocket port. */
     private static final List<String> PUBLIC_ROUTES = List.of(
             "/", "/viewer", "/renderer", "/assets/ui-tokens.css", "/assets/viewer.css", "/assets/viewer.js",
-            "/api/v1/state", "/api/v1/startlist", "/api/v1/runtime");
+            "/api/v1/state", "/api/v1/startlist", "/api/v1/runtime", "/api/v1/events");
 
     private PublicHttpServer server;
 
@@ -85,10 +86,14 @@ class PublicRouteContractTest {
         }
     }
 
-    private HttpResponse<String> send(String path) throws Exception {
-        return HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build()
+    /** Status only; the body is not read, because {@code /api/v1/events} never ends on its own. */
+    private HttpResponse<InputStream> send(String path) throws Exception {
+        HttpResponse<InputStream> response = HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NEVER).build()
                 .send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + path))
-                        .GET().build(), HttpResponse.BodyHandlers.ofString());
+                        .GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+        response.body().close();
+        return response;
     }
 
     private static Path repositoryRoot() {

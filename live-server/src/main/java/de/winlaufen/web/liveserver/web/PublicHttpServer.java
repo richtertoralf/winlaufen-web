@@ -17,8 +17,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Public read-only HTTP surface: the web viewer, the generic read API and the browser WebSocket
- * endpoint hint. It never exposes bridge configuration, target data or credentials, and it has no
+ * Public read-only HTTP surface: the web viewer, the generic read API with its event stream and
+ * the browser WebSocket endpoint hint. It never exposes bridge configuration, target data or credentials, and it has no
  * endpoint that changes anything — no configuration, no start-list import, no bridge control.
  *
  * <p>The read API answers from the state this live server already holds. It never contacts the
@@ -32,6 +32,7 @@ public final class PublicHttpServer implements AutoCloseable {
     private final PublishedStateStore store;
     private final PublishedStartListStore startLists;
     private final int webSocketPort;
+    private final EventStream events;
     /**
      * Time reference of this measuring point, used only to stamp when a response was produced. Like
      * every reading here it is this machine's clock and says so; it never touches the competition
@@ -52,6 +53,7 @@ public final class PublicHttpServer implements AutoCloseable {
         this.startLists = startLists;
         this.reference = reference;
         this.webSocketPort = webSocketPort;
+        this.events = new EventStream(store, startLists);
         this.server = HttpServer.create(new InetSocketAddress(bind, port), 0);
         this.server.setExecutor(executor);
         this.server.createContext("/", this::handle);
@@ -84,6 +86,7 @@ public final class PublicHttpServer implements AutoCloseable {
                 case "/api/v1/state" -> json(exchange, apiState());
                 case "/api/v1/startlist" -> json(exchange, apiStartList());
                 case "/api/v1/runtime" -> json(exchange, PublicJson.runtime(webSocketPort));
+                case EventStream.PATH -> events.serve(exchange);
                 default -> text(exchange, 404, "Nicht gefunden");
             }
         } finally {
@@ -147,8 +150,15 @@ public final class PublicHttpServer implements AutoCloseable {
         exchange.getResponseBody().write(encoded);
     }
 
+    /** Test seam: how many event streams are open. */
+    int eventStreams() {
+        return events.subscriberCount();
+    }
+
     @Override
     public void close() {
+        // Ends the open event streams first; otherwise each would wait for its next write to fail.
+        events.close();
         server.stop(0);
         executor.shutdown();
         try {

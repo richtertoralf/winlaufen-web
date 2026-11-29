@@ -1240,6 +1240,7 @@ Zertifikat oder nginx (#14). Ob das nötig ist, entscheidet der Betreiber.
 |---|---|---|
 | `/live/v1` | `127.0.0.1:44441` | WebSocket, Browser |
 | `/bridge/` | `127.0.0.1:44441` | WebSocket, Bridge-Ingest |
+| `/api/v1/events` | `127.0.0.1:44440` | HTTP, Ereignisstrom für externe Consumer, ohne Pufferung |
 | alles andere | `127.0.0.1:44440` | HTTP: Web View und Read API |
 
 Bridge Control (44442) gehört nicht hinter den Proxy.
@@ -1250,6 +1251,11 @@ Bridge Control (44442) gehört nicht hinter den Proxy.
   ohne `proxy_set_header Host $host;` auf die interne Adresse, und Browser
   werden abgewiesen.
 - WebSocket-Upgrade weiterleiten und lange Verbindungen zulassen.
+- Den Ereignisstrom `/api/v1/events` weder puffern noch komprimieren, sonst
+  kommen Ereignisse verspätet oder gesammelt an
+  ([API](API.md#10-get-apiv1events)). Der Live Server sendet dafür
+  `X-Accel-Buffering: no`; der eigene `location`-Block unten macht es
+  ausdrücklich.
 - Damit die internen Ports nicht am Proxy vorbei erreichbar sind, den Live
   Server nur lokal binden: in `/etc/winlaufen-web/live-server.env`
   `WINLAUFEN_LIVE_HTTP_BIND=127.0.0.1` und `WINLAUFEN_LIVE_WS_BIND=127.0.0.1`,
@@ -1271,7 +1277,9 @@ einen Namen, der nicht zum Zertifikat passt. Die mitgelieferte Java-Laufzeit
 vertraut den üblichen öffentlichen Zertifizierungsstellen.
 
 **nginx** (geprüft am 29.11.2026 mit nginx und einem Testzertifikat: Web View,
-Read API, Browser-WebSocket und Bridge über `wss`):
+Read API, Browser-WebSocket und Bridge über `wss`; der Block für
+`/api/v1/events` am selben Tag mit nginx 1.24 ohne TLS: Die Ereignisse kamen
+ungepuffert an):
 
 ```nginx
 map $http_upgrade $connection_upgrade { default upgrade; '' close; }
@@ -1296,6 +1304,15 @@ server {
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
         proxy_set_header Host $host;
+        proxy_read_timeout 1h;
+    }
+    location /api/v1/events {
+        proxy_pass http://127.0.0.1:44440;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        gzip off;
         proxy_read_timeout 1h;
     }
     location / {
@@ -1370,7 +1387,7 @@ sudo winlaufen-web --revoke 2E58-2088 --instance oberhof-2026
 
 **Eine Bridge je Instanz:** Solange eine Bridge an eine Instanz schreibt, weist
 die Instanz jede weitere ab
-([API.md](API.md#12-websocket-bridgev1channelschannel--bridge-ingest)).
+([API.md](API.md#13-websocket-bridgev1channelschannel--bridge-ingest)).
 
 **Neuer Wettkampf:** eine neue Instanz einrichten oder die vorhandene neu
 starten. Der veröffentlichte Stand liegt nur im Speicher; nach einem Neustart

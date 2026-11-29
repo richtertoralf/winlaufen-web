@@ -330,7 +330,7 @@ separater Presentation Node
    * WinLaufen-Host auf den WinLaufen-PC setzen,
    * über **Weiteren Live-Server verbinden** die IP-Adresse von Rechner 2
      eintragen. Daraus müssen
-     der [Ingest-Endpunkt](API.md#12-websocket-bridgev1channelschannel--bridge-ingest)
+     der [Ingest-Endpunkt](API.md#13-websocket-bridgev1channelschannel--bridge-ingest)
      auf Rechner 2 mit Channel `local` und
      eine deterministische ID entstehen; die Bridge erzeugt dafür einen
      eigenen Schlüssel.

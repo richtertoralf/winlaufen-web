@@ -294,6 +294,37 @@ public final class PublicJson {
     }
 
     /**
+     * First event of {@code /api/v1/events} (#93): the revisions this stream starts from. A
+     * consumer reads the state per REST after every {@code hello}, also after a reconnect.
+     */
+    public static String eventHello(String channelId, PublishedState published, PublishedStartList startList) {
+        return "{\"apiVersion\":" + API_VERSION
+                + ",\"channelId\":" + quote(channelId)
+                + ",\"streamId\":" + nullable(published.streamId())
+                + ",\"publicationRevision\":" + published.publicationRevision()
+                + ",\"sourceRevision\":" + published.sourceRevision()
+                + ",\"startList\":{\"publicationRevision\":" + startList.publicationRevision()
+                + ",\"generation\":" + startList.generation() + "}"
+                + "}";
+    }
+
+    /** A new publication of the state: only revisions, never the state itself. */
+    public static String eventState(PublishedState published) {
+        return "{\"publicationRevision\":" + published.publicationRevision()
+                + ",\"sourceRevision\":" + published.sourceRevision()
+                + ",\"streamId\":" + nullable(published.streamId())
+                + "}";
+    }
+
+    /** A new publication of the start list; the entries stay with {@code /api/v1/startlist}. */
+    public static String eventStartList(PublishedStartList startList) {
+        return "{\"publicationRevision\":" + startList.publicationRevision()
+                + ",\"generation\":" + startList.generation()
+                + ",\"originStreamId\":" + nullable(startList.streamId())
+                + "}";
+    }
+
+    /**
      * Sign of life for the browser link, deliberately without any state.
      *
      * <p>A browser cannot tell a silent live server from a quiet competition: a dead TCP

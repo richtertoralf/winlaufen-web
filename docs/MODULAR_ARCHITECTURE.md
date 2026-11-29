@@ -474,7 +474,7 @@ OutputTargetRuntime (flüchtig, Bridge)
   Produktfähigkeit startet keinen Adapter.
 
 LOCAL ist ein normales, standardmäßig vorkonfiguriertes Target. Der Endpoint
-verwendet den lokalen Ingest aus [API.md](API.md#12-websocket-bridgev1channelschannel--bridge-ingest):
+verwendet den lokalen Ingest aus [API.md](API.md#13-websocket-bridgev1channelschannel--bridge-ingest):
 
 ```text
 id=local

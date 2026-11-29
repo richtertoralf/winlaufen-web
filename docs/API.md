@@ -51,6 +51,7 @@ Vollständige Endpunktmatrix:
 |---|---|---|---|---|---|
 | Live Server | HTTP 44440 | GET | `/api/v1/state` | laufender Zustand, klein und pollbar | externe Consumer, Viewer-Start |
 | Live Server | HTTP 44440 | GET | `/api/v1/startlist` | vollständiger Startlistenbestand | externe Consumer |
+| Live Server | HTTP 44440 | GET | `/api/v1/events` | Ereignisstrom (SSE): sagt, wann Zustand oder Startliste neu zu lesen sind | externe Consumer |
 | Live Server | HTTP 44440 | GET | `/api/v1/runtime` | Laufzeitkonfiguration des Web Viewers (nennt Port und Pfad des Browser-WebSockets) | Web Viewer |
 | Live Server | HTTP 44440 | GET | `/`, `/viewer` | HTML des Web Viewers | Browser |
 | Live Server | HTTP 44440 | GET | `/renderer` | Weiterleitung auf `/` | alte Lesezeichen |
@@ -64,9 +65,9 @@ Vollständige Endpunktmatrix:
 | Bridge Control | HTTP 44442 | POST | `/api/v1/config` | Konfiguration speichern | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/startlist?name=<datei>` | Startliste importieren | Veranstalter |
 
-Gezählt sind das **14 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
+Gezählt sind das **15 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
 `/api/v1/config` kommen in beiden Komponenten oder mit beiden Methoden vor),
-**15 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
+**16 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
 und `POST` — und **2 WebSocket-Endpunkte**. Weitere öffentliche Routen gibt es
 nicht; alles andere antwortet mit `404`.
 
@@ -130,6 +131,9 @@ gibt es **keine** Verbindung zu WinLaufen, **keine** Rückfrage bei der Bridge u
 `GET /api/v1/state` ist damit ausdrücklich für häufiges Polling gedacht und
 mehrmals pro Sekunde abrufbar. `GET /api/v1/startlist` liefert je nach
 Veranstaltung einige hundert Kilobyte und wird typischerweise selten abgerufen.
+Wann sich ein Abruf lohnt, sagt der Ereignisstrom
+[`/api/v1/events`](#10-get-apiv1events); er ersetzt keinen der beiden
+Endpunkte.
 
 ## 5. Zeitmodell
 
@@ -1004,7 +1008,78 @@ Pfad des Browser-WebSockets, damit dieser sie nicht erraten muss.
 Antwort mit `200`, `Cache-Control: no-store`. Für externe Consumer ohne
 Bedeutung.
 
-## 10. Web Viewer
+## 10. GET /api/v1/events
+
+Ein Ereignisstrom (Server-Sent Events) für externe Consumer. Ein Ereignis sagt
+nur „es gibt einen neuen Stand, lies neu“. Der Zustand selbst kommt weiter aus
+[`/api/v1/state`](#7-get-apiv1state) und
+[`/api/v1/startlist`](#8-get-apiv1startlist). So bleibt es bei einem Leseweg.
+Ein Consumer muss nicht im festen Takt abfragen, um eine Änderung sofort zu
+bemerken.
+
+Die Ereignisse tragen nur Transport- und Beobachtungsmetadaten
+(`publicationRevision`, `sourceRevision`, `streamId`, `generation`) und treffen
+keine fachliche Aussage. Ein Consumer leitet aus ihnen nichts ab außer „neu
+lesen“, insbesondere keinen Start, keinen Zieleinlauf und kein Highlight.
+
+Antwortkopf:
+
+```text
+Content-Type: text/event-stream; charset=utf-8
+Cache-Control: no-cache
+X-Accel-Buffering: no
+```
+
+Ablauf:
+
+```text
+retry: 1000
+event: hello
+data: {"apiVersion":1,"channelId":"local","streamId":"…","publicationRevision":42,"sourceRevision":1817,"startList":{"publicationRevision":3,"generation":2}}
+
+event: state
+data: {"publicationRevision":43,"sourceRevision":1818,"streamId":"…"}
+
+: ping
+
+event: startlist
+data: {"publicationRevision":4,"generation":3,"originStreamId":"…"}
+```
+
+| Ereignis | Wann | Was der Consumer tut |
+|---|---|---|
+| `hello` | sofort nach dem Verbinden, auch nach jedem Wiederverbinden | Zustand und, wenn nötig, Startliste per REST lesen |
+| `state` | bei jeder Veröffentlichung des Zustands, also bei jeder neuen `publicationRevision`: jeder übernommene Bridge-Stand mit jedem Uhrtelegramm, jeder Korrektur und jedem neuen Ergebnis, ebenso ein Abreißen der Bridge-Verbindung | `/api/v1/state` lesen |
+| `startlist` | bei jeder Veröffentlichung einer Startliste | `/api/v1/startlist` lesen |
+| `: ping` | als Kommentar nach 2 Sekunden ohne andere Nachricht | nichts; hält einen Lese-Timeout frisch |
+
+Laufend ändern sich in den REST-Antworten auch Angaben ohne neue Veröffentlichung,
+etwa das Alter der Daten im Zeitblock. Für sie gibt es kein Ereignis.
+
+**Revisionen.** `publicationRevision` zählt der Live Server selbst. Innerhalb
+einer Verbindung steigt sie, auch über einen Wechsel des `streamId` hinweg; ein
+neuer `streamId` ist eine neue Epoche der Bridge. Nach einem Neustart des Live
+Servers beginnt die Zählung neu. Deshalb gilt: Jedes `hello` heißt Neu-Einlesen,
+verglichen wird nur innerhalb einer Verbindung. Ein `id:`-Feld und eine
+Wiederaufnahme über `Last-Event-ID` gibt es nicht, weil jeder Abruf den
+Vollstand liefert.
+
+**Langsame Consumer.** Je Verbindung hält der Live Server nur die neueste
+Revision je Art. Wer langsam liest, bekommt weniger, zusammengefasste Ereignisse,
+aber keinen Rückstau. Blockiert ein Schreiben länger als 10 Sekunden, trennt der
+Live Server die Verbindung. Der Consumer verbindet nach `retry` neu und liest
+nach `hello` per REST.
+
+**Verträglichkeit.** Ein Live Server ohne diesen Endpunkt antwortet mit `404`.
+Das heißt „kein Strom“, dann gilt REST allein. Ein Consumer erkennt den Strom,
+statt ihn vorauszusetzen, und behält den Abruf im Takt als Rückfallebene. Die
+Reihenfolge der Upgrades ist damit frei.
+
+Der Endpunkt ist ohne Anmeldung lesbar wie die übrige Read API. Hinter einem
+Reverse Proxy darf der Strom weder gepuffert noch komprimiert werden
+([Installation](INSTALLATION.md#https-über-einen-reverse-proxy)).
+
+## 11. Web Viewer
 
 | Endpunkt | Inhalt |
 |---|---|
@@ -1020,7 +1095,7 @@ Der Viewer ist reines HTML/CSS/JavaScript ohne Framework.
 Ablauf im Browser: HTML laden, `GET /api/v1/state` und `GET /api/v1/runtime`
 für den Startzustand, dann WebSocket verbinden und Live-Nachrichten empfangen.
 
-## 11. WebSocket `/live/v1` — Browser
+## 12. WebSocket `/live/v1` — Browser
 
 Port 44441. **Read-only**: Sendet ein Browser eine Anwendungsnachricht, wird die
 Verbindung geschlossen.
@@ -1058,7 +1133,7 @@ Innerhalb einer Verbindung sinkt die ausgelieferte `publicationRevision`
 niemals. Sie gilt nur für die Laufzeit eines Live-Server-Prozesses; ein Browser
 setzt seinen Schutz deshalb bei jeder neuen Verbindung zurück.
 
-## 12. WebSocket `/bridge/v1/channels/<channel>` — Bridge-Ingest
+## 13. WebSocket `/bridge/v1/channels/<channel>` — Bridge-Ingest
 
 Port 44441, derselbe Listener wie der Browserpfad, getrennt über Pfad und
 Handshake-Regeln. `<channel>` ist die Kanalkennung des Live Servers,
@@ -1114,7 +1189,7 @@ benennt, welche Nachricht fehlerhaft war.
 Details zu Revisionen, Reconnect und Resync:
 [MODULAR_ARCHITECTURE.md](MODULAR_ARCHITECTURE.md).
 
-## 13. Bridge Control API
+## 14. Bridge Control API
 
 Port 44442, **administrativ**. Lesende Aufrufe (`GET`) brauchen keine
 Anmeldung. **Jeder `POST` verlangt eine Anmeldung** mit HTTP Basic (#56):
@@ -1124,7 +1199,7 @@ Anmeldung. **Jeder `POST` verlangt eine Anmeldung** mit HTTP Basic (#56):
 | `401` mit `WWW-Authenticate: Basic realm="Bridge Control", charset="UTF-8"` | Anmeldedaten fehlen oder sind falsch |
 | `503` mit Fehlertext | keine gültige Kontendatei; Speichern gesperrt. Der Text nennt die Abhilfe der Plattform der Bridge: unter Linux `sudo winlaufen-web --reset-admin-password`, unter Windows den Aufruf der Bridge mit `--reset-admin-password` ([Anmeldung](INSTALLATION.md#bridge-control-anmeldung)) |
 
-Details unter [Sicherheit](#16-sicherheit) und
+Details unter [Sicherheit](#17-sicherheit) und
 [Installation](INSTALLATION.md#bridge-control-anmeldung).
 
 Schreibende Aufrufe sind ausschließlich `POST` und verlangen einen `Origin`, der
@@ -1145,7 +1220,7 @@ Die aktuelle Konfiguration:
 
 **Verbindungsschlüssel werden nie ausgegeben.** `secretConfigured` sagt nur, ob
 einer hinterlegt ist. `keyId` ist die Kennung des Schlüssels für die
-[Freigabe am Live Server](#12-websocket-bridgev1channelschannel--bridge-ingest),
+[Freigabe am Live Server](#13-websocket-bridgev1channelschannel--bridge-ingest),
 aus seinem Hash gebildet und kein Geheimnis.
 
 ### GET /api/v1/status
@@ -1223,7 +1298,7 @@ Transportweg, damit ein angenommener Import immer auch veröffentlichbar ist.
 Liste ersetzt den Bestand, und nur dann steigt die `generation` — auch bei einem
 inhaltlich identischen Import.
 
-## 14. Statuscodes
+## 15. Statuscodes
 
 | Code | Wo | Bedeutung |
 |---|---|---|
@@ -1242,9 +1317,11 @@ Die Read API des Live Servers antwortet im Normalbetrieb ausschließlich mit
 Ein Live Server ohne Zustand antwortet mit `200` und
 `connection.status = "NO_STATE"`.
 
-## 15. Caching
+## 16. Caching
 
-Beide Read-API-Endpunkte antworten mit:
+Der Ereignisstrom [`/api/v1/events`](#10-get-apiv1events) antwortet mit
+`Cache-Control: no-cache` und `X-Accel-Buffering: no`. Beide Read-API-Endpunkte
+antworten mit:
 
 ```text
 Content-Type: application/json; charset=utf-8
@@ -1264,13 +1341,13 @@ also genau das, was diese API zusagt.
 
 Die Viewer-Ressourcen werden mit `Cache-Control: no-cache` ausgeliefert.
 
-## 16. Sicherheit
+## 17. Sicherheit
 
 | Schnittstelle | Regel |
 |---|---|
 | **Read API** (44440) | read-only, nicht authentifiziert, nur `GET`. Kein Endpunkt ändert etwas: keine Konfiguration, kein Import, keine Bridge-Steuerung. |
 | **Browser-WebSocket** (44441) | `Origin` muss zum Host passen; Browser dürfen nichts senden. |
-| **Bridge-Ingest** (44441) | `Authorization: Bearer <schlüssel>`; nur freigegebene oder ausdrücklich konfigurierte Schlüssel schreiben ([Abschnitt 12](#12-websocket-bridgev1channelschannel--bridge-ingest)). |
+| **Bridge-Ingest** (44441) | `Authorization: Bearer <schlüssel>`; nur freigegebene oder ausdrücklich konfigurierte Schlüssel schreiben ([Abschnitt 12](#13-websocket-bridgev1channelschannel--bridge-ingest)). |
 | **Bridge Control** (44442) | nur `POST` schreibt, mit Origin-Prüfung und Anmeldung (HTTP Basic, lokale Konten). |
 
 **CORS wird nie aktiviert.**
@@ -1303,7 +1380,7 @@ denen diese Teilnehmerdaten gelesen werden dürfen. Wer einen Presentation Node
 öffentlich betreibt, veröffentlicht damit auch die Startliste. Diese Entscheidung
 trifft der Veranstalter bewusst; Sprecher-Web schränkt sie technisch nicht ein.
 
-## 17. Versionierung
+## 18. Versionierung
 
 Der Präfix `/api/v1/` versioniert das **Antwortformat der HTTP-API**, nicht das
 Produkt und nicht den Bridge-Contract; letzterer hat seine eigene
@@ -1338,7 +1415,7 @@ Daraus ergibt sich eine verbindliche **Upgrade-Reihenfolge: erst der Live
 Server, dann die Bridge.** Bei einer All-in-One-Installation werden ohnehin beide
 gemeinsam ersetzt. Details und Nachweis: [RELEASE.md](RELEASE.md).
 
-## 18. Was diese API nicht tut
+## 19. Was diese API nicht tut
 
 Sie stellt Messwerte bereit und interpretiert sie nicht. Ausdrücklich **nicht**
 Bestandteil:
