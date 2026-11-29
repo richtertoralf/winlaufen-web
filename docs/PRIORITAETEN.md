@@ -22,7 +22,7 @@ In dieser Reihenfolge:
 | [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, Transport `ws`/`wss`, HTTPS über Reverse Proxy | umgesetzt (#62 und PR zum Reverse Proxy); offen: Windows-Lauf und Abnahme auf einem echten Server mit Zertifikat |
 | [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Festen Kopplungswert durch die Freigabe ersetzen | umgesetzt mit #14; offen ist der Lauf unter Windows |
 | [#56](https://github.com/richtertoralf/winlaufen-web/issues/56) | Anmeldung an Bridge Control | umgesetzt (PR zu #56); offen ist der Lauf unter Windows |
-| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | umgesetzt: ein Schreiber je Instanz ([#76](https://github.com/richtertoralf/winlaufen-web/pull/76)), Instanzen mit `--add-instance`/`--remove-instance` (PR zu #15); offen: Abnahme auf einem Linux-Server mit systemd und Reverse Proxy |
+| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | umgesetzt: ein Schreiber je Instanz ([#76](https://github.com/richtertoralf/winlaufen-web/pull/76)), Instanzen mit `--add-instance`/`--remove-instance` ([#79](https://github.com/richtertoralf/winlaufen-web/pull/79)); offen: Abnahme auf einem Linux-Server mit systemd und Reverse Proxy |
 
 ## P2 – danach
 
