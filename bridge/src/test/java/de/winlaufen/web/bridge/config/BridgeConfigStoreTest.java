@@ -155,6 +155,21 @@ class BridgeConfigStoreTest {
     }
 
     @Test
+    void aTargetWrittenByHandWithoutAKeyGetsAKeyOfThisBridge() throws Exception {
+        Path path = temp.resolve("by-hand.properties");
+        Properties properties = installedTargetProperties("wss://live.example/bridge/v1/channels/local");
+        properties.remove("outputs.0.secret");
+        try (var output = Files.newOutputStream(path)) {
+            properties.store(output, null);
+        }
+
+        BridgeConfigStore.LoadResult loaded = new BridgeConfigStore(path).loadWithNotices();
+
+        assertEquals(43, loaded.config().targets().getFirst().secret().length());
+        assertTrue(loaded.keysCreated(), "the caller saves it so the approval stays valid");
+    }
+
+    @Test
     void persistsMultipleTargetsAndPresentation() throws Exception {
         var targets = List.of(
                 new OutputTargetConfig("local", OutputTargetType.LOCAL, true,

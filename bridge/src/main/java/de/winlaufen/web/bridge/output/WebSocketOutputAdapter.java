@@ -192,7 +192,11 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
                 if (refusedForApproval(connection)) {
                     return false;
                 }
-                throw new IllegalStateException("Verbindungsaufbau fehlgeschlagen");
+                // The cause, for example an untrusted certificate or a host name that does not
+                // match it with wss, is what the operator needs to see.
+                String cause = connection.failure;
+                throw new IllegalStateException(cause == null ? "Verbindungsaufbau fehlgeschlagen"
+                        : "Verbindungsaufbau fehlgeschlagen: " + cause);
             }
             long openedNanos = System.nanoTime();
             lastSentRevision = -1;
@@ -404,6 +408,8 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
 
         /** Set when the live server refused this key for want of an approval; shown as is. */
         private volatile String approvalRefusal;
+        /** The last error the library reported for this connection. */
+        private volatile String failure;
         private final CountDownLatch closed = new CountDownLatch(1);
 
         Client(URI uri, Map<String, String> headers) {
@@ -458,6 +464,7 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
 
         @Override
         public void onError(Exception ex) {
+            failure = safe(ex);
             OutputTargetRuntime current = runtime.get();
             setState(current.state(), current.retryAttempt(), safe(ex));
         }

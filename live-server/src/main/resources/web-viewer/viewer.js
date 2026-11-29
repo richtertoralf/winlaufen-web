@@ -287,9 +287,18 @@ function emptyNote(text) {
   return node;
 }
 
+/**
+ * Ueber https steht immer ein Reverse Proxy davor, denn der Live Server selbst spricht kein TLS.
+ * Der Proxy leitet den WebSocket-Pfad weiter; der Browser verbindet deshalb dieselbe Adresse wie
+ * die Seite, ohne den internen Port (#14). Ohne Proxy gelten Host der Seite und gemeldeter Port.
+ */
+function webSocketUrl(runtime) {
+  if (location.protocol === 'https:') return `wss://${location.host}${runtime.webSocketPath}`;
+  return `ws://${location.hostname}:${runtime.webSocketPort}${runtime.webSocketPath}`;
+}
+
 function connect(runtime) {
-  const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
-  socket = new WebSocket(`${scheme}://${location.hostname}:${runtime.webSocketPort}${runtime.webSocketPath}`);
+  socket = new WebSocket(webSocketUrl(runtime));
   socket.onopen = () => {
     // Der Revisionszaehler gehoert zu genau einer Live-Server-Laufzeit. Ein neu gestarteter Live
     // Server beginnt wieder bei 0; ohne diesen Reset wuerde der Browser jeden neuen Snapshot als

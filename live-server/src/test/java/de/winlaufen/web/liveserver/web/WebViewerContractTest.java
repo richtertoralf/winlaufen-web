@@ -467,4 +467,16 @@ class WebViewerContractTest {
     private static int occurrences(String value, String needle) {
         return (value.length() - value.replace(needle, "").length()) / needle.length();
     }
+
+    /** #14: behind a TLS reverse proxy the browser uses the page's own address, not port 44441. */
+    @Test
+    void behindAReverseProxyTheBrowserUsesTheAddressOfThePage() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+        assertTrue(script.contains("if (location.protocol === 'https:') return `wss://${location.host}${runtime.webSocketPath}`;"),
+                "https means a proxy in front; the WebSocket path is reached through it");
+        assertTrue(script.contains("return `ws://${location.hostname}:${runtime.webSocketPort}${runtime.webSocketPath}`;"),
+                "without a proxy the reported port stays in use");
+        assertTrue(script.contains("socket = new WebSocket(webSocketUrl(runtime));"));
+    }
+
 }

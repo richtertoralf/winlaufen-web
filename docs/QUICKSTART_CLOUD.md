@@ -131,8 +131,9 @@ Bridge und dem Cloud-Server ist in diesem einfachen Betrieb aber
 **unverschlüsselt**: Auf dem Weg können die übertragenen Daten und der Schlüssel
 Ihrer Bridge mitgelesen werden, und wer ihn mitliest, kann damit Daten
 einspeisen. Verschlüsselt wird mit einer Domain und `wss://` über einen
-Reverse Proxy mit Zertifikat; die Anleitung dazu folgt mit #14. Ob der einfache
-Betrieb reicht, entscheiden Sie als Betreiber.
+Reverse Proxy mit Zertifikat:
+[HTTPS über einen Reverse Proxy](INSTALLATION.md#https-über-einen-reverse-proxy).
+Ob der einfache Betrieb reicht, entscheiden Sie als Betreiber.
 
 ## Wenn etwas nicht funktioniert
 

@@ -17,7 +17,7 @@ In dieser Reihenfolge:
 | Issue | Ziel | Hinweis |
 |---|---|---|
 | [#31](https://github.com/richtertoralf/winlaufen-web/issues/31) | Secret aus der Prozessliste entfernen | umgesetzt mit [#59](https://github.com/richtertoralf/winlaufen-web/pull/59), unter Linux geprüft; offen ist der Lauf unter Windows |
-| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, Transport `ws`/`wss` | Freigabe und Transportregel umgesetzt (PR zu #14/#34); offen: HTTPS/WSS über Reverse Proxy samt WebSocket-Port der Web-Ansicht, Windows-Lauf |
+| [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, Transport `ws`/`wss`, HTTPS über Reverse Proxy | umgesetzt (#62 und PR zum Reverse Proxy); offen: Windows-Lauf und Abnahme auf einem echten Server mit Zertifikat |
 | [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Festen Kopplungswert durch die Freigabe ersetzen | umgesetzt mit #14; offen ist der Lauf unter Windows |
 | [#56](https://github.com/richtertoralf/winlaufen-web/issues/56) | Anmeldung an Bridge Control | Standard „Lokale Benutzerkonten“, für Java PBKDF2-HMAC-SHA-256 aus der Laufzeitumgebung |
 | [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | nach #14 |

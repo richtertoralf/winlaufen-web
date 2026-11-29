@@ -17,6 +17,7 @@ verbindlichen Betriebsdetails. [Dokumentationsübersicht](INDEX.md).
 - [Prüfung und Fehlerdiagnose](#8-prüfung-nach-der-installation)
 - [Deinstallation](#9-deinstallation)
 - [Bridge am Live Server freigeben](#bridge-am-live-server-freigeben)
+- [HTTPS über einen Reverse Proxy](#https-über-einen-reverse-proxy)
 - [Einsatzgrenzen](#einsatzgrenzen)
 
 Installation und Einrichtung sind getrennt: Der Installer fragt nur nach der
@@ -1082,6 +1083,95 @@ wartet dann, bis sie einmal freigegeben ist; bis dahin überträgt sie nichts.
 Ein eigener, von Hand gesetzter Schlüssel (`WINLAUFEN_LIVE_SECRET`) bleibt
 gültig.
 
+## HTTPS über einen Reverse Proxy
+
+Der Live Server spricht selbst kein TLS. Für `https://` und `wss://` steht ein
+vorhandener Reverse Proxy mit Zertifikat davor, etwa Caddy mit automatischem
+Zertifikat oder nginx (#14). Ob das nötig ist, entscheidet der Betreiber.
+
+**Wege durch den Proxy** (ein Hostname, Port 443):
+
+| Pfad | Ziel | Art |
+|---|---|---|
+| `/live/v1` | `127.0.0.1:44441` | WebSocket, Browser |
+| `/bridge/` | `127.0.0.1:44441` | WebSocket, Bridge-Ingest |
+| alles andere | `127.0.0.1:44440` | HTTP: Web View und Read API |
+
+Bridge Control (44442) gehört nicht hinter den Proxy.
+
+**Wichtig:**
+- Der Proxy reicht den `Host` der Anfrage unverändert weiter. Der Live Server
+  vergleicht ihn beim Browser-WebSocket mit dem `Origin`; nginx setzt ihn
+  ohne `proxy_set_header Host $host;` auf die interne Adresse, und Browser
+  werden abgewiesen.
+- WebSocket-Upgrade weiterleiten und lange Verbindungen zulassen.
+- Damit die internen Ports nicht am Proxy vorbei erreichbar sind, den Live
+  Server nur lokal binden: in `/etc/winlaufen-web/live-server.env`
+  `WINLAUFEN_LIVE_HTTP_BIND=127.0.0.1` und `WINLAUFEN_LIVE_WS_BIND=127.0.0.1`,
+  dann `sudo systemctl restart winlaufen-live-server`. In der Firewall nur 443
+  (und für das Zertifikat gegebenenfalls 80) freigeben.
+
+**Web View:** unter `https://<hostname>/`. Über `https` verbindet die Seite
+ihren WebSocket über dieselbe Adresse (`wss://<hostname>/live/v1`), nicht über
+44441.
+
+**Bridge:** in Bridge Control unter „Weiteren Live-Server verbinden“ den
+Hostnamen eintragen, etwa `ergebnisse.example.org`. Daraus entsteht
+`wss://ergebnisse.example.org/bridge/v1/channels/local`. Danach die Bridge am
+Live Server einmal freigeben ([Bridge freigeben](#bridge-am-live-server-freigeben)).
+Die Bridge prüft Zertifikat und Hostnamen und fällt nie auf `ws://` zurück; ein
+Fehler steht am Ziel, zum Beispiel `PKIX path building failed` für ein nicht
+vertrauenswürdiges Zertifikat oder `No subject alternative names matching` für
+einen Namen, der nicht zum Zertifikat passt. Die mitgelieferte Java-Laufzeit
+vertraut den üblichen öffentlichen Zertifizierungsstellen.
+
+**nginx** (geprüft am 29.11.2026 mit nginx und einem Testzertifikat: Web View,
+Read API, Browser-WebSocket und Bridge über `wss`):
+
+```nginx
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+server {
+    listen 443 ssl;
+    server_name ergebnisse.example.org;
+    ssl_certificate     /etc/letsencrypt/live/ergebnisse.example.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ergebnisse.example.org/privkey.pem;
+
+    location /live/v1 {
+        proxy_pass http://127.0.0.1:44441;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_read_timeout 1h;
+    }
+    location /bridge/ {
+        proxy_pass http://127.0.0.1:44441;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_read_timeout 1h;
+    }
+    location / {
+        proxy_pass http://127.0.0.1:44440;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+**Caddy** (nach der Caddy-Dokumentation; hier nicht geprüft, weil Caddy auf dem
+Entwicklungsrechner fehlt). Caddy holt das Zertifikat selbst, reicht den Host
+weiter und leitet WebSocket-Verbindungen ohne weitere Angabe durch:
+
+```caddy
+ergebnisse.example.org {
+    @websocket path /live/v1 /bridge/*
+    reverse_proxy @websocket 127.0.0.1:44441
+    reverse_proxy 127.0.0.1:44440
+}
+```
+
 ## Einsatzgrenzen
 
 Ob ein Live Server im LAN, über VPN oder im Internet erreichbar ist,
@@ -1113,9 +1203,9 @@ Erreichbarkeit des Ports.
 
 Mit `ws://` gehen Daten und der Schlüssel der Bridge unverschlüsselt über das
 Netz. Wer mitliest, kann den Schlüssel übernehmen und damit Daten einspeisen.
-Bridge Control und der Live Server weisen darauf dauerhaft hin. Verschlüsselt
-wird mit `wss://`, etwa über einen vorhandenen Reverse Proxy mit Zertifikat; die
-Anleitung dazu folgt mit #14.
+Bridge Control und `winlaufen-web --status` weisen darauf dauerhaft hin.
+Verschlüsselt wird mit `wss://` über einen vorhandenen Reverse Proxy mit
+Zertifikat ([HTTPS über einen Reverse Proxy](#https-über-einen-reverse-proxy)).
 
 ### Freigegebene Bridges schreiben
 

@@ -979,6 +979,11 @@ Handshake: Der `Origin` muss vom selben Host stammen wie die Anfrage; geprüft
 wird der Host, nicht der Port. Ein fremder oder fehlender Origin führt zur
 Ablehnung. Nachrichten eines Browsers sind auf 4 096 Byte begrenzt.
 
+Hinter einem Reverse Proxy mit `https` verbindet der Web Viewer seinen
+WebSocket über dieselbe Adresse wie die Seite (`wss://<host>/live/v1`); der
+Proxy leitet den Pfad an 44441 weiter und muss dabei den `Host` erhalten
+([Installation](INSTALLATION.md#https-über-einen-reverse-proxy)).
+
 Der Server sendet drei Nachrichtenarten, jeweils JSON mit einem `type`:
 
 | `type` | Wann | Inhalt |

@@ -116,7 +116,7 @@ public final class BridgeConfigStore {
             targets.add(migrateLegacyLocalTarget(values, notices, created));
         } else {
             for (int index = 0; index < count; index++) {
-                targets.add(target(values, index, notices));
+                targets.add(target(values, index, notices, created));
             }
         }
 
@@ -190,12 +190,7 @@ public final class BridgeConfigStore {
 
     /** Without any file there is no key yet; the bridge creates its own, silently. */
     private static String localKey(Properties values, boolean[] created) {
-        String configured = values.getProperty("local.secret");
-        if (configured != null) {
-            return configured;
-        }
-        created[0] = true;
-        return BridgeKey.generate();
+        return ownKeyIfAbsent(values.getProperty("local.secret"), created);
     }
 
     /**
@@ -284,7 +279,8 @@ public final class BridgeConfigStore {
         }
     }
 
-    private static OutputTargetConfig target(Properties values, int index, List<String> notices) {
+    private static OutputTargetConfig target(Properties values, int index, List<String> notices,
+                                             boolean[] created) {
         String prefix = "outputs." + index + ".";
         URI endpoint = URI.create(required(values, prefix + "endpoint"));
         if (FORMER_DEFAULT_LOCAL_ENDPOINT.equals(endpoint)) {
@@ -297,7 +293,16 @@ public final class BridgeConfigStore {
                 bool(values, prefix + "enabled", false),
                 endpoint,
                 required(values, prefix + "channelId"),
-                required(values, prefix + "secret"));
+                ownKeyIfAbsent(values.getProperty(prefix + "secret"), created));
+    }
+
+    /** A target written by hand without a key gets one of this bridge, like a new target in Bridge Control. */
+    private static String ownKeyIfAbsent(String configured, boolean[] created) {
+        if (configured != null && !configured.isBlank()) {
+            return configured;
+        }
+        created[0] = true;
+        return BridgeKey.generate();
     }
 
     /** Empty means the remote source is not configured; it is never a connection host. */
