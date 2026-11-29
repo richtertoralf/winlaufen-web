@@ -23,8 +23,8 @@ Evidenz und Herkunft werden bewusst unterschieden:
   gilt die Aufzeichnung. Eine bestehende Regressionsfixture wird nie
   stillschweigend geändert, damit ein Test wieder grün wird; neu entdecktes
   Protokollverhalten kommt als zusätzliche Fixture dazu.
-- Referenzmitschnitt: Mitschnitte der Referenzumgebung winlaufen-automation
-  mit der originalen WinLaufen-Software, an einer Testinstallation mit
+- Referenzmitschnitt: Mitschnitte der Referenzumgebung mit der originalen
+  WinLaufen-Software, an einer Testinstallation mit
   erzeugten Eingaben. Sie belegen das Wire-Format von WinLaufen 20, keinen
   Feldeinsatz. Freigegebene Mitschnitte liegen unverändert unter
   `bridge/src/test/resources/protocol/` (`relay`, `multiple-timings`,

@@ -114,8 +114,8 @@ Issue. Ein Ziel ist kein Auftrag, es nebenbei oder im Vorgriff umzusetzen.
 - Tests: Auf einem gemeinsam genutzten Rechner warten Prüfläufe nicht
   aufeinander. Nur zeitkritische Läufe (sie messen Zeiten, nehmen Bewegung auf
   oder steuern einen Browser) laufen nicht gleichzeitig mit anderen
-  zeitkritischen; ihre Agenten stimmen sich dafür direkt ab.
-- Issues: Der Agent dieses Repositorys schließt ein Issue, sobald der
+  zeitkritischen; die Beteiligten stimmen sich dafür direkt ab.
+- Issues: Ein Issue wird geschlossen, sobald der
   zugehörige PR gemergt ist und weder eine Prüfung noch ein Feldtest noch
   eine Abnahme durch den Produktverantwortlichen aussteht. Sonst bleibt das
   Issue offen und nennt, was vorliegt. Der PR-Text verwendet `Closes #…`.
