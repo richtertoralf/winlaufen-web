@@ -1,5 +1,7 @@
 package de.winlaufen.web.contract;
 
+import java.util.List;
+
 /**
  * One start-list participant on the wire, carrying the values the source supplied.
  *
@@ -9,6 +11,12 @@ package de.winlaufen.web.contract;
  * {@code association} is {@code Verband}, {@code course} is {@code Strecke}, {@code birthYear}
  * is {@code Jahrgang}, {@code gender} is {@code Geschlecht} and {@code nation} is {@code Nation}.
  *
+ * <p>A relay export is one entry per team (#74): {@code teamName} is its {@code Name} column and
+ * {@code members} its numbered groups; {@code lastName} and {@code firstName} then stay empty, so
+ * the surname field never carries a team name. For an individual entry {@code teamName} is empty
+ * and {@code members} is an empty list. {@code null} in either means the sender did not supply the
+ * field — a bridge older than it — and never "no team".
+ *
  * <p>Every value stays text, exactly as the bridge holds it. In particular {@code bib} is never a
  * number — {@code 0012}, {@code 12} and {@code A12} are three different start numbers — and
  * {@code startTime} stays a WinLaufen time of day without date or time zone. There is no
@@ -16,4 +24,18 @@ package de.winlaufen.web.contract;
  */
 public record StartListRow(String bib, String className, String startTime, String lastName,
                            String firstName, String club, String association, String course,
-                           String birthYear, String gender, String nation) { }
+                           String birthYear, String gender, String nation, String teamName,
+                           List<StartListMember> members) {
+
+    public StartListRow {
+        members = members == null ? null : List.copyOf(members);
+    }
+
+    /** An entry without the team fields, as an older bridge sends it. */
+    public StartListRow(String bib, String className, String startTime, String lastName,
+                        String firstName, String club, String association, String course,
+                        String birthYear, String gender, String nation) {
+        this(bib, className, startTime, lastName, firstName, club, association, course, birthYear,
+                gender, nation, null, null);
+    }
+}

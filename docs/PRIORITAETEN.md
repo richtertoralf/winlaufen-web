@@ -8,6 +8,8 @@
 |---|---|
 | [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Vertrauensgrundlage der Kopplung (29.11.2026): Variante A, einmalige Freigabe je Bridge am Live Server ([Kommentar](https://github.com/richtertoralf/winlaufen-web/issues/14#issuecomment-7247350919)). |
 | [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Kein Unterschied zwischen LAN/VPN und Internet; wo ein Dienst steht und den Datenschutz verantwortet der Betreiber (29.11.2026, [Kommentar](https://github.com/richtertoralf/winlaufen-web/issues/14#issuecomment-7247464494)). Die Freigabe gilt für jede Kopplung; bei All-in-One koppelt der Installer. Der feste Kopplungswert entfällt. `ws` oder `wss` wählt der Betreiber über die Adresse. |
+| [#74](https://github.com/richtertoralf/winlaufen-web/issues/74) | Staffel-Startliste (29.11.2026): eigenes Feld `teamName`, Mitglieder als `members`; der Mannschaftsname steht nicht in `lastName`. |
+| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe (29.11.2026): Befehle `--add-instance`/`--remove-instance`, ein Schreiber je Instanz, Name der Instanz = Channel-ID ([Vorschlag](https://github.com/richtertoralf/winlaufen-web/issues/15#issuecomment-7249481170)). |
 | [#16](https://github.com/richtertoralf/winlaufen-web/issues/16), [#17](https://github.com/richtertoralf/winlaufen-web/issues/17) | Geschlossen, nicht umgesetzt (29.11.2026): Datenschutz liegt beim Betreiber; Read API und Web-Ansicht bleiben ohne Anmeldung. |
 
 ## P1 – nächste Arbeiten
@@ -20,7 +22,7 @@ In dieser Reihenfolge:
 | [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, Transport `ws`/`wss`, HTTPS über Reverse Proxy | umgesetzt (#62 und PR zum Reverse Proxy); offen: Windows-Lauf und Abnahme auf einem echten Server mit Zertifikat |
 | [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Festen Kopplungswert durch die Freigabe ersetzen | umgesetzt mit #14; offen ist der Lauf unter Windows |
 | [#56](https://github.com/richtertoralf/winlaufen-web/issues/56) | Anmeldung an Bridge Control | umgesetzt (PR zu #56); offen ist der Lauf unter Windows |
-| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | nach #14 |
+| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | entschieden, in Arbeit |
 
 ## P2 – danach
 
@@ -30,9 +32,7 @@ In dieser Reihenfolge:
 
 ## P3 – später und Wartung
 
-| Issue | Ziel | Hinweis |
-|---|---|---|
-| [#36](https://github.com/richtertoralf/winlaufen-web/issues/36) | Fachbegriffe aus dem WinLaufen-Handbuch | Regel und Abgleich in PRODUCT_SPEC 18; offen: Verweis in der AGENTS.md (Bestätigung des Produktverantwortlichen) |
+Derzeit keine offenen Punkte.
 
 ## Belege, kein Programmierauftrag
 
@@ -59,7 +59,9 @@ In dieser Reihenfolge:
 | [#23](https://github.com/richtertoralf/winlaufen-web/issues/23) | Wettkampf-Zeitzone in Bridge Control | [#69](https://github.com/richtertoralf/winlaufen-web/pull/69) |
 | [#33](https://github.com/richtertoralf/winlaufen-web/issues/33) | Purge auf eigene Dateien begrenzen | [#70](https://github.com/richtertoralf/winlaufen-web/pull/70) |
 | [#38](https://github.com/richtertoralf/winlaufen-web/issues/38) | Kodierung beim Startlisten-Import | [#71](https://github.com/richtertoralf/winlaufen-web/pull/71) |
-| [#25](https://github.com/richtertoralf/winlaufen-web/issues/25) | Begriff „Rolle“ und Störungstabelle | PR zu #25 |
+| [#25](https://github.com/richtertoralf/winlaufen-web/issues/25) | Begriff „Rolle“ und Störungstabelle | [#72](https://github.com/richtertoralf/winlaufen-web/pull/72) |
+| [#36](https://github.com/richtertoralf/winlaufen-web/issues/36) | Fachbegriffe aus dem WinLaufen-Handbuch | [#68](https://github.com/richtertoralf/winlaufen-web/pull/68), [#73](https://github.com/richtertoralf/winlaufen-web/pull/73) |
+| [#74](https://github.com/richtertoralf/winlaufen-web/issues/74) | Staffel-Startliste: `teamName` und `members` | [#75](https://github.com/richtertoralf/winlaufen-web/pull/75) |
 | [#42](https://github.com/richtertoralf/winlaufen-web/issues/42) | Regel „Prüfen“ | [#43](https://github.com/richtertoralf/winlaufen-web/pull/43) |
 | [#44](https://github.com/richtertoralf/winlaufen-web/issues/44) | Runde je Klassentabelle und je Einlaufhinweis | [#45](https://github.com/richtertoralf/winlaufen-web/pull/45) |
 | [#48](https://github.com/richtertoralf/winlaufen-web/issues/48) | Regeln „Zusammenarbeit“ und „Projektseiten“, Anfragen an die Referenzumgebung | [#49](https://github.com/richtertoralf/winlaufen-web/pull/49), [#50](https://github.com/richtertoralf/winlaufen-web/pull/50) |

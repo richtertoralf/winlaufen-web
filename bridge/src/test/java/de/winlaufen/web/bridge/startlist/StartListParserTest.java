@@ -2,6 +2,7 @@ package de.winlaufen.web.bridge.startlist;
 
 import org.junit.jupiter.api.Test;
 
+import de.winlaufen.web.contract.StartListMember;
 import java.lang.reflect.RecordComponent;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -249,10 +250,18 @@ class StartListParserTest {
     @Test
     void startTimeIsNeverModelledAsAnInstantOrADate() {
         for (RecordComponent component : StartListEntry.class.getRecordComponents()) {
+            if (component.getName().equals("members")) {
+                continue; // the team members of #74, checked below
+            }
             assertEquals(String.class, component.getType(),
                     "a start list entry carries only source text, but " + component.getName()
                             + " is " + component.getType()
                             + "; a start time is a WinLaufen time of day, not a UTC instant");
+        }
+        // A member carries its column group number and otherwise only source text.
+        for (RecordComponent component : StartListMember.class.getRecordComponents()) {
+            assertEquals(component.getName().equals("position") ? int.class : String.class,
+                    component.getType(), component.getName());
         }
     }
 

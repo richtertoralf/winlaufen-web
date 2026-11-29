@@ -39,6 +39,12 @@ public final class ContractLimits {
 
     /** Maximum length of one start-list value, again the bound the import already applies. */
     public static final int MAX_START_LIST_VALUE_CHARS = 1_024;
+
+    /**
+     * Maximum members of one team entry, and so the highest member position. A defensive bound,
+     * not a competition rule: the observed relay exports have four column groups.
+     */
+    public static final int MAX_TEAM_MEMBERS = 10;
     public static final int MAX_HEADERS = 256;
     public static final int MAX_CELL_CHARS = 65_536;
     public static final int MAX_NAME_CHARS = 4_096;

@@ -237,7 +237,9 @@ So importieren Sie eine Startliste:
    Namen übergeben Sie als XLSX oder als UTF-8-Datei; eine CSV in einer anderen
    Kodierung lehnt der Import mit der betroffenen Zeile ab, statt Buchstaben zu
    verfälschen. Das alte binäre Format `.xls` wird abgelehnt — exportieren Sie
-   in diesem Fall neu als CSV oder XLSX.
+   in diesem Fall neu als CSV oder XLSX. Der Startlisten-Export einer Staffel
+   wird ebenso angenommen: Jede Mannschaft ist ein Eintrag, die Teilnehmerzahl
+   in der Bestätigung zählt also Mannschaften.
 2. **Bridge Control öffnen** unter `http://<bridge-ip>:44442/` und zum
    Abschnitt *Startliste* blättern.
 3. **Datei auswählen.**

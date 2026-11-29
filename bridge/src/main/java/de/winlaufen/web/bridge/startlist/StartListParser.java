@@ -1,5 +1,7 @@
 package de.winlaufen.web.bridge.startlist;
 
+import de.winlaufen.web.contract.ContractLimits;
+import de.winlaufen.web.contract.StartListMember;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
@@ -13,6 +15,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Reads a WinLaufen start-list export into a validated {@link StartListImport}.
@@ -29,6 +34,12 @@ import java.util.Set;
  * <p>Supported input, matching the observed real exports: CSV with a comma or a semicolon, UTF-8
  * with or without BOM, Windows-1252, CRLF or LF line endings, and OOXML {@code .xlsx}. The old
  * binary {@code .xls} is rejected with a clear message instead of being misread.
+ *
+ * <p>A relay export (#74) carries numbered column groups {@code Vorname n}, {@code Name n},
+ * {@code Verein n}, {@code Laufzeit n} and {@code Schießen n}, one row per team. Its {@code Name}
+ * column is the team name and becomes {@code teamName}, the groups become {@code members}.
+ * {@code Laufzeit n} and {@code Schießen n} are empty in a start-list export and are not taken
+ * over.
  */
 public final class StartListParser {
 
@@ -43,6 +54,10 @@ public final class StartListParser {
      * list, it merely carries no start time.
      */
     static final List<String> REQUIRED_COLUMNS = List.of("StNr", "Klasse");
+
+    /** A numbered column group of a relay export, for example {@code Vorname 2}. */
+    private static final Pattern MEMBER_COLUMN =
+            Pattern.compile("(Vorname|Name|Verein|Laufzeit|Schießen) ([1-9][0-9]?)");
 
     /** Defensive bound on the accepted upload size. The largest observed real export is ~260 KB. */
     public static final int MAX_INPUT_BYTES = 16 * 1024 * 1024;
@@ -262,7 +277,7 @@ public final class StartListParser {
             if (name.isEmpty()) {
                 continue;
             }
-            if (!KNOWN_COLUMNS.contains(name)) {
+            if (!KNOWN_COLUMNS.contains(name) && memberPosition(name) == 0) {
                 throw new StartListFormatException("Unbekannte Spalte: " + name);
             }
             if (columns.putIfAbsent(name, index) != null) {
@@ -274,22 +289,66 @@ public final class StartListParser {
                 throw new StartListFormatException("Pflichtspalte fehlt: " + required);
             }
         }
+        // The observed relay export has no unnumbered "Vorname"; which part of a team name it
+        // would be is not known, so such a file is refused instead of guessed.
+        if (!memberPositions(columns).isEmpty() && columns.containsKey("Vorname")) {
+            throw new StartListFormatException(
+                    "Spalte Vorname neben den Staffel-Spalten ist nicht vorgesehen");
+        }
         return columns;
     }
 
+    /** The group number of a relay column, or 0 for any other column. */
+    private static int memberPosition(String name) {
+        Matcher matcher = MEMBER_COLUMN.matcher(name);
+        if (!matcher.matches()) {
+            return 0;
+        }
+        int position = Integer.parseInt(matcher.group(2));
+        return position <= ContractLimits.MAX_TEAM_MEMBERS ? position : 0;
+    }
+
+    /** The group numbers present in the header, ascending; empty for an individual export. */
+    private static Set<Integer> memberPositions(Map<String, Integer> columns) {
+        Set<Integer> positions = new TreeSet<>();
+        for (String name : columns.keySet()) {
+            int position = memberPosition(name);
+            if (position > 0) {
+                positions.add(position);
+            }
+        }
+        return positions;
+    }
+
     private static StartListEntry entry(Map<String, Integer> columns, List<String> row) {
+        Set<Integer> positions = memberPositions(columns);
+        boolean team = !positions.isEmpty();
+        List<StartListMember> members = new ArrayList<>();
+        for (int position : positions) {
+            StartListMember member = new StartListMember(position,
+                    cell(columns, row, "Vorname " + position),
+                    cell(columns, row, "Name " + position),
+                    cell(columns, row, "Verein " + position));
+            // An empty group is a team with fewer members, not a member without a name.
+            if (!(member.firstName().isBlank() && member.lastName().isBlank()
+                    && member.club().isBlank())) {
+                members.add(member);
+            }
+        }
         return new StartListEntry(
                 cell(columns, row, "StNr"),
                 cell(columns, row, "Klasse"),
                 cell(columns, row, "Startzeit"),
-                cell(columns, row, "Name"),
+                team ? "" : cell(columns, row, "Name"),
                 cell(columns, row, "Vorname"),
                 cell(columns, row, "Verein"),
                 cell(columns, row, "Verband"),
                 cell(columns, row, "Strecke"),
                 cell(columns, row, "Jahrgang"),
                 cell(columns, row, "Geschlecht"),
-                cell(columns, row, "Nation"));
+                cell(columns, row, "Nation"),
+                team ? cell(columns, row, "Name") : "",
+                members);
     }
 
     /** A row may be shorter than the header; the missing trailing columns are simply empty. */

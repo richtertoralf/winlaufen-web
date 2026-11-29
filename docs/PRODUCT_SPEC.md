@@ -290,11 +290,14 @@ Reihenfolge hat der Veranstalter beziehungsweise WinLaufen festgelegt.
 Spalten: Startzeit, Startnummer und Name immer; Verein, Verband und Nation
 gemäß der öffentlichen Darstellungskonfiguration; Jahrgang und Strecke, sofern
 die Startliste sie enthält. Eine Spalte, zu der kein Eintrag einen Wert
-liefert, erscheint nicht.
+liefert, erscheint nicht. Bei einer Staffel steht in der Spalte Name der
+Mannschaftsname; die Mitglieder zeigt die Ansicht nicht, sie stehen in der
+[Read API](API.md#8-get-apiv1startlist).
 
 Ist keine Startliste vorhanden, zeigt die Ansicht einen klaren Hinweis.
 
-Die Startliste kommt als **Dateiexport** aus WinLaufen (CSV, TXT, XLSX). Ein
+Die Startliste kommt als **Dateiexport** aus WinLaufen (CSV, TXT, XLSX), als
+Einzel- oder als Staffel-Export (eine Zeile je Mannschaft). Ein
 Startlisten-Wireprotokoll auf der Sprecher-PC-Schnittstelle existiert nicht und
 darf nicht erfunden werden.
 
