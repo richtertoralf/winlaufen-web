@@ -58,7 +58,10 @@ class SingleWriterTest {
         first.send(ContractJson.snapshot(PublishedStateStoreTest.snapshot("stream-a", 1, "10:00:01")));
         assertTrue(first.next().contains("\"type\":\"ack\""));
 
-        Bridge second = connect();
+        // The server closes the refused connection as soon as it opens, so whether the handshake
+        // still counts as open when connectBlocking returns is a race; only the close code counts.
+        Bridge second = bridge();
+        second.connectBlocking(3, TimeUnit.SECONDS);
         assertEquals(LiveWebSocketServer.CLOSE_WRITER_ACTIVE,
                 second.closeCode.get(3, TimeUnit.SECONDS));
 
@@ -95,11 +98,15 @@ class SingleWriterTest {
     }
 
     private Bridge connect() throws Exception {
-        Bridge bridge = new Bridge(new URI("ws://127.0.0.1:" + server.getPort()
-                + LiveWebSocketServer.ingestPath("local")),
-                Map.of("Authorization", "Bearer " + SECRET));
+        Bridge bridge = bridge();
         assertTrue(bridge.connectBlocking(3, TimeUnit.SECONDS));
         return bridge;
+    }
+
+    private Bridge bridge() throws Exception {
+        return new Bridge(new URI("ws://127.0.0.1:" + server.getPort()
+                + LiveWebSocketServer.ingestPath("local")),
+                Map.of("Authorization", "Bearer " + SECRET));
     }
 
     private static final class Bridge extends WebSocketClient {
