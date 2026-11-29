@@ -370,9 +370,9 @@ Wire-Format):
 
 Folgerungen: Feld 4 ist je Klasse die Zahl der Zeitnahmen minus 1 (Handbuch:
 Rundenzahl), Feld 7 die nullbasierte Position der Zeitnahme. Beides ist für
-Staffel und Standardwettkampf beobachtet, für die Verfolgung fehlt ein
-Mitschnitt. Die Tabelle mit Feld 7 gleich Feld 4 ist die Tabelle der letzten
-eingestellten Zeitnahme. Ob ein Block ein Zieleinlauf ist, legt Sprecher-Web
+Staffel, Standardwettkampf und [Verfolgung](#verfolgung) beobachtet. Die
+Tabelle mit Feld 7 gleich Feld 4 ist die Tabelle der letzten eingestellten
+Zeitnahme. Ob ein Block ein Zieleinlauf ist, legt Sprecher-Web
 nicht fest. In der Staffel kann Feld 7 über Feld 4 hinausgehen, und ein
 Läufer ohne Zwischenzeit erreicht die letzte Runde nie.
 
@@ -417,6 +417,41 @@ nicht mit `className` der Startliste überein, die Altersklassen nennt
 Umgesetzt: Ändern sich Wettkampfart, Auswertungsart oder Klassenliste,
 verwirft Sprecher-Web die Tabellen der übrigen Klassen. Bis eine Klasse ihren
 nächsten Block erhält, hat sie keinen `snapshot`.
+
+## Verfolgung
+
+Referenzmitschnitt Verfolgung vom 29.11.2026: WinLaufen 20, Langlauf, Klasse
+„Herren 21“, 10 Läufer, eine Zeitnahme je Läufer. WinLaufen 20 hat keine
+eigene Wettkampfart Verfolgung. Rennen 1 ist ein Einzelstart, Rennen 2 die
+„Kombination 2. Rennen“ einer Wettkampfserie mit Jagdstart ab 11:00:00
+([Handbuch](#winlaufen-handbuch) Kap. 2.7). Mitgeschnitten ist das 2. Rennen:
+9 Blöcke, vom Protokollleser der Bridge ohne Fehler gelesen (Fixture
+`bridge/src/test/resources/protocol/pursuit/`).
+
+- Feld 0 ist `Kombination 2. Rennen`, Feld 1 `1`, Feld 4 `[0]`, Feld 7 `0`.
+- Tabellenkopf `Rang | StNr | Name, Vorname | Verein | Vbd | Gesamtzeit |
+  Rückstand`, also `Gesamtzeit` statt `Laufzeit`.
+- Nach Angabe der Referenzumgebung ist `Gesamtzeit` die Zielzeit minus der
+  Startzeit des Ersten im Jagdstart: die Laufzeit im 2. Rennen plus der
+  Startrückstand. `Rückstand` ist der Abstand zur besten `Gesamtzeit`. Am
+  Strom passt das: Der Erste hat `0:00:00.0`, jeder weitere die Differenz
+  seiner `Gesamtzeit` zu der des Ersten.
+- Das Handbuch nennt für den Jagdstart den „Rückstand auf den
+  Bestplatzierten des 1. Rennens“. Im Mitschnitt ist es der Rückstand auf
+  den Führenden der Verfolgung: Startnummer 1, der Erste des 1. Rennens,
+  steht mit `0:01:30.6` auf Rang 6.
+- Eine Spalte für die Laufzeit des 2. Rennens, den Startrückstand oder die
+  Zeit des 1. Rennens gibt es nicht.
+- Ein Läufer, der nicht antritt (`8n`), erzeugt keinen Block und steht in
+  keiner Tabelle.
+- Nach Angabe der Referenzumgebung trägt der Startlisten-Export des
+  2. Rennens die Startzeiten des Jagdstarts: 11:00:00 plus der Rückstand aus
+  dem 1. Rennen, auf ganze Sekunden gerundet. Der Nichtstarter steht ohne
+  Kennzeichen darin. Der Startlistenimport der Bridge liest diesen Export wie
+  jede Einzel-Startliste (lokal nachgeprüft: 10 Einträge).
+
+Sprecher-Web reicht Kopf und Zeilen unverändert weiter und berechnet nichts.
+Die Web-Ansicht setzt `Gesamtzeit` wie `Laufzeit` rechtsbündig.
 
 ## Erneutes Verbinden
 
@@ -535,6 +570,25 @@ SHA256:
 
 c43dcf63640de2b55e3f1864afb84dd210b10f740fcc622da5666fdf13397ec5
 
+Referenzmitschnitt Sprint mit zwei Schießeinlagen vom 29.11.2026: WinLaufen 20,
+Sportart Biathlon, Klasse „Männer“, 10 Läufer, Einzelstart, eine Zeitnahme.
+Die Referenzumgebung hat ihn für ein privates Repository geliefert. Er ist
+deshalb keine Fixture, sondern wurde lokal mit dem Protokollleser und dem
+Zustandsspeicher der Bridge gelesen: 10 Blöcke, ohne Fehler.
+
+- Feld 0 ist `Standardwettkampf`, Feld 1 `1`, Feld 4 `[0]`, Feld 7 `0`. Der
+  Tabellenkopf ist der oben genannte.
+- Die Zelle `Schießen` hat vier Plätze: je Einlage die Fehlerzahl und ein
+  Leerzeichen, ein leerer Platz nur ein Leerzeichen. Zwei Einlagen ergeben
+  `"2 1   "` (6 Zeichen), eine `"2    "` (5), keine `"    "` (4). Sprecher-Web
+  gibt die Zelle mit allen Leerzeichen unverändert weiter.
+- Ein Läufer kann vor seiner zweiten Einlage im Ziel sein; seine Zeile zeigt
+  dann `"2    "`. Die später erfasste Einlage sendet nichts. Erst der nächste
+  Zieleinlauf eines beliebigen Läufers bringt die Tabelle mit `"2 1   "`.
+- Schießeingaben allein senden keinen Block; 10 Zieleinläufe ergaben
+  10 Blöcke. Läufer ohne Schießergebnis stehen nach ihrer Zeit in der
+  Tabelle.
+
 ### Datenfluss der Schießergebnisse laut Handbuch
 
 ```text
@@ -567,9 +621,6 @@ Nicht im Handbuch beschrieben und deshalb offen:
 
 - wann die HoRa 2000 ihre Daten während der Schießeinlage sendet und welchen
   HoRa-Ausgang WinLaufen verwendet,
-- welche Spalten der übertragene Zwischenstand enthält, insbesondere ob die
-  Spalte `Schießen` die Felder des Schießfehlerprotokolls wiedergibt; die
-  beobachteten Werte (einstellige Zahlen 0 bis 5) sind damit vereinbar,
 - ob ein Zwischenstand bei einem Rundendurchlauf (zusätzliche Zeitnahme) die
   bis dahin eingetragenen Schießfehler enthält; das wäre per Mitschnitt zu
   prüfen.
@@ -627,7 +678,6 @@ Es darf keines erfunden werden.
 
 Beispiele:
 
-- Verfolgungsspezifisches Verhalten,
 - Darstellungen von DNS und DSQ,
 - künftiger Startlistentransport,
 - WinSpringen-spezifische Ergebnisstrukturen.

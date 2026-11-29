@@ -113,6 +113,32 @@ class ReferenceRecordingTest {
         assertEquals(20, all.get(0).snapshot().rows().size());
     }
 
+    @Test
+    void pursuitIsTheSecondRaceOfASeriesWithTotalTimeAndGapToTheLeader() throws Exception {
+        List<ResultBlock> blocks = read("/protocol/pursuit/server-stream.bin");
+
+        assertEquals(9, blocks.size(), "nine finishes; the runner who did not start sends nothing");
+        for (int i = 0; i < blocks.size(); i++) {
+            ResultBlock block = blocks.get(i);
+            assertEquals("Kombination 2. Rennen", block.competitionType());
+            assertEquals(1, block.evaluationMode());
+            assertArrayEquals(new String[]{"Herren 21"}, block.classNames());
+            assertArrayEquals(new int[]{0}, block.roundsOrTeamSize());
+            assertEquals(0, block.roundOrHeat());
+            assertEquals(List.of("Rang", "StNr", "Name, Vorname", "Verein", "Vbd", "Gesamtzeit", "Rückstand"),
+                    block.headers(), "Gesamtzeit instead of Laufzeit");
+            assertEquals(i + 1, block.rows().size());
+        }
+
+        CanonicalStateStore store = replay(blocks);
+        CompetitionClass men = store.get().state().competition().classes().get(0);
+        List<List<String>> rows = men.snapshot().rows();
+        assertEquals(List.of("1", "2", "ECKHARDT Felix", "SC Beispieltal", "TSV", "0:25:50.8", "0:00:00.0"), rows.get(0));
+        assertEquals(List.of("2", "4", "HOLLSTEIN Tobias", "SC Beispieltal", "TSV", "0:26:05.6", "0:00:14.8"), rows.get(1));
+        assertTrue(rows.stream().noneMatch(row -> row.get(1).equals("8")), "the runner who did not start has no row");
+        assertEquals(9, store.get().state().finishHistory().hints().size());
+    }
+
     private static boolean fallsBackToAnEarlierRound(List<ResultBlock> blocks) {
         Map<Integer, Integer> lastRound = new HashMap<>();
         boolean fallsBack = false;
