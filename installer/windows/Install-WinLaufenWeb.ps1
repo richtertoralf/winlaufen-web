@@ -1147,7 +1147,9 @@ function Write-BridgeOperationalDiagnostic {
 
   Die Bridge wurde erfolgreich installiert. WinLaufen ist derzeit nicht verbunden.
   Nächste Schritte:
-  - WinLaufen bzw. die Sprecher-PC-Schnittstelle starten.
+  - In WinLaufen die Wettkampfdatei öffnen und Abwicklung → Sprecher-PC… → Verbinden
+    wählen. Die Bridge verbindet sich danach von selbst, spätestens nach etwa
+    10 Sekunden; Bridge Control zeigt den Zustand.
   - Host/IP in Bridge Control prüfen.
   - TCP $SourcePort zwischen Bridge und WinLaufen-PC prüfen.
   - Falls WinLaufen auf einem anderen Rechner läuft, dessen Host/IP in Bridge Control eintragen.
@@ -1309,7 +1311,7 @@ if ($initialAccount) {
 Anmeldung an Bridge Control (wird nur jetzt angezeigt, bitte notieren):
   $($initialAccount -replace '^Bridge Control: ', '')
 Ändern: winlaufen-web --reset-admin-password (Terminal als Administrator)
-        oder Startmenü → WinLaufen Web → Passwort für Bridge Control ändern;
+        oder Startmenü → „WinLaufen Web – Passwort ändern“;
         siehe INSTALLATION.md, Abschnitt „Bridge Control: Anmeldung“.
 ============================================================
 "@ -ForegroundColor Yellow

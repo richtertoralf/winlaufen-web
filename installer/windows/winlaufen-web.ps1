@@ -229,8 +229,13 @@ try {
         '--upgrade' { $code = Invoke-Upgrade -Package $operand -Yes $yes }
         '--reset-admin-password' {
             $reset = Get-ResetAdminPasswordCommand -User $operand
-            & $reset.Java @($reset.Arguments)
-            $code = if ($LASTEXITCODE -eq 0) { 0 } else { 1 }
+            do {
+                & $reset.Java @($reset.Arguments)
+                $code = if ($LASTEXITCODE -eq 0) { 0 } else { 1 }
+                # Aus dem Startmenü nach einem Tippfehler nicht neu öffnen müssen.
+                $again = 'n'
+                if ($code -ne 0 -and $StartMenu) { $again = Read-Host "Noch einmal versuchen? [J/n]" }
+            } while ($code -ne 0 -and $again -notmatch '^\s*(n|nein)\s*$')
         }
     }
 } catch {

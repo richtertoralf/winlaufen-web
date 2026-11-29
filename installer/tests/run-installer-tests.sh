@@ -2394,6 +2394,12 @@ assert_contains "$setup_windows" "AddToPath(ExpandConstant('{app}'))" "Setup-EXE
 assert_contains "$setup_windows" "RemoveFromPath(ExpandConstant('{app}'))" "Deinstallation entfernt den PATH-Eintrag wieder"
 assert_contains "$setup_windows" '--upgrade --start-menu' "Startmenü: WinLaufen Web aktualisieren"
 assert_contains "$setup_windows" '--reset-admin-password --start-menu' "Startmenü: Passwort für Bridge Control ändern"
+assert_contains "$setup_windows" 'Filename: "http://127.0.0.1:44442/"; Comment:' "Startmenü: Bridge Control öffnen"
+assert_contains "$setup_windows" 'Filename: "http://127.0.0.1:44440/"; Comment:' "Startmenü: Ergebnisanzeige öffnen"
+assert_contains "$setup_windows" 'Description: "Bridge Control im Browser öffnen"; Flags: postinstall' \
+    "Setup-EXE bietet am Ende an, Bridge Control zu öffnen"
+assert_contains "$command_windows" 'Noch einmal versuchen? [J/n]' \
+    "Passwort ändern aus dem Startmenü bietet nach einem Tippfehler einen neuen Versuch"
 assert_contains "$setup_windows" "FileCopy(LogFile, ReportFile, False)" \
     "Setup-EXE gibt den Bericht für winlaufen-web --upgrade weiter"
 
