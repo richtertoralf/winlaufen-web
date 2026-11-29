@@ -38,7 +38,6 @@ Derzeit keine offenen Punkte.
 
 | Issue | Ziel | Stand |
 |---|---|---|
-| [#37](https://github.com/richtertoralf/winlaufen-web/issues/37) | Staffel und Verfolgung im Protokoll belegen | Staffel und mehrere Zeitnahmen belegt; Verfolgung bei der Referenzumgebung angefragt |
 | [#35](https://github.com/richtertoralf/winlaufen-web/issues/35) | Altersklassen und Wertungskategorien abgrenzen | belegt; offen nur der Querverweis im Wettkampfsimulator |
 
 ## Zurückgestellt
@@ -63,6 +62,7 @@ Derzeit keine offenen Punkte.
 | [#36](https://github.com/richtertoralf/winlaufen-web/issues/36) | Fachbegriffe aus dem WinLaufen-Handbuch | [#68](https://github.com/richtertoralf/winlaufen-web/pull/68), [#73](https://github.com/richtertoralf/winlaufen-web/pull/73) |
 | [#77](https://github.com/richtertoralf/winlaufen-web/issues/77) | `--purge` allein wie `--uninstall --purge` | [#78](https://github.com/richtertoralf/winlaufen-web/pull/78) |
 | [#74](https://github.com/richtertoralf/winlaufen-web/issues/74) | Staffel-Startliste: `teamName` und `members` | [#75](https://github.com/richtertoralf/winlaufen-web/pull/75) |
+| [#37](https://github.com/richtertoralf/winlaufen-web/issues/37) | Staffel, mehrere Zeitnahmen und Verfolgung im Protokoll belegen | [#80](https://github.com/richtertoralf/winlaufen-web/pull/80) |
 | [#42](https://github.com/richtertoralf/winlaufen-web/issues/42) | Regel „Prüfen“ | [#43](https://github.com/richtertoralf/winlaufen-web/pull/43) |
 | [#44](https://github.com/richtertoralf/winlaufen-web/issues/44) | Runde je Klassentabelle und je Einlaufhinweis | [#45](https://github.com/richtertoralf/winlaufen-web/pull/45) |
 | [#48](https://github.com/richtertoralf/winlaufen-web/issues/48) | Regeln „Zusammenarbeit“ und „Projektseiten“, Anfragen an die Referenzumgebung | [#49](https://github.com/richtertoralf/winlaufen-web/pull/49), [#50](https://github.com/richtertoralf/winlaufen-web/pull/50) |

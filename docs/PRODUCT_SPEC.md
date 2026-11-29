@@ -323,6 +323,9 @@ Verifizierte Ergebnisspalten für Laufwettkämpfe:
 - Laufzeit
 - Rückstand
 
+In der Verfolgung („Kombination 2. Rennen“) steht `Gesamtzeit` statt
+`Laufzeit` ([WINLAUFEN_PROTOCOL.md](WINLAUFEN_PROTOCOL.md#verfolgung)).
+
 ## 12. Biathlontabelle
 
 Verifizierte Ergebnisspalten für Biathlon:
