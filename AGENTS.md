@@ -63,12 +63,15 @@ vorhandenen Stand, **Ziel** eine beschlossene, noch offene Umsetzung mit
 Issue. Ein Ziel ist kein Auftrag, es nebenbei oder im Vorgriff umzusetzen.
 
 - Verwaltung heute: `winlaufen-web --help | --version | --status | --check |
-  --upgrade [PAKET] | --uninstall [--purge] [--yes]`; Rückgabecodes 0/1/2,
-  eine getrennte WinLaufen-Quelle ist kein Fehler.
+  --upgrade [PAKET] | --uninstall [--purge] [--yes]`; `--purge` allein
+  bedeutet `--uninstall --purge`. Unter Linux zusätzlich `--add-instance
+  NAME | --remove-instance NAME` und `--instance NAME` zu `--approve` und
+  `--revoke` (#15). Rückgabecodes 0/1/2, eine getrennte WinLaufen-Quelle ist
+  kein Fehler.
 - Releasebasiert: `--upgrade` installiert das neueste geeignete Release. Bei
   einem beauftragten Release Tag `vX.Y.Z` und GitHub Release nach
   `docs/RELEASE.md`.
-- Oberflächen: Ziel sind gemeinsame Token-Datei und Umschalter Hell/Dunkel
+- Oberflächen heute: gemeinsame Token-Datei und Umschalter Hell/Dunkel
   (#27).
 - Zugang heute: Bridge Control verlangt für jeden schreibenden Aufruf
   Benutzername und Passwort (Konten nach dem Standard „Lokale
