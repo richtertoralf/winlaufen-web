@@ -765,10 +765,13 @@ erhalten, **Kommentare und unbekannte Schlüssel gehen verloren**.
   gehört `winlaufen:winlaufen` (`0640` nach der Installation, `0600` nach dem
   ersten Speichern in Bridge Control); `live-server.env` und
   `live-server-bridges` sind `0640 root:winlaufen`, geschrieben nur von root.
-- Windows: `live-server.properties` hat eigene Rechte nur für SYSTEM und die
-  Administratoren. Für die übrigen Dateien unter `C:\ProgramData\WinLaufen Web`
-  gelten die Windows-Standardrechte dieses Ordners; `bridge.properties` ist
-  damit für lokale Benutzer lesbar.
+- Windows: `C:\ProgramData\WinLaufen Web` erbt nicht von `ProgramData` und
+  gewährt nur SYSTEM und den Administratoren Zugriff. Alle Dateien darin erben
+  das, auch die später von Bridge und Live Server geschriebenen
+  (`bridge.properties`, Freigaben, Startliste, Zustand, Protokolle). Ein
+  Upgrade setzt diese Rechte bei bestehenden Installationen nach.
+  `live-server.properties` und `bridge-control-users` haben zusätzlich eigene
+  Rechte mit denselben Konten.
 - Kein Secret steht in einer Prozesskommandozeile oder einer Aktion einer
   geplanten Aufgabe (#31).
 - Bridge Control verlangt für jede Änderung eine Anmeldung
