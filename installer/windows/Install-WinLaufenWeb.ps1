@@ -1148,8 +1148,8 @@ function Write-BridgeOperationalDiagnostic {
   Die Bridge wurde erfolgreich installiert. WinLaufen ist derzeit nicht verbunden.
   Nächste Schritte:
   - In WinLaufen die Wettkampfdatei öffnen und Abwicklung → Sprecher-PC… → Verbinden
-    wählen. Die Bridge verbindet sich danach von selbst, spätestens nach etwa
-    10 Sekunden; Bridge Control zeigt den Zustand.
+    wählen. Die Bridge verbindet sich danach von selbst nach wenigen
+    Sekunden; Bridge Control zeigt den Zustand.
   - Host/IP in Bridge Control prüfen.
   - TCP $SourcePort zwischen Bridge und WinLaufen-PC prüfen.
   - Falls WinLaufen auf einem anderen Rechner läuft, dessen Host/IP in Bridge Control eintragen.

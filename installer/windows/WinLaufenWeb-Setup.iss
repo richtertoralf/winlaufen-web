@@ -312,7 +312,7 @@ begin
     WizardForm.FinishedLabel.Caption := 'WinLaufen Web läuft im Hintergrund und startet mit Windows.' + #13#10#13#10 +
       'Nächster Schritt: In WinLaufen die Wettkampfdatei öffnen und ' +
       'Abwicklung → Sprecher-PC… → Verbinden wählen. Die Bridge verbindet sich danach von selbst, ' +
-      'spätestens nach etwa 10 Sekunden; Bridge Control zeigt den Zustand.' + #13#10#13#10 +
+      'nach wenigen Sekunden; Bridge Control zeigt den Zustand.' + #13#10#13#10 +
       'Bridge Control und Ergebnisanzeige finden Sie im Startmenü unter „WinLaufen Web“.';
 end;
 
