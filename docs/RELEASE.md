@@ -3,7 +3,7 @@
 Zielgruppe: Entwickler und Integratoren sowie Maintainer.
 [Dokumentationsübersicht](INDEX.md) · [Schnittstellenreferenz](API.md).
 
-Aktuelle Version: `0.4.5`.
+Aktuelle Version: `0.5.0`.
 
 Ein Release wird ausschließlich aus einem Git-Tag im Format `vX.Y.Z` gebaut.
 Die Version im Root-POM und die Parent-Versionen aller dort aufgeführten Module
@@ -189,7 +189,7 @@ Ein Snapshot einer Bridge `0.4.3` wird mit
 Ein Snapshot ohne dieses Feld liest der neue Live Server mit
 `finishHistory: null`.
 
-Die nächste Version mit `roundOrHeat` je Klassentabelle und je Einlaufhinweis
+Version `0.5.0` mit `roundOrHeat` je Klassentabelle und je Einlaufhinweis
 verlangt dieselbe Reihenfolge. Einmalig gegen den Contract des Tags `v0.4.5`
 gemessen (28.11.2026): Ein Snapshot der neuen Bridge wird mit
 `UnrecognizedPropertyException: Unrecognized field "roundOrHeat"` abgelehnt.
@@ -208,7 +208,7 @@ abgelehnt; die Meldung „keine Startliste“ (Generation 0, ohne Einträge) lie
 der alte Live Server weiter. Eine Startliste der Bridge `v0.4.5` liest der neue
 Live Server mit `teamName: null` und `members: null`.
 
-**Freigabe der Bridge (#14, #34).** Die nächste Version nimmt den früheren
+**Freigabe der Bridge (#14, #34).** Version `0.5.0` nimmt den früheren
 Standardschlüssel nicht mehr an. Bei getrennten Rechnern gilt deshalb:
 
 | Kombination | Ergebnis |

@@ -321,7 +321,9 @@ liefern, umgekehrt nicht. Das gilt für den Übergang von 0.4.0 auf die Versione
 mit Zeitmesspunkten und ebenso für den Übergang auf 0.4.3: Ein Live Server
 0.4.2 oder älter lehnt die Daten einer Bridge ab 0.4.3 ab und zeigt nichts an.
 0.4.3, 0.4.4 und 0.4.5 verwenden denselben Bridge-Contract und sind in
-beiden Richtungen kombinierbar.
+beiden Richtungen kombinierbar. 0.5.0 erweitert ihn erneut (Runden je Klasse,
+Mannschaften in der Startliste) und verlangt zusätzlich die einmalige Freigabe
+der Bridge am Live Server, siehe [Upgrade-Reihenfolge](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern).
 Daraus folgt keine allgemeine Kompatibilitätszusage für beliebige künftige
 Versionen.
 
@@ -952,7 +954,7 @@ mit `curl.exe` statt `curl` und ohne `>/dev/null && echo …` ausführen.
 
 Die Fußzeile von Bridge Control (`http://localhost:44442/`) und der
 Live-Ergebnisse (`http://localhost:44440/`) nennt die installierte Version,
-etwa `Sprecher-Web · Version 0.4.5 · Build <commit>`. Nach einem Upgrade die
+etwa `Sprecher-Web · Version 0.5.0 · Build <commit>`. Nach einem Upgrade die
 Seite neu laden. Unter Linux geht es auch im Terminal:
 
 ```sh

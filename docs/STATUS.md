@@ -1,11 +1,40 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 31.10.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 29.11.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
 
-**Version `0.4.5`.** Dieses Release vereinheitlicht unter Linux Upgrade und
+**Version `0.5.0`.** Dieses Release bringt vor allem den geschützten Zugang
+und die Trennung von Wettkämpfen:
+
+- **Zugang:** Eine Bridge schreibt erst nach einmaliger Freigabe am Live Server;
+  der frühere, öffentlich bekannte Standardschlüssel wird nicht mehr angenommen
+  (#14, #34). Bei All-in-One gibt der Installer die lokale Bridge selbst frei.
+  Änderungen in Bridge Control verlangen eine Anmeldung mit lokalem Konto
+  (#56). HTTPS/WSS läuft über einen vorhandenen Reverse Proxy (#14). Kein
+  Secret steht mehr in einer Prozesskommandozeile (#31).
+- **Getrennte Wettkämpfe:** Ein Live Server nimmt nur eine schreibende Bridge
+  an; unter Linux legt `winlaufen-web --add-instance` weitere Live-Server-
+  Instanzen je Wettkampf an (#15).
+- **Lese-API:** je Klasse die Tabelle jeder Runde (`classes[].rounds`) und die
+  Runde je Tabelle und Einlaufhinweis (`roundOrHeat`); Staffel-Startlisten mit
+  `teamName` und `members` (#74).
+- **Diagnose und Bedienung:** Grund einer Störung der WinLaufen-Quelle und Alter
+  der letzten Daten in Bridge Control und `--status` (#22, #32);
+  `winlaufen-web --check` (#12); Wettkampf-Zeitzone in Bridge Control (#23);
+  gemeinsamer UI-Standard mit Hell/Dunkel (#27, #24); `--purge` entfernt nur
+  eigene Dateien (#33) und wirkt auch allein (#77).
+- **Windows:** Presentation Node ist auch unter Windows installierbar (#83).
+  Neben dem ZIP gibt es eine Setup-EXE (Inno Setup) als Hülle um den
+  PowerShell-Installer (#13). Hinweise nennen das Kommando der eigenen
+  Plattform (#87).
+
+Bei getrennten Rechnern gilt beim Upgrade: zuerst Live Server, dann Bridge,
+danach die Kennung der Bridge am Live Server freigeben
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+`0.4.5` vereinheitlichte zuvor unter Linux Upgrade und
 Statusabfrage nach ADR-002 der übergreifenden Produktionsarchitektur. Ein
 Upgrade startet nur zuvor laufende Dienste neu, gestoppte bleiben gestoppt, und
 der Autostart bleibt unverändert. Startet die neue Version nicht, stellt der
@@ -57,10 +86,9 @@ Web Viewer — sowie die ersten fertigen Releasepakete für Linux amd64 und
 Windows x64.
 
 Die Grenzen aus [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) gelten für
-`0.4.5`: Bridge Control hat keine Anmeldung, und der Bridge-Ingest verwendet
-ein bekanntes Default-Secret. Auf `main` seit `0.4.5` ersetzt die Freigabe der
-Bridge am Live Server dieses Secret (#14, #34), und Änderungen in Bridge Control
-verlangen eine Anmeldung (#56).
+`0.5.0`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
+Bridge-Ingest verwendete ein bekanntes Default-Secret; beides ist mit `0.5.0`
+abgelöst (#56, #14, #34).
 
 ## Abnahmestand
 
@@ -70,10 +98,9 @@ vollständige Abnahme der aktuellen Version.
 
 ## Geplant, noch nicht vorhanden
 
-- **Nativer Windows-Installer** (`.exe`, gegebenenfalls `.msi`) und später
-  optional eine Installation über `winget`. Beides existiert **noch nicht**.
-  Unter Windows gibt es heute ausschließlich das Release-ZIP mit dem
-  enthaltenen PowerShell-Installer.
+- **Aktualisierung aus dem Startmenü** unter Windows (#13). Die Setup-EXE gibt
+  es ab `0.5.0`; ein `.msi` und eine Installation über `winget` sind nicht
+  vorgesehen.
 
 ### Noch offen
 
