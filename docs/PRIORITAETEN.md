@@ -10,6 +10,7 @@
 | [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Kein Unterschied zwischen LAN/VPN und Internet; wo ein Dienst steht und den Datenschutz verantwortet der Betreiber (29.11.2026, [Kommentar](https://github.com/richtertoralf/winlaufen-web/issues/14#issuecomment-7247464494)). Die Freigabe gilt für jede Kopplung; bei All-in-One koppelt der Installer. Der feste Kopplungswert entfällt. `ws` oder `wss` wählt der Betreiber über die Adresse. |
 | [#74](https://github.com/richtertoralf/winlaufen-web/issues/74) | Staffel-Startliste (29.11.2026): eigenes Feld `teamName`, Mitglieder als `members`; der Mannschaftsname steht nicht in `lastName`. |
 | [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe (29.11.2026): Befehle `--add-instance`/`--remove-instance`, ein Schreiber je Instanz, Name der Instanz = Channel-ID ([Vorschlag](https://github.com/richtertoralf/winlaufen-web/issues/15#issuecomment-7249481170)). |
+| [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Grafischer Windows-Installer (29.11.2026): Inno Setup als Hülle um den vorhandenen PowerShell-Installer ([Entscheidung](https://github.com/richtertoralf/winlaufen-web/issues/13#issuecomment-7261219912)). Die Aktualisierung aus dem Startmenü hängt an der offenen Frage eines Verwaltungskommandos unter Windows. |
 | [#16](https://github.com/richtertoralf/winlaufen-web/issues/16), [#17](https://github.com/richtertoralf/winlaufen-web/issues/17) | Geschlossen, nicht umgesetzt (29.11.2026): Datenschutz liegt beim Betreiber; Read API und Web-Ansicht bleiben ohne Anmeldung. |
 
 ## P1 – nächste Arbeiten
@@ -28,7 +29,7 @@ In dieser Reihenfolge:
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | |
+| [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | Technik entschieden: Inno Setup |
 
 ## P3 – später und Wartung
 
