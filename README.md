@@ -1,6 +1,6 @@
 # Sprecher-Web
 
-[![Version](https://img.shields.io/badge/version-0.4.5-blue)](pom.xml)
+[![Version](https://img.shields.io/badge/version-0.5.0-blue)](pom.xml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
 
 **Live-Ergebnisse aus WinLaufen auf Notebook, Tablet und Smartphone.**
@@ -123,7 +123,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 Bestätigen Sie gegebenenfalls die Nachfrage zur Skriptausführung mit **J**.
 Diese Einstellung gilt nur für das geöffnete PowerShell-Fenster.
-Warten Sie auf die Erfolgsmeldung. Ab dem nächsten Release liegt zusätzlich
+Warten Sie auf die Erfolgsmeldung. Ab Version 0.5.0 liegt zusätzlich
 ein Setup-Assistent `winlaufen-web-<version>-windows-x64-setup.exe` bei, der
 ohne PowerShell-Eingaben installiert, aktualisiert und über „Apps“
 deinstalliert.
@@ -135,9 +135,9 @@ Für einen üblichen 64-Bit-PC mit Intel- oder AMD-Prozessor und systemd
 (etwa Ubuntu oder Debian). Öffnen Sie ein Terminal und führen Sie aus:
 
 ```sh
-wget https://github.com/richtertoralf/winlaufen-web/releases/download/v0.4.5/winlaufen-web-0.4.5-linux-amd64.tar.gz
-tar -xzf winlaufen-web-0.4.5-linux-amd64.tar.gz
-cd winlaufen-web-0.4.5-linux-amd64
+wget https://github.com/richtertoralf/winlaufen-web/releases/download/v0.5.0/winlaufen-web-0.5.0-linux-amd64.tar.gz
+tar -xzf winlaufen-web-0.5.0-linux-amd64.tar.gz
+cd winlaufen-web-0.5.0-linux-amd64
 sudo ./installer/linux/install.sh --profile all-in-one
 ```
 
@@ -273,7 +273,7 @@ an Entwickler und Integratoren.
 
 ## Projektstatus und Lizenz
 
-**Version 0.4.5 — Entwicklungsversion für kontrollierte Vereins- und
+**Version 0.5.0 — Entwicklungsversion für kontrollierte Vereins- und
 Veranstaltungsnetze.** Testen Sie Ihren Aufbau vor dem Wettkampftag.
 
 <a id="known-prototype-security-limitation"></a>
