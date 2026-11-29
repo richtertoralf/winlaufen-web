@@ -188,6 +188,10 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         client = connection;
         try {
             if (!connection.connectBlocking(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                // A live server waiting for approval may close before connectBlocking reports.
+                if (refusedForApproval(connection)) {
+                    return false;
+                }
                 throw new IllegalStateException("Verbindungsaufbau fehlgeschlagen");
             }
             long openedNanos = System.nanoTime();
@@ -195,14 +199,18 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
             lastAckProgressNanos = openedNanos;
             resyncPending = true;
             sentStartListGeneration = UNSENT_GENERATION;
-            while (running.get() && connection.isOpen()) {
-                deliver(connection);
-                awaitData();
+            try {
+                while (running.get() && connection.isOpen()) {
+                    deliver(connection);
+                    awaitData();
+                }
+            } catch (RuntimeException sendOnClosedConnection) {
+                if (!refusedForApproval(connection)) {
+                    throw sendOnClosedConnection;
+                }
+                return false;
             }
-            // The close reason arrives in onClose, possibly just after isOpen() turned false.
-            connection.closed.await(1, TimeUnit.SECONDS);
-            if (running.get() && connection.approvalRefusal != null) {
-                setState(OutputConnectionState.AWAITING_APPROVAL, 0, connection.approvalRefusal);
+            if (refusedForApproval(connection)) {
                 return false;
             }
             boolean stable = System.nanoTime() - openedNanos >= STABLE_CONNECTION_NANOS;
@@ -214,6 +222,19 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
             connection.close();
             client = null;
         }
+    }
+
+    /**
+     * Whether the live server closed this connection because it waits for the operator's approval
+     * (#14). The reason arrives in onClose, possibly just after the connection stopped being open.
+     */
+    private boolean refusedForApproval(Client connection) throws InterruptedException {
+        if (!running.get() || !connection.closed.await(1, TimeUnit.SECONDS)
+                || connection.approvalRefusal == null) {
+            return false;
+        }
+        setState(OutputConnectionState.AWAITING_APPROVAL, 0, connection.approvalRefusal);
+        return true;
     }
 
     private void deliver(Client connection) {
@@ -392,7 +413,11 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         @Override
         public void onOpen(ServerHandshake handshake) {
             lastAckProgressNanos = System.nanoTime();
-            setState(OutputConnectionState.CONNECTED, 0, null);
+            // A live server that waits for approval also completes the handshake before it closes
+            // with the reason; only the first ACK then proves that this bridge may write.
+            if (runtime.get().state() != OutputConnectionState.AWAITING_APPROVAL) {
+                setState(OutputConnectionState.CONNECTED, 0, null);
+            }
             wakeData();
         }
 
