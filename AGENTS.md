@@ -51,6 +51,21 @@ Dokumente des betroffenen Bereichs, nicht alle.
   kein Auftrag.
 - Andere Repositories nur auf ausdrücklichen Auftrag ändern.
 - Laufende oder externe Umgebungen nur auf ausdrücklichen Auftrag ändern.
+- Ausnahme: der Windows-Rechner des Windows-Entwicklungsagenten (#83). Er ist
+  Entwicklungs- und Testumgebung, für ihn gilt eine dauerhafte Freigabe des
+  Produktverantwortlichen vom 29.11.2026. Dort darf WinLaufen-Web ohne
+  erneute Rückfrage und ohne vorherige Sicherung:
+  - für Tests genutzt, aktualisiert und mit jedem Profil installiert werden;
+  - samt Konfiguration und Daten deinstalliert und neu installiert werden;
+  - Startlisten und Konfiguration ändern, zurücksetzen oder löschen.
+
+  Grenzen der Freigabe:
+  - Die originale WinLaufen-Installation bedient ausschließlich der Agent von
+    winlaufen-automation. Eingriffe und Tests stimmt der Windows-Agent vorher
+    lokal mit ihm ab, damit sich ihre Läufe nicht behindern.
+  - Startlisten und andere Wettkampfdaten von diesem Rechner kommen nicht in
+    Repositories oder Issues.
+  - Ausgaben an Ziele außerhalb des Rechners deckt die Freigabe nicht ab.
 - Bestehende Benutzeränderungen und Secrets nicht überschreiben.
 - Branchwechsel, Commit, Push, Merge, Release und Deployment nur ausführen,
   wenn der Auftrag sie umfasst.
