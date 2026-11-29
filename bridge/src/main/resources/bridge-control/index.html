@@ -46,11 +46,18 @@
     Abwicklung → Sprecher-PC… → Verbinden die Sprecher-PC-Verbindung aktiviert?</p>
     <!-- Die Wettkampf-Zeitzone ist im Normalfall nichts zu tun: Ohne Eintrag gilt
          der WinLaufen-Standard. Angezeigt wird sie trotzdem, damit sie nachvollziehbar
-         ist und ein Auslandseinsatz erkennbar bleibt. -->
+         ist und ein Auslandseinsatz erkennbar bleibt. Geändert wird sie nur hier (#23). -->
     <p id="competition-timezone" class="hint"></p>
-    <!-- Hinweise aus der Konfigurationsdatei, vor allem eine unbrauchbare
-         Wettkampf-Zeitzone. Sie steht in keinem Formularfeld, also ist dies die
-         einzige Stelle, an der ein Bediener den Fehler bemerken kann. -->
+    <details data-role="advanced" id="timezone-settings">
+      <summary>Wettkampf-Zeitzone ändern</summary>
+      <label>Wettkampf-Zeitzone<input name="competitionTimeZone" list="timezones" placeholder="Europe/Berlin" autocomplete="off">
+        <span class="hint">Nur ändern, wenn der Wettkampf nicht in der Zeitzone Europe/Berlin stattfindet.
+        Leer bedeutet Europe/Berlin, der Standard für WinLaufen. Gilt nach dem Speichern ab der
+        nächsten Wettkampfzeit, ohne Neustart.</span></label>
+      <datalist id="timezones"></datalist>
+    </details>
+    <!-- Hinweise aus der Konfigurationsdatei, etwa eine unbrauchbare Wettkampf-Zeitzone,
+         die von Hand eingetragen wurde. Nach dem Speichern gilt die Datei, wie sie dann ist. -->
     <p id="config-notices" class="warn" hidden></p>
   </section>
   <section id="browser-view" hidden>

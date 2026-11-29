@@ -37,8 +37,10 @@ public final class BridgeControlJson {
                              String channelId, boolean secretConfigured,
                              String transportWarning, String keyId) { }
 
+    /** {@code competitionTimeZone}: the configured zone, {@code null} when none is configured. */
     public record ConfigView(String sourceType, String sourceHost, int sourcePort,
-                             List<TargetView> targets, PresentationConfig presentation) { }
+                             List<TargetView> targets, PresentationConfig presentation,
+                             String competitionTimeZone) { }
 
     public record OutputView(String targetId, String state, long lastAckedSourceRevision,
                              int retryAttempt, String lastError, String lastAckAt) { }
@@ -77,7 +79,8 @@ public final class BridgeControlJson {
 
     public static String config(BridgeConfig config) {
         return ContractJson.write(new ConfigView("WINLAUFEN", config.sourceHost(),
-                BridgeConfig.WINLAUFEN_PORT, views(config), config.presentation()));
+                BridgeConfig.WINLAUFEN_PORT, views(config), config.presentation(),
+                config.competitionTimeZone()));
     }
 
     /** The same views the API returns, so the bridge log cannot disagree with the surface. */

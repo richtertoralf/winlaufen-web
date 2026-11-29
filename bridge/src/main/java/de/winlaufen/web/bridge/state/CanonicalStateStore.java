@@ -36,8 +36,17 @@ public final class CanonicalStateStore {
     private final AtomicReference<CanonicalSnapshot> current;
     private final List<Consumer<CanonicalSnapshot>> listeners = new CopyOnWriteArrayList<>();
     private final TimeReference reference;
-    private final String competitionZoneId;
-    private final CompetitionTimeZoneSource competitionZoneSource;
+    /** Both values change together, from Bridge Control (#23); a sample never mixes them. */
+    private record Zone(String id, CompetitionTimeZoneSource source) {
+        static Zone of(String configuredZoneId) {
+            return configuredZoneId != null
+                    ? new Zone(configuredZoneId, CompetitionTimeZoneSource.CONFIGURED)
+                    : new Zone(CompetitionTimeZoneSource.APPLICATION_DEFAULT_ZONE,
+                            CompetitionTimeZoneSource.APPLICATION_DEFAULT);
+        }
+    }
+
+    private volatile Zone zone;
     private long clockSampleRevision;
 
     /**
@@ -53,10 +62,7 @@ public final class CanonicalStateStore {
     public CanonicalStateStore(PresentationConfig presentation, TimeReference reference,
                                String configuredZoneId) {
         this.reference = reference;
-        this.competitionZoneId = configuredZoneId != null
-                ? configuredZoneId : CompetitionTimeZoneSource.APPLICATION_DEFAULT_ZONE;
-        this.competitionZoneSource = configuredZoneId != null
-                ? CompetitionTimeZoneSource.CONFIGURED : CompetitionTimeZoneSource.APPLICATION_DEFAULT;
+        this.zone = Zone.of(configuredZoneId);
         current = new AtomicReference<>(new CanonicalSnapshot(0, new CanonicalState(SourceHealth.DISCONNECTED, null, null,
                 null, null, null, FinishHistory.empty()), presentation));
     }
@@ -67,12 +73,20 @@ public final class CanonicalStateStore {
 
     /** The zone in which the competition time is read, as it is actually being used right now. */
     public String competitionTimeZone() {
-        return competitionZoneId;
+        return zone.id();
+    }
+
+    /**
+     * Changes the competition time zone without a restart; it applies from the next clock
+     * telegram on. {@code null} returns to Sprecher-Web's own default for WinLaufen.
+     */
+    public void competitionTimeZone(String configuredZoneId) {
+        zone = Zone.of(configuredZoneId);
     }
 
     /** Whether that zone was configured or only taken from this machine. */
     public CompetitionTimeZoneSource competitionTimeZoneSource() {
-        return competitionZoneSource;
+        return zone.source();
     }
 
     /** @return a handle that removes the listener again; used by the output target manager. */
@@ -112,9 +126,10 @@ public final class CanonicalStateStore {
 
     private synchronized void applyClock(String value, Instant at) {
         CanonicalSnapshot old = current.get();
-        ClockSample sample = new ClockSample(++clockSampleRevision, value, competitionZoneId,
-                competitionZoneSource, at.toString(),
-                CompetitionTimeOffset.differenceMillis(value, competitionZoneId, at),
+        Zone used = zone;
+        ClockSample sample = new ClockSample(++clockSampleRevision, value, used.id(),
+                used.source(), at.toString(),
+                CompetitionTimeOffset.differenceMillis(value, used.id(), at),
                 reference.status(), reference.source());
         publish(old.sourceRevision() + 1,
                 new CanonicalState(SourceHealth.CONNECTED, value, old.state().competition(),

@@ -12,6 +12,7 @@ import de.winlaufen.web.bridge.state.CanonicalStateStore;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -51,6 +52,7 @@ public final class BridgeMain {
         }
 
         AtomicReference<BridgeConfig> config = new AtomicReference<>(loaded.config());
+        AtomicReference<List<String>> notices = new AtomicReference<>(loaded.notices());
         StartListStore startLists = openStartLists(configStore.path());
         CanonicalStateStore state = new CanonicalStateStore(config.get().presentation(),
                 config.get().competitionTimeZone());
@@ -81,8 +83,11 @@ public final class BridgeMain {
         try {
             control[0] = new BridgeControlServer(config.get().controlBindAddress(),
                     config.get().controlPort(), state, configStore, startLists, config::get,
-                    outputs::runtimes, next -> apply(config, next, source, state, outputs),
-                    loaded::notices, source::protocolVariant, accounts, source::diagnostics);
+                    outputs::runtimes, next -> {
+                        apply(config, next, source, state, outputs);
+                        notices.set(noticesAfterSave(configStore, notices.get()));
+                    },
+                    notices::get, source::protocolVariant, accounts, source::diagnostics);
             control[0].start();
             outputs.start();
             source.start();
@@ -149,6 +154,21 @@ public final class BridgeMain {
         }
         if (!old.targets().equals(next.targets())) {
             outputs.reconfigure(next.targets());
+        }
+        if (!java.util.Objects.equals(old.competitionTimeZone(), next.competitionTimeZone())) {
+            state.competitionTimeZone(next.competitionTimeZone());
+        }
+    }
+
+    /**
+     * A save rewrites the whole file, so what the start reported about it (an unusable zone, a
+     * migrated value) may no longer be true. The file as it now stands decides.
+     */
+    static List<String> noticesAfterSave(BridgeConfigStore store, List<String> previous) {
+        try {
+            return store.loadWithNotices().notices();
+        } catch (IOException | RuntimeException unreadable) {
+            return previous;
         }
     }
 }

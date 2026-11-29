@@ -162,6 +162,12 @@ steht das als eigener Hinweis darunter; der Zustand bleibt „Daten aktuell“.
 Ist er „Keine Verbindung“,
 erinnert Sie ein Hinweis an **Abwicklung → Sprecher-PC… → Verbinden**.
 
+Darunter steht die verwendete Wettkampf-Zeitzone. In Deutschland ist hier nichts
+zu tun. Nur bei einem Wettkampf in einer anderen Zeitzone tragen Sie sie unter
+**Wettkampf-Zeitzone ändern** ein, etwa `America/New_York`, und speichern. Sie
+gilt ab der nächsten Wettkampfzeit, ohne Neustart; leer bedeutet
+`Europe/Berlin`.
+
 Erreicht die Seite die Bridge selbst nicht mehr, etwa weil die Bridge beendet
 oder das Netz zum Bridge-Rechner unterbrochen ist, erscheint nach wenigen
 Sekunden oben der Hinweis **„Keine Verbindung zur Bridge seit HH:MM:SS“**. Die

@@ -158,4 +158,25 @@ class CanonicalStateStoreTest {
         return new ResultBlock("Standardwettkampf", 1, new String[]{"U13 m", "U13 w"},
                 new int[]{0, 0}, 0, classIndex, roundOrHeat, 0, List.of(List.of("1", "101")), HEADERS);
     }
+
+    /** #23: a zone changed in Bridge Control applies from the next clock telegram on. */
+    @Test
+    void aChangedZoneAppliesFromTheNextClockTelegram() {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        store.clock("10:00:00");
+        assertEquals("Europe/Berlin", store.get().state().clockSample().competitionTimeZone());
+        assertEquals(de.winlaufen.web.contract.CompetitionTimeZoneSource.APPLICATION_DEFAULT,
+                store.competitionTimeZoneSource());
+
+        store.competitionTimeZone("America/New_York");
+        assertEquals("Europe/Berlin", store.get().state().clockSample().competitionTimeZone(),
+                "the sample already taken stays as it was");
+        store.clock("10:00:01");
+        assertEquals("America/New_York", store.get().state().clockSample().competitionTimeZone());
+        assertEquals(de.winlaufen.web.contract.CompetitionTimeZoneSource.CONFIGURED, store.competitionTimeZoneSource());
+
+        store.competitionTimeZone(null);
+        assertEquals("Europe/Berlin", store.competitionTimeZone());
+    }
+
 }
