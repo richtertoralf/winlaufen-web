@@ -685,17 +685,85 @@ if run_install all-in-one "$root"; then
     assert_absent "$live_unit" "WINLAUFEN_LIVE_SECRET}" "Live-Service setzt das Secret nicht in die Kommandozeile ein"
     assert_contains "$live_unit" "EnvironmentFile=/etc/winlaufen-web/live-server.env" \
         "Live-Service bekommt das Secret über seine Umgebung"
-    assert_contains "$live_config" "WINLAUFEN_LIVE_SECRET=" "Das Secret bleibt in live-server.env"
+    assert_absent "$live_config" "WINLAUFEN_LIVE_SECRET=$WINLAUFEN_DEFAULT_SECRET" \
+        "Neue Installation trägt keinen bekannten Standardschlüssel ein (#34)"
 
     # Upgrade einer Altinstallation: Die Unit enthielt das Secret als -D-Argument,
     # der Betreiber hat ein eigenes Secret gesetzt.
     sed -i 's#^  -jar /opt/winlaufen-web/lib/#  -Dwinlaufen.live.secret=${WINLAUFEN_LIVE_SECRET} \\\n  -jar /opt/winlaufen-web/lib/#' "$live_unit"
-    sed -i 's/^WINLAUFEN_LIVE_SECRET=.*/WINLAUFEN_LIVE_SECRET=eigenes-geheimnis-31/' "$live_config"
+    printf 'WINLAUFEN_LIVE_SECRET=eigenes-geheimnis-31\n' >> "$live_config"
     assert_contains "$live_unit" "-Dwinlaufen.live.secret=" "Testaufbau: Altinstallation mit Secret im Argument"
     run_install all-in-one "$root"
     assert_absent "$live_unit" "winlaufen.live.secret" "Upgrade entfernt das Secret aus der Kommandozeile"
     assert_contains "$live_config" "WINLAUFEN_LIVE_SECRET=eigenes-geheimnis-31" \
         "Upgrade erhält das bisherige Secret"
+fi
+
+echo
+echo "=== Freigabe der Bridge am Live Server (#14, #34) ==="
+root="$work/approval"
+if run_install all-in-one "$root"; then
+    config="$root/etc/winlaufen-web/bridge.properties"
+    approvals="$root/etc/winlaufen-web/live-server-bridges"
+    live_unit="$root/etc/systemd/system/winlaufen-live-server.service"
+    key=$(sed -n 's/^outputs\.0\.secret=//p' "$config")
+    hash=$(printf '%s' "$key" | sha256sum | cut -d' ' -f1)
+    [[ ${#key} -eq 43 && "$key" != "$WINLAUFEN_DEFAULT_SECRET" ]] \
+        && ok "All-in-One: die lokale Bridge hat einen eigenen Schlüssel" \
+        || bad "All-in-One: die lokale Bridge hat einen eigenen Schlüssel" "Schlüssel: $key"
+    assert_contains "$approvals" "$hash " "All-in-One: der Installer gibt die lokale Bridge frei"
+    assert_absent "$approvals" "$key" "Die Freigabedatei enthält keinen verwendbaren Schlüssel"
+    assert_equals "$(stat -c %a "$approvals")" "640" "Die Freigabedatei ist nur für root und die Dienstgruppe lesbar"
+    assert_contains "$live_unit" "-Dwinlaufen.live.approvals=/etc/winlaufen-web/live-server-bridges" \
+        "Der Live Server liest die Freigaben"
+    assert_contains "$live_unit" "-Dwinlaufen.live.pending=/var/lib/winlaufen-web/live-server-pending" \
+        "Der Live Server schreibt wartende Bridges ins Zustandsverzeichnis"
+    id=$(printf '%s' "${hash:0:8}" | tr 'a-f' 'A-F'); id="${id:0:4}-${id:4:4}"
+    assert_contains "$approvals" "$hash $id lokale Bridge" "Die Kennung folgt aus dem Hash wie in der Bridge"
+
+    run_install all-in-one "$root"
+    assert_equals "$(sed -n 's/^outputs\.0\.secret=//p' "$config")" "$key" "Ein Upgrade behält den Schlüssel der Bridge"
+    assert_equals "$(grep -c "^$hash " "$approvals")" "1" "Ein Upgrade trägt die Freigabe nicht doppelt ein"
+
+    # Altinstallation: beide Seiten mit dem früheren Standardschlüssel.
+    sed -i "s/^outputs\.0\.secret=.*/outputs.0.secret=$WINLAUFEN_DEFAULT_SECRET/" "$config"
+    printf 'WINLAUFEN_LIVE_SECRET=%s\n' "$WINLAUFEN_DEFAULT_SECRET" >> "$root/etc/winlaufen-web/live-server.env"
+    run_install all-in-one "$root"
+    migrated=$(sed -n 's/^outputs\.0\.secret=//p' "$config")
+    [[ "$migrated" != "$WINLAUFEN_DEFAULT_SECRET" && ${#migrated} -eq 43 ]] \
+        && ok "Upgrade ersetzt den früheren Standardschlüssel der lokalen Bridge" \
+        || bad "Upgrade ersetzt den früheren Standardschlüssel der lokalen Bridge" "Schlüssel: $migrated"
+    assert_contains "$approvals" "$(printf '%s' "$migrated" | sha256sum | cut -d' ' -f1) " \
+        "Upgrade gibt den neuen Schlüssel der lokalen Bridge frei"
+    assert_absent "$root/etc/winlaufen-web/live-server.env" "WINLAUFEN_LIVE_SECRET=$WINLAUFEN_DEFAULT_SECRET" \
+        "Upgrade entfernt den früheren Standardschlüssel aus live-server.env"
+    assert_contains "$install_log" "Bridges auf anderen Rechnern einmal freigeben" \
+        "Upgrade nennt den Schritt für Bridges auf anderen Rechnern"
+
+    cli="$root/opt/winlaufen-web/installer/linux/winlaufen-web"
+    bash "$cli" --status --staging-root "$root" > "$work/approval-status.log" 2>&1 || true
+    assert_contains "$work/approval-status.log" "Bridges am Live Server:" "--status zeigt die Freigaben"
+    printf '%s %s 2026-11-29T10:00:00Z Zeitnahme-PC\n' "$(printf 'x%.0s' {1..64} | tr x a)" "AAAA-AAAA" \
+        > "$root/var/lib/winlaufen-web/live-server-pending"
+    bash "$cli" --status --staging-root "$root" > "$work/approval-status.log" 2>&1 || true
+    assert_contains "$work/approval-status.log" "wartet       AAAA-AAAA (Zeitnahme-PC)" \
+        "--status zeigt eine wartende Bridge mit Kennung und Namen"
+    assert_contains "$work/approval-status.log" "sudo winlaufen-web --approve <Kennung>" \
+        "--status nennt den Befehl zur Freigabe"
+    bash "$cli" --approve --staging-root "$root" > "$work/approval-usage.log" 2>&1
+    assert_equals "$?" "2" "--approve ohne Kennung ist ein ungültiger Aufruf"
+fi
+
+root="$work/approval-node"
+if run_install presentation-node "$root"; then
+    assert_file "$root/etc/winlaufen-web/live-server-bridges" "Presentation Node legt die Freigabedatei an"
+    assert_equals "$(grep -c '^[0-9a-f]\{64\} ' "$root/etc/winlaufen-web/live-server-bridges")" "0" \
+        "Presentation Node gibt von sich aus keine Bridge frei"
+fi
+
+root="$work/approval-bridge"
+if run_install bridge-only "$root"; then
+    assert_no_file "$root/etc/winlaufen-web/live-server-bridges" "Bridge only legt keine Freigabedatei an"
 fi
 
 echo

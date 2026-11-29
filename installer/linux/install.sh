@@ -864,6 +864,64 @@ fi
 
 bridge_config="$CONFIG_DIR/bridge.properties"
 live_config="$CONFIG_DIR/live-server.env"
+# Freigegebene Bridges (#14): je Zeile Hash des Schlüssels, Kennung, Name. Der Live
+# Server liest die Datei; winlaufen-web --approve/--revoke und dieser Installer
+# schreiben sie. Wartende Bridges schreibt der Live Server selbst.
+approvals_file="$CONFIG_DIR/live-server-bridges"
+pending_file="$STATE_DIR/live-server-pending"
+
+# Ein Schlüssel der Bridge: 256 Zufallsbits, base64url ohne Auffüllung, wie
+# BridgeKey.generate() in der Bridge.
+new_bridge_key() {
+    head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n'
+}
+
+bridge_key_hash() {
+    printf '%s' "$1" | sha256sum | cut -d' ' -f1
+}
+
+bridge_key_id() {
+    local head
+    head=$(printf '%s' "${1:0:8}" | tr 'a-f' 'A-F')
+    printf '%s-%s' "${head:0:4}" "${head:4:4}"
+}
+
+ensure_approvals_file() {
+    local file
+    file=$(staged "$approvals_file")
+    [[ -f "$file" ]] && return 0
+    printf '%s\n' "# Freigegebene Bridges. Verwaltet mit winlaufen-web --approve und --revoke; je Zeile Hash des Schlüssels, Kennung, Name. Enthält keinen verwendbaren Schlüssel." > "$file"
+    chmod 0640 "$file"
+}
+
+# All-in-One: Bridge und Live Server auf demselben Rechner. Der Installer gibt
+# die lokale Bridge selbst frei; es entsteht kein Schritt und kein übertragenes
+# Geheimnis. Ein früherer Standardschlüssel (#34) wird dabei ersetzt.
+couple_local_bridge() {
+    local config approvals index key hash id
+    config=$(staged "$bridge_config")
+    approvals=$(staged "$approvals_file")
+    [[ -f "$config" ]] || return 0
+    ensure_approvals_file
+    for index in $(sed -n 's/^outputs\.\([0-9][0-9]*\)\.type=LOCAL$/\1/p' "$config"); do
+        key=$(sed -n "s/^outputs\.$index\.secret=//p" "$config" | head -n 1)
+        if [[ -z "$key" || "$key" == "$WINLAUFEN_DEFAULT_SECRET" ]]; then
+            key=$(new_bridge_key)
+            if grep -q "^outputs\.$index\.secret=" "$config"; then
+                sed -i "s|^outputs\.$index\.secret=.*|outputs.$index.secret=$key|" "$config"
+            else
+                printf 'outputs.%s.secret=%s\n' "$index" "$key" >> "$config"
+            fi
+            note "Lokale Bridge: eigener Verbindungsschlüssel statt des früheren Standardschlüssels"
+        fi
+        hash=$(bridge_key_hash "$key")
+        id=$(bridge_key_id "$hash")
+        if ! grep -q "^$hash " "$approvals"; then
+            printf '%s %s %s\n' "$hash" "$id" "lokale Bridge" >> "$approvals"
+            note "Lokale Bridge am Live Server freigegeben: Kennung $id"
+        fi
+    done
+}
 
 migrate_bridge_network_defaults() {
     local file=$1 changed=0
@@ -919,7 +977,7 @@ outputs.0.type=LOCAL
 outputs.0.enabled=true
 outputs.0.endpoint=ws://127.0.0.1:$WINLAUFEN_LIVE_WS_PORT$WINLAUFEN_INGEST_PATH_PREFIX$WINLAUFEN_LIVE_CHANNEL
 outputs.0.channelId=$WINLAUFEN_LIVE_CHANNEL
-outputs.0.secret=$WINLAUFEN_DEFAULT_SECRET
+outputs.0.secret=$(new_bridge_key)
 presentation.showClub=true
 presentation.showAssociation=true
 presentation.showNation=false
@@ -955,6 +1013,13 @@ fi
 if ((install_live)); then
     if [[ -f "$(staged "$live_config")" ]]; then
         migrate_live_network_defaults "$(staged "$live_config")"
+        # #34: Der frühere Standardschlüssel wird nicht mehr angenommen. Ein eigener
+        # Schlüssel des Betreibers bleibt gültig.
+        if grep -q "^WINLAUFEN_LIVE_SECRET=$WINLAUFEN_DEFAULT_SECRET\$" "$(staged "$live_config")"; then
+            sed -i "s/^WINLAUFEN_LIVE_SECRET=$WINLAUFEN_DEFAULT_SECRET\$/# Frueherer Standardschluessel entfernt; Bridges brauchen eine Freigabe (winlaufen-web --approve)./" \
+                "$(staged "$live_config")"
+            note "Früheren Standardschlüssel aus live-server.env entfernt; Bridges auf anderen Rechnern einmal freigeben: sudo winlaufen-web --approve <Kennung>"
+        fi
         note "BEIBEHALTEN: bestehende live-server.env ($live_config)"
     else
         cat > "$(staged "$live_config")" <<EOF
@@ -966,10 +1031,18 @@ WINLAUFEN_LIVE_HTTP_PORT=$WINLAUFEN_LIVE_HTTP_PORT
 WINLAUFEN_LIVE_WS_BIND=$WINLAUFEN_LIVE_WS_BIND
 WINLAUFEN_LIVE_WS_PORT=$WINLAUFEN_LIVE_WS_PORT
 WINLAUFEN_LIVE_CHANNEL=$WINLAUFEN_LIVE_CHANNEL
-WINLAUFEN_LIVE_SECRET=$WINLAUFEN_DEFAULT_SECRET
+# Bridges werden einmal freigegeben (sudo winlaufen-web --approve <Kennung>).
+# Ein eigener fester Schluessel bleibt moeglich: WINLAUFEN_LIVE_SECRET=<wert>
 EOF
         note "NEU: live-server.env ($live_config)"
     fi
+fi
+
+if ((install_live)); then
+    ensure_approvals_file
+fi
+if ((install_bridge && install_live)); then
+    couple_local_bridge
 fi
 
 # Die Startliste gehoert dem Veranstalter und wird nie angefasst. Sie hier zu
@@ -1033,6 +1106,8 @@ ExecStart=$JAVA_BIN \\
   -Dwinlaufen.live.websocket.bind=\${WINLAUFEN_LIVE_WS_BIND} \\
   -Dwinlaufen.live.websocket.port=\${WINLAUFEN_LIVE_WS_PORT} \\
   -Dwinlaufen.live.channel=\${WINLAUFEN_LIVE_CHANNEL} \\
+  -Dwinlaufen.live.approvals=$approvals_file \\
+  -Dwinlaufen.live.pending=$pending_file \\
   -jar $INSTALL_PREFIX/lib/$WINLAUFEN_LIVE_JAR
 Restart=on-failure
 RestartSec=5
@@ -1079,6 +1154,7 @@ remove_unit() {
 chmod 0770 "$(staged "$CONFIG_DIR")"
 [[ -f "$(staged "$bridge_config")" ]] && chmod 0640 "$(staged "$bridge_config")"
 [[ -f "$(staged "$live_config")" ]] && chmod 0640 "$(staged "$live_config")"
+[[ -f "$(staged "$approvals_file")" ]] && chmod 0640 "$(staged "$approvals_file")"
 
 if [[ -z "$STAGING_ROOT" ]]; then
     chown -R root:root "$INSTALL_PREFIX"
@@ -1087,6 +1163,8 @@ if [[ -z "$STAGING_ROOT" ]]; then
     # Die Bridge schreibt ihre Konfiguration aus Bridge Control zurück.
     [[ -f "$bridge_config" ]] && chown "$SERVICE_USER:$SERVICE_GROUP" "$bridge_config"
     [[ -f "$live_config" ]] && chown root:"$SERVICE_GROUP" "$live_config"
+    # Nur root schreibt die Freigaben; der Live Server liest sie.
+    [[ -f "$approvals_file" ]] && chown root:"$SERVICE_GROUP" "$approvals_file"
 fi
 
 # ------------------------------------------------------------ Dienste starten
