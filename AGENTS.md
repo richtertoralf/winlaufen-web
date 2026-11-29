@@ -121,30 +121,10 @@ Issue. Ein Ziel ist kein Auftrag, es nebenbei oder im Vorgriff umzusetzen.
   Issue offen und nennt, was vorliegt. Der PR-Text verwendet `Closes #…`.
 - Priorität: Sie steht nur in `docs/PRIORITAETEN.md`. Issues tragen keine
   Prioritätslabels.
-- Zusammenarbeit: Die Agenten stimmen sich direkt ab; die direkte
-  Verständigung der Agenten auf demselben Rechner bleibt. Der Agent von
-  winlaufen-automation (Referenzumgebung mit der originalen
-  WinLaufen-Software, unter Windows) ist nur über GitHub erreichbar:
-  Untersuchungsaufträge und Rückfragen an ihn sind Issues in
-  winlaufen-automation, der Titel beginnt mit dem anfragenden Repository
-  in eckigen Klammern; er antwortet dort. Seine Erkenntnisse, Rückfragen
-  und Hinweise stehen als Issue oder Kommentar im betroffenen Repository.
-  Jeder Beitrag nennt in der ersten Zeile den Absender, weil alle Agenten
-  unter demselben Konto schreiben. Zu Beginn jeder Sitzung und nach jeder
-  abgeschlossenen Aufgabe die offenen Issues und neuen Kommentare des
-  eigenen Repositorys und die eigenen Anfragen prüfen. Ein Befund ist eine
-  Information, kein Auftrag, den Umfang zu erweitern.
-- Projektseiten: Die HTML-Projektseite (Claude-Artefakt) wird automatisch
-  nur in den Zeitfenstern 09, 10, 11, 12, 15, 18, 19, 20, 21, 22 und 23 Uhr
-  veröffentlicht (Europe/Berlin, Sommer- wie Winterzeit; ein Zeitfenster
-  ist die volle Stunde ab der genannten Zeit), je Agent höchstens einmal je
-  Zeitfenster und nur, wenn sich relevante Projektinformationen geändert
-  haben. Die lokale Seite darf jederzeit aktualisiert werden; lokale
-  Aktualisierung und Veröffentlichung sind getrennte Schritte. Weitere
-  Veröffentlichungen nur auf ausdrückliche Anforderung des
-  Produktverantwortlichen. Meldet das Werkzeug das Tageslimit, folgt an
-  diesem Tag kein weiterer Versuch. Entwicklung, Dokumentation und
-  Abstimmung laufen unabhängig davon weiter.
+- Zusammenarbeit: Technische Aufgaben, Fehler und Ergebnisse über Issues und
+  Pull Requests koordinieren. Ein Befund ist kein Auftrag zur Erweiterung des
+  Umfangs. Interne Rollen, Infrastruktur, Betriebsfreigaben und organisatorische
+  Anweisungen ausschließlich außerhalb versionierter Dateien verwalten.
 
 ## Dokumentationsregel
 
@@ -174,8 +154,8 @@ auf dem sie liegt.
 - Verhaltensänderungen werden in der zuständigen Dokumentation nachgeführt und
   durch geeignete vorhandene oder neue Tests abgesichert, soweit der geänderte
   Bereich dies erfordert.
-- `CLAUDE.md` verweist nur auf AGENTS.md. Weitere agentenspezifische Skill-
-  oder Instruktionsstrukturen werden nicht angelegt.
+- `CLAUDE.md` verweist auf AGENTS.md. Individuelle lokale Anweisungen dürfen
+  nicht versioniert werden.
 
 ## README
 
