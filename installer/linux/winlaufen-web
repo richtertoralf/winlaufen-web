@@ -8,6 +8,7 @@
 #   sudo winlaufen-web --upgrade <paket>     aus heruntergeladenem winlaufen-web-*-linux-amd64.tar.gz
 #   sudo winlaufen-web --uninstall           Dienste und Programmdateien entfernen
 #   sudo winlaufen-web --uninstall --purge   zusätzlich Konfiguration und Startliste entfernen
+#                                            (--purge allein bedeutet dasselbe)
 #   sudo winlaufen-web --approve KENNUNG     wartende Bridge am Live Server freigeben
 #   sudo winlaufen-web --revoke KENNUNG      Freigabe einer Bridge entziehen
 #   sudo winlaufen-web --reset-admin-password [BENUTZER]
@@ -828,6 +829,8 @@ main() {
             *) invalid "Unbekannte Option: $1" ;;
         esac
     done
+    # --purge allein bedeutet --uninstall --purge (ADR-002 Punkt 9, #77).
+    ((PURGE == 0)) || [[ -n "$ACTION" ]] || ACTION=uninstall
     ((PURGE == 0)) || [[ "$ACTION" == "uninstall" ]] || invalid "--purge gehört zu --uninstall."
 
     case "$ACTION" in

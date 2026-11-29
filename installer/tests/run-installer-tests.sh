@@ -995,8 +995,10 @@ if run_install bridge-only "$root"; then
     assert_contains "$work/cli-bridge.log" "zuerst den Live Server" \
         "--upgrade bei Bridge only nennt die Upgrade-Reihenfolge"
 
-    bash "$cli" --uninstall --purge --yes --staging-root "$root" > "$work/cli-purge.log" 2>&1
-    assert_no_file "$root/etc/winlaufen-web" "--uninstall --purge entfernt die Konfiguration"
+    # --purge allein bedeutet --uninstall --purge (ADR-002 Punkt 9, #77).
+    bash "$cli" --purge --yes --staging-root "$root" > "$work/cli-purge.log" 2>&1
+    assert_no_file "$root/etc/winlaufen-web" "--purge allein deinstalliert samt Konfiguration"
+    assert_no_file "$root/opt/winlaufen-web" "--purge allein entfernt die Programmdateien"
 fi
 
 root="$work/cli-foreign"
@@ -1421,7 +1423,7 @@ expect_exit() {
 expect_exit 0 "winlaufen-web --help endet mit 0" bash "$cli_linux" --help
 expect_exit 2 "winlaufen-web ohne Aktion endet mit 2" bash "$cli_linux"
 expect_exit 2 "winlaufen-web mit unbekannter Option endet mit 2" bash "$cli_linux" --statuss
-expect_exit 2 "winlaufen-web --purge ohne --uninstall endet mit 2" bash "$cli_linux" --purge
+expect_exit 2 "winlaufen-web --purge mit einer anderen Aktion endet mit 2" bash "$cli_linux" --status --purge
 expect_exit 2 "winlaufen-web --staging-root ohne Wert endet mit 2" bash "$cli_linux" --version --staging-root
 expect_exit 2 "winlaufen-web mit zwei Aktionen endet mit 2" bash "$cli_linux" --version --status
 expect_exit 2 "winlaufen-web --status mit überzähligem Argument endet mit 2" bash "$cli_linux" --status extra
