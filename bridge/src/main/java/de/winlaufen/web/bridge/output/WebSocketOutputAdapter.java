@@ -1,5 +1,7 @@
 package de.winlaufen.web.bridge.output;
 
+import de.winlaufen.web.contract.BridgeKey;
+
 import de.winlaufen.web.bridge.config.OutputTargetConfig;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
 import de.winlaufen.web.bridge.startlist.StartListEntry;
@@ -14,9 +16,11 @@ import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.framing.CloseFrame;
 import org.java_websocket.handshake.ServerHandshake;
 
+import java.net.InetAddress;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -33,6 +37,13 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
 
     /** Retry curve: immediately, then 2 s, then 5 s, then every 10 s. */
     static final long[] RETRY_DELAYS_MILLIS = {0L, 2_000L, 5_000L, 10_000L};
+
+    /** Close codes and name header of the live server's approval (#14); see LiveWebSocketServer. */
+    static final int CLOSE_APPROVAL_PENDING = 4001;
+    static final int CLOSE_APPROVAL_REVOKED = 4003;
+    static final String BRIDGE_NAME_HEADER = "X-Bridge-Name";
+    /** Shown to the operator next to the short id of a waiting bridge. */
+    private static final String BRIDGE_NAME = hostName();
 
     /** Grace period before an open but silent target stops being reported as healthy. */
     static final long ACK_STALE_NANOS = 15_000_000_000L;
@@ -135,14 +146,21 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         int failures = 0;
         while (running.get()) {
             long delay = retryDelayMillis(failures);
+            // While the live server waits for the operator's approval the target keeps saying so,
+            // also between the attempts, instead of flickering through "unreachable".
+            boolean awaiting = runtime.get().state() == OutputConnectionState.AWAITING_APPROVAL;
             if (delay > 0) {
-                setState(OutputConnectionState.RETRY_WAIT, failures, runtime.get().lastError());
+                if (!awaiting) {
+                    setState(OutputConnectionState.RETRY_WAIT, failures, runtime.get().lastError());
+                }
                 awaitRetryDelay(delay);
                 if (!running.get()) {
                     break;
                 }
             }
-            setState(OutputConnectionState.CONNECTING, failures, null);
+            if (!awaiting) {
+                setState(OutputConnectionState.CONNECTING, failures, null);
+            }
             try {
                 failures = consumeConnection() ? 0 : failures + 1;
             } catch (Exception ex) {
@@ -164,11 +182,16 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
      *         reset the retry counter. A target that accepts and immediately drops keeps backing off.
      */
     private boolean consumeConnection() throws Exception {
-        Client connection = new Client(config.endpoint(),
-                Map.of("Authorization", "Bearer " + config.secret()));
+        Client connection = new Client(config.endpoint(), Map.of(
+                "Authorization", "Bearer " + config.secret(),
+                BRIDGE_NAME_HEADER, BRIDGE_NAME));
         client = connection;
         try {
             if (!connection.connectBlocking(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                // A live server waiting for approval may close before connectBlocking reports.
+                if (refusedForApproval(connection)) {
+                    return false;
+                }
                 throw new IllegalStateException("Verbindungsaufbau fehlgeschlagen");
             }
             long openedNanos = System.nanoTime();
@@ -176,9 +199,19 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
             lastAckProgressNanos = openedNanos;
             resyncPending = true;
             sentStartListGeneration = UNSENT_GENERATION;
-            while (running.get() && connection.isOpen()) {
-                deliver(connection);
-                awaitData();
+            try {
+                while (running.get() && connection.isOpen()) {
+                    deliver(connection);
+                    awaitData();
+                }
+            } catch (RuntimeException sendOnClosedConnection) {
+                if (!refusedForApproval(connection)) {
+                    throw sendOnClosedConnection;
+                }
+                return false;
+            }
+            if (refusedForApproval(connection)) {
+                return false;
             }
             boolean stable = System.nanoTime() - openedNanos >= STABLE_CONNECTION_NANOS;
             if (running.get() && !stable) {
@@ -189,6 +222,19 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
             connection.close();
             client = null;
         }
+    }
+
+    /**
+     * Whether the live server closed this connection because it waits for the operator's approval
+     * (#14). The reason arrives in onClose, possibly just after the connection stopped being open.
+     */
+    private boolean refusedForApproval(Client connection) throws InterruptedException {
+        if (!running.get() || !connection.closed.await(1, TimeUnit.SECONDS)
+                || connection.approvalRefusal == null) {
+            return false;
+        }
+        setState(OutputConnectionState.AWAITING_APPROVAL, 0, connection.approvalRefusal);
+        return true;
     }
 
     private void deliver(Client connection) {
@@ -338,6 +384,14 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         }
     }
 
+    private static String hostName() {
+        try {
+            return InetAddress.getLocalHost().getHostName();
+        } catch (Exception unknown) {
+            return "";
+        }
+    }
+
     private static String safe(Exception ex) {
         String message = ex.getMessage();
         if (message == null) {
@@ -348,6 +402,10 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
 
     private final class Client extends WebSocketClient {
 
+        /** Set when the live server refused this key for want of an approval; shown as is. */
+        private volatile String approvalRefusal;
+        private final CountDownLatch closed = new CountDownLatch(1);
+
         Client(URI uri, Map<String, String> headers) {
             super(uri, headers);
         }
@@ -355,7 +413,11 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         @Override
         public void onOpen(ServerHandshake handshake) {
             lastAckProgressNanos = System.nanoTime();
-            setState(OutputConnectionState.CONNECTED, 0, null);
+            // A live server that waits for approval also completes the handshake before it closes
+            // with the reason; only the first ACK then proves that this bridge may write.
+            if (runtime.get().state() != OutputConnectionState.AWAITING_APPROVAL) {
+                setState(OutputConnectionState.CONNECTED, 0, null);
+            }
             wakeData();
         }
 
@@ -384,6 +446,13 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
 
         @Override
         public void onClose(int code, String reason, boolean remote) {
+            String id = BridgeKey.id(config.secret());
+            if (code == CLOSE_APPROVAL_PENDING) {
+                approvalRefusal = "Am Live Server freigeben: winlaufen-web --approve " + id;
+            } else if (code == CLOSE_APPROVAL_REVOKED) {
+                approvalRefusal = "Freigabe am Live Server entzogen; erneut freigeben mit winlaufen-web --approve " + id;
+            }
+            closed.countDown();
             wakeData();
         }
 

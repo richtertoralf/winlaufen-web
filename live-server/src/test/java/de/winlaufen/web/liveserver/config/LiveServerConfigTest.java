@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -130,11 +132,42 @@ class LiveServerConfigTest {
         assertEquals("Grüße-1234", config.ingestSecret());
     }
 
+    /** #34: without an explicit key there is none; bridges need an approval. */
     @Test
-    void withoutAnySourceTheKnownDefaultSecretRemains() {
+    void withoutAnySourceThereIsNoSecretAndNoFormerDefault() {
         LiveServerConfig config = LiveServerConfig.from(new Properties(), Map.of());
 
-        assertTrue(config.usesDefaultSecret());
+        assertNull(config.ingestSecret());
+        assertFalse(config.namesFormerDefaultSecret());
+    }
+
+    @Test
+    void anEmptySecretInTheEnvironmentMeansNone() {
+        LiveServerConfig config = LiveServerConfig.from(new Properties(),
+                Map.of(LiveServerConfig.SECRET_ENVIRONMENT_VARIABLE, ""));
+
+        assertNull(config.ingestSecret());
+    }
+
+    @Test
+    void readsTheApprovalFiles(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("live-server.properties");
+        Files.writeString(file, "winlaufen.live.approvals=" + dir.resolve("bridges") + "\n"
+                + "winlaufen.live.pending=" + dir.resolve("pending") + "\n");
+
+        LiveServerConfig config = LiveServerConfig.from(
+                properties(LiveServerConfig.CONFIG_FILE_PROPERTY, file.toString()), Map.of());
+
+        assertEquals(dir.resolve("bridges"), config.approvalsFile());
+        assertEquals(dir.resolve("pending"), config.pendingFile());
+    }
+
+    @Test
+    void recognisesTheFormerDefaultSecretToReportIt() {
+        LiveServerConfig config = LiveServerConfig.from(new Properties(),
+                Map.of(LiveServerConfig.SECRET_ENVIRONMENT_VARIABLE, LiveServerConfig.DEFAULT_INGEST_SECRET));
+
+        assertTrue(config.namesFormerDefaultSecret());
     }
 
     @Test

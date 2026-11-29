@@ -131,6 +131,27 @@ class BridgeConfigStoreTest {
         assertEquals(BridgeConfigStore.DEFAULT_CONTROL_PORT, loaded.config().controlPort());
         assertEquals(BridgeConfigStore.DEFAULT_CONTROL_BIND, loaded.config().controlBindAddress());
         assertTrue(loaded.notices().isEmpty(), "a fresh installation has nothing to migrate");
+        assertTrue(loaded.keysCreated(), "without a file the bridge creates its own key");
+        assertFalse(BridgeConfigStore.DEFAULT_LOCAL_SECRET.equals(loaded.config().targets().getFirst().secret()));
+    }
+
+    /** #34: the former, publicly known key is replaced by a key of this bridge, with a notice. */
+    @Test
+    void theFormerDefaultKeyIsReplacedByAnOwnKey() throws Exception {
+        Path path = temp.resolve("former-default.properties");
+        Properties properties = installedTargetProperties("ws://127.0.0.1:44441/bridge/v1/channels/local");
+        properties.setProperty("outputs.0.secret", BridgeConfigStore.DEFAULT_LOCAL_SECRET);
+        try (var output = Files.newOutputStream(path)) {
+            properties.store(output, null);
+        }
+
+        BridgeConfigStore.LoadResult loaded = new BridgeConfigStore(path).loadWithNotices();
+
+        String key = loaded.config().targets().getFirst().secret();
+        assertFalse(BridgeConfigStore.DEFAULT_LOCAL_SECRET.equals(key));
+        assertTrue(loaded.keysCreated());
+        assertTrue(loaded.notices().getFirst().contains(de.winlaufen.web.contract.BridgeKey.id(key)),
+                "the notice names the short id to approve");
     }
 
     @Test
@@ -156,7 +177,7 @@ class BridgeConfigStoreTest {
                         URI.create("ws://127.0.0.1:44441/bridge/v1/channels/local"), "local", "12345678"),
                 new OutputTargetConfig("selfhost-203-0-113-7-local", OutputTargetType.SELFHOST, true,
                         URI.create("ws://203.0.113.7:44441/bridge/v1/channels/local"), "local",
-                        BridgeConfigStore.DEFAULT_LOCAL_SECRET));
+                        "eigener-schluessel-der-bridge"));
         var config = new BridgeConfig("WINLAUFEN", "host", "0.0.0.0", 44442, targets,
                 PresentationConfig.defaults());
         var store = new BridgeConfigStore(temp.resolve("cloud/config.properties"));
@@ -250,7 +271,7 @@ class BridgeConfigStoreTest {
         properties.setProperty("outputs.0.enabled", "true");
         properties.setProperty("outputs.0.endpoint", endpoint);
         properties.setProperty("outputs.0.channelId", "local");
-        properties.setProperty("outputs.0.secret", "local-development-secret");
+        properties.setProperty("outputs.0.secret", "Q2xpZW50S2V5RnJvbVRoZUluc3RhbGxlcjEyMzQ1Ng");
         return properties;
     }
 

@@ -1,5 +1,7 @@
 package de.winlaufen.web.bridge.control;
 
+import de.winlaufen.web.contract.BridgeKey;
+
 import de.winlaufen.web.bridge.source.winlaufen.ProtocolVariant;
 
 import com.sun.net.httpserver.HttpExchange;
@@ -249,10 +251,6 @@ public final class BridgeControlServer implements AutoCloseable {
                 System.out.println("WARNUNG: Output Target \"" + view.id() + "\": "
                         + view.transportWarning());
             }
-            if (view.secretWarning() != null) {
-                System.out.println("WARNUNG: Output Target \"" + view.id() + "\": "
-                        + view.secretWarning());
-            }
         }
     }
 
@@ -284,17 +282,11 @@ public final class BridgeControlServer implements AutoCloseable {
     }
 
     /**
-     * Convenience of the simple self-hosted case: a brand new SELFHOST target may be created with
-     * the address alone and then falls back to the documented prototype ingest secret, which is
-     * exactly what the installer writes on a presentation node. The fallback is deliberately
-     * narrow — it never applies to an existing target, never to the local target, and never to
-     * RICHTER_PROJECTS — and the resulting target carries a permanent warning.
+     * A new target is created with the address alone; the bridge gives it a key of its own (#14).
+     * The live server accepts it after the operator approved its short id once.
      */
     private static String secretForNewTarget(OutputTargetType type, String id) {
-        if (type != OutputTargetType.SELFHOST) {
-            throw new IllegalArgumentException("Secret fehlt für " + id);
-        }
-        return BridgeConfigStore.DEFAULT_LOCAL_SECRET;
+        return BridgeKey.generate();
     }
 
     /** Same-origin check for the configuration form; a missing or foreign Origin is rejected. */

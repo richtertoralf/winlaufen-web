@@ -610,19 +610,23 @@ Vier unabhängige Zustandsmaschinen sind verbindlich:
 
 ### Bridge → Live Server
 
-- Jeder Ingest-Handshake authentifiziert Target/Channel, v0.1 mit einem pro
-  Target provisionierten Bearer-Token oder gleichwertigem Shared Secret.
-- Secrets liegen nur in Bridge-Target- und technischer
-  Live-Server-Konfiguration; sie sind weder Contract-State noch Public API.
-- Internetziele erfordern `wss` mit normaler Zertifikatsprüfung. `ws` ist
-  für Loopback bzw. bewusst vertrauenswürdiges LAN zulässig — konkret:
-  `localhost` und Loopback-/Link-Local-/private IP-Adressliterale. Ein
-  `SELFHOST`-Target darf `ws` zusätzlich auf ein öffentliches
-  IP-Adressliteral richten: der temporäre selbst betriebene Presentation
-  Node ohne Domain. Er wird zugelassen, aber dauerhaft gewarnt statt
-  blockiert. Jeder andere Host, insbesondere jeder DNS-Name, und jede
-  öffentliche Adresse für `LOCAL` erfordern `wss`. `RICHTER_PROJECTS`
-  erfordert immer `wss`.
+- Jeder Ingest-Handshake authentifiziert die Bridge mit einem Bearer-Schlüssel,
+  den die Bridge je Ziel selbst erzeugt. Der Live Server nimmt ihn erst an,
+  nachdem der Betreiber ihn einmal freigegeben hat (`winlaufen-web --approve`);
+  bei All-in-One gibt der Installer die lokale Bridge frei. Der Live Server
+  speichert nur den Hash. Ein ausdrücklich konfigurierter Schlüssel bleibt
+  zulässig; der frühere Standardschlüssel wird nicht angenommen (#14, #34).
+  Gesperrt wird nur das Schreiben; Lesen bleibt unberührt.
+- Schlüssel liegen nur in der Bridge-Target-Konfiguration; sie sind weder
+  Contract-State noch Public API.
+- `ws://` oder `wss://` wählt der Betreiber mit der Adresse; nach Art der
+  Adresse wird nichts gesperrt (Entscheidung vom 29.11.2026, #14). `wss://` wird
+  immer mit der regulären Zertifikats- und Hostnamenprüfung verbunden, ohne
+  Rückfall auf `ws://`. Jedes `ws://`-Ziel außerhalb dieses Rechners trägt einen
+  dauerhaften Hinweis (`EndpointPolicy.transportWarning`), sichtbar in Bridge
+  Control und im Bridge-Log, weil mit der Verbindung auch der Schlüssel der
+  Bridge unverschlüsselt übertragen wird. Wildcard- und Multicast-Adressen sind
+  kein Ziel. `RICHTER_PROJECTS` erfordert immer `wss://`.
 - Eingehende WebSocket-Nachrichten sind hart begrenzt, bevor sie im Heap
   zusammengesetzt werden: Ingest höchstens ein Vertragssnapshot, Browser-
   Pfad nur eine sehr kleine Nutzlast.
@@ -631,10 +635,9 @@ Vier unabhängige Zustandsmaschinen sind verbindlich:
   erzwingen dieselben strukturellen Grenzen bereits an ihrer
   Eintrittsgrenze, damit der kanonische State nie einen Wert annimmt, der
   anschließend unpublizierbar wäre.
-- **Bekannte Prototyp-Einschränkung:** In der Prototype Baseline bleibt ein
-  bekanntes Default-Ingest-Secret bewusst funktionsfähig. Konkrete
-  Manipulationsmöglichkeit und Einsatzgrenzen: [INSTALLATION.md, Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen). Individuell provisionierte Secrets pro Target
-  bleiben Voraussetzung für produktiven Internetbetrieb.
+- Ob ein Live Server im LAN oder im Internet steht, entscheidet der Betreiber;
+  die Software behandelt beides gleich. Was öffentlich lesbar ist:
+  [INSTALLATION.md, Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen).
 - Browser- und Bridge-WebSocket-Pfade haben getrennte Handshake-Policies:
   Browser benötigen gültige Same-Host-Origin; Bridge-Ingest benötigt
   Authentifizierung und ist nicht von einem Browser-Origin abhängig.

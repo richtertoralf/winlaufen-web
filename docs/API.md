@@ -1010,8 +1010,23 @@ Handshake-Regeln. `<channel>` ist die Kanalkennung des Live Servers,
 üblicherweise `local`.
 
 **Ausschließlich für die Bridge.** Der Handshake verlangt
-`Authorization: Bearer <secret>`; der Vergleich erfolgt zeitkonstant. Der
-`Origin` spielt hier keine Rolle. Nachrichten sind auf 16 MB begrenzt.
+`Authorization: Bearer <schlüssel>`; der `Origin` spielt hier keine Rolle.
+Nachrichten sind auf 16 MB begrenzt. Optional nennt `X-Bridge-Name` den Namen
+der Bridge; er erscheint nur beim Betreiber.
+
+Wer schreiben darf (#14):
+
+| Schlüssel | Ergebnis |
+|---|---|
+| freigegeben (Hash in der Freigabedatei) | Verbindung angenommen |
+| ausdrücklich konfiguriert (`winlaufen.live.secret`), Vergleich zeitkonstant | Verbindung angenommen |
+| unbekannt, Freigabedatei konfiguriert | Handshake angenommen, sofort geschlossen mit **4001** „Freigabe ausstehend: <Kennung>“; die Anfrage erscheint in `winlaufen-web --status` |
+| Freigabe entzogen, während verbunden | Verbindung geschlossen mit **4003** „Freigabe entzogen“ |
+| fehlt, früherer Standardschlüssel, oder unbekannt ohne Freigabedatei | Handshake abgelehnt |
+
+Eine wartende oder abgelehnte Verbindung übernimmt nichts. Web View, Read API
+und Browser-WebSocket sind davon nie betroffen. Wartende Anfragen und Kennungen
+erscheinen in keiner öffentlichen Schnittstelle.
 
 Die Bridge sendet zwei Nachrichtentypen:
 
@@ -1052,11 +1067,13 @@ Die aktuelle Konfiguration:
 | `sourceType` | immer `"WINLAUFEN"` |
 | `sourceHost` | Adresse des WinLaufen-PCs; `""` bedeutet Remote-Quelle noch nicht konfiguriert, ohne Verbindungsversuch |
 | `sourcePort` | immer `4444` |
-| `targets` | je Ziel: `id`, `type` (`LOCAL`/`SELFHOST`/`RICHTER_PROJECTS`), `enabled`, `endpoint`, `channelId`, `secretConfigured`, `transportWarning`, `secretWarning` |
+| `targets` | je Ziel: `id`, `type` (`LOCAL`/`SELFHOST`/`RICHTER_PROJECTS`), `enabled`, `endpoint`, `channelId`, `secretConfigured`, `transportWarning`, `keyId` |
 | `presentation` | `showClub`, `showAssociation`, `showNation`, `showShooting`, `showPublicMessages` |
 
 **Verbindungsschlüssel werden nie ausgegeben.** `secretConfigured` sagt nur, ob
-einer hinterlegt ist. Die Wettkampf-Zeitzone ist nicht Teil dieser Antwort; sie
+einer hinterlegt ist. `keyId` ist die Kennung des Schlüssels für die
+[Freigabe am Live Server](#12-websocket-bridgev1channelschannel--bridge-ingest),
+aus seinem Hash gebildet und kein Geheimnis. Die Wettkampf-Zeitzone ist nicht Teil dieser Antwort; sie
 wird in `bridge.properties` gepflegt.
 
 ### GET /api/v1/status
@@ -1070,7 +1087,7 @@ Der Laufzeitzustand:
 | `protocolVariant` | lokale Erkennung: `UNKNOWN`, `CURRENT` oder `LEGACY`; wird bei jedem neuen Verbindungsversuch zurückgesetzt |
 | `protocolWarning` | bei `LEGACY`: „Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen.“; sonst `null` |
 | `clock` | zuletzt gemeldete Wettkampfzeit oder `null` |
-| `outputs` | je Ziel: `targetId`, `state`, `lastAckedSourceRevision`, `retryAttempt`, `lastError` |
+| `outputs` | je Ziel: `targetId`, `state` (`DISABLED`, `CONNECTING`, `CONNECTED`, `STALE`, `RETRY_WAIT`, `AWAITING_APPROVAL`), `lastAckedSourceRevision`, `retryAttempt`, `lastError`. `AWAITING_APPROVAL`: Der Live Server wartet auf die Freigabe dieser Bridge; `lastError` nennt den Befehl mit der Kennung |
 | `startList` | `generation`, `source`, `sourceLabel`, `entryCount`, `classCount` |
 
 Die Protokolldiagnose bleibt in Bridge Control. Sie wird nicht an den Live
@@ -1171,15 +1188,14 @@ Die Viewer-Ressourcen werden mit `Cache-Control: no-cache` ausgeliefert.
 |---|---|
 | **Read API** (44440) | read-only, nicht authentifiziert, nur `GET`. Kein Endpunkt ändert etwas: keine Konfiguration, kein Import, keine Bridge-Steuerung. |
 | **Browser-WebSocket** (44441) | `Origin` muss zum Host passen; Browser dürfen nichts senden. |
-| **Bridge-Ingest** (44441) | `Authorization: Bearer <secret>`, zeitkonstant verglichen. |
+| **Bridge-Ingest** (44441) | `Authorization: Bearer <schlüssel>`; nur freigegebene oder ausdrücklich konfigurierte Schlüssel schreiben ([Abschnitt 12](#12-websocket-bridgev1channelschannel--bridge-ingest)). |
 | **Bridge Control** (44442) | nur `POST` schreibt, mit Origin-Prüfung. **Keine Benutzeranmeldung.** |
 
 **CORS wird nie aktiviert.**
 
-**Bekannte Prototyp-Einschränkung:** Der Bridge-Ingest verwendet weiterhin ein
-bekanntes Default-Secret, solange keines gesetzt ist. Wer Port 44441 erreicht und
-das Secret kennt, kann sich als Bridge ausgeben und den veröffentlichten Stand
-ersetzen. Verbindliche Einsatzgrenzen: [Installation und Administration](INSTALLATION.md#einsatzgrenzen).
+Eine freigegebene Bridge kann den veröffentlichten Stand ersetzen. Über `ws://`
+geht ihr Schlüssel unverschlüsselt über das Netz. Einzelheiten:
+[Installation und Administration, Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen).
 
 Die Read API teilt den unauthentifizierten HTTP-Port mit dem öffentlichen Web
 Viewer. Ihr vollständiger Startlistenbestand geht über die in der

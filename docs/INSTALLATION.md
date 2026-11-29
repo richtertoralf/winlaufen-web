@@ -16,6 +16,7 @@ verbindlichen Betriebsdetails. [Dokumentationsübersicht](INDEX.md).
 - [Netzwerk und Firewall](#7-ports-netzwerkvertrag-und-firewall)
 - [Prüfung und Fehlerdiagnose](#8-prüfung-nach-der-installation)
 - [Deinstallation](#9-deinstallation)
+- [Bridge am Live Server freigeben](#bridge-am-live-server-freigeben)
 - [Einsatzgrenzen](#einsatzgrenzen)
 
 Installation und Einrichtung sind getrennt: Der Installer fragt nur nach der
@@ -424,13 +425,14 @@ Web View
 ```
 
 Benötigt während der Installation keine Bridge-Adresse. Nach der Installation
-wird dieser Node auf der zuständigen Bridge als Output Target eingetragen.
+wird dieser Node auf der zuständigen Bridge als Output Target eingetragen und
+die Bridge hier einmal freigegeben ([Bridge freigeben](#bridge-am-live-server-freigeben)).
 
 Der Node darf im LAN stehen oder eine für einige Stunden gemietete Cloud-VM mit
 öffentlicher IPv4-Adresse sein. Für den Cloud-Fall gibt es eine eigene
 Kurzanleitung: [QUICKSTART_CLOUD.md](QUICKSTART_CLOUD.md). Dort werden nur
-TCP 44440 und TCP 44441 freigegeben; TCP 44442 gehört nicht dazu. Die
-verbindlichen Grenzen dieses Betriebs stehen in [Einsatzgrenzen](#einsatzgrenzen).
+TCP 44440 und TCP 44441 freigegeben; TCP 44442 gehört nicht dazu. Was dabei
+öffentlich lesbar ist, steht in [Einsatzgrenzen](#einsatzgrenzen).
 
 Der Installer zeigt am Ende die aktuell erkannten lokalen IP-Adressen als
 Hinweis an. Diese Adressen werden **nicht** dauerhaft als Konfiguration
@@ -540,9 +542,9 @@ weiterhin gelesen und übernommen.
 | `outputs.<n>.id` | Name des Targets | `A–Z a–z 0–9 . _ -`, 1–64 Zeichen | `local` | ja |
 | `outputs.<n>.type` | Art des Ziels | `LOCAL`, `SELFHOST`, `RICHTER_PROJECTS` | `LOCAL` | ja |
 | `outputs.<n>.enabled` | Target aktiv | `true`, `false` | `true` | ja |
-| `outputs.<n>.endpoint` | WebSocket-Adresse des Live Servers | `ws://` nur für Loopback- und private IP-Adressen sowie `SELFHOST` an öffentlicher IP; sonst `wss://` | `ws://127.0.0.1:44441/bridge/v1/channels/local` | ja |
+| `outputs.<n>.endpoint` | WebSocket-Adresse des Live Servers | `ws://` oder `wss://` nach Wahl des Betreibers; `RICHTER_PROJECTS` nur `wss://`. Bei `ws://` außerhalb dieses Rechners ein dauerhafter Hinweis | `ws://127.0.0.1:44441/bridge/v1/channels/local` | ja |
 | `outputs.<n>.channelId` | Channel auf dem Live Server | `A–Z a–z 0–9 . _ -`, 1–128 Zeichen | `local` | ja |
-| `outputs.<n>.secret` | Verbindungsschlüssel zum Live Server | 8–512 Zeichen; muss zum Live Server passen | bekanntes Prototyp-Secret | ja (leeres Feld behält den Wert) |
+| `outputs.<n>.secret` | Schlüssel dieser Bridge für das Ziel; der Live Server nimmt ihn nach einer [Freigabe](#bridge-am-live-server-freigeben) an | 8–512 Zeichen | entsteht automatisch, beim Anlegen des Ziels bzw. bei All-in-One durch den Installer | ja (leeres Feld behält den Wert) |
 | `presentation.showClub` | Verein anzeigen | `true`, `false` | `true` | ja |
 | `presentation.showAssociation` | Verband anzeigen | `true`, `false` | `true` | ja |
 | `presentation.showNation` | Nation anzeigen | `true`, `false` | `false` | ja |
@@ -560,7 +562,9 @@ weiterhin gelesen und übernommen.
 | `WINLAUFEN_LIVE_WS_BIND` | `winlaufen.live.websocket.bind` | Adresse für Browser-WebSocket und Bridge-Ingest | IP-Adresse | `0.0.0.0` |
 | `WINLAUFEN_LIVE_WS_PORT` | `winlaufen.live.websocket.port` | Port für Browser-WebSocket und Bridge-Ingest | 1–65535 | `44441` |
 | `WINLAUFEN_LIVE_CHANNEL` | `winlaufen.live.channel` | Channel, den die Bridge beliefert | `A–Z a–z 0–9 . _ -`, 1–128 Zeichen | `local` |
-| `WINLAUFEN_LIVE_SECRET` | `winlaufen.live.secret` | Ingest-Secret; muss zum Target-Secret der Bridge passen | mindestens 8 Zeichen | bekanntes Prototyp-Secret |
+| `WINLAUFEN_LIVE_SECRET` | `winlaufen.live.secret` | optional: ein eigener fester Schlüssel, den eine Bridge ohne Freigabe verwenden darf (bestehende Installationen) | mindestens 8 Zeichen; der frühere Standardschlüssel wird nicht angenommen | leer |
+| – (in der Unit) | `winlaufen.live.approvals` | Datei der freigegebenen Bridges | Pfad | Linux `/etc/winlaufen-web/live-server-bridges`, Windows `C:\ProgramData\WinLaufen Web\live-server-bridges` |
+| – (in der Unit) | `winlaufen.live.pending` | Datei der wartenden Bridges, vom Live Server geschrieben | Pfad | Linux `/var/lib/winlaufen-web/live-server-pending`, Windows `C:\ProgramData\WinLaufen Web\live-server-pending` |
 
 Rechte: `live-server.env` gehört `root` und der Gruppe des Dienstkontos
 (`0640`). `live-server.properties` erhält vom Installer eigene Rechte nur für
@@ -661,20 +665,20 @@ erhalten, **Kommentare und unbekannte Schlüssel gehen verloren**.
 
 ### 7. Geheimnisse und Berechtigungen
 
-- Geheim sind `outputs.<n>.secret` und das Live-Server-Secret. Bridge Control
-  und die Control-API zeigen nur, ob ein Secret gesetzt ist; ein bekanntes
-  Prototyp-Secret wird bei entfernten Targets in Bridge Control und beim Start
-  des Live Servers im Log gewarnt. Grenzen des Prototyp-Secrets:
-  [Einsatzgrenzen](#der-bridge-ingest-verwendet-ein-bekanntes-secret).
+- Geheim sind `outputs.<n>.secret` und, wenn gesetzt, ein eigenes
+  Live-Server-Secret. Bridge Control und die Control-API zeigen nur, ob ein
+  Schlüssel gesetzt ist, und seine Kennung. Die Freigabedatei des Live Servers
+  enthält nur Hashes und Kennungen, keinen verwendbaren Schlüssel.
 - Linux: `/etc/winlaufen-web` ist `0770 root:winlaufen`; `bridge.properties`
   gehört `winlaufen:winlaufen` (`0640` nach der Installation, `0600` nach dem
-  ersten Speichern in Bridge Control); `live-server.env` ist `0640
-  root:winlaufen`.
-- Windows: Der Installer setzt auf `C:\ProgramData\WinLaufen Web` keine eigenen
-  Zugriffsrechte; es gelten die Windows-Standardrechte dieses Ordners.
-- Bekannte Grenze: Das Live-Server-Secret wird beim Start als Programmargument
-  übergeben (Linux über die Unit, Windows über die geplante Aufgabe) und ist
-  damit für lokale Konten in der Prozessliste sichtbar (#31).
+  ersten Speichern in Bridge Control); `live-server.env` und
+  `live-server-bridges` sind `0640 root:winlaufen`, geschrieben nur von root.
+- Windows: `live-server.properties` hat eigene Rechte nur für SYSTEM und die
+  Administratoren. Für die übrigen Dateien unter `C:\ProgramData\WinLaufen Web`
+  gelten die Windows-Standardrechte dieses Ordners; `bridge.properties` ist
+  damit für lokale Benutzer lesbar.
+- Kein Secret steht in einer Prozesskommandozeile oder einer Aktion einer
+  geplanten Aufgabe (#31).
 - Bridge Control hat keine Anmeldung; wer den Port 44442 erreicht, kann die
   Konfiguration ändern, siehe [Einsatzgrenzen](#bridge-control-auf-tcp-44442-hat-keine-anmeldung).
 
@@ -802,9 +806,9 @@ entsteht, der einen Port binden könnte. Der Installer sagt das in seiner Ausgab
 Für eine produktive Installation bleibt die Prüfung unverändert. `--check-ports`
 erzwingt sie auch im Testmodus.
 
-Der bekannte Prototyp-Ingest-Secret bleibt eine Sicherheitsbegrenzung. Port
-44441 darf nicht unkontrolliert ins Internet weitergeleitet werden; Details
-stehen in [Einsatzgrenzen](#einsatzgrenzen).
+Auf Port 44441 schreiben nur freigegebene Bridges
+([Bridge freigeben](#bridge-am-live-server-freigeben)). Ohne `wss://` ist die
+Übertragung unverschlüsselt, siehe [Einsatzgrenzen](#einsatzgrenzen).
 
 TCP 44442 ist der Administrationsport der Bridge. Bridge Control besitzt in
 dieser Prototypversion bewusst keine Benutzer- oder Login-Authentifizierung. Jeder Teilnehmer im
@@ -1014,9 +1018,10 @@ Stelle: im entpackten Releasepaket unter `installer/` und im Checkout ebenso.
   Betriebsbereitschaftsbericht als Hinweis oder Warnung.
 * Er speichert erkannte lokale IP-Adressen **nicht** als dauerhafte
   Konfiguration.
-* Er erzeugt **kein** eigenes Ingest-Secret. Es bleibt beim dokumentierten
-  Prototyp-Default, damit Bridge und Presentation Node auf getrennten Rechnern
-  ohne zusätzlichen Abgleich zusammenarbeiten. Siehe [Einsatzgrenzen](#einsatzgrenzen).
+* Er überträgt **keinen** Schlüssel zwischen Rechnern. Bei All-in-One gibt er
+  die lokale Bridge am lokalen Live Server selbst frei; eine Bridge auf einem
+  anderen Rechner gibt der Betreiber des Live Servers einmal frei
+  ([Bridge freigeben](#bridge-am-live-server-freigeben)).
 
 ## 11. Installationsstatus
 
@@ -1024,106 +1029,97 @@ Der aktuelle Abnahmestand steht im [technischen Projektstatus](STATUS.md);
 die manuellen Abnahmetests und ihre protokollierten Nachweise in
 [SMOKE_TESTS.md](SMOKE_TESTS.md).
 
+## Bridge am Live Server freigeben
+
+Ein Live Server nimmt Daten nur von Bridges an, die einmal freigegeben wurden
+(#14). Ob er im LAN oder im Internet steht, spielt dafür keine Rolle; das
+entscheidet der Betreiber.
+
+* **All-in-One:** Der Installer gibt die Bridge auf demselben Rechner selbst
+  frei. Es ist nichts zu tun.
+* **Bridge und Live Server auf getrennten Rechnern:** Die Bridge erzeugt für das
+  Ziel einen eigenen Schlüssel, sobald es in Bridge Control angelegt ist.
+  Bridge Control zeigt am Ziel „Wartet auf Freigabe am Live Server“ und die
+  **Kennung**, zum Beispiel `2E58-2088`. Auf dem Live-Server-Rechner:
+
+  ```bash
+  sudo winlaufen-web --status              # zeigt wartende Bridges mit Kennung und Namen
+  sudo winlaufen-web --approve 2E58-2088   # nach Vergleich mit der Kennung in Bridge Control
+  ```
+
+  Danach verbindet sich die Bridge nach höchstens etwa zehn Sekunden. Die
+  Freigabe übersteht Neustarts und Upgrades beider Seiten. Eine neu
+  installierte Bridge hat einen neuen Schlüssel und braucht eine neue Freigabe.
+* **Entziehen:** `sudo winlaufen-web --revoke <Kennung>`. Eine bestehende
+  Verbindung endet innerhalb weniger Sekunden; Web View, Read API und
+  Browser-WebSocket laufen weiter.
+
+Die Kennung wird aus dem Hash des Schlüssels gebildet und ist kein Geheimnis.
+Sie lässt prüfen, dass die wartende Anfrage wirklich von dieser Bridge kommt;
+den Namen einer wartenden Anfrage nennt der Absender selbst. Gespeichert wird
+am Live Server nur der Hash. Wartende Anfragen verfallen nach 24 Stunden,
+höchstens zehn werden gemerkt.
+
+Windows hat kein Verwaltungskommando. Ein Live Server unter Windows entsteht nur
+mit All-in-One und koppelt seine lokale Bridge selbst. Soll er zusätzlich eine
+Bridge von einem anderen Rechner annehmen, geht die Freigabe in einer
+PowerShell als Administrator:
+
+```powershell
+& "C:\Program Files\WinLaufen Web\runtime\bin\java.exe" `
+  "-Dwinlaufen.live.config=C:\ProgramData\WinLaufen Web\live-server.properties" `
+  -jar "C:\Program Files\WinLaufen Web\lib\winlaufen-web-live-server.jar" --approve 2E58-2088
+```
+
+`--list` zeigt freigegebene und wartende Bridges, `--revoke` entzieht eine
+Freigabe.
+
+**Upgrade einer bestehenden Installation:** Der frühere, öffentlich bekannte
+Standardschlüssel wird nicht mehr angenommen (#34). Bei All-in-One ersetzt der
+Installer ihn und gibt die lokale Bridge frei. Eine Bridge auf einem anderen
+Rechner erzeugt beim ersten Start nach dem Upgrade einen eigenen Schlüssel und
+wartet dann, bis sie einmal freigegeben ist; bis dahin überträgt sie nichts.
+Ein eigener, von Hand gesetzter Schlüssel (`WINLAUFEN_LIVE_SECRET`) bleibt
+gültig.
+
 ## Einsatzgrenzen
 
-**Diese Einschränkungen sind bekannt, bewusst akzeptiert und noch nicht behoben.**
+Ob ein Live Server im LAN, über VPN oder im Internet erreichbar ist,
+entscheidet der Betreiber; Sprecher-Web behandelt alle gleich. Für den
+Datenschutz ist der Betreiber verantwortlich. Diese Fakten braucht er dafür:
 
 ### Bridge Control auf TCP 44442 hat keine Anmeldung
 
-Diese Oberfläche besitzt bewusst keine Benutzer- oder Login-Authentifizierung.
-Wer den Port erreicht, kann Bridge Control öffnen und die Konfiguration ändern —
-WinLaufen-Quelle, Output Targets und die öffentliche Darstellung. Target-Secrets
-gibt die Control-API nicht aus; das ersetzt jedoch keine Zugriffsbeschränkung.
-44442 darf deshalb nur in einem vertrauenswürdigen LAN erreichbar sein: nicht im
-Gäste-WLAN, nicht über unkontrollierte Portweiterleitungen, nicht direkt aus dem
-Internet.
+Diese Oberfläche besitzt derzeit keine Benutzer- oder Login-Authentifizierung
+(geplant: #56). Wer den Port erreicht, kann Bridge Control öffnen und die
+Konfiguration ändern — WinLaufen-Quelle, Output Targets und die öffentliche
+Darstellung — und damit Daten an ein anderes Ziel leiten. Target-Schlüssel gibt
+die Control-API nicht aus. Port 44442 sollte deshalb nur dort erreichbar sein,
+wo der Betreiber das zulässt; nicht über eine Portweiterleitung ins Internet.
 
-### Die Read API ist unauthentifiziert und zeigt Teilnehmerdaten
+### Web View und Read API sind ohne Anmeldung lesbar
 
 Die Read API auf TCP 44440 ist **read-only** — niemand kann darüber etwas
-ändern. Das sagt aber nichts darüber, wer sie **lesen** darf, und
-die Schnittstelle liefert reale Teilnehmerdaten: Vorname, Nachname,
-Jahrgang, Verein, Verband, Nation, Startnummer, Klasse, Startzeit und Strecke.
+ändern. Lesen kann sie jeder, der den Port erreicht, ebenso Web View und
+Browser-WebSocket. Sie liefert die importierte Startliste vollständig: Vorname,
+Nachname, Jahrgang, Verein, Verband, Nation, Startnummer, Klasse, Startzeit und
+Strecke, dazu alle Ergebnistabellen. Die Anzeigeeinstellungen in Bridge
+Control blenden Spalten nur in der Web View aus; sie beschränken nicht, was die
+Schnittstellen ausliefern. Was veröffentlicht werden darf, entscheidet der
+Betreiber, etwa durch die Auswahl der importierten Daten oder durch die
+Erreichbarkeit des Ports.
 
-Das ist ein vollständiger Teilnehmerbestand, nicht nur der öffentlich angezeigte
-Wettkampfstand — auf demselben unauthentifizierten Port wie der Web Viewer. Port
-44440 gehört deshalb nur in Netze oder hinter Zugänge, in denen diese Daten
-gelesen werden dürfen. Wer einen Presentation Node öffentlich betreibt,
-veröffentlicht damit auch die Startliste.
+### Unverschlüsselte Übertragung
 
-### Der Bridge-Ingest verwendet ein bekanntes Secret
+Mit `ws://` gehen Daten und der Schlüssel der Bridge unverschlüsselt über das
+Netz. Wer mitliest, kann den Schlüssel übernehmen und damit Daten einspeisen.
+Bridge Control und der Live Server weisen darauf dauerhaft hin. Verschlüsselt
+wird mit `wss://`, etwa über einen vorhandenen Reverse Proxy mit Zertifikat; die
+Anleitung dazu folgt mit #14.
 
-Der Ingest des Live Servers ist authentifiziert, verwendet aber weiterhin ein
-**bekanntes Development-Secret**, das Installer und Programm als Standardwert
-eintragen, solange `winlaufen.live.secret` (Linux: `WINLAUFEN_LIVE_SECRET`) nicht
-auf einen eigenen Wert `<live-secret>` gesetzt ist.
-Der Live Server bindet seinen WebSocket-Port standardmäßig auf `0.0.0.0`, und
-auch der Installer erzeugt bewusst kein eigenes Secret.
+### Freigegebene Bridges schreiben
 
-**Jeder Teilnehmer, der den Ingest-WebSocket auf Port 44441 erreichen kann und
-das bekannte Secret kennt, kann sich gegenüber dem Live Server als Bridge
-ausgeben.** Er kann damit den kompletten veröffentlichten Stand ersetzen und
-insbesondere fälschen:
-
-- Wettkampfdaten und Wettkampfstruktur,
-- die angezeigte Uhrzeit,
-- Ergebnisse und Ranglisten,
-- Klassenstände und Current-Finish-Markierung,
-- öffentliche WinLaufen-Nachrichten.
-
-Gefälschte Daten werden angenommen, bestätigt und sofort an **alle** verbundenen
-Browser ausgeliefert. Die echte Bridge bemerkt das nicht.
-
-### Verbindliche Einsatzgrenzen dieser Prototypversion
-
-Es werden drei Betriebsarten unterschieden. Sie haben unterschiedliche Grenzen.
-
-**1. Kontrolliertes LAN — der Normalfall**
-
-- Einsatz in kontrollierten Vereins- bzw. Veranstaltungsnetzen.
-- Bridge und Live Server sind nur im vertrauenswürdigen Netz erreichbar.
-- Kein Betrieb in offenen Gäste-WLANs oder gemeinsam genutzten Netzen.
-- **Keine Portweiterleitung** der LAN-Installation ins öffentliche Internet.
-- Die Windows-Firewallregeln bleiben bewusst auf Private und Domain beschränkt.
-
-**2. Temporärer Selfhost-Presentation-Node mit öffentlicher IPv4**
-
-Ein Verein mietet für einige Stunden eine Cloud-VM, installiert dort das Profil
-Presentation Node und verbindet die eigene Bridge über die öffentliche
-IP-Adresse. Das ist ausdrücklich vorgesehen — siehe
-[QUICKSTART_CLOUD.md](QUICKSTART_CLOUD.md) — und unterliegt diesen
-Grenzen:
-
-- Öffentlich freigegeben werden **nur** TCP 44440 (Web View) und TCP 44441
-  (Bridge-Ingest) **des gemieteten Nodes**.
-- **TCP 44442 gehört dort nicht hin.** Bridge Control hat keine Anmeldung und
-  darf niemals öffentlich erreichbar sein — weder auf dem Node noch über eine
-  Portweiterleitung zur Bridge im Vereinsnetz.
-- Die Bridge im Vereinsnetz bleibt unverändert unerreichbar von außen; sie
-  verbindet ausgehend.
-- Die Übertragung ist **unverschlüsselt**. Mitgelesen werden können deshalb
-  sowohl die übertragenen Daten als auch der **Verbindungsschlüssel**.
-- Wer den Verbindungsschlüssel kennt oder mitliest und 44441 erreicht, kann
-  unerwünschte Daten einspeisen und damit den kompletten veröffentlichten Stand
-  ersetzen (siehe oben). Solange der bekannte Standardschlüssel aktiv ist,
-  genügt dafür die Kenntnis der IP-Adresse.
-- Für einen temporären Selfhost-/Testserver ist dieser bewusst einfache Betrieb
-  vertretbar. Für einen dauerhaften oder zentral betriebenen Dienst ist
-  verschlüsselte Übertragung vorgesehen (siehe Punkt 3).
-- Deshalb: nur für die Dauer der Veranstaltung betreiben, danach die VM
-  **abschalten oder löschen**, und wo möglich `winlaufen.live.secret` auf dem
-  Node und den Verbindungsschlüssel des Targets in Bridge Control auf einen
-  eigenen Wert setzen.
-- Keine Eignung für Anmeldungen oder vertrauliche Daten. Auch die vollständige
-  importierte Startliste wird öffentlich lesbar. Importieren Sie hier nur
-  Teilnehmerdaten, die für diese Veröffentlichung vorgesehen sind; das Ausblenden
-  von Spalten in der Browseransicht beschränkt den Schnittstellenzugriff nicht.
-
-**3. Dauerhafter abgesicherter WAN-Betrieb**
-
-Für produktiven Dauerbetrieb über WAN
-sind **WSS mit gültigem Zertifikat sowie individuell provisionierte Secrets pro
-Target** erforderlich. Das ist bewusst nicht Teil dieser Prototype Baseline und
-bleibt ein offenes Production-Hardening-Thema.
-
-Der Live Server weist beim Start ausdrücklich auf das aktive Default-Secret hin.
+Eine freigegebene Bridge kann den kompletten veröffentlichten Stand ersetzen:
+Wettkampfstruktur, Uhrzeit, Ergebnisse, Nachrichten. Freigeben sollte der
+Betreiber deshalb nur, nachdem er die Kennung mit Bridge Control verglichen
+hat. Eine Freigabe lässt sich jederzeit entziehen.

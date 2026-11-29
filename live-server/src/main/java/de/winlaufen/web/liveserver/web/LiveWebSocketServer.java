@@ -19,8 +19,6 @@ import org.java_websocket.server.WebSocketServer;
 
 import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -35,7 +33,9 @@ import java.util.concurrent.TimeUnit;
  * <ul>
  *   <li>{@code /live/v1} — browsers, same-host Origin required, read-only, tiny payload limit.</li>
  *   <li>{@code /bridge/v1/channels/<channel>} — bridge ingest, Bearer authentication, no Origin
- *       dependency, payload limited to one contract snapshot.</li>
+ *       dependency, payload limited to one contract snapshot. Which keys may write decides
+ *       {@link BridgeAuthorization}: an approved bridge key, or an explicitly configured
+ *       secret.</li>
  * </ul>
  */
 public final class LiveWebSocketServer extends WebSocketServer {
@@ -52,13 +52,25 @@ public final class LiveWebSocketServer extends WebSocketServer {
      */
     public static final long BROWSER_KEEPALIVE_MILLIS = 2_000;
 
-    private enum Role { BROWSER, INGEST }
+    /**
+     * Close codes the bridge distinguishes from an ordinary disconnect, so that Bridge Control can
+     * say what the operator has to do. Application range 4000–4999 of RFC 6455.
+     */
+    public static final int CLOSE_APPROVAL_PENDING = 4001;
+    public static final int CLOSE_APPROVAL_REVOKED = 4003;
+    /** Optional, shown to the operator next to the short id; it comes from the sender. */
+    public static final String BRIDGE_NAME_HEADER = "X-Bridge-Name";
+
+    private enum Role { BROWSER, INGEST, PENDING }
 
     private final PublishedStateStore store;
     private final PublishedStartListStore startLists;
     private final String channelId;
-    private final String secret;
+    private final BridgeAuthorization authorization;
     private final String ingestPath;
+    /** The key hash each ingest session was accepted with; a revocation ends exactly these. */
+    private final ConcurrentMap<WebSocket, String> ingestKeys = new ConcurrentHashMap<>();
+    private final ConcurrentMap<WebSocket, String> pendingIds = new ConcurrentHashMap<>();
     private final ConcurrentMap<WebSocket, Long> delivered = new ConcurrentHashMap<>();
     /**
      * Start lists have their own publication revision, so a browser that connects while an import
@@ -74,7 +86,13 @@ public final class LiveWebSocketServer extends WebSocketServer {
     public LiveWebSocketServer(String bind, int port, PublishedStateStore store,
                                PublishedStartListStore startLists, String channelId,
                                String secret) {
-        this(bind, port, store, startLists, channelId, secret,
+        this(bind, port, store, startLists, channelId, BridgeAuthorization.secret(secret));
+    }
+
+    public LiveWebSocketServer(String bind, int port, PublishedStateStore store,
+                               PublishedStartListStore startLists, String channelId,
+                               BridgeAuthorization authorization) {
+        this(bind, port, store, startLists, channelId, authorization,
                 ContractLimits.MAX_INGEST_MESSAGE_BYTES, ContractLimits.MAX_BROWSER_MESSAGE_BYTES,
                 BROWSER_KEEPALIVE_MILLIS);
     }
@@ -83,8 +101,8 @@ public final class LiveWebSocketServer extends WebSocketServer {
     LiveWebSocketServer(String bind, int port, PublishedStateStore store,
                         PublishedStartListStore startLists, String channelId,
                         String secret, int ingestLimitBytes, int browserLimitBytes) {
-        this(bind, port, store, startLists, channelId, secret, ingestLimitBytes, browserLimitBytes,
-                BROWSER_KEEPALIVE_MILLIS);
+        this(bind, port, store, startLists, channelId, BridgeAuthorization.secret(secret),
+                ingestLimitBytes, browserLimitBytes, BROWSER_KEEPALIVE_MILLIS);
     }
 
     /** Test seam: proves the keepalive without letting a test wait for the production interval. */
@@ -92,12 +110,21 @@ public final class LiveWebSocketServer extends WebSocketServer {
                         PublishedStartListStore startLists, String channelId,
                         String secret, int ingestLimitBytes, int browserLimitBytes,
                         long keepaliveMillis) {
+        this(bind, port, store, startLists, channelId, BridgeAuthorization.secret(secret),
+                ingestLimitBytes, browserLimitBytes, keepaliveMillis);
+    }
+
+    /** Test seam: the authorization, the limits and the keepalive interval together. */
+    LiveWebSocketServer(String bind, int port, PublishedStateStore store,
+                        PublishedStartListStore startLists, String channelId,
+                        BridgeAuthorization authorization, int ingestLimitBytes, int browserLimitBytes,
+                        long keepaliveMillis) {
         super(new InetSocketAddress(bind, port),
                 drafts(ingestPath(channelId), ingestLimitBytes, browserLimitBytes));
         this.store = store;
         this.startLists = startLists;
         this.channelId = channelId;
-        this.secret = secret;
+        this.authorization = authorization;
         this.ingestPath = ingestPath(channelId);
         this.keepaliveMillis = keepaliveMillis;
         setReuseAddr(true);
@@ -140,10 +167,21 @@ public final class LiveWebSocketServer extends WebSocketServer {
             }
             connection.setAttachment(Role.BROWSER);
         } else if (ingestPath.equals(path)) {
-            if (!constantTimeEquals("Bearer " + secret, request.getFieldValue("Authorization"))) {
-                throw reject("Authentication rejected");
+            BridgeAuthorization.Result result = authorization.check(
+                    request.getFieldValue("Authorization"), request.getFieldValue(BRIDGE_NAME_HEADER));
+            switch (result.decision()) {
+                case ACCEPT -> {
+                    connection.setAttachment(Role.INGEST);
+                    ingestKeys.put(connection, result.hash());
+                }
+                // The handshake completes only to tell the bridge why it may not write; onOpen
+                // closes it at once, and nothing it sends is ever read.
+                case PENDING -> {
+                    connection.setAttachment(Role.PENDING);
+                    pendingIds.put(connection, result.id());
+                }
+                case REJECT -> throw reject("Authentication rejected");
             }
-            connection.setAttachment(Role.INGEST);
         } else {
             throw reject("Unknown WebSocket path");
         }
@@ -152,6 +190,11 @@ public final class LiveWebSocketServer extends WebSocketServer {
 
     @Override
     public void onOpen(WebSocket connection, ClientHandshake handshake) {
+        if (connection.getAttachment() == Role.PENDING) {
+            String id = pendingIds.remove(connection);
+            connection.close(CLOSE_APPROVAL_PENDING, "Freigabe ausstehend: " + id);
+            return;
+        }
         if (connection.getAttachment() == Role.BROWSER) {
             send(connection, store.get());
             send(connection, startLists.get());
@@ -217,6 +260,8 @@ public final class LiveWebSocketServer extends WebSocketServer {
     public void onClose(WebSocket connection, int code, String reason, boolean remote) {
         delivered.remove(connection);
         deliveredStartLists.remove(connection);
+        pendingIds.remove(connection);
+        ingestKeys.remove(connection);
         // A browser leaving changes nothing for anyone else; the bridge leaving means the
         // published copy is no longer current and must stop claiming a connected source.
         if (connection.getAttachment() == Role.INGEST) {
@@ -244,6 +289,7 @@ public final class LiveWebSocketServer extends WebSocketServer {
      * round trip. A send may race with a closing connection, which must never end the schedule.
      */
     private void sendKeepalive() {
+        endRevokedSessions();
         for (WebSocket connection : getConnections()) {
             if (connection.getAttachment() != Role.BROWSER || !connection.isOpen()) {
                 continue;
@@ -254,6 +300,15 @@ public final class LiveWebSocketServer extends WebSocketServer {
                 // The connection went away between the check and the send; onClose cleans up.
             }
         }
+    }
+
+    /** A revocation also ends a session that is already writing, within one keepalive interval. */
+    private void endRevokedSessions() {
+        ingestKeys.forEach((connection, hash) -> {
+            if (!authorization.stillApproved(hash)) {
+                connection.close(CLOSE_APPROVAL_REVOKED, "Freigabe entzogen");
+            }
+        });
     }
 
     private void publish(PublishedState value) {
@@ -310,8 +365,4 @@ public final class LiveWebSocketServer extends WebSocketServer {
         return new InvalidDataException(CloseFrame.POLICY_VALIDATION, message);
     }
 
-    private static boolean constantTimeEquals(String expected, String actual) {
-        return MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8),
-                (actual == null ? "" : actual).getBytes(StandardCharsets.UTF_8));
-    }
 }

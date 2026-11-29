@@ -37,6 +37,10 @@ public final class BridgeMain {
         BridgeConfigStore configStore = BridgeConfigStore.fromSystemProperties();
         BridgeConfigStore.LoadResult loaded = configStore.loadWithNotices();
         loaded.notices().forEach(notice -> System.out.println("Hinweis: " + notice));
+        if (loaded.keysCreated()) {
+            // The new key must survive a restart, or the approval would be lost with it.
+            configStore.save(loaded.config());
+        }
 
         AtomicReference<BridgeConfig> config = new AtomicReference<>(loaded.config());
         StartListStore startLists = openStartLists(configStore.path());

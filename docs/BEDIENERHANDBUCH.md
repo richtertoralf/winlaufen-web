@@ -177,10 +177,18 @@ ausschließlich die **IP-Adresse** des Live-Servers ein, zum Beispiel:
 xxx.xxx.xxx.xxx
 ```
 
-Alles Weitere setzt Sprecher-Web selbst. Unter **Erweiterte Einstellungen**
-liegen technische Felder (ID, Typ, Endpoint, Channel, Verbindungsschlüssel).
-Die brauchen Sie im Normalfall nicht anzufassen; sie sind für spätere
-Betriebsarten mit mehreren Veranstaltungen auf einem Server vorgesehen.
+Alles Weitere setzt Sprecher-Web selbst, auch einen eigenen Schlüssel der
+Bridge für dieses Ziel. Danach steht am Ziel **Wartet auf Freigabe am Live
+Server** und eine **Kennung**, zum Beispiel `2E58-2088`. Der Betreiber des
+Live-Servers gibt die Bridge dort einmal frei: `sudo winlaufen-web --approve
+2E58-2088`, nachdem er die Kennung verglichen hat
+([Bridge freigeben](INSTALLATION.md#bridge-am-live-server-freigeben)). Kurz
+darauf steht am Ziel **Verbunden**. Bei All-in-One auf einem Rechner erledigt
+das der Installer.
+
+Unter **Erweiterte Einstellungen** liegen technische Felder (ID, Typ, Endpoint,
+Channel, Verbindungsschlüssel). Die brauchen Sie im Normalfall nicht
+anzufassen.
 
 ### Abschnitt „Öffentliche Darstellung"
 
@@ -411,8 +419,9 @@ des Veranstaltungsnetzes zugänglich machen. Das erfordert Netzwerkkenntnisse.
 Die vollständige Einrichtung steht ausschließlich in der
 [Cloud-Kurzanleitung](QUICKSTART_CLOUD.md).
 
-Dabei sind auch importierte Teilnehmerdaten öffentlich lesbar. Vor dem Einsatz
-müssen die [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) geprüft werden.
+Dabei sind auch importierte Teilnehmerdaten öffentlich lesbar. Was ein solcher
+Server ausliefert, steht in den [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen);
+ob das für Ihre Veranstaltung passt, entscheiden Sie als Betreiber.
 
 
 ---
@@ -454,6 +463,7 @@ Netzwerkstörungen.
 |---|---|
 | Installer bricht mit `PSSecurityException` ab | [Skriptausführung prüfen](INSTALLATION.md#installer-starten). |
 | Installer meldet fehlende Administratorrechte | PowerShell nicht über „Als Administrator ausführen" gestartet. |
+| Ein Übertragungsziel zeigt „Wartet auf Freigabe am Live Server“ | Die Bridge ist dort noch nicht freigegeben. Auf dem Live-Server-Rechner `sudo winlaufen-web --approve <Kennung>`; die Kennung steht am Ziel ([Bridge freigeben](INSTALLATION.md#bridge-am-live-server-freigeben)). |
 | Bridge Control zeigt „Keine Verbindung zur Bridge seit …“ | Die Bridge läuft nicht oder ihr Rechner ist nicht erreichbar. Dienst bzw. geplante Aufgabe „WinLaufen Web Bridge“ prüfen; die Seite verbindet selbst wieder. |
 | Bridge Control zeigt dauerhaft „Nicht verbunden" | In WinLaufen fehlt **Abwicklung → Sprecher-PC… → Verbinden**, oder die eingetragene Adresse des WinLaufen-PCs stimmt nicht. |
 | Ergebnisseite lokal erreichbar, aus dem WLAN nicht | Netzwerkprofil oder Firewall prüfen; nur ein vertrauenswürdiges Netz als „Privat“ einstufen. [Netzwerkhilfe](INSTALLATION.md#fehlerdiagnose). |
@@ -467,20 +477,20 @@ Netzwerkstörungen.
 
 ## 15. Was Sie beachten müssen
 
-Sprecher-Web ist eine **Entwicklungsversion für den Einsatz in kontrollierten
-Vereins- und Veranstaltungsnetzen**. Zwei Punkte sind bewusst offen und für
-Sie als Betreiber wichtig:
+Wo Sie Sprecher-Web betreiben und welche Daten Sie damit veröffentlichen,
+entscheiden Sie als Betreiber. Drei Punkte sind dafür wichtig:
 
-* **Bridge Control (TCP 44442) hat keine Anmeldung.** Wer die Seite erreicht,
-  kann die Einrichtung ändern. Der Port darf nur in Ihrem eigenen,
-  vertrauenswürdigen Netz erreichbar sein — nicht im Gäste-WLAN, nicht über
-  eine Portweiterleitung, nicht aus dem Internet.
-* **Die Datenübertragung nutzt einen bekannten Standardschlüssel.** Wer den
-  Übertragungsport erreicht, könnte gefälschte Ergebnisse einspielen. Deshalb
-  gehört Sprecher-Web in ein kontrolliertes Netz — mit der ausdrücklichen
-  Ausnahme des temporären Servers aus Kapitel 12.
+* **Bridge Control (TCP 44442) hat noch keine Anmeldung.** Wer die Seite
+  erreicht, kann die Einrichtung ändern. Machen Sie den Port nur dort
+  erreichbar, wo Sie das zulassen — nicht über eine Portweiterleitung ins
+  Internet.
+* **Web-Ansicht und Schnittstelle sind ohne Anmeldung lesbar**, einschließlich
+  der vollständigen importierten Startliste.
+* **Schreiben dürfen nur freigegebene Bridges.** Ohne `wss://` ist die
+  Übertragung unverschlüsselt; wer mitliest, kann den Schlüssel der Bridge
+  übernehmen.
 
-Die vollständigen und verbindlichen Einsatzgrenzen stehen in der
+Die Einzelheiten stehen in der
 [Installationsreferenz](INSTALLATION.md#einsatzgrenzen).
 
 ---

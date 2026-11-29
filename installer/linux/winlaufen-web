@@ -7,6 +7,8 @@
 #   sudo winlaufen-web --upgrade <paket>     aus heruntergeladenem winlaufen-web-*-linux-amd64.tar.gz
 #   sudo winlaufen-web --uninstall           Dienste und Programmdateien entfernen
 #   sudo winlaufen-web --uninstall --purge   zusätzlich Konfiguration und Startliste entfernen
+#   sudo winlaufen-web --approve KENNUNG     wartende Bridge am Live Server freigeben
+#   sudo winlaufen-web --revoke KENNUNG      Freigabe einer Bridge entziehen
 #
 #   --yes                Rückfrage vor Upgrade oder Deinstallation überspringen
 #   --staging-root DIR   Testmodus ohne root und ohne systemd
@@ -26,6 +28,9 @@ source "$script_dir/../common/dist-manifest.env"
 
 INSTALL_PREFIX="/opt/winlaufen-web"
 CONFIG_DIR="/etc/winlaufen-web"
+STATE_DIR="/var/lib/winlaufen-web"
+APPROVALS_FILE="$CONFIG_DIR/live-server-bridges"
+PENDING_FILE="$STATE_DIR/live-server-pending"
 SYSTEMD_DIR="/etc/systemd/system"
 BRIDGE_UNIT="winlaufen-bridge.service"
 LIVE_UNIT="winlaufen-live-server.service"
@@ -36,6 +41,7 @@ PACKAGE=""
 ORIGIN=""
 PURGE=0
 ASSUME_YES=0
+BRIDGE_ID=""
 STAGING_ROOT=""
 
 usage() {
@@ -250,6 +256,14 @@ source_status() {
         printf '%s\n' "$targets" | while read -r id state; do
             printf '  %-15s %s\n' "$id" "$state"
         done
+        # Über ws:// geht der Schlüssel der Bridge unverschlüsselt (#14); der Text
+        # kommt unverändert aus Bridge Control.
+        printf '%s' "$config_json" \
+            | grep -o '"id"[[:space:]]*:[[:space:]]*"[^"]*"[^}]*"transportWarning"[[:space:]]*:[[:space:]]*"[^"]*"' \
+            | sed 's/.*"id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*"transportWarning"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1 \2/' \
+            | while read -r id warning; do
+                printf '  HINWEIS %s: %s\n' "$id" "$warning"
+            done || true
     fi
     return 0
 }
@@ -333,6 +347,47 @@ address_status() {
     return 0
 }
 
+# Freigegebene und wartende Bridges des Live Servers (#14). Nur lesend; die
+# wartenden schreibt der Live Server als Dienstkonto, also braucht das Lesen root.
+bridge_approval_status() {
+    local approvals pending approved_hashes count line hash id rest seen name
+    approvals=$(staged "$APPROVALS_FILE")
+    pending=$(staged "$PENDING_FILE")
+    echo
+    if [[ ! -r "$approvals" ]]; then
+        if [[ -e "$approvals" ]]; then
+            echo "Bridges am Live Server: nicht lesbar (sudo winlaufen-web --status)"
+        else
+            echo "Bridges am Live Server: keine Freigabedatei ($APPROVALS_FILE)"
+        fi
+        return 0
+    fi
+    approved_hashes=$(grep -oE '^[0-9a-f]{64}' "$approvals" || true)
+    count=$(printf '%s' "$approved_hashes" | grep -c . || true)
+    echo "Bridges am Live Server: $count freigegeben"
+    while read -r hash id rest; do
+        [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || continue
+        printf '  freigegeben  %s%s\n' "$id" "${rest:+ ($rest)}"
+    done < "$approvals"
+    if [[ -e "$pending" && ! -r "$pending" ]]; then
+        echo "  wartende Bridges: nicht lesbar (sudo winlaufen-web --status)"
+        return 0
+    fi
+    [[ -r "$pending" ]] || return 0
+    local waiting=0
+    while read -r hash id seen name; do
+        [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || continue
+        printf '%s\n' "$approved_hashes" | grep -qx "$hash" && continue
+        printf '  wartet       %s%s · zuletzt %s\n' "$id" "${name:+ ($name)}" "$seen"
+        waiting=1
+    done < "$pending"
+    if ((waiting)); then
+        echo "  Freigeben, nachdem die Kennung mit Bridge Control verglichen ist:"
+        echo "    sudo winlaufen-web --approve <Kennung>"
+    fi
+    return 0
+}
+
 show_status() {
     local profile rc
     profile=$(installed_profile)
@@ -355,6 +410,7 @@ show_status() {
         source_status "$profile"
     fi
     address_status "$profile"
+    has_live "$profile" && bridge_approval_status
 
     echo
     if ((status_config_invalid)); then
@@ -520,6 +576,20 @@ uninstall() {
     bash "$work/linux/uninstall.sh" "${args[@]}"
 }
 
+# --approve und --revoke gehen über den Live Server selbst, damit Freigabe und
+# Prüfung dieselbe Implementierung nutzen (BridgeApprovalCommand).
+bridge_approval() {
+    local action=$1 unit java
+    require_root "--$action"
+    has_live "$(installed_profile)" || fail "Auf diesem Rechner ist kein Live Server installiert."
+    unit=$(staged "$SYSTEMD_DIR/$LIVE_UNIT")
+    java=$(sed -n 's/^ExecStart=\([^ ]*\).*/\1/p' "$unit" | head -n 1)
+    [[ -n "$java" ]] || fail "Java des Live Servers nicht gefunden ($unit)."
+    "$java" -Dwinlaufen.live.approvals="$(staged "$APPROVALS_FILE")" \
+        -Dwinlaufen.live.pending="$(staged "$PENDING_FILE")" \
+        -jar "$(staged "$INSTALL_PREFIX/lib/$WINLAUFEN_LIVE_JAR")" "--$action" "$BRIDGE_ID"
+}
+
 set_action() {
     [[ -z "$ACTION" || "$ACTION" == "$1" ]] || invalid "Nur eine Aktion angeben, nicht --$ACTION und --$1."
     ACTION=$1
@@ -534,6 +604,10 @@ main() {
                 set_action upgrade; shift
                 if (($#)) && [[ "$1" != --* ]]; then PACKAGE=$(readlink -m -- "$1"); shift; fi ;;
             --uninstall) set_action uninstall; shift ;;
+            --approve|--revoke)
+                set_action "${1#--}"
+                [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || invalid "Option $1 braucht eine Kennung (Form XXXX-XXXX)."
+                BRIDGE_ID=$2; shift 2 ;;
             --purge) PURGE=1; shift ;;
             --yes|-y) ASSUME_YES=1; shift ;;
             --staging-root)
@@ -550,6 +624,7 @@ main() {
         status) show_status ;;
         upgrade) upgrade ;;
         uninstall) uninstall ;;
+        approve|revoke) bridge_approval "$ACTION" ;;
         *) usage 2 ;;
     esac
 }

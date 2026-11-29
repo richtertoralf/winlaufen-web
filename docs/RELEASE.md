@@ -194,6 +194,22 @@ Dasselbe gilt für `rounds` je Klasse. Erneut gegen `v0.4.5` gemessen
 (`UnrecognizedPropertyException`). Einen Snapshot der Bridge `v0.4.5` liest der
 neue Live Server mit `rounds: null`.
 
+**Freigabe der Bridge (#14, #34).** Die nächste Version nimmt den früheren
+Standardschlüssel nicht mehr an. Bei getrennten Rechnern gilt deshalb:
+
+| Kombination | Ergebnis |
+| ----------- | -------- |
+| Bridge `0.4.5` mit Standardschlüssel → neuer Live Server | **verbindet nicht**; der Live Server lehnt den Standardschlüssel ab |
+| neue Bridge → Live Server `0.4.5` | **verbindet nicht**; die Bridge sendet ihren eigenen Schlüssel, den der alte Live Server nicht kennt |
+| beide neu | die Bridge wartet, bis ihre Kennung am Live Server einmal freigegeben ist (`sudo winlaufen-web --approve <Kennung>`) |
+| eigener, auf beiden Seiten gleich gesetzter Schlüssel | verbindet in jeder Kombination weiter |
+
+Reihenfolge bei getrennten Rechnern: Live Server aktualisieren, Bridge
+aktualisieren, dann die Kennung aus Bridge Control am Live Server freigeben. Bis
+zur Freigabe überträgt die Bridge nichts; das gehört in die Versionshinweise,
+zusammen mit dem Befehl. Bei All-in-One gibt der Installer die lokale Bridge
+selbst frei.
+
 Die `schemaVersion` bleibt dabei bewusst `1`. Eine Erhöhung würde die
 funktionierende Richtung ebenfalls zerstören, weil die Envelope-Prüfung auf
 Gleichheit vergleicht: Ein neuer Live Server würde dann jede `0.4.0`-Bridge

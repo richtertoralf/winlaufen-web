@@ -201,22 +201,22 @@ Ein Live Server bedient genau einen Channel. Die Channelbindung des Ingest besch
 
 ## Transportregel für Output Targets
 
-`wss://` ist immer zulässig. Unverschlüsseltes `ws://` ist erlaubt für
-`localhost` und für **IP-Adressliterale** aus dem Loopback-, Link-Local- oder
-privaten LAN-Bereich, zum Beispiel `ws://192.168.1.20:44441/...`. Ein Target vom
-Typ `SELFHOST` darf zusätzlich per `ws://` auf ein **öffentliches
-IP-Adressliteral** zeigen, zum Beispiel `ws://203.0.113.7:44441/...`; das ist der
-temporäre selbst betriebene Presentation Node auf einer gemieteten Cloud-VM ohne
-Domain. Dieser Fall wird nicht blockiert, aber dauerhaft gewarnt
-(`EndpointPolicy.transportWarning`), in Bridge Control sichtbar und im
-Bridge-Log.
+`ws://` oder `wss://` wählt der Betreiber mit der Adresse; nach Art der
+Adresse wird nichts gesperrt (Entscheidung vom 29.11.2026, #14). `wss://` wird
+immer mit der regulären Zertifikats- und Hostnamenprüfung verbunden, ohne
+Rückfall auf `ws://`. Jedes `ws://`-Ziel außerhalb dieses Rechners trägt einen
+dauerhaften Hinweis (`EndpointPolicy.transportWarning`), sichtbar in Bridge
+Control und im Bridge-Log, weil mit der Verbindung auch der Schlüssel der
+Bridge unverschlüsselt übertragen wird. Wildcard- und Multicast-Adressen sind
+kein Ziel. `RICHTER_PROJECTS` erfordert immer `wss://`.
 
-Jeder andere Host — insbesondere jeder DNS-Name, und jede öffentliche Adresse
-für `LOCAL` — erfordert `wss://`. Das Projekt führt bewusst keine DNS- oder
-Geo-Auflösung durch; diese rein syntaktische Regel ist der konservative Ersatz.
-Ein Klartextziel muss also immer über seine IP-Adresse konfiguriert werden.
-Wildcard- und Multicast-Adressen sind kein Ziel und bleiben abgelehnt.
-`RICHTER_PROJECTS` erfordert unabhängig davon immer `wss://`.
+Schreiben darf an einen Live Server nur eine freigegebene Bridge
+([Bridge freigeben](INSTALLATION.md#bridge-am-live-server-freigeben)). Im
+Entwicklungsbetrieb übernimmt `devtools/start-local.sh` das wie der Installer
+bei All-in-One: Es gibt die Bridge mit ihrem Schlüssel aus
+`~/.winlaufen-web/config.properties` am lokalen Live Server frei. Für Tests und
+Smoke-Skripte bleibt ein ausdrücklich gesetzter Schlüssel möglich
+(`-Dwinlaufen.live.secret=<wert>` am Live Server, derselbe Wert im Target).
 
 ## Upgrade einer v0.1-Konfiguration
 
