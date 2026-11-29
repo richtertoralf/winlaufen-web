@@ -39,6 +39,45 @@ UNITS=("winlaufen-bridge.service" "winlaufen-live-server.service")
 
 staged() { printf '%s' "${STAGING_ROOT}$1"; }
 
+# Was die Anwendung in ihren Verzeichnissen anlegt (#33): Installer, Bridge, Live
+# Server und winlaufen-web. Die *.tmp-Muster sind die Zwischendateien der
+# atomaren Schreibvorgänge (Files.createTempFile mit Präfix und Zufallszahl).
+OWN_CONFIG_FILES=(bridge.properties live-server.env live-server-bridges bridge-control-users
+    'bridge-control-users.defekt-*' startlist.properties
+    'config[0-9]*.tmp' 'startlist[0-9]*.tmp' '.accounts[0-9]*.tmp' '.bridges[0-9]*.tmp')
+OWN_STATE_FILES=(live-server-pending '.pending[0-9]*.tmp')
+
+# Entfernt nur nachweislich eigene Dateien. Fremde Dateien, symbolische Links und
+# Unterverzeichnisse bleiben und werden genannt; das Verzeichnis selbst fällt nur,
+# wenn danach nichts mehr darin liegt.
+purge_dir() {
+    local dir=$1 path pattern file kept=()
+    shift
+    path=$(staged "$dir")
+    if [[ -L "$path" ]]; then
+        echo "  BEIBEHALTEN: $dir ist ein symbolischer Link; nichts darin entfernt"
+        return 0
+    fi
+    [[ -d "$path" ]] || return 0
+    for pattern in "$@"; do
+        for file in "$path"/$pattern; do
+            [[ -e "$file" || -L "$file" ]] || continue
+            if [[ -f "$file" && ! -L "$file" ]]; then
+                rm -f -- "$file"
+                echo "  entfernt: $dir/$(basename -- "$file")"
+            fi
+        done
+    done
+    if rmdir -- "$path" 2>/dev/null; then
+        echo "  entfernt: $dir"
+        return 0
+    fi
+    while IFS= read -r -d '' file; do kept+=("$(basename -- "$file")"); done \
+        < <(find "$path" -mindepth 1 -maxdepth 1 -print0 | sort -z)
+    echo "  BEIBEHALTEN: $dir enthält Dateien, die nicht von $WINLAUFEN_PRODUCT_NAME stammen:"
+    printf '    %s\n' "${kept[@]}"
+}
+
 [[ -n "$STAGING_ROOT" || $EUID -eq 0 ]] || { echo "FEHLER: Bitte mit sudo ausführen." >&2; exit 1; }
 
 echo "== Dienste stoppen und entfernen =="
@@ -66,9 +105,8 @@ fi
 
 if ((PURGE)); then
     echo "== Konfiguration und Zustand entfernen (--purge) =="
-    rm -rf -- "$(staged "$CONFIG_DIR")" "$(staged "$STATE_DIR")"
-    echo "  entfernt: $CONFIG_DIR"
-    echo "  entfernt: $STATE_DIR"
+    purge_dir "$CONFIG_DIR" "${OWN_CONFIG_FILES[@]}"
+    purge_dir "$STATE_DIR" "${OWN_STATE_FILES[@]}"
     if [[ -z "$STAGING_ROOT" ]] && getent passwd "$SERVICE_USER" >/dev/null 2>&1; then
         userdel "$SERVICE_USER" >/dev/null 2>&1 || true
         echo "  entfernt: Dienstkonto $SERVICE_USER"

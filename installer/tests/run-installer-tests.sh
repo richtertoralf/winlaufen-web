@@ -845,6 +845,52 @@ if run_install all-in-one "$root"; then
 fi
 
 echo
+echo "=== --purge entfernt nur eigene Dateien (#33) ==="
+root="$work/purge-foreign"
+if run_install all-in-one "$root"; then
+    printf 'fremd\n' > "$root/etc/winlaufen-web/notizen.txt"
+    mkdir -p "$root/etc/winlaufen-web/eigenes-verzeichnis"
+    printf 'ziel\n' > "$work/purge-ziel.txt"
+    rm -f "$root/etc/winlaufen-web/bridge-control-users"
+    ln -s "$work/purge-ziel.txt" "$root/etc/winlaufen-web/bridge-control-users"
+    printf 'x' > "$root/etc/winlaufen-web/config123.tmp"
+    bash "$uninstaller_linux" --staging-root "$root" --no-systemd --purge > "$work/purge-foreign.log" 2>&1
+    assert_no_file "$root/etc/winlaufen-web/bridge.properties" "--purge entfernt die eigene Konfiguration"
+    assert_no_file "$root/etc/winlaufen-web/config123.tmp" "--purge entfernt eigene Zwischendateien"
+    assert_file "$root/etc/winlaufen-web/notizen.txt" "--purge erhält eine fremde Datei im Konfigurationsverzeichnis"
+    [[ -d "$root/etc/winlaufen-web/eigenes-verzeichnis" ]] && ok "--purge erhält ein fremdes Unterverzeichnis" \
+        || bad "--purge erhält ein fremdes Unterverzeichnis" "fehlt"
+    [[ -L "$root/etc/winlaufen-web/bridge-control-users" ]] && ok "--purge folgt keinem symbolischen Link" \
+        || bad "--purge folgt keinem symbolischen Link" "Link entfernt"
+    assert_file "$work/purge-ziel.txt" "Das Ziel eines symbolischen Links bleibt unberührt"
+    assert_contains "$work/purge-foreign.log" "notizen.txt" "--purge nennt die erhaltene fremde Datei"
+    assert_contains "$work/purge-foreign.log" "BEIBEHALTEN: /etc/winlaufen-web" "--purge nennt den Grund"
+    assert_no_file "$root/var/lib/winlaufen-web" "--purge entfernt das leere eigene Zustandsverzeichnis"
+fi
+
+root="$work/purge-link"
+if run_install all-in-one "$root"; then
+    mkdir -p "$work/purge-fremdes-verzeichnis"
+    printf 'fremd\n' > "$work/purge-fremdes-verzeichnis/bridge.properties"
+    rm -rf "$root/var/lib/winlaufen-web"
+    ln -s "$work/purge-fremdes-verzeichnis" "$root/var/lib/winlaufen-web"
+    bash "$uninstaller_linux" --staging-root "$root" --no-systemd --purge > "$work/purge-link.log" 2>&1
+    assert_file "$work/purge-fremdes-verzeichnis/bridge.properties" \
+        "--purge entfernt nichts hinter einem verlinkten Verzeichnis"
+    assert_contains "$work/purge-link.log" "ist ein symbolischer Link" "--purge nennt den verlinkten Ordner"
+fi
+
+root="$work/purge-abort"
+if run_install all-in-one "$root" && command -v script >/dev/null 2>&1; then
+    cli="$root/opt/winlaufen-web/installer/linux/winlaufen-web"
+    printf 'n\n' | script -qec "bash $(printf %q "$cli") --uninstall --purge --staging-root $(printf %q "$root")" /dev/null \
+        > "$work/purge-abort.log" 2>&1
+    assert_contains "$work/purge-abort.log" "Abgebrochen." "Eine abgelehnte Rückfrage bricht --purge ab"
+    assert_file "$root/etc/winlaufen-web/bridge.properties" "Nach abgebrochener Rückfrage bleibt die Konfiguration"
+    assert_file "$cli" "Nach abgebrochener Rückfrage bleiben die Programmdateien"
+fi
+
+echo
 echo "=== Kommando winlaufen-web ==="
 [[ -x "$cli_linux" ]] && ok "winlaufen-web ist ausführbar" || bad "winlaufen-web ist ausführbar" "$cli_linux"
 

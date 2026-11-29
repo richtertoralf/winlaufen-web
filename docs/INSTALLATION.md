@@ -703,7 +703,7 @@ erhalten, **Kommentare und unbekannte Schlüssel gehen verloren**.
 | Upgrade (Installer erneut mit derselben Rolle) | vorhandene Dateien bleiben; nur exakt die früheren Installer-Standardports und -adressen werden auf den heutigen Portblock umgestellt, siehe [Was das Upgrade erhält](#36-was-das-upgrade-erhält-und-was-es-ersetzt) |
 | Erster Start einer älteren Bridge-Datei | die Bridge übernimmt alte Werte und meldet das in Bridge Control; geschrieben wird erst beim nächsten Speichern |
 | Deinstallation | Dateien und Startliste bleiben, siehe [Deinstallation](#9-deinstallation) |
-| `--purge` / `-Purge` | löscht das gesamte Konfigurationsverzeichnis samt Startliste (Linux zusätzlich `/var/lib/winlaufen-web` und das Dienstkonto) |
+| `--purge` / `-Purge` | löscht Konfiguration samt Startliste (Linux zusätzlich die Dateien in `/var/lib/winlaufen-web` und das Dienstkonto); unter Linux nur die eigenen Dateien, siehe [Deinstallation](#9-deinstallation) |
 
 ### 9. Prüfung und Fehlerdiagnose
 
@@ -1022,6 +1022,13 @@ Ohne `--purge` bleiben `/etc/winlaufen-web` und `/var/lib/winlaufen-web`
 erhalten, damit eine gepflegte WinLaufen-Adresse, die Target-Liste und die
 importierte Startliste eine Neuinstallation überleben. `--purge` entfernt auch
 `startlist.properties`; danach ist ein erneuter Import nötig.
+
+`--purge` löscht nur Dateien, die Sprecher-Web selbst anlegt: Konfiguration,
+Freigabe- und Kontendatei, Startliste, die Liste wartender Bridges, gesicherte
+defekte Kontendateien und Zwischendateien. Ein Verzeichnis fällt erst, wenn es
+danach leer ist. Fremde Dateien, Unterverzeichnisse und symbolische Links bleiben
+erhalten; die Ausgabe nennt sie mit „BEIBEHALTEN“. Ist eines der Verzeichnisse
+selbst ein symbolischer Link, wird darin nichts gelöscht.
 
 Mit dem Kommando `winlaufen-web` geht es ohne das entpackte Paket:
 
