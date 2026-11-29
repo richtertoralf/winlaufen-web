@@ -468,9 +468,10 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         public void onClose(int code, String reason, boolean remote) {
             String id = BridgeKey.id(config.secret());
             if (code == CLOSE_APPROVAL_PENDING) {
-                approvalRefusal = "Am Live Server freigeben: winlaufen-web --approve " + id;
+                approvalRefusal = "Am Live Server freigeben: " + OutputTargetConfig.approvalHint(id);
             } else if (code == CLOSE_APPROVAL_REVOKED) {
-                approvalRefusal = "Freigabe am Live Server entzogen; erneut freigeben mit winlaufen-web --approve " + id;
+                approvalRefusal = "Freigabe am Live Server entzogen; erneut freigeben mit "
+                        + OutputTargetConfig.approvalHint(id);
             } else if (code == CLOSE_WRITER_ACTIVE) {
                 writerActive = true;
             }

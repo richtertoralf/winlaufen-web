@@ -73,7 +73,7 @@ final class ConfigCheck {
             BridgeControlAccounts.Contents contents = BridgeControlAccounts.read(file);
             if (!contents.present()) {
                 out.println("HINWEIS: Keine Kontendatei (" + file + "); Speichern in Bridge Control ist gesperrt. "
-                        + "Abhilfe: winlaufen-web --reset-admin-password");
+                        + BridgeControlAccounts.remedy());
                 return 0;
             }
             contents.problems().forEach(problem -> out.println("HINWEIS: " + file + ": " + problem));

@@ -65,7 +65,7 @@ public final class BridgeMain {
                 BridgeControlAccounts.nextTo(configStore.path()));
         if (accounts.locked()) {
             System.out.println("WARNUNG: Bridge Control ist gesperrt, keine gültige Kontendatei ("
-                    + accounts.file() + "). Abhilfe: sudo winlaufen-web --reset-admin-password");
+                    + accounts.file() + "). " + BridgeControlAccounts.remedy());
         }
         BridgeControlServer[] control = new BridgeControlServer[1];
         AtomicBoolean stopped = new AtomicBoolean();

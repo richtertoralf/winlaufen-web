@@ -12,6 +12,15 @@ public record OutputTargetConfig(String id, OutputTargetType type, boolean enabl
     private static final int MIN_SECRET_CHARS = 8;
     private static final int MAX_SECRET_CHARS = 512;
 
+    /**
+     * How the key with this id is approved at the live server (#87). The bridge does not know the
+     * live server's platform, so the hint names the Linux command and the place for Windows.
+     */
+    public static String approvalHint(String keyId) {
+        return "winlaufen-web --approve " + keyId
+                + ", unter Windows siehe INSTALLATION.md, Abschnitt „Bridge am Live Server freigeben“";
+    }
+
     public OutputTargetConfig {
         if (id == null || !ID.matcher(id).matches()) {
             throw new IllegalArgumentException("Ungültige Target-ID");

@@ -58,7 +58,7 @@ class BridgeControlLoginTest {
 
         HttpResponse<String> response = post(null);
         assertEquals(503, response.statusCode());
-        assertTrue(response.body().contains("sudo winlaufen-web --reset-admin-password"), response.body());
+        assertTrue(response.body().contains("--reset-admin-password"), response.body());
         assertEquals("192.168.95.198", current.get().sourceHost(), "nothing was written");
     }
 

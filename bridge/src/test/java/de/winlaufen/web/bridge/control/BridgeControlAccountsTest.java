@@ -139,6 +139,18 @@ class BridgeControlAccountsTest {
         return "Basic " + Base64.getEncoder().encodeToString((user + ":" + password).getBytes(StandardCharsets.UTF_8));
     }
 
+    /** #87: the remedy names the command of the platform the bridge runs on. */
+    @Test
+    void theRemedyNamesTheCommandOfThisPlatform() {
+        assertEquals("Abhilfe: sudo winlaufen-web --reset-admin-password", BridgeControlAccounts.remedy("Linux"));
+        String windows = BridgeControlAccounts.remedy("Windows 11");
+        assertTrue(windows.contains("--reset-admin-password"), windows);
+        assertTrue(windows.contains("PowerShell als Administrator"), windows);
+        assertTrue(windows.contains("INSTALLATION.md"), windows);
+        assertFalse(windows.contains("sudo"), windows);
+        assertFalse(windows.contains("winlaufen-web --"), "Windows has no administration command: " + windows);
+    }
+
     private static void touch(Path file, int seconds) throws Exception {
         Files.setLastModifiedTime(file, FileTime.from(Instant.now().plusSeconds(seconds)));
     }
