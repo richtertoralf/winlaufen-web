@@ -1876,6 +1876,21 @@ grep -q 'CONFIG_FILE_PROPERTY = "winlaufen.live.config"' \
         "$repository_root/live-server/src/main/java/de/winlaufen/web/liveserver/config/LiveServerConfig.java" \
     && ok "Der Live Server liest dieselbe Systemproperty wie der Installer" \
     || bad "Der Live Server liest dieselbe Systemproperty wie der Installer"
+! grep -qE '^winlaufen\.live\.secret=' "$installer_windows" \
+    && ok "Windows: neue Live-Server-Datei ohne früheren Standardschlüssel (#34)" \
+    || bad "Windows: neue Live-Server-Datei ohne früheren Standardschlüssel (#34)"
+assert_contains "$installer_windows" 'winlaufen.live.approvals=$approvalsFile' \
+    "Windows: der Live Server liest die Freigaben (#14)"
+assert_contains "$installer_windows" 'outputs.0.secret=$(New-BridgeKey)' \
+    "Windows: die lokale Bridge bekommt einen eigenen Schlüssel"
+assert_contains "$installer_windows" 'if ($installBridge) { Register-LocalBridge }' \
+    "Windows All-in-One: der Installer gibt die lokale Bridge frei"
+assert_contains "$installer_windows" 'Update-LiveSecurityDefaults -Path $stagedLiveConfig' \
+    "Windows-Upgrade: früherer Standardschlüssel wird entfernt, Freigabepfade ergänzt"
+assert_contains "$installer_windows" "[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes(\$bytes)" \
+    "Windows: der Schlüssel kommt aus dem kryptografischen Zufall"
+assert_contains "$installer_windows" "}.GetNewClosure()" \
+    "Windows: die Ersetzung sieht ihre eigenen Werte, nicht die Schleifenvariable des Helfers"
 assert_contains "$installer_windows" 'Protect-SecretFile -Path $stagedLiveConfig' \
     "Die Live-Server-Datei erhält eigene Rechte"
 assert_contains "$installer_windows" "/inheritance:r /grant:r '*S-1-5-18:(F)' '*S-1-5-32-544:(F)'" \

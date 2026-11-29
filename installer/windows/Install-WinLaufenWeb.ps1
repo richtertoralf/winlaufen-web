@@ -604,6 +604,94 @@ if (Test-Path -LiteralPath $runtimeSource) {
 
 $bridgeConfig = Join-Path $ConfigDir 'bridge.properties'
 $liveConfig   = Join-Path $ConfigDir 'live-server.properties'
+# Freigegebene Bridges (#14): je Zeile Hash des Schluessels, Kennung, Name. Der Live
+# Server liest die Datei, wartende Bridges schreibt er selbst.
+$approvalsFile = Join-Path $ConfigDir 'live-server-bridges'
+$pendingFile   = Join-Path $ConfigDir 'live-server-pending'
+
+# Ein Schluessel der Bridge: 256 Zufallsbits, base64url ohne Auffuellung, wie
+# BridgeKey.generate() in der Bridge.
+function New-BridgeKey {
+    $bytes = New-Object byte[] 32
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    return [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
+}
+
+function Get-BridgeKeyHash {
+    param([string]$Key)
+    $digest = [System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes($Key))
+    return (($digest | ForEach-Object { $_.ToString('x2') }) -join '')
+}
+
+function Get-BridgeKeyId {
+    param([string]$Hash)
+    $head = $Hash.Substring(0, 8).ToUpperInvariant()
+    return "$($head.Substring(0, 4))-$($head.Substring(4, 4))"
+}
+
+function Initialize-ApprovalsFile {
+    $path = Get-StagedPath $approvalsFile
+    if (Test-Path -LiteralPath $path) { return }
+    Set-Content -LiteralPath $path -Encoding UTF8 -Value ('# Freigegebene Bridges. Verwaltet mit --approve und --revoke; je Zeile Hash ' +
+        'des Schluessels, Kennung, Name. Enthaelt keinen verwendbaren Schluessel.')
+}
+
+# All-in-One: Bridge und Live Server auf demselben Rechner. Der Installer gibt die
+# lokale Bridge selbst frei; ein frueherer Standardschluessel (#34) wird ersetzt.
+function Register-LocalBridge {
+    $config = Get-StagedPath $bridgeConfig
+    if (-not (Test-Path -LiteralPath $config)) { return }
+    Initialize-ApprovalsFile
+    $lines = Get-Content -LiteralPath $config
+    $indexes = $lines | ForEach-Object { if ($_ -match '^outputs\.(\d+)\.type=LOCAL$') { $Matches[1] } }
+    foreach ($localIndex in $indexes) {
+        $prefix = "outputs.$localIndex.secret="
+        $keyLine = $lines | Where-Object { $_.StartsWith($prefix) } | Select-Object -First 1
+        $key = if ($keyLine) { $keyLine.Substring($prefix.Length) } else { '' }
+        if ([string]::IsNullOrEmpty($key) -or $key -eq $DefaultSecret) {
+            $key = New-BridgeKey
+            # GetNewClosure: Update-PropertiesLines hat eine eigene Variable $index.
+            $replacement = "$prefix$key"
+            $transform = {
+                param([string]$Line)
+                if ($Line.StartsWith($prefix)) { return $replacement }
+                return $Line
+            }.GetNewClosure()
+            Update-PropertiesLines -Path $config -Transform $transform | Out-Null
+            if (-not $keyLine) { Add-Content -LiteralPath $config -Value $replacement -Encoding UTF8 }
+            Write-Note "Lokale Bridge: eigener Verbindungsschluessel statt des frueheren Standardschluessels"
+        }
+        $hash = Get-BridgeKeyHash -Key $key
+        $approvals = Get-StagedPath $approvalsFile
+        if (-not (Select-String -LiteralPath $approvals -Pattern "^$hash " -Quiet)) {
+            Add-Content -LiteralPath $approvals -Value "$hash $(Get-BridgeKeyId -Hash $hash) lokale Bridge" -Encoding UTF8
+            Write-Note "Lokale Bridge am Live Server freigegeben: Kennung $(Get-BridgeKeyId -Hash $hash)"
+        }
+    }
+}
+
+# #34: Der fruehere Standardschluessel wird nicht mehr angenommen; die Pfade der
+# Freigaben kommen in bestehende Dateien dazu.
+function Update-LiveSecurityDefaults {
+    param([string]$Path)
+    $removed = Update-PropertiesLines -Path $Path -Transform {
+        param([string]$Line)
+        if ($Line -eq "winlaufen.live.secret=$DefaultSecret") {
+            return '# Frueherer Standardschluessel entfernt; Bridges brauchen eine Freigabe.'
+        }
+        return $Line
+    }
+    if ($removed) {
+        Write-Note "Früheren Standardschlüssel aus live-server.properties entfernt; Bridges auf anderen Rechnern brauchen eine Freigabe."
+    }
+    $text = Get-Content -LiteralPath $Path -Raw
+    if ($text -notmatch '(?m)^winlaufen\.live\.approvals=') {
+        Add-Content -LiteralPath $Path -Value "winlaufen.live.approvals=$approvalsFile" -Encoding UTF8
+    }
+    if ($text -notmatch '(?m)^winlaufen\.live\.pending=') {
+        Add-Content -LiteralPath $Path -Value "winlaufen.live.pending=$pendingFile" -Encoding UTF8
+    }
+}
 
 function Update-PropertiesLines {
     param([string]$Path, [scriptblock]$Transform)
@@ -703,7 +791,7 @@ outputs.0.type=LOCAL
 outputs.0.enabled=true
 outputs.0.endpoint=ws://127.0.0.1:$LiveWsPort$IngestPathPrefix$LiveChannel
 outputs.0.channelId=$LiveChannel
-outputs.0.secret=$DefaultSecret
+outputs.0.secret=$(New-BridgeKey)
 presentation.showClub=true
 presentation.showAssociation=true
 presentation.showNation=false
@@ -741,6 +829,7 @@ if ($installLive) {
     $stagedLiveConfig = Get-StagedPath $liveConfig
     if (Test-Path -LiteralPath $stagedLiveConfig) {
         Update-LiveNetworkDefaults -Path $stagedLiveConfig
+        Update-LiveSecurityDefaults -Path $stagedLiveConfig
         Write-Note "BEIBEHALTEN: bestehende live-server.properties ($liveConfig)"
     } else {
         $content = @"
@@ -753,12 +842,17 @@ winlaufen.live.http.port=$LiveHttpPort
 winlaufen.live.websocket.bind=$LiveWsBind
 winlaufen.live.websocket.port=$LiveWsPort
 winlaufen.live.channel=$LiveChannel
-winlaufen.live.secret=$DefaultSecret
+# Bridges werden einmal freigegeben; ein eigener fester Schluessel bleibt moeglich:
+# winlaufen.live.secret=<wert>
+winlaufen.live.approvals=$approvalsFile
+winlaufen.live.pending=$pendingFile
 "@
         Set-Content -LiteralPath $stagedLiveConfig -Value $content -Encoding UTF8
         Write-Note "NEU: live-server.properties ($liveConfig)"
     }
     Protect-SecretFile -Path $stagedLiveConfig
+    Initialize-ApprovalsFile
+    if ($installBridge) { Register-LocalBridge }
 }
 
 # Die Startliste gehört dem Veranstalter und wird nie angefasst. Sie hier zu
