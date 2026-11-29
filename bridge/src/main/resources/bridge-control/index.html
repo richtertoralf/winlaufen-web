@@ -42,8 +42,13 @@
     <p id="source-rejected" class="warn" hidden></p>
     <p id="protocol-variant">Protokoll: Erkennung läuft</p>
     <p id="protocol-warning" class="warn" hidden></p>
-    <p id="source-help" class="hint" hidden>Läuft WinLaufen und wurde unter
-    Abwicklung → Sprecher-PC… → Verbinden die Sprecher-PC-Verbindung aktiviert?</p>
+    <div id="source-help" class="hint" hidden>So verbinden Sie WinLaufen:
+      <ol>
+        <li>In WinLaufen die Wettkampfdatei öffnen.</li>
+        <li>Abwicklung → Sprecher-PC… → Verbinden wählen.</li>
+        <li>Einige Sekunden warten; die Anzeige aktualisiert sich von selbst.</li>
+      </ol>
+    </div>
     <!-- Die Wettkampf-Zeitzone ist im Normalfall nichts zu tun: Ohne Eintrag gilt
          der WinLaufen-Standard. Angezeigt wird sie trotzdem, damit sie nachvollziehbar
          ist und ein Auslandseinsatz erkennbar bleibt. Geändert wird sie nur hier (#23). -->
@@ -103,6 +108,9 @@
 <!-- Version und Build-ID setzt der Build ein: Maven-Projektversion und Git-Commit-ID,
      siehe pom.xml. Beide sind hier bewusst nicht fest hinterlegt. -->
 <footer class="version">Sprecher-Web · Version ${project.version} · Build ${git.commit.id.describe}</footer>
+<!-- Feste Hinweise für die Plattform dieser Bridge (#13): kein Internetzugriff, keine
+     Prüfung auf neue Versionen. control.js füllt sie nach /api/v1/status aus. -->
+<div id="maintenance" class="maintenance" hidden></div>
 <template id="local-target-template">
   <fieldset class="local-target">
     <!-- Unveränderte Werte des bestehenden Targets; sie gehen vollständig mit in den POST. -->

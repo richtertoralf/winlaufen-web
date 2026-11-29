@@ -1197,7 +1197,7 @@ Anmeldung. **Jeder `POST` verlangt eine Anmeldung** mit HTTP Basic (#56):
 | Antwort | Bedeutung |
 |---|---|
 | `401` mit `WWW-Authenticate: Basic realm="Bridge Control", charset="UTF-8"` | Anmeldedaten fehlen oder sind falsch |
-| `503` mit Fehlertext | keine gültige Kontendatei; Speichern gesperrt. Der Text nennt die Abhilfe der Plattform der Bridge: unter Linux `sudo winlaufen-web --reset-admin-password`, unter Windows den Aufruf der Bridge mit `--reset-admin-password` ([Anmeldung](INSTALLATION.md#bridge-control-anmeldung)) |
+| `503` mit Fehlertext | keine gültige Kontendatei; Speichern gesperrt. Der Text nennt die Abhilfe der Plattform der Bridge: unter Linux `sudo winlaufen-web --reset-admin-password`, unter Windows den Startmenü-Eintrag „WinLaufen Web – Passwort ändern“ oder `winlaufen-web --reset-admin-password` als Administrator ([Anmeldung](INSTALLATION.md#bridge-control-anmeldung)) |
 
 Details unter [Sicherheit](#17-sicherheit) und
 [Installation](INSTALLATION.md#bridge-control-anmeldung).
@@ -1236,6 +1236,7 @@ Der Laufzeitzustand:
 | `clock` | zuletzt gemeldete Wettkampfzeit oder `null` |
 | `outputs` | je Ziel: `targetId`, `state` (`DISABLED`, `CONNECTING`, `CONNECTED`, `STALE`, `RETRY_WAIT`, `AWAITING_APPROVAL`), `lastAckedSourceRevision`, `retryAttempt`, `lastError`, `lastAckAt`. `AWAITING_APPROVAL`: Der Live Server wartet auf die Freigabe dieser Bridge; `lastError` nennt den Befehl mit der Kennung. `lastAckAt`: Zeit der letzten Bestätigung (UTC) oder `null` |
 | `startList` | `generation`, `source`, `sourceLabel`, `entryCount`, `classCount` |
+| `platform` | Plattform der Bridge: `windows`, `linux` oder `other`. Bridge Control nennt danach unter der Versionsangabe die Befehle zum Aktualisieren und für ein vergessenes Passwort; bei `other` keine |
 | `sourceDiagnostics` | lokale Diagnose der WinLaufen-Quelle (#22): `reason` (Grund einer Störung als Text oder `null`), `lastDataAt` (letzte gültige Daten, UTC, oder `null`), `reconnects` (Wiederverbindungen seit dem Start), `rejectedLastMinute` (verworfene Objekte der letzten 60 s; ändert den Zustand nicht) |
 
 Die Protokolldiagnose bleibt in Bridge Control. Sie wird nicht an den Live

@@ -142,16 +142,24 @@ class BridgeControlAccountsTest {
         return "Basic " + Base64.getEncoder().encodeToString((user + ":" + password).getBytes(StandardCharsets.UTF_8));
     }
 
-    /** #87: the remedy names the command of the platform the bridge runs on. */
+    /** #87, #13: the remedy names the command of the platform the bridge runs on. */
     @Test
     void theRemedyNamesTheCommandOfThisPlatform() {
-        assertEquals("Abhilfe: sudo winlaufen-web --reset-admin-password", BridgeControlAccounts.remedy("Linux"));
-        String windows = BridgeControlAccounts.remedy("Windows 11");
-        assertTrue(windows.contains("--reset-admin-password"), windows);
-        assertTrue(windows.contains("PowerShell als Administrator"), windows);
+        assertEquals("Abhilfe: sudo winlaufen-web --reset-admin-password",
+                BridgeControlAccounts.remedy(HostPlatform.LINUX));
+        String windows = BridgeControlAccounts.remedy(HostPlatform.WINDOWS);
+        assertTrue(windows.contains("Startmenü „WinLaufen Web – Passwort ändern“"), windows);
+        assertTrue(windows.contains("winlaufen-web --reset-admin-password als Administrator"), windows);
         assertTrue(windows.contains("INSTALLATION.md"), windows);
         assertFalse(windows.contains("sudo"), windows);
-        assertFalse(windows.contains("winlaufen-web --"), "Windows has no administration command: " + windows);
+    }
+
+    @Test
+    void thePlatformComesFromTheOperatingSystemName() {
+        assertEquals(HostPlatform.WINDOWS, HostPlatform.of("Windows 11"));
+        assertEquals(HostPlatform.LINUX, HostPlatform.of("Linux"));
+        assertEquals(HostPlatform.OTHER, HostPlatform.of("Mac OS X"));
+        assertEquals(HostPlatform.OTHER, HostPlatform.of(""));
     }
 
     private static void touch(Path file, int seconds) throws Exception {

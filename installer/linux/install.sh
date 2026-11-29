@@ -1370,7 +1370,8 @@ EOF
 
   Die Bridge wurde erfolgreich installiert. WinLaufen ist derzeit nicht verbunden.
   Nächste Schritte:
-  - WinLaufen bzw. die Sprecher-PC-Schnittstelle starten.
+  - In WinLaufen die Wettkampfdatei öffnen und Abwicklung → Sprecher-PC… → Verbinden
+    wählen; die Bridge verbindet sich danach nach wenigen Sekunden von selbst.
   - Host/IP in Bridge Control prüfen.
   - TCP $WINLAUFEN_SOURCE_PORT zwischen Bridge und WinLaufen-PC prüfen.
   - Falls WinLaufen auf einem anderen Rechner läuft, dessen Host/IP in Bridge Control eintragen.

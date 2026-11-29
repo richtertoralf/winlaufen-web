@@ -118,7 +118,7 @@ Sie müssen sie in WinLaufen freigeben:
 2. Wettkampf öffnen
 3. **Abwicklung → Sprecher-PC… → Verbinden**
 4. WinLaufen stellt die Schnittstelle jetzt auf TCP 4444 bereit
-5. Sprecher-Web verbindet sich von selbst dorthin
+5. Sprecher-Web verbindet sich nach wenigen Sekunden von selbst dorthin
 6. Bridge Control wechselt auf **Daten aktuell**
 7. die Ergebnisse erscheinen im Browser
 
@@ -140,7 +140,8 @@ http://<IP-des-Rechners>:44442/      aus dem Netzwerk
 > Browser einmal nach Benutzer und Passwort.** Benutzer ist `admin`; das
 > Passwort hat der Installer am Ende der Installation einmal angezeigt.
 > Vergessen? Unter Linux `sudo winlaufen-web --reset-admin-password`, unter
-> Windows siehe [Installation](INSTALLATION.md#bridge-control-anmeldung). Die
+> Windows Startmenü „WinLaufen Web – Passwort ändern“ oder siehe
+> [Installation](INSTALLATION.md#bridge-control-anmeldung). Die
 > Anmeldedaten gehen über `http` unverschlüsselt; machen Sie den Port 44442 nur
 > dort erreichbar, wo Sie das zulassen.
 
@@ -160,7 +161,11 @@ aktiviert?“ oder „Rechner nicht gefunden“, dazu wann zuletzt Daten kamen u
 wie oft neu verbunden wurde. Verwirft die Bridge Daten, die sie nicht versteht,
 steht das als eigener Hinweis darunter; der Zustand bleibt „Daten aktuell“.
 Ist er „Keine Verbindung“,
-erinnert Sie ein Hinweis an **Abwicklung → Sprecher-PC… → Verbinden**.
+nennt ein Hinweis die Schritte: Wettkampfdatei öffnen, **Abwicklung →
+Sprecher-PC… → Verbinden**, einige Sekunden warten.
+
+Unter der Versionsangabe am Fuß der Seite stehen die Befehle zum Aktualisieren
+und für ein vergessenes Passwort, passend zum Rechner der Bridge.
 
 Darunter steht die verwendete Wettkampf-Zeitzone. In Deutschland ist hier nichts
 zu tun. Nur bei einem Wettkampf in einer anderen Zeitzone tragen Sie sie unter

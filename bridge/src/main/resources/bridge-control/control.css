@@ -24,6 +24,8 @@ header strong span{font-size:12px;font-weight:600;color:var(--muted)}
 main{max-width:900px;margin:0 auto;padding:16px var(--pad) 32px}
 /* Die Version steht bewusst nur hier unten und nimmt dem Header keinen Platz weg. */
 footer.version{padding:0 var(--pad) 24px;color:var(--muted);font-size:11px;text-align:center}
+.maintenance{margin-top:-16px;padding:0 var(--pad) 24px;color:var(--muted);font-size:11px;text-align:center}
+.maintenance p{margin:2px 0}
 section{margin-bottom:14px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 h1,h2{margin:0 0 10px;font-size:16px}
 label{display:block;margin-bottom:8px;font-size:14px}

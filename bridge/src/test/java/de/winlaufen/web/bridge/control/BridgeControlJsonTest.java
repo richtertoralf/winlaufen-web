@@ -118,6 +118,15 @@ class BridgeControlJsonTest {
         assertEquals(2, parsed.get("classCount").asInt(), "two distinct classes, not three entries");
     }
 
+    /** #13: Bridge Control names the update and password commands of the bridge's own platform. */
+    @Test
+    void statusNamesThePlatformOfTheBridge() throws Exception {
+        var snapshot = new CanonicalSnapshot(0, CanonicalState.empty(), PresentationConfig.defaults());
+        JsonNode parsed = MAPPER.readTree(BridgeControlJson.status(snapshot, List.of(), CanonicalStartList.empty(),
+                "Europe/Berlin", CompetitionTimeZoneSource.CONFIGURED, List.of()));
+        assertEquals(HostPlatform.current(), parsed.get("platform").asText());
+    }
+
     @Test
     void statusViewReportsGenerationZeroWhenNoStartListWasImported() throws Exception {
         var snapshot = new CanonicalSnapshot(0, CanonicalState.empty(), PresentationConfig.defaults());

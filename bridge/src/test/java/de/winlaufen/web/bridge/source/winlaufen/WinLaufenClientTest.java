@@ -24,6 +24,16 @@ import static org.junit.jupiter.api.Assertions.*;
  * is doing its job. The production default is unchanged and lives in the client.
  */
 class WinLaufenClientTest {
+
+    /** #13: after „Verbinden“ in WinLaufen the bridge follows within a few seconds, not ten. */
+    @Test
+    void theSourceIsRetriedWithinThreeSeconds() {
+        assertEquals(0, WinLaufenClient.retryDelayMillis(0));
+        assertEquals(2_000, WinLaufenClient.retryDelayMillis(1));
+        assertEquals(3_000, WinLaufenClient.retryDelayMillis(2));
+        assertEquals(3_000, WinLaufenClient.retryDelayMillis(50));
+    }
+
     @Test
     void anEmptySourceNeverConnectsAndCanBeConfiguredLater() throws Exception {
         try (ServerSocket server = new ServerSocket(0)) {
