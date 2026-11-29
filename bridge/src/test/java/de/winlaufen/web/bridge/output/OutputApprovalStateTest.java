@@ -65,4 +65,48 @@ class OutputApprovalStateTest {
             liveServer.stop(1_000);
         }
     }
+    /** #15: a live server that already has a writer refuses; the target says why and retries. */
+    @Test
+    void aRefusalBecauseAnotherBridgeWritesIsReportedAndRetried() throws Exception {
+        int port;
+        try (ServerSocket probe = new ServerSocket(0)) {
+            port = probe.getLocalPort();
+        }
+        CountDownLatch attempted = new CountDownLatch(2);
+        WebSocketServer liveServer = new WebSocketServer(new InetSocketAddress("127.0.0.1", port)) {
+            @Override public void onOpen(WebSocket connection, ClientHandshake handshake) {
+                attempted.countDown();
+                connection.close(WebSocketOutputAdapter.CLOSE_WRITER_ACTIVE, "Andere Bridge schreibt bereits");
+            }
+            @Override public void onClose(WebSocket connection, int code, String reason, boolean remote) { }
+            @Override public void onMessage(WebSocket connection, String message) { }
+            @Override public void onMessage(WebSocket connection, ByteBuffer message) { }
+            @Override public void onError(WebSocket connection, Exception ex) { }
+            @Override public void onStart() { }
+        };
+        liveServer.setReuseAddr(true);
+        liveServer.start();
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        WebSocketOutputAdapter adapter = new WebSocketOutputAdapter(new OutputTargetConfig("presentation",
+                OutputTargetType.SELFHOST, true, URI.create("ws://127.0.0.1:" + port + "/bridge/v1/channels/local"),
+                "local", BridgeKey.generate()), "stream", store.get());
+        try {
+            adapter.start();
+            // Between the attempts the target waits and names the reason.
+            boolean reported = false;
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while (!reported && System.nanoTime() < deadline) {
+                OutputTargetRuntime runtime = adapter.runtime();
+                reported = runtime.state() == OutputConnectionState.RETRY_WAIT
+                        && runtime.lastError() != null
+                        && runtime.lastError().contains("schreibt bereits eine andere Bridge");
+                Thread.sleep(20);
+            }
+            assertTrue(reported, String.valueOf(adapter.runtime()));
+            assertTrue(attempted.await(10, TimeUnit.SECONDS), "the bridge tries again");
+        } finally {
+            adapter.close();
+            liveServer.stop(1_000);
+        }
+    }
 }

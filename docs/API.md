@@ -1079,6 +1079,16 @@ Wer schreiben darf (#14):
 | Freigabe entzogen, während verbunden | Verbindung geschlossen mit **4003** „Freigabe entzogen“ |
 | fehlt, früherer Standardschlüssel, oder unbekannt ohne Freigabedatei | Handshake abgelehnt |
 
+**Ein Schreiber je Live Server (#15).** Solange eine Bridge-Verbindung offen
+ist, schließt der Live Server jede weitere angenommene Verbindung sofort mit
+**4009** „Andere Bridge schreibt bereits“. Die abgewiesene Verbindung übernimmt
+nichts, und ihr Schließen ändert den veröffentlichten Zustand nicht; nur das
+Ende der schreibenden Verbindung setzt `bridge` auf `DISCONNECTED`. Eine
+Übergabe geschieht durch Trennen der ersten Verbindung; die abgewiesene Bridge
+versucht es mit ihrer üblichen Wartezeit (bis 10 s) erneut. Eine Verbindung,
+die ohne Abmeldung verschwindet (Netz weg), erkennt der Live Server an
+ausbleibenden WebSocket-Pings und gibt sie nach etwa 10 bis 20 Sekunden frei.
+
 Eine wartende oder abgelehnte Verbindung übernimmt nichts. Web View, Read API
 und Browser-WebSocket sind davon nie betroffen. Wartende Anfragen und Kennungen
 erscheinen in keiner öffentlichen Schnittstelle.

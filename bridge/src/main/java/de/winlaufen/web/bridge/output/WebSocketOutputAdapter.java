@@ -41,6 +41,8 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
     /** Close codes and name header of the live server's approval (#14); see LiveWebSocketServer. */
     static final int CLOSE_APPROVAL_PENDING = 4001;
     static final int CLOSE_APPROVAL_REVOKED = 4003;
+    /** The live server already has another writing bridge (#15); see LiveWebSocketServer. */
+    static final int CLOSE_WRITER_ACTIVE = 4009;
     static final String BRIDGE_NAME_HEADER = "X-Bridge-Name";
     /** Shown to the operator next to the short id of a waiting bridge. */
     private static final String BRIDGE_NAME = hostName();
@@ -189,7 +191,7 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         try {
             if (!connection.connectBlocking(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
                 // A live server waiting for approval may close before connectBlocking reports.
-                if (refusedForApproval(connection)) {
+                if (refusedByLiveServer(connection)) {
                     return false;
                 }
                 // The cause, for example an untrusted certificate or a host name that does not
@@ -209,12 +211,12 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
                     awaitData();
                 }
             } catch (RuntimeException sendOnClosedConnection) {
-                if (!refusedForApproval(connection)) {
+                if (!refusedByLiveServer(connection)) {
                     throw sendOnClosedConnection;
                 }
                 return false;
             }
-            if (refusedForApproval(connection)) {
+            if (refusedByLiveServer(connection)) {
                 return false;
             }
             boolean stable = System.nanoTime() - openedNanos >= STABLE_CONNECTION_NANOS;
@@ -229,12 +231,21 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
     }
 
     /**
-     * Whether the live server closed this connection because it waits for the operator's approval
-     * (#14). The reason arrives in onClose, possibly just after the connection stopped being open.
+     * Whether the live server closed this connection on purpose: it waits for the operator's
+     * approval (#14), or another bridge already writes into this instance (#15). The reason
+     * arrives in onClose, possibly just after the connection stopped being open. A refused
+     * second writer keeps retrying with the usual back-off, so it takes over once the first ends.
      */
-    private boolean refusedForApproval(Client connection) throws InterruptedException {
-        if (!running.get() || !connection.closed.await(1, TimeUnit.SECONDS)
-                || connection.approvalRefusal == null) {
+    private boolean refusedByLiveServer(Client connection) throws InterruptedException {
+        if (!running.get() || !connection.closed.await(1, TimeUnit.SECONDS)) {
+            return false;
+        }
+        if (connection.writerActive) {
+            setState(OutputConnectionState.RETRY_WAIT, runtime.get().retryAttempt(),
+                    "Am Live Server schreibt bereits eine andere Bridge in diesen Kanal");
+            return true;
+        }
+        if (connection.approvalRefusal == null) {
             return false;
         }
         setState(OutputConnectionState.AWAITING_APPROVAL, 0, connection.approvalRefusal);
@@ -411,6 +422,8 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         private volatile String approvalRefusal;
         /** The last error the library reported for this connection. */
         private volatile String failure;
+        /** Set when the live server refused this connection because another bridge writes. */
+        private volatile boolean writerActive;
         private final CountDownLatch closed = new CountDownLatch(1);
 
         Client(URI uri, Map<String, String> headers) {
@@ -458,6 +471,8 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
                 approvalRefusal = "Am Live Server freigeben: winlaufen-web --approve " + id;
             } else if (code == CLOSE_APPROVAL_REVOKED) {
                 approvalRefusal = "Freigabe am Live Server entzogen; erneut freigeben mit winlaufen-web --approve " + id;
+            } else if (code == CLOSE_WRITER_ACTIVE) {
+                writerActive = true;
             }
             closed.countDown();
             wakeData();

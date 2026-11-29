@@ -500,6 +500,7 @@ Zustände der WinLaufen-Verbindung und den roten Hinweis erklärt die
 |---|---|
 | Installer bricht mit `PSSecurityException` ab | [Skriptausführung prüfen](INSTALLATION.md#installer-starten). |
 | Installer meldet fehlende Administratorrechte | PowerShell nicht über „Als Administrator ausführen" gestartet. |
+| Ein Übertragungsziel meldet „Am Live Server schreibt bereits eine andere Bridge in diesen Kanal“ | Ein Live Server nimmt nur eine Bridge zugleich an. Die andere Bridge trennen oder deren Ziel abschalten; diese Bridge verbindet sich dann innerhalb von etwa 10 Sekunden selbst. Ist die andere Verbindung ohne Abmeldung weggefallen (Netz weg), gibt der Live Server sie nach etwa 10 bis 20 Sekunden frei. |
 | Ein Übertragungsziel zeigt „Wartet auf Freigabe am Live Server“ | Die Bridge ist dort noch nicht freigegeben. Auf dem Live-Server-Rechner `sudo winlaufen-web --approve <Kennung>`; die Kennung steht am Ziel ([Bridge freigeben](INSTALLATION.md#bridge-am-live-server-freigeben)). |
 | Bridge Control zeigt „Keine Verbindung zur Bridge seit …“ | Die Bridge läuft nicht oder ihr Rechner ist nicht erreichbar. Dienst bzw. geplante Aufgabe „WinLaufen Web Bridge“ prüfen; die Seite verbindet selbst wieder. |
 | Bridge Control zeigt dauerhaft „Keine Verbindung“ | Siehe [Störungstabelle](#störungstabelle); der Grund steht in Bridge Control unter dem Zustand. |
