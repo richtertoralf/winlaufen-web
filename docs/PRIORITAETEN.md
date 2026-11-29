@@ -61,7 +61,7 @@ Derzeit keine offenen Punkte.
 | [#38](https://github.com/richtertoralf/winlaufen-web/issues/38) | Kodierung beim Startlisten-Import | [#71](https://github.com/richtertoralf/winlaufen-web/pull/71) |
 | [#25](https://github.com/richtertoralf/winlaufen-web/issues/25) | Begriff „Rolle“ und Störungstabelle | [#72](https://github.com/richtertoralf/winlaufen-web/pull/72) |
 | [#36](https://github.com/richtertoralf/winlaufen-web/issues/36) | Fachbegriffe aus dem WinLaufen-Handbuch | [#68](https://github.com/richtertoralf/winlaufen-web/pull/68), [#73](https://github.com/richtertoralf/winlaufen-web/pull/73) |
-| [#74](https://github.com/richtertoralf/winlaufen-web/issues/74) | Staffel-Startliste: `teamName` und `members` | PR zu #74 |
+| [#74](https://github.com/richtertoralf/winlaufen-web/issues/74) | Staffel-Startliste: `teamName` und `members` | [#75](https://github.com/richtertoralf/winlaufen-web/pull/75) |
 | [#42](https://github.com/richtertoralf/winlaufen-web/issues/42) | Regel „Prüfen“ | [#43](https://github.com/richtertoralf/winlaufen-web/pull/43) |
 | [#44](https://github.com/richtertoralf/winlaufen-web/issues/44) | Runde je Klassentabelle und je Einlaufhinweis | [#45](https://github.com/richtertoralf/winlaufen-web/pull/45) |
 | [#48](https://github.com/richtertoralf/winlaufen-web/issues/48) | Regeln „Zusammenarbeit“ und „Projektseiten“, Anfragen an die Referenzumgebung | [#49](https://github.com/richtertoralf/winlaufen-web/pull/49), [#50](https://github.com/richtertoralf/winlaufen-web/pull/50) |
