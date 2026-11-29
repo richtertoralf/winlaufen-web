@@ -72,6 +72,9 @@ note() { printf '  %s\n' "$*"; }
 # Testverzeichnis installieren kann. Ohne --staging-root ist es die Identität.
 staged() { printf '%s' "${STAGING_ROOT}$1"; }
 
+# shellcheck source=own-files.sh
+source "$script_dir/own-files.sh"
+
 systemd_operations_enabled() {
     ((USE_SYSTEMD)) || return 1
     [[ -z "$STAGING_ROOT" || "${WINLAUFEN_INSTALL_TEST_SYSTEMD:-0}" == "1" ]]
@@ -826,6 +829,7 @@ mkdir -p "$(staged "$INSTALL_PREFIX/installer/linux")" "$(staged "$INSTALL_PREFI
          "$(staged "$(dirname -- "$CLI_LINK")")"
 install -m 0755 "$script_dir/winlaufen-web" "$script_dir/uninstall.sh" \
     "$(staged "$INSTALL_PREFIX/installer/linux")/"
+install -m 0644 "$script_dir/own-files.sh" "$(staged "$INSTALL_PREFIX/installer/linux")/"
 install -m 0644 "$script_dir/../common/dist-manifest.env" "$(staged "$INSTALL_PREFIX/installer/common")/"
 installed_version > "$(staged "$INSTALL_PREFIX/VERSION")"
 # Herkunft und Zeitpunkt stehen in einer eigenen Datei; VERSION bleibt einzeilig,
@@ -1126,6 +1130,49 @@ WantedBy=multi-user.target
 EOF
 }
 
+# Vorlage für weitere Live-Server-Instanzen, je Wettkampf eine (#15). Der Name der
+# Instanz ist ihre Channel-ID; Konfiguration und Freigaben liegen je Instanz in
+# einem eigenen Verzeichnis. Angelegt werden Instanzen mit winlaufen-web --add-instance.
+write_instance_template() {
+    cat > "$(staged "$SYSTEMD_DIR/$INSTANCE_TEMPLATE")" <<EOF
+[Unit]
+Description=$WINLAUFEN_PRODUCT_NAME Live Server, Instanz %i
+Documentation=file://$INSTALL_PREFIX/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=$SERVICE_USER
+Group=$SERVICE_GROUP
+WorkingDirectory=$STATE_DIR
+EnvironmentFile=$CONFIG_DIR/instances/%i/live-server.env
+ExecStart=$JAVA_BIN \\
+  -Dwinlaufen.live.http.bind=\${WINLAUFEN_LIVE_HTTP_BIND} \\
+  -Dwinlaufen.live.http.port=\${WINLAUFEN_LIVE_HTTP_PORT} \\
+  -Dwinlaufen.live.websocket.bind=\${WINLAUFEN_LIVE_WS_BIND} \\
+  -Dwinlaufen.live.websocket.port=\${WINLAUFEN_LIVE_WS_PORT} \\
+  -Dwinlaufen.live.channel=%i \\
+  -Dwinlaufen.live.approvals=$CONFIG_DIR/instances/%i/live-server-bridges \\
+  -Dwinlaufen.live.pending=$STATE_DIR/instances/%i/live-server-pending \\
+  -jar $INSTALL_PREFIX/lib/$WINLAUFEN_LIVE_JAR
+Restart=on-failure
+RestartSec=5
+# Java endet bei SIGTERM mit 143; ein regulärer Stopp ist kein Fehler.
+SuccessExitStatus=143
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=$STATE_DIR
+
+[Install]
+WantedBy=multi-user.target
+EOF
+}
+
 mkdir -p "$(staged "$SYSTEMD_DIR")"
 if [[ -f "$(staged "$SYSTEMD_DIR/$BRIDGE_UNIT")" ]]; then unit_step="AKTUALISIERT"; else unit_step="NEU"; fi
 ((install_bridge)) && write_bridge_unit && note "$unit_step: systemd-Unit $BRIDGE_UNIT"
@@ -1145,6 +1192,23 @@ remove_unit() {
 }
 ((install_bridge)) || remove_unit "$BRIDGE_UNIT"
 ((install_live)) || remove_unit "$LIVE_UNIT"
+
+# Instanzen gibt es nur in der Rolle Presentation Node (#15). Bei einem anderen
+# Rollenwechsel enden sie; ihre Konfiguration bleibt.
+if [[ "$PROFILE" == "presentation-node" ]]; then
+    if [[ -f "$(staged "$SYSTEMD_DIR/$INSTANCE_TEMPLATE")" ]]; then unit_step="AKTUALISIERT"; else unit_step="NEU"; fi
+    write_instance_template && note "$unit_step: systemd-Vorlage $INSTANCE_TEMPLATE (Instanzen: winlaufen-web --add-instance)"
+elif [[ -f "$(staged "$SYSTEMD_DIR/$INSTANCE_TEMPLATE")" ]]; then
+    while read -r name; do
+        [[ -n "$name" ]] || continue
+        if systemd_operations_enabled; then
+            systemctl disable --now "$(instance_unit "$name")" >/dev/null 2>&1 || true
+        fi
+        note "Instanz beendet, Konfiguration bleibt: $(instance_unit "$name")"
+    done < <(instance_names)
+    rm -f -- "$(staged "$SYSTEMD_DIR/$INSTANCE_TEMPLATE")"
+    note "Nicht zur Rolle gehörende Vorlage entfernt: $INSTANCE_TEMPLATE"
+fi
 
 # ------------------------------------------------------------ Rechte
 
@@ -1483,6 +1547,20 @@ if systemd_operations_enabled; then
     done
     validate_units "${started_units[@]}" || installation_failed
     local_runtime_validated=1
+    # Laufende Instanzen (#15) übernehmen das neue Programm; gestoppte bleiben
+    # gestoppt. Ein Fehler hier betrifft nur diese Instanz und rollt nichts zurück.
+    if [[ "$PROFILE" == "presentation-node" ]]; then
+        while read -r name; do
+            [[ -n "$name" ]] || continue
+            unit=$(instance_unit "$name")
+            systemctl is-active --quiet "$unit" 2>/dev/null || continue
+            if systemctl restart "$unit" && wait_for_active_unit "$unit"; then
+                note "Instanz neu gestartet: $unit"
+            else
+                echo "FEHLER: Instanz $unit läuft nach dem Upgrade nicht (journalctl -u $unit)." >&2
+            fi
+        done < <(instance_names)
+    fi
     unit_started "$BRIDGE_UNIT" && collect_bridge_diagnostics
 fi
 

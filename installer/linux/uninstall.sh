@@ -39,49 +39,21 @@ UNITS=("winlaufen-bridge.service" "winlaufen-live-server.service")
 
 staged() { printf '%s' "${STAGING_ROOT}$1"; }
 
-# Was die Anwendung in ihren Verzeichnissen anlegt (#33): Installer, Bridge, Live
-# Server und winlaufen-web. Die *.tmp-Muster sind die Zwischendateien der
-# atomaren Schreibvorgänge (Files.createTempFile mit Präfix und Zufallszahl).
-OWN_CONFIG_FILES=(bridge.properties live-server.env live-server-bridges bridge-control-users
-    'bridge-control-users.defekt-*' startlist.properties
-    'config[0-9]*.tmp' 'startlist[0-9]*.tmp' '.accounts[0-9]*.tmp' '.bridges[0-9]*.tmp')
-OWN_STATE_FILES=(live-server-pending '.pending[0-9]*.tmp')
-
-# Entfernt nur nachweislich eigene Dateien. Fremde Dateien, symbolische Links und
-# Unterverzeichnisse bleiben und werden genannt; das Verzeichnis selbst fällt nur,
-# wenn danach nichts mehr darin liegt.
-purge_dir() {
-    local dir=$1 path pattern file kept=()
-    shift
-    path=$(staged "$dir")
-    if [[ -L "$path" ]]; then
-        echo "  BEIBEHALTEN: $dir ist ein symbolischer Link; nichts darin entfernt"
-        return 0
-    fi
-    [[ -d "$path" ]] || return 0
-    for pattern in "$@"; do
-        for file in "$path"/$pattern; do
-            [[ -e "$file" || -L "$file" ]] || continue
-            if [[ -f "$file" && ! -L "$file" ]]; then
-                rm -f -- "$file"
-                echo "  entfernt: $dir/$(basename -- "$file")"
-            fi
-        done
-    done
-    if rmdir -- "$path" 2>/dev/null; then
-        echo "  entfernt: $dir"
-        return 0
-    fi
-    while IFS= read -r -d '' file; do kept+=("$(basename -- "$file")"); done \
-        < <(find "$path" -mindepth 1 -maxdepth 1 -print0 | sort -z)
-    echo "  BEIBEHALTEN: $dir enthält Dateien, die nicht von $WINLAUFEN_PRODUCT_NAME stammen:"
-    printf '    %s\n' "${kept[@]}"
-}
+# shellcheck source=own-files.sh
+source "$script_dir/own-files.sh"
 
 [[ -n "$STAGING_ROOT" || $EUID -eq 0 ]] || { echo "FEHLER: Bitte mit sudo ausführen." >&2; exit 1; }
 
 echo "== Dienste stoppen und entfernen =="
-for unit in "${UNITS[@]}"; do
+# Instanzen zuerst (#15); ihre Vorlage fällt mit den übrigen Units.
+mapfile -t instances < <(instance_names)
+for name in "${instances[@]}"; do
+    if [[ -z "$STAGING_ROOT" ]] && ((USE_SYSTEMD)); then
+        systemctl disable --now "$(instance_unit "$name")" >/dev/null 2>&1 || true
+    fi
+    echo "  beendet: $(instance_unit "$name")"
+done
+for unit in "${UNITS[@]}" "$INSTANCE_TEMPLATE"; do
     if [[ -z "$STAGING_ROOT" ]] && ((USE_SYSTEMD)); then
         systemctl disable --now "$unit" >/dev/null 2>&1 || true
     fi
@@ -105,6 +77,12 @@ fi
 
 if ((PURGE)); then
     echo "== Konfiguration und Zustand entfernen (--purge) =="
+    for name in "${instances[@]}"; do
+        purge_dir "$CONFIG_DIR/instances/$name" "${OWN_CONFIG_FILES[@]}"
+        purge_dir "$STATE_DIR/instances/$name" "${OWN_STATE_FILES[@]}"
+    done
+    purge_dir "$CONFIG_DIR/instances"
+    purge_dir "$STATE_DIR/instances"
     purge_dir "$CONFIG_DIR" "${OWN_CONFIG_FILES[@]}"
     purge_dir "$STATE_DIR" "${OWN_STATE_FILES[@]}"
     if [[ -z "$STAGING_ROOT" ]] && getent passwd "$SERVICE_USER" >/dev/null 2>&1; then

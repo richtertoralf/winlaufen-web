@@ -44,6 +44,12 @@ assert_no_file()   { [[ ! -e "$1" ]] && ok "$2" || bad "$2" "Datei sollte fehlen
 assert_contains()  { grep -qF -- "$2" "$1" 2>/dev/null && ok "$3" || bad "$3" "'$2' fehlt in $1"; }
 assert_absent()    { ! grep -qF -- "$2" "$1" 2>/dev/null && ok "$3" || bad "$3" "'$2' unerwartet in $1"; }
 assert_equals()    { [[ "$1" == "$2" ]] && ok "$3" || bad "$3" "erwartet '$2', erhalten '$1'"; }
+expect_exit() {
+    local expected=$1 label=$2
+    shift 2
+    "$@" > "$work/exit.log" 2>&1
+    assert_equals "$?" "$expected" "$label"
+}
 
 start_listener() {
     local port=$1
@@ -1013,6 +1019,102 @@ if run_install all-in-one "$root"; then
 fi
 
 echo
+echo "=== Instanzen des Live Servers (#15) ==="
+root="$work/instances"
+if run_install presentation-node "$root"; then
+    cli="$root/opt/winlaufen-web/installer/linux/winlaufen-web"
+    template="$root/etc/systemd/system/winlaufen-live-server@.service"
+    assert_file "$template" "Presentation Node legt die Vorlage winlaufen-live-server@.service an"
+    assert_contains "$template" "-Dwinlaufen.live.channel=%i" "Vorlage: Channel-ID ist der Name der Instanz"
+    assert_contains "$template" "EnvironmentFile=/etc/winlaufen-web/instances/%i/live-server.env" \
+        "Vorlage: Konfiguration je Instanz"
+    assert_contains "$template" "-Dwinlaufen.live.approvals=/etc/winlaufen-web/instances/%i/live-server-bridges" \
+        "Vorlage: eigene Freigabeliste je Instanz"
+    assert_contains "$template" "-Dwinlaufen.live.pending=/var/lib/winlaufen-web/instances/%i/live-server-pending" \
+        "Vorlage: eigene wartende Bridges je Instanz"
+    assert_file "$root/opt/winlaufen-web/installer/linux/own-files.sh" "Installer legt own-files.sh für das Kommando ab"
+
+    bash "$cli" --add-instance oberhof-2026 --staging-root "$root" > "$work/instance-add.log" 2>&1
+    assert_equals "$?" "0" "--add-instance richtet eine Instanz ein"
+    env_file="$root/etc/winlaufen-web/instances/oberhof-2026/live-server.env"
+    assert_contains "$env_file" "WINLAUFEN_LIVE_HTTP_PORT=44450" "Erste Instanz bekommt HTTP 44450"
+    assert_contains "$env_file" "WINLAUFEN_LIVE_WS_PORT=44451" "Erste Instanz bekommt WebSocket 44451"
+    assert_contains "$env_file" "WINLAUFEN_LIVE_HTTP_BIND=127.0.0.1" "Instanz hört nur lokal (HTTP)"
+    assert_contains "$env_file" "WINLAUFEN_LIVE_WS_BIND=127.0.0.1" "Instanz hört nur lokal (WebSocket)"
+    assert_absent "$env_file" "WINLAUFEN_LIVE_CHANNEL" "Instanz hat keinen zweiten Namen für den Channel"
+    assert_file "$root/etc/winlaufen-web/instances/oberhof-2026/live-server-bridges" "Instanz hat eine eigene Freigabeliste"
+    [[ -d "$root/var/lib/winlaufen-web/instances/oberhof-2026" ]] && ok "Instanz hat ein eigenes Zustandsverzeichnis" \
+        || bad "Instanz hat ein eigenes Zustandsverzeichnis" "fehlt"
+    assert_equals "$(stat -c %a "$env_file")" "640" "Konfiguration der Instanz ist nicht für alle lesbar"
+    assert_contains "$work/instance-add.log" "winlaufen-live-server@oberhof-2026.service" "--add-instance nennt den Dienst"
+    assert_contains "$work/instance-add.log" "--approve <Kennung> --instance oberhof-2026" \
+        "--add-instance nennt die Freigabe für die Instanz"
+
+    bash "$cli" --add-instance ruhpolding --staging-root "$root" > "$work/instance-add2.log" 2>&1
+    assert_contains "$root/etc/winlaufen-web/instances/ruhpolding/live-server.env" "WINLAUFEN_LIVE_HTTP_PORT=44460" \
+        "Zweite Instanz bekommt das nächste freie Portpaar"
+
+    expect_exit 2 "--add-instance mit vorhandenem Namen endet mit 2" \
+        bash "$cli" --add-instance oberhof-2026 --staging-root "$root"
+    expect_exit 2 "--add-instance mit Großbuchstaben endet mit 2" \
+        bash "$cli" --add-instance Oberhof --staging-root "$root"
+    expect_exit 2 "--add-instance mit dem Namen des bisherigen Live Servers endet mit 2" \
+        bash "$cli" --add-instance local --staging-root "$root"
+    expect_exit 2 "--instance ohne --approve oder --revoke endet mit 2" \
+        bash "$cli" --status --instance oberhof-2026 --staging-root "$root"
+    expect_exit 2 "--approve für eine unbekannte Instanz endet mit 2" \
+        bash "$cli" --approve ABCD-1234 --instance gibt-es-nicht --staging-root "$root"
+
+    bash "$cli" --status --staging-root "$root" > "$work/instance-status.log" 2>&1
+    assert_contains "$work/instance-status.log" \
+        "Instanz oberhof-2026 · Channel oberhof-2026 · HTTP 44450, WebSocket 44451, gebunden an 127.0.0.1" \
+        "--status nennt Instanz, Channel, Ports und Bindung"
+    assert_contains "$work/instance-status.log" "Bridges an Instanz ruhpolding: 0 freigegeben" \
+        "--status nennt die Freigaben je Instanz"
+
+    bash "$cli" --check --staging-root "$root" > "$work/instance-check.log" 2>&1
+    assert_equals "$?" "0" "--check mit zwei Instanzen ohne Überschneidung endet mit 0"
+    assert_contains "$work/instance-check.log" "Live Server, Instanz ruhpolding:" "--check prüft jede Instanz"
+    sed -i 's/^WINLAUFEN_LIVE_WS_PORT=44461$/WINLAUFEN_LIVE_WS_PORT=44451/' \
+        "$root/etc/winlaufen-web/instances/ruhpolding/live-server.env"
+    bash "$cli" --check --staging-root "$root" > "$work/instance-overlap.log" 2>&1
+    assert_equals "$?" "2" "--check meldet einen doppelt vergebenen Port mit 2"
+    assert_contains "$work/instance-overlap.log" "Port 44451 doppelt vergeben" "--check nennt den doppelten Port"
+    sed -i 's/^WINLAUFEN_LIVE_WS_PORT=44451$/WINLAUFEN_LIVE_WS_PORT=44461/' \
+        "$root/etc/winlaufen-web/instances/ruhpolding/live-server.env"
+
+    printf 'notiz\n' > "$root/etc/winlaufen-web/instances/ruhpolding/notizen.txt"
+    bash "$cli" --remove-instance ruhpolding --yes --staging-root "$root" > "$work/instance-remove.log" 2>&1
+    assert_no_file "$root/etc/winlaufen-web/instances/ruhpolding/live-server.env" "--remove-instance entfernt die Konfiguration"
+    assert_no_file "$root/var/lib/winlaufen-web/instances/ruhpolding" "--remove-instance entfernt das Zustandsverzeichnis"
+    assert_file "$root/etc/winlaufen-web/instances/ruhpolding/notizen.txt" "--remove-instance erhält eine fremde Datei"
+    assert_contains "$work/instance-remove.log" "BEIBEHALTEN" "--remove-instance nennt, was bleibt"
+    rm -f "$root/etc/winlaufen-web/instances/ruhpolding/notizen.txt"
+    rmdir "$root/etc/winlaufen-web/instances/ruhpolding"
+
+    bash "$installer_linux" --profile all-in-one --staging-root "$root" --no-systemd --dist "$fake_dist" \
+        > "$work/instance-role.log" 2>&1
+    assert_no_file "$template" "Rollenwechsel weg von Presentation Node entfernt die Vorlage"
+    assert_file "$env_file" "Rollenwechsel erhält die Konfiguration der Instanz"
+    assert_contains "$work/instance-role.log" "Instanz beendet, Konfiguration bleibt: winlaufen-live-server@oberhof-2026.service" \
+        "Rollenwechsel nennt die beendete Instanz"
+    expect_exit 1 "--add-instance außerhalb der Rolle Presentation Node endet mit 1" \
+        bash "$cli" --add-instance neu --staging-root "$root"
+
+    bash "$installer_linux" --profile presentation-node --staging-root "$root" --no-systemd --dist "$fake_dist" \
+        > "$work/instance-role2.log" 2>&1
+    bash "$cli" --purge --yes --staging-root "$root" > "$work/instance-purge.log" 2>&1
+    assert_no_file "$root/etc/winlaufen-web/instances" "--purge entfernt die Instanzen"
+    assert_no_file "$root/var/lib/winlaufen-web/instances" "--purge entfernt den Zustand der Instanzen"
+    assert_no_file "$template" "Deinstallation entfernt die Vorlage"
+fi
+
+root="$work/instances-aio"
+if run_install all-in-one "$root"; then
+    assert_no_file "$root/etc/systemd/system/winlaufen-live-server@.service" "All-in-One legt keine Instanzvorlage an"
+fi
+
+echo
 echo "=== ADR-002: Upgrade erhält Dienstzustände ==="
 # Fake-systemd mit Zustand je Unit: Ein Dienst, dessen installiertes Programm
 # "broken" enthält, startet nicht. So lassen sich Upgrade, Startfehler und
@@ -1414,12 +1516,6 @@ fi
 
 echo
 echo "=== ADR-002: Rückgabecodes ungültiger Aufrufe ==="
-expect_exit() {
-    local expected=$1 label=$2
-    shift 2
-    "$@" > "$work/exit.log" 2>&1
-    assert_equals "$?" "$expected" "$label"
-}
 expect_exit 0 "winlaufen-web --help endet mit 0" bash "$cli_linux" --help
 expect_exit 2 "winlaufen-web ohne Aktion endet mit 2" bash "$cli_linux"
 expect_exit 2 "winlaufen-web mit unbekannter Option endet mit 2" bash "$cli_linux" --statuss
@@ -2242,6 +2338,7 @@ tracked_artifacts=$( (cd "$repository_root" && git ls-files) \
     || bad "Keine Build-Artefakte versioniert" "$tracked_artifacts"
 
 for expected in installer/linux/install.sh installer/linux/uninstall.sh installer/linux/winlaufen-web \
+                installer/linux/own-files.sh \
                 installer/windows/Install-WinLaufenWeb.ps1 \
                 installer/windows/Uninstall-WinLaufenWeb.ps1 \
                 installer/common/build-dist.sh installer/common/build-dist.ps1 \
