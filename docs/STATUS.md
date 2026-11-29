@@ -59,8 +59,8 @@ Windows x64.
 Die Grenzen aus [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) gelten für
 `0.4.5`: Bridge Control hat keine Anmeldung, und der Bridge-Ingest verwendet
 ein bekanntes Default-Secret. Auf `main` seit `0.4.5` ersetzt die Freigabe der
-Bridge am Live Server dieses Secret (#14, #34); Bridge Control hat weiterhin
-keine Anmeldung (#56).
+Bridge am Live Server dieses Secret (#14, #34), und Änderungen in Bridge Control
+verlangen eine Anmeldung (#56).
 
 ## Abnahmestand
 

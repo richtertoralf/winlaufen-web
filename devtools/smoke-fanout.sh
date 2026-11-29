@@ -176,6 +176,9 @@ start_live_server live-b "$http_b" "$ws_b" beta-smoke-secret; pid_b=$started_pid
 wait_for_port "$http_a" || { echo "Live Server A startete nicht" >&2; exit 1; }
 wait_for_port "$http_b" || { echo "Live Server B startete nicht" >&2; exit 1; }
 
+# Wie der Installer: erstes Konto für Bridge Control anlegen (#56); Speichern verlangt es.
+admin_password=$(java -Duser.home="$work/home" -jar "$bridge_jar" --create-initial-account | sed -n 's/.*Passwort //p')
+[[ -n "$admin_password" ]] || { echo "Konto für Bridge Control nicht angelegt" >&2; exit 1; }
 java -Duser.home="$work/home" -jar "$bridge_jar" >"$work/bridge.log" 2>&1 &
 pid_bridge=$!
 pids+=("$pid_bridge")
@@ -203,6 +206,7 @@ check "Target beta bleibt verbunden" "$(target_state beta | cut -d' ' -f1)" "CON
 echo
 echo "== 3. Presentation-Aenderung erreicht das verbleibende Target =="
 curl -s --max-time 5 -o /dev/null -X POST "http://127.0.0.1:$control_port/api/v1/config" \
+    -u "admin:$admin_password" \
     -H 'Content-Type: application/x-www-form-urlencoded' \
     -H "Origin: http://127.0.0.1:$control_port" \
     --data "sourceHost=127.0.0.1&targetCount=2\

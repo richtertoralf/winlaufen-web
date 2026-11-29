@@ -217,6 +217,10 @@ bei All-in-One: Es gibt die Bridge mit ihrem Schlüssel aus
 `~/.winlaufen-web/config.properties` am lokalen Live Server frei. Für Tests und
 Smoke-Skripte bleibt ein ausdrücklich gesetzter Schlüssel möglich
 (`-Dwinlaufen.live.secret=<wert>` am Live Server, derselbe Wert im Target).
+Ebenso legt `devtools/start-local.sh` beim ersten Lauf das Konto `admin` für
+Bridge Control an und zeigt das Passwort einmal an
+([Anmeldung](INSTALLATION.md#bridge-control-anmeldung)); `java -jar
+bridge/target/winlaufen-web-bridge.jar --reset-admin-password` setzt es neu.
 
 ## Upgrade einer v0.1-Konfiguration
 

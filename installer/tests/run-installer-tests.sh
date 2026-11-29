@@ -752,6 +752,16 @@ if run_install all-in-one "$root"; then
         "--status nennt den Befehl zur Freigabe"
     bash "$cli" --approve --staging-root "$root" > "$work/approval-usage.log" 2>&1
     assert_equals "$?" "2" "--approve ohne Kennung ist ein ungültiger Aufruf"
+
+    # Anmeldung an Bridge Control (#56)
+    assert_contains "$work/approval-status.log" "Anmeldung Bridge Control: gesperrt, keine Kontendatei" \
+        "--status nennt eine fehlende Kontendatei als gesperrt"
+    printf 'admin:pbkdf2-sha256$600000$%s$%s\n' "00112233445566778899aabbccddeeff" \
+        "$(printf 'a%.0s' {1..64})" > "$root/etc/winlaufen-web/bridge-control-users"
+    bash "$cli" --status --staging-root "$root" > "$work/login-status.log" 2>&1 || true
+    assert_contains "$work/login-status.log" "Anmeldung Bridge Control: eingerichtet" \
+        "--status erkennt ein gültiges Konto"
+    assert_absent "$work/login-status.log" "00112233445566778899" "--status gibt keinen Hash aus"
 fi
 
 root="$work/approval-node"
@@ -1891,6 +1901,12 @@ assert_contains "$installer_windows" "[System.Security.Cryptography.RandomNumber
     "Windows: der Schlüssel kommt aus dem kryptografischen Zufall"
 assert_contains "$installer_windows" "}.GetNewClosure()" \
     "Windows: die Ersetzung sieht ihre eigenen Werte, nicht die Schleifenvariable des Helfers"
+assert_contains "$installer_linux" '-jar "$INSTALL_PREFIX/lib/$WINLAUFEN_BRIDGE_JAR" --create-initial-account' \
+    "Linux: der Installer legt das erste Konto von Bridge Control über die Bridge an (#56)"
+assert_contains "$installer_windows" '--create-initial-account 2>&1' \
+    "Windows: der Installer legt das erste Konto von Bridge Control über die Bridge an (#56)"
+assert_contains "$installer_windows" "Join-Path (Split-Path -Parent \$javaExe) 'java.exe'" \
+    "Windows: das Konto wird mit java.exe angelegt, damit das Passwort ankommt"
 assert_contains "$installer_windows" 'Protect-SecretFile -Path $stagedLiveConfig' \
     "Die Live-Server-Datei erhält eigene Rechte"
 assert_contains "$installer_windows" "/inheritance:r /grant:r '*S-1-5-18:(F)' '*S-1-5-32-544:(F)'" \
