@@ -30,45 +30,41 @@ class EndpointPolicyTest {
         assertDoesNotThrow(() -> target(OutputTargetType.SELFHOST, "ws://[2001:db8::7]:44441/x"));
     }
 
+    /** #14: LAN and Internet are alike; the operator chooses ws or wss with the address. */
     @Test
-    void aPlaintextInternetTargetAlwaysCarriesATransportWarning() {
-        assertEquals(EndpointPolicy.PLAINTEXT_INTERNET_WARNING,
-                EndpointPolicy.transportWarning(OutputTargetType.SELFHOST,
-                        URI.create("ws://203.0.113.7:44441/x")));
-        assertTrue(EndpointPolicy.PLAINTEXT_INTERNET_WARNING.contains("Unverschlüsselte"),
-                "the warning names the actual exposure in the operator's language");
-    }
-
-    @Test
-    void aLanOrEncryptedTargetIsNotWarnedAbout() {
-        assertNull(EndpointPolicy.transportWarning(OutputTargetType.SELFHOST,
-                URI.create("ws://192.168.1.20:44441/x")));
-        assertNull(EndpointPolicy.transportWarning(OutputTargetType.LOCAL,
-                URI.create("ws://127.0.0.1:44441/x")));
-        assertNull(EndpointPolicy.transportWarning(OutputTargetType.SELFHOST,
-                URI.create("wss://liveserver.example.com/x")));
-        assertNull(EndpointPolicy.transportWarning(OutputTargetType.LOCAL, null));
-    }
-
-    @Test
-    void plaintextToAPublicAddressStaysRejectedForEveryOtherType() {
-        assertThrows(IllegalArgumentException.class,
-                () -> target(OutputTargetType.LOCAL, "ws://203.0.113.7:44441/x"));
+    void plaintextIsAllowedForEveryTypeExceptRichterProjectsAndEveryHost() {
+        assertDoesNotThrow(() -> target(OutputTargetType.SELFHOST, "ws://liveserver.example.com/x"));
+        assertDoesNotThrow(() -> target(OutputTargetType.LOCAL, "ws://liveserver.local:44441/x"));
+        assertDoesNotThrow(() -> target(OutputTargetType.LOCAL, "ws://203.0.113.7:44441/x"));
         assertThrows(IllegalArgumentException.class,
                 () -> target(OutputTargetType.RICHTER_PROJECTS, "ws://203.0.113.7:44441/x"));
     }
 
     @Test
-    void plaintextIsRejectedForEveryHostname() {
-        assertThrows(IllegalArgumentException.class,
-                () -> target(OutputTargetType.SELFHOST, "ws://liveserver.example.com/x"));
-        assertThrows(IllegalArgumentException.class,
-                () -> target(OutputTargetType.LOCAL, "ws://liveserver.local:44441/x"));
+    void everyPlaintextTargetBeyondThisComputerCarriesAWarningInLanAndInternetAlike() {
+        for (String endpoint : new String[]{"ws://203.0.113.7:44441/x", "ws://192.168.1.20:44441/x",
+                "ws://liveserver.example.com/x"}) {
+            assertEquals(EndpointPolicy.PLAINTEXT_WARNING,
+                    EndpointPolicy.transportWarning(OutputTargetType.SELFHOST, URI.create(endpoint)), endpoint);
+        }
+        assertTrue(EndpointPolicy.PLAINTEXT_WARNING.contains("Verbindungsschlüssel"),
+                "the warning names what is exposed: the key, and with it the right to write");
     }
 
-    /** A wildcard or multicast address does not name a reachable presentation node. */
     @Test
-    void plaintextIsRejectedForWildcardAndMulticastAddresses() {
+    void loopbackAndEncryptedTargetsAreNotWarnedAbout() {
+        assertNull(EndpointPolicy.transportWarning(OutputTargetType.LOCAL,
+                URI.create("ws://127.0.0.1:44441/x")));
+        assertNull(EndpointPolicy.transportWarning(OutputTargetType.LOCAL,
+                URI.create("ws://localhost:44441/x")));
+        assertNull(EndpointPolicy.transportWarning(OutputTargetType.SELFHOST,
+                URI.create("wss://liveserver.example.com/x")));
+        assertNull(EndpointPolicy.transportWarning(OutputTargetType.LOCAL, null));
+    }
+
+    /** A wildcard or multicast address does not name a reachable live server. */
+    @Test
+    void wildcardAndMulticastAddressesAreRejected() {
         assertThrows(IllegalArgumentException.class,
                 () -> target(OutputTargetType.SELFHOST, "ws://0.0.0.0:44441/x"));
         assertThrows(IllegalArgumentException.class,
@@ -99,26 +95,15 @@ class EndpointPolicyTest {
 
     @Test
     void hostClassificationNeverResolvesNames() {
-        assertTrue(EndpointPolicy.isTrustedPlaintextHost("127.0.0.1"));
-        assertTrue(EndpointPolicy.isTrustedPlaintextHost("localhost"));
-        assertTrue(EndpointPolicy.isTrustedPlaintextHost("[fd00::1]"));
-        assertTrue(EndpointPolicy.isTrustedPlaintextHost("fe80::1"));
-        // A name is never trusted for plaintext, so no DNS lookup is required to decide.
-        assertTrue(!EndpointPolicy.isTrustedPlaintextHost("example.com"));
-        assertTrue(!EndpointPolicy.isTrustedPlaintextHost(""));
-        // The LAN meaning of this predicate is unchanged: a public address is not a LAN address.
-        assertTrue(!EndpointPolicy.isTrustedPlaintextHost("8.8.8.8"));
-    }
-
-    @Test
-    void theSelfhostAddressRuleAlsoStaysFreeOfNameResolution() {
-        assertTrue(EndpointPolicy.isRoutableAddressLiteral("8.8.8.8"));
-        assertTrue(EndpointPolicy.isRoutableAddressLiteral("[2001:db8::7]"));
-        assertTrue(!EndpointPolicy.isRoutableAddressLiteral("example.com"));
-        assertTrue(!EndpointPolicy.isRoutableAddressLiteral("localhost"));
-        assertTrue(!EndpointPolicy.isRoutableAddressLiteral("0.0.0.0"));
-        assertTrue(!EndpointPolicy.isRoutableAddressLiteral("224.0.0.1"));
-        assertTrue(!EndpointPolicy.isRoutableAddressLiteral(""));
+        assertTrue(EndpointPolicy.isLoopback("127.0.0.1"));
+        assertTrue(EndpointPolicy.isLoopback("localhost"));
+        assertTrue(EndpointPolicy.isLoopback("[::1]"));
+        assertTrue(!EndpointPolicy.isLoopback("192.168.1.20"));
+        assertTrue(!EndpointPolicy.isLoopback("example.com"), "a name is never resolved");
+        assertTrue(EndpointPolicy.isWildcardOrMulticast("0.0.0.0"));
+        assertTrue(EndpointPolicy.isWildcardOrMulticast("224.0.0.1"));
+        assertTrue(!EndpointPolicy.isWildcardOrMulticast("example.com"));
+        assertTrue(!EndpointPolicy.isWildcardOrMulticast("8.8.8.8"));
     }
 
     private static OutputTargetConfig target(OutputTargetType type, String endpoint) {

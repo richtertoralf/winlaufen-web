@@ -226,7 +226,7 @@ class BridgeControlConfigZoneTest {
         assertEquals(0, MAPPER.readTree(get("/api/v1/status").body()).get("outputs").size());
 
         BridgeConfig saved = current.get();
-        assertEquals(400, post("scope=outputs" + target.replace("wss://club.example", "ws://club.example"))
+        assertEquals(400, post("scope=outputs" + target.replace("wss://club.example", "http://club.example"))
                 .statusCode());
         assertEquals(saved, current.get());
         assertEquals(saved, store.load());

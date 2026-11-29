@@ -21,7 +21,8 @@ const TARGET_STATE_TEXT = {
   CONNECTING: 'Verbinde …',
   RETRY_WAIT: 'Nicht erreichbar – neuer Versuch läuft',
   STALE: 'Verbunden, aber keine Bestätigung',
-  DISABLED: 'Nicht in Verwendung'
+  DISABLED: 'Nicht in Verwendung',
+  AWAITING_APPROVAL: 'Wartet auf Freigabe am Live Server'
 };
 
 function sourceHealthText(state) { return SOURCE_HEALTH_TEXT[state] || state; }
@@ -260,15 +261,17 @@ function addTarget(value = {}, saved = false) {
 }
 
 /**
- * Die Warntexte kommen unverändert aus der Backend-Policy. Bridge Control stellt sie nur dar und
- * entscheidet keine Sicherheitsfrage selbst.
+ * Der Warntext kommt unverändert aus der Backend-Policy. Bridge Control stellt ihn nur dar und
+ * entscheidet keine Sicherheitsfrage selbst. Die Kennung des Verbindungsschlüssels steht dabei,
+ * damit der Betreiber sie mit der wartenden Bridge am Live Server vergleichen kann (#14).
  */
 function showTargetWarnings(node, value) {
-  for (const role of ['transportWarning', 'secretWarning']) {
-    const element = node.querySelector(`[data-role=${role}]`);
-    element.textContent = value[role] || '';
-    element.hidden = !value[role];
-  }
+  const warning = node.querySelector('[data-role=transportWarning]');
+  warning.textContent = value.transportWarning || '';
+  warning.hidden = !value.transportWarning;
+  const keyId = node.querySelector('[data-role=keyId]');
+  keyId.textContent = value.keyId ? `Kennung für die Freigabe am Live Server: ${value.keyId}` : '';
+  keyId.hidden = !value.keyId;
 }
 
 /**

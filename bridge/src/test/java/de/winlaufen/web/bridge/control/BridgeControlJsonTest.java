@@ -49,23 +49,21 @@ class BridgeControlJsonTest {
     }
 
     @Test
-    void aPlaintextInternetTargetCarriesBothWarningsAndALanTargetCarriesNone() throws Exception {
+    void aPlaintextRemoteTargetIsWarnedAboutAndEveryTargetShowsTheIdOfItsKey() throws Exception {
         JsonNode targets = MAPPER.readTree(BridgeControlJson.config(config())).get("targets");
 
         JsonNode local = targets.get(0);
         assertTrue(local.get("transportWarning").isNull(), "the loopback target is not warned about");
-        assertTrue(local.get("secretWarning").isNull(),
-                "the local target keeps its plain row; the live server warns about the known key");
-
         JsonNode encrypted = targets.get(1);
         assertTrue(encrypted.get("transportWarning").isNull(), "wss needs no transport warning");
-        assertTrue(encrypted.get("secretWarning").isNull(), "an own key needs no warning");
-
         JsonNode cloud = targets.get(2);
-        assertEquals(EndpointPolicy.PLAINTEXT_INTERNET_WARNING,
-                cloud.get("transportWarning").asText());
-        assertEquals(BridgeControlJson.DEFAULT_SECRET_WARNING, cloud.get("secretWarning").asText());
-        assertTrue(cloud.get("secretConfigured").asBoolean(), "a key is configured, just a known one");
+        assertEquals(EndpointPolicy.PLAINTEXT_WARNING, cloud.get("transportWarning").asText());
+
+        for (JsonNode target : targets) {
+            assertTrue(target.get("keyId").asText().matches("[0-9A-F]{4}-[0-9A-F]{4}"),
+                    "the short id lets the operator match the waiting request at the live server");
+            assertFalse(target.has("secretWarning"), "there is no known default key any more (#34)");
+        }
     }
 
     @Test

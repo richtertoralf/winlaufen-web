@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BridgeControlTargetFormTest {
 
     @Test
-    void aNewSelfhostTargetMayBeCreatedWithoutAConnectionKey() {
+    void aNewTargetIsCreatedWithTheAddressAloneAndGetsAKeyOfItsOwn() {
         Map<String, String> form = form(1);
         put(form, 0, "selfhost-203-0-113-7-local", "SELFHOST",
                 "ws://203.0.113.7:44441/bridge/v1/channels/local", "local", "");
@@ -34,7 +35,8 @@ class BridgeControlTargetFormTest {
         List<OutputTargetConfig> targets = BridgeControlServer.targets(form, existing());
 
         assertEquals(1, targets.size());
-        assertEquals(BridgeConfigStore.DEFAULT_LOCAL_SECRET, targets.get(0).secret());
+        assertEquals(43, targets.get(0).secret().length(), "a key of this bridge, not a shared value");
+        assertFalse(BridgeConfigStore.DEFAULT_LOCAL_SECRET.equals(targets.get(0).secret()));
         assertEquals(OutputTargetType.SELFHOST, targets.get(0).type());
     }
 
@@ -58,21 +60,22 @@ class BridgeControlTargetFormTest {
         assertEquals("eigenes-secret", BridgeControlServer.targets(form, existing()).get(0).secret());
     }
 
+    /** #14: every type gets its own key; the live server, including a hosted one, approves it. */
     @Test
-    void theFallbackNeverAppliesToTheLocalTargetOrToRichterProjects() {
+    void localAndHostedTargetsGetAKeyOfTheirOwnAsWell() {
         Map<String, String> local = form(1);
         put(local, 0, "neu-lokal", "LOCAL", "ws://127.0.0.1:44441/bridge/v1/channels/local",
                 "local", "");
-        assertTrue(assertThrows(IllegalArgumentException.class,
-                () -> BridgeControlServer.targets(local, existing())).getMessage()
-                .contains("Secret fehlt"));
-
         Map<String, String> hosted = form(1);
         put(hosted, 0, "hosted", "RICHTER_PROJECTS", "wss://live.example/bridge/v1/channels/race",
                 "race", "");
-        assertTrue(assertThrows(IllegalArgumentException.class,
-                () -> BridgeControlServer.targets(hosted, existing())).getMessage()
-                .contains("Secret fehlt"));
+
+        String localKey = BridgeControlServer.targets(local, existing()).get(0).secret();
+        String hostedKey = BridgeControlServer.targets(hosted, existing()).get(0).secret();
+
+        assertEquals(43, localKey.length());
+        assertEquals(43, hostedKey.length());
+        assertFalse(localKey.equals(hostedKey));
     }
 
     @Test
@@ -93,7 +96,7 @@ class BridgeControlTargetFormTest {
     @Test
     void anEndpointRejectedByThePolicyStillFails() {
         Map<String, String> form = form(1);
-        put(form, 0, "neu", "SELFHOST", "ws://liveserver.example.com/bridge/v1/channels/local",
+        put(form, 0, "neu", "RICHTER_PROJECTS", "ws://liveserver.example.com/bridge/v1/channels/local",
                 "local", "");
 
         assertThrows(IllegalArgumentException.class,

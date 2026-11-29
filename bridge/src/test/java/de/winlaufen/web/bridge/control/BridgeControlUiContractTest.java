@@ -57,7 +57,7 @@ class BridgeControlUiContractTest {
     void keepsBackendRuntimeValuesUntouched() {
         assertEquals("DISCONNECTED,CONNECTED,STALE", names(SourceHealth.values()),
                 "source health values are a protocol contract and must not be renamed");
-        assertEquals("DISABLED,CONNECTING,CONNECTED,STALE,RETRY_WAIT",
+        assertEquals("DISABLED,CONNECTING,CONNECTED,STALE,RETRY_WAIT,AWAITING_APPROVAL",
                 names(OutputConnectionState.values()),
                 "output states are a protocol contract and must not be renamed");
     }
@@ -395,16 +395,17 @@ class BridgeControlUiContractTest {
         String script = resource("/bridge-control/control.js");
 
         assertTrue(html.contains("data-role=\"transportWarning\" hidden")
-                        && html.contains("data-role=\"secretWarning\" hidden"),
-                "both warnings have their own permanent place and start empty");
-        assertTrue(script.contains("for (const role of ['transportWarning', 'secretWarning'])")
-                        && script.contains("element.textContent = value[role] || '';"),
+                        && html.contains("<p class=\"hint\" data-role=\"keyId\" hidden></p>"),
+                "the warning and the key id have their own permanent place and start empty");
+        assertTrue(script.contains("warning.textContent = value.transportWarning || '';")
+                        && script.contains("`Kennung für die Freigabe am Live Server: ${value.keyId}`"),
                 "the surface shows exactly the texts the API delivers");
-        assertFalse(script.contains("Unverschlüsselte Internetverbindung")
+        assertFalse(script.contains("Unverschlüsselte Verbindung")
                         || script.contains("Standard-Verbindungsschlüssel"),
                 "no warning text is duplicated in the browser, so no second policy can drift");
-        assertTrue(script.contains("element.hidden = !value[role];"),
+        assertTrue(script.contains("warning.hidden = !value.transportWarning;"),
                 "a target without a warning shows none");
+        assertTrue(script.contains("AWAITING_APPROVAL: 'Wartet auf Freigabe am Live Server'"));
     }
 
     @Test

@@ -1,10 +1,10 @@
 package de.winlaufen.web.bridge.control;
 
+import de.winlaufen.web.contract.BridgeKey;
+
 import de.winlaufen.web.bridge.config.BridgeConfig;
-import de.winlaufen.web.bridge.config.BridgeConfigStore;
 import de.winlaufen.web.bridge.config.EndpointPolicy;
 import de.winlaufen.web.bridge.config.OutputTargetConfig;
-import de.winlaufen.web.bridge.config.OutputTargetType;
 import de.winlaufen.web.bridge.output.OutputTargetRuntime;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
 import de.winlaufen.web.bridge.startlist.StartListEntry;
@@ -22,26 +22,19 @@ import de.winlaufen.web.bridge.source.winlaufen.ProtocolVariant;
  * <p>Encoding is delegated to the contract codec instead of a separate hand-written escaper, so
  * control characters in values such as {@code lastError} cannot produce invalid JSON.
  *
- * <p>Target secrets are never part of any view; only {@code secretConfigured} is exposed. The two
- * warning texts are produced here from the backend policy, so Bridge Control renders them instead
- * of deciding security questions in JavaScript.
+ * <p>Target secrets are never part of any view; only {@code secretConfigured} and the short
+ * {@code keyId} are exposed. The id is derived from the key's hash, so the operator can match it
+ * with a waiting request at the live server; it is no usable key. The transport warning is
+ * produced here from the backend policy, so Bridge Control renders it instead of deciding
+ * security questions in JavaScript.
  */
 public final class BridgeControlJson {
-
-    /**
-     * Known prototype connection key of a target that transmits off this computer. It names the
-     * accepted risk without repeating the value; see README.md, "Known prototype security
-     * limitation".
-     */
-    public static final String DEFAULT_SECRET_WARNING =
-            "Bekannter Standard-Verbindungsschlüssel wird verwendet. Für temporäre "
-                    + "Selfhost-/Testserver vorgesehen.";
 
     private BridgeControlJson() { }
 
     public record TargetView(String id, String type, boolean enabled, String endpoint,
                              String channelId, boolean secretConfigured,
-                             String transportWarning, String secretWarning) { }
+                             String transportWarning, String keyId) { }
 
     public record ConfigView(String sourceType, String sourceHost, int sourcePort,
                              List<TargetView> targets, PresentationConfig presentation) { }
@@ -137,15 +130,6 @@ public final class BridgeControlJson {
         return new TargetView(target.id(), target.type().name(), target.enabled(),
                 target.endpoint().toString(), target.channelId(), true,
                 EndpointPolicy.transportWarning(target.type(), target.endpoint()),
-                secretWarning(target));
-    }
-
-    /**
-     * The local loopback target is excluded on purpose: it never leaves this computer, and the
-     * live server already warns about the known ingest secret when it starts.
-     */
-    private static String secretWarning(OutputTargetConfig target) {
-        boolean known = BridgeConfigStore.DEFAULT_LOCAL_SECRET.equals(target.secret());
-        return known && target.type() != OutputTargetType.LOCAL ? DEFAULT_SECRET_WARNING : null;
+                BridgeKey.id(target.secret()));
     }
 }

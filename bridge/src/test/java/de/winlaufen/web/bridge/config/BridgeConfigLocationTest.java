@@ -59,7 +59,8 @@ class BridgeConfigLocationTest {
     @Test
     void anInstallerGeneratedAllInOneConfigurationIsReadBackUnchanged() throws Exception {
         Path configured = temp.resolve("bridge.properties");
-        // Exactly the file the Linux and Windows installers write for All-in-One.
+        // Exactly the file the Linux and Windows installers write for All-in-One, with the
+        // bridge key the installer created and approved at the local live server (#14).
         Files.writeString(configured, """
                 config.version=2
                 source.type=WINLAUFEN
@@ -72,7 +73,7 @@ class BridgeConfigLocationTest {
                 outputs.0.enabled=true
                 outputs.0.endpoint=ws://127.0.0.1:44441/bridge/v1/channels/local
                 outputs.0.channelId=local
-                outputs.0.secret=local-development-secret
+                outputs.0.secret=Q2xpZW50S2V5RnJvbVRoZUluc3RhbGxlcjEyMzQ1Ng
                 presentation.showClub=true
                 presentation.showAssociation=true
                 presentation.showNation=false

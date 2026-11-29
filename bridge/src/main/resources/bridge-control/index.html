@@ -102,10 +102,11 @@
          Aus ihr werden Endpoint und ID abgeleitet, die weiterhin allein den Vertrag bilden. -->
     <label>IP-Adresse des Live-Servers<input data-role="address" autocomplete="off" required>
       <span class="hint">Zum Beispiel 2.28.36.128 oder 192.168.95.30 — ohne http:// und ohne Port.
-      Ein Hostname wird verschlüsselt über wss:// verbunden.</span></label>
+      Ein Hostname wird verschlüsselt über wss:// verbunden. Danach am Live Server einmal
+      freigeben: <code>winlaufen-web --approve</code> mit der Kennung unten.</span></label>
     <label><input type="checkbox" data-name="enabled"> aktiviert</label>
     <p class="target-warning warn" data-role="transportWarning" hidden></p>
-    <p class="target-warning warn" data-role="secretWarning" hidden></p>
+    <p class="hint" data-role="keyId" hidden></p>
     <p class="hint" data-role="manual-hint" hidden>Endpoint und ID werden von Hand gepflegt und
     nicht mehr aus der Adresse abgeleitet.</p>
     <output></output>
