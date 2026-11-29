@@ -223,6 +223,31 @@ Umlautdarstellung des Windows-Installers,
 liegt in `main` und ist im veröffentlichten `v0.4.0`-ZIP **noch nicht**
 enthalten.
 
+### Protokoll: Upgrade und Neuinstallation auf `main`, 29.11.2026
+
+```text
+Windows 11 Pro x64 (Build 26300), Windows PowerShell 5.1
+Paket aus main 9f8c577 (build-dist.ps1 -WithRuntime), Profil All-in-One
+Ausgangslage: laufende Installation mit JARs vom 10.09.2026, System-Java,
+früherer Standardschlüssel aktiv
+```
+
+| Schritt | Ergebnis |
+|---|---|
+| Upgrade über die laufende Installation | Exit 0. Wechsel auf die gebündelte Runtime; Startliste erhalten |
+| Secret in Aufgabe und Prozess (#31) | vorher in beiden, nachher in keinem |
+| `icacls live-server.properties`, `bridge-control-users` | nur `Administratoren:(F)`, `SYSTEM:(F)`, ohne Vererbung |
+| Standardschlüssel (#34) | aus `live-server.properties` und `bridge.properties` entfernt; die lokale Bridge ist neu gekoppelt und ohne weiteren Schritt verbunden |
+| Erstes Konto für Bridge Control (#56) | Passwort einmal angezeigt; `POST` ohne Anmeldung und mit falschem Passwort 401, mit richtigem angenommen; `GET` ohne Anmeldung 200 |
+| `Uninstall-WinLaufenWeb.ps1 -Purge` | Aufgaben, eigene Firewallregeln, Programm- und Datenordner entfernt |
+| Neuinstallation | Exit 0; lokale Bridge selbst gekoppelt; kein Secret in Aufgabe oder Prozess |
+| Zweite Bridge auf demselben Rechner (#14) | wartet mit eigener Kennung; nach `--approve` verbunden (die lokale Bridge war dafür angehalten, ein Schreiber je Live Server); nach `--revoke` wartet sie wieder, die Web View bleibt erreichbar |
+
+**Grenzen:**
+- Ungeprüft sind eine Bridge auf einem zweiten Rechner, `--reset-admin-password` unter Windows und der Anmeldedialog im Browser.
+- `bridge.properties` (mit dem Schlüssel des Ziels), `live-server-bridges` und `live-server-pending` erben die Rechte des Ordners, lokale Benutzer dürfen sie also lesen.
+- `-Purge` entfernt den ganzen Datenordner, nicht nur die eigenen Dateien wie unter Linux (#33).
+
 ### Windows-Reinstall, Legacy-Migration und Fehlerfall (manuell offen)
 
 Diese Prüfung muss auf einem echten Windows-11-System mit Windows PowerShell
@@ -339,6 +364,42 @@ Linux Presentation Node
 5. Web View auf dem Linux-Rechner prüfen.
 6. Windows-PC neu starten: die Bridge-Aufgabe muss ohne Anmeldung wieder
    laufen und das Target erneut verbinden.
+
+---
+
+## F — Windows Presentation Node
+
+```text
+Bridge (anderer Rechner)
+       |
+       v
+Windows Presentation Node (nur Live Server)
+```
+
+1. `.\installer\windows\Install-WinLaufenWeb.ps1 -Profile PresentationNode`.
+2. Prüfen, dass nur die Aufgabe `WinLaufen Web Live Server` existiert, nur
+   TCP 44440 und 44441 lauschen und nur deren Firewallregeln bestehen.
+3. Auf der Bridge das Ziel `ws://<Windows-Rechner>:44441/bridge/v1/channels/local`
+   eintragen. Die Bridge wartet und nennt ihre Kennung.
+4. Auf dem Windows-Rechner mit dem `java -jar … --approve <Kennung>`-Aufruf aus
+   dem Abschlussbericht freigeben. Danach ist die Bridge verbunden, und die Web View
+   zeigt ihre Daten.
+5. Rollenwechsel zu All-in-One und zurück: Die nicht mehr passende Aufgabe und
+   Firewallregel verschwinden, Konfiguration und Konten bleiben.
+
+### Protokoll: Rollenwechsel und Freigabe, 29.11.2026
+
+Windows 11 Pro x64, Paket aus `main` `9f8c577` mit dem Installer aus #83.
+
+| Schritt | Ergebnis |
+|---|---|
+| All-in-One → Presentation Node | Exit 0. Aufgabe „WinLaufen Web Bridge“ und Regel für 44442 entfernt, nur 44440/44441 lauschen; Web View HTTP 200. Der Abschluss nennt Ziel-Adresse und Freigabeaufruf |
+| Bridge mit Ziel auf diesen Live Server (auf demselben Rechner) | wartet mit Kennung; nach `--approve` verbunden; `--revoke` entzieht |
+| Presentation Node → All-in-One | Exit 0. Bridge-Aufgabe und Regel neu, `bridge.properties` und Konten unverändert übernommen, lokale Bridge verbunden |
+
+**Grenzen:**
+- Ungeprüft sind eine Neuinstallation direkt als Presentation Node und eine Bridge auf einem zweiten Rechner.
+- Beim Wechsel zu Presentation Node bleibt das Bridge-Programm unter `lib\` liegen; es wird nicht gestartet.
 
 ---
 

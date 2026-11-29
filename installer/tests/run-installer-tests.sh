@@ -1622,10 +1622,14 @@ ps_prompts=$(grep -nE 'Read-Host' "$installer_windows" | grep -viE 'Auswahl' || 
 echo
 echo "=== Windows-Installer: statische Prüfung ==="
 assert_file "$installer_windows" "Windows-Installer vorhanden"
-assert_contains "$installer_windows" "ValidateSet('AllInOne', 'BridgeOnly')" \
-    "Windows unterstützt genau All-in-One und Bridge only"
-assert_absent "$installer_windows" "PresentationNode" \
-    "Presentation Node wird unter Windows bewusst nicht angeboten"
+assert_contains "$installer_windows" "ValidateSet('AllInOne', 'BridgeOnly', 'PresentationNode')" \
+    "Windows unterstützt All-in-One, Bridge only und Presentation Node"
+assert_contains "$installer_windows" "\$installBridge = (\$Profile -ne 'PresentationNode')" \
+    "Windows installiert für Presentation Node keine Bridge"
+assert_contains "$installer_windows" "\$installLive = (\$Profile -ne 'BridgeOnly')" \
+    "Windows installiert für Bridge only keinen Live Server"
+assert_contains "$installer_windows" "Remove-BackgroundTask -TaskName \$BridgeTaskName" \
+    "Windows entfernt beim Wechsel zu Presentation Node die Bridge-Aufgabe"
 assert_contains "$installer_windows" "New-ScheduledTaskTrigger -AtStartup" \
     "Windows-Dienste starten beim Systemstart"
 assert_contains "$installer_windows" "Unregister-ScheduledTask -TaskName \$TaskName -Confirm:\$false -ErrorAction SilentlyContinue" \

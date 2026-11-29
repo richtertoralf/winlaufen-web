@@ -139,9 +139,9 @@ des Fensters; es wird keine dauerhafte systemweite Richtlinie geändert.
 .\installer\windows\Install-WinLaufenWeb.ps1 -Profile AllInOne
 ```
 
-Für eine reine Bridge verwenden Sie stattdessen `-Profile BridgeOnly`.
+Für eine reine Bridge verwenden Sie stattdessen `-Profile BridgeOnly`, für einen
+reinen Live Server (Presentation Node) `-Profile PresentationNode`.
 Ohne `-Profile` fragt der Installer nach der Rolle.
-**Presentation Node wird unter Windows nicht unterstützt.**
 
 5. Warten Sie auf die Erfolgsmeldung. Eine Warnung zur noch nicht verbundenen
    WinLaufen-Quelle bedeutet, dass die lokale Installation gelungen ist, aber
@@ -454,11 +454,13 @@ gespeichert.
 | Ubuntu 24.04 LTS | ja | ja | ja |
 | Ubuntu 26.04 LTS | ja | ja | ja |
 | Raspberry Pi OS (aktuell) | ja | ja | ja |
-| Windows 11 | ja | ja | **nein** |
+| Windows 11 | ja | ja | ja |
 
-Presentation Node auf Windows wird bewusst nicht unterstützt, weil dieses
-Szenario nicht getestet und gepflegt wird. Für einen eigenständigen
-Presentation Node bitte Linux verwenden.
+Presentation Node unter Windows ist seit #83 möglich und unter Windows 11
+geprüft (Rollenwechsel und Freigabe einer Bridge, siehe
+[SMOKE_TESTS.md](SMOKE_TESTS.md)). Mehrere Instanzen je Wettkampf
+([Mehrere Wettkämpfe auf einem Server](#mehrere-wettkämpfe-auf-einem-server))
+gibt es nur unter Linux.
 
 Die Tabelle nennt die unterstützten Plattformen, nicht die veröffentlichten
 Releasepakete: Als fertiges Paket erscheinen derzeit Linux amd64 und
@@ -490,9 +492,12 @@ Windows x64. Für Raspberry Pi OS auf ARM ist der [Entwicklerweg](DEVELOPMENT.md
 C:\Program Files\WinLaufen Web\lib\        Programmartefakte
 C:\Program Files\WinLaufen Web\runtime\    gebündelte Java-Runtime, falls die Quelle eine mitbringt
 C:\ProgramData\WinLaufen Web\
-    bridge.properties                      Veranstalter-Konfiguration
-    live-server.properties                 technische Live-Server-Parameter
+    bridge.properties                      Veranstalter-Konfiguration (Rollen mit Bridge)
+    bridge-control-users                   Konten von Bridge Control (Rollen mit Bridge)
     startlist.properties                   importierte Startliste (nach Import)
+    live-server.properties                 technische Live-Server-Parameter (Rollen mit Live Server)
+    live-server-bridges                    freigegebene Bridges (Rollen mit Live Server)
+    live-server-pending                    wartende Bridges, vom Live Server geschrieben
 ```
 
 `startlist.properties` entsteht erst beim ersten erfolgreichen
@@ -766,7 +771,7 @@ dem Trigger „Beim Systemstart" unter dem Konto `LocalSystem`:
 | Aufgabe | Rolle |
 |---|---|
 | `WinLaufen Web Bridge` | All-in-One, Bridge only |
-| `WinLaufen Web Live Server` | All-in-One |
+| `WinLaufen Web Live Server` | All-in-One, Presentation Node |
 
 Diese Methode ist bewusst gewählt:
 
@@ -866,7 +871,9 @@ läuft auf der Bridge, nicht auf dem Node.
 Der Installer legt nur die für die Rolle erforderlichen eingehenden TCP-Regeln
 an. Sie sind auf die Netzwerkprofile `Private` und `Domain` beschränkt; für
 `Public` wird keine Freigabe erzeugt. Bridge only erhält nur TCP 44442,
-All-in-One TCP 44440, 44441 und 44442. Der Uninstaller entfernt ausschließlich
+Presentation Node TCP 44440 und 44441, All-in-One TCP 44440, 44441 und 44442.
+Bei einem Rollenwechsel entfernt er die Regeln und die Aufgabe, die nicht mehr
+zur Rolle gehören. Der Uninstaller entfernt ausschließlich
 die von diesem Projekt selbst benannten Regeln.
 
 ## 8. Prüfung nach der Installation
@@ -1111,10 +1118,10 @@ den Namen einer wartenden Anfrage nennt der Absender selbst. Gespeichert wird
 am Live Server nur der Hash. Wartende Anfragen verfallen nach 24 Stunden,
 höchstens zehn werden gemerkt.
 
-Windows hat kein Verwaltungskommando. Ein Live Server unter Windows entsteht nur
-mit All-in-One und koppelt seine lokale Bridge selbst. Soll er zusätzlich eine
-Bridge von einem anderen Rechner annehmen, geht die Freigabe in einer
-PowerShell als Administrator:
+Windows hat kein Verwaltungskommando. Ein Live Server unter Windows entsteht mit
+All-in-One oder Presentation Node; bei All-in-One koppelt er seine lokale Bridge
+selbst. Eine Bridge von einem anderen Rechner gibt man in einer PowerShell als
+Administrator frei; der Installer nennt den Aufruf bei Presentation Node am Ende:
 
 ```powershell
 & "C:\Program Files\WinLaufen Web\runtime\bin\java.exe" `
