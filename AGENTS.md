@@ -53,10 +53,10 @@ Dokumente des betroffenen Bereichs, nicht alle.
 - Laufende oder externe Umgebungen nur auf ausdrücklichen Auftrag ändern.
 - Ausnahme: der Windows-Rechner des Windows-Entwicklungsagenten (#83). Er ist
   Entwicklungs- und Testumgebung, für ihn gilt eine dauerhafte Freigabe des
-  Produktverantwortlichen vom 29.11.2026. Dort darf WinLaufen-Web ohne
-  erneute Rückfrage und ohne vorherige Sicherung:
-  - für Tests genutzt, aktualisiert und mit jedem Profil installiert werden;
-  - samt Konfiguration und Daten deinstalliert und neu installiert werden;
+  Produktverantwortlichen vom 29.11.2026. Für WinLaufen-Web ist dort ohne
+  erneute Rückfrage und ohne vorherige Sicherung erlaubt:
+  - Tests, Updates und Upgrades, Installation jedes Profils;
+  - Deinstallation samt Konfiguration und Daten, Neuinstallation;
   - Startlisten und Konfiguration ändern, zurücksetzen oder löschen.
 
   Grenzen der Freigabe:
