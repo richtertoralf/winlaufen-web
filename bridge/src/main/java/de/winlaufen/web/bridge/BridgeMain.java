@@ -2,6 +2,7 @@ package de.winlaufen.web.bridge;
 
 import de.winlaufen.web.bridge.config.BridgeConfig;
 import de.winlaufen.web.bridge.config.BridgeConfigStore;
+import de.winlaufen.web.bridge.control.BridgeControlAccounts;
 import de.winlaufen.web.bridge.control.BridgeControlServer;
 import de.winlaufen.web.bridge.output.OutputTargetManager;
 import de.winlaufen.web.bridge.source.winlaufen.WinLaufenClient;
@@ -25,6 +26,10 @@ public final class BridgeMain {
     private BridgeMain() { }
 
     public static void main(String[] args) {
+        if (args.length > 0) {
+            System.exit(AccountCommand.run(args, BridgeConfigStore.fromSystemProperties().path(),
+                    System.console(), System.out, System.err));
+        }
         try {
             run();
         } catch (Exception ex) {
@@ -51,6 +56,12 @@ public final class BridgeMain {
         OutputTargetManager outputs = new OutputTargetManager(config.get().targets(), streamId,
                 state, startLists);
 
+        BridgeControlAccounts accounts = new BridgeControlAccounts(
+                BridgeControlAccounts.nextTo(configStore.path()));
+        if (accounts.locked()) {
+            System.out.println("WARNUNG: Bridge Control ist gesperrt, keine gültige Kontendatei ("
+                    + accounts.file() + "). Abhilfe: sudo winlaufen-web --reset-admin-password");
+        }
         BridgeControlServer[] control = new BridgeControlServer[1];
         AtomicBoolean stopped = new AtomicBoolean();
         Runnable shutdown = () -> {
@@ -68,7 +79,7 @@ public final class BridgeMain {
             control[0] = new BridgeControlServer(config.get().controlBindAddress(),
                     config.get().controlPort(), state, configStore, startLists, config::get,
                     outputs::runtimes, next -> apply(config, next, source, state, outputs),
-                    loaded::notices, source::protocolVariant);
+                    loaded::notices, source::protocolVariant, accounts);
             control[0].start();
             outputs.start();
             source.start();

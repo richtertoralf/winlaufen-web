@@ -44,6 +44,7 @@ public final class BridgeControlServer implements AutoCloseable {
     private static final int MAX_TARGETS = 32;
 
     private final Supplier<ProtocolVariant> protocolVariant;
+    private final BridgeControlAccounts accounts;
     private final HttpServer server;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final CanonicalStateStore state;
@@ -81,6 +82,24 @@ public final class BridgeControlServer implements AutoCloseable {
                                Consumer<BridgeConfig> changed,
                                Supplier<List<String>> configNotices,
                                Supplier<ProtocolVariant> protocolVariant) throws IOException {
+        this(bind, port, state, store, startLists, config, runtimes, changed, configNotices,
+                protocolVariant, null);
+    }
+
+    /**
+     * @param accounts the sign-in for every write (#56); {@code null} only in tests that exercise the
+     *                 surface without it. The bridge always passes the accounts file next to its
+     *                 configuration.
+     */
+    public BridgeControlServer(String bind, int port, CanonicalStateStore state,
+                               BridgeConfigStore store, StartListStore startLists,
+                               Supplier<BridgeConfig> config,
+                               Supplier<List<OutputTargetRuntime>> runtimes,
+                               Consumer<BridgeConfig> changed,
+                               Supplier<List<String>> configNotices,
+                               Supplier<ProtocolVariant> protocolVariant,
+                               BridgeControlAccounts accounts) throws IOException {
+        this.accounts = accounts;
         this.protocolVariant = protocolVariant;
         this.state = state;
         this.store = store;
@@ -107,6 +126,8 @@ public final class BridgeControlServer implements AutoCloseable {
             String path = exchange.getRequestURI().getPath();
             if ("GET".equals(exchange.getRequestMethod())) {
                 handleGet(exchange, path);
+            } else if ("POST".equals(exchange.getRequestMethod()) && !signedIn(exchange)) {
+                return;
             } else if ("POST".equals(exchange.getRequestMethod()) && "/api/v1/config".equals(path)) {
                 update(exchange);
             } else if ("POST".equals(exchange.getRequestMethod())
@@ -122,6 +143,31 @@ public final class BridgeControlServer implements AutoCloseable {
         } finally {
             exchange.close();
         }
+    }
+
+    /**
+     * Every write needs a sign-in (#56, ADR-005 point 1); reading stays open (point 2), the API
+     * delivers no secret. HTTP Basic: the browser asks once and repeats the credentials itself.
+     * Without a usable accounts file nobody may write, and the answer names the remedy; the
+     * WinLaufen source, the transmission and every reading path keep running.
+     */
+    private boolean signedIn(HttpExchange exchange) throws IOException {
+        if (accounts == null) {
+            return true;
+        }
+        switch (accounts.check(exchange.getRequestHeaders().getFirst("Authorization"))) {
+            case ACCEPTED -> {
+                return true;
+            }
+            case LOCKED -> json(exchange, 503, BridgeControlJson.error("Bridge Control ist gesperrt: keine "
+                    + "gültige Kontendatei. Abhilfe: sudo winlaufen-web --reset-admin-password"));
+            case REJECTED -> {
+                exchange.getResponseHeaders().set("WWW-Authenticate",
+                        "Basic realm=\"Bridge Control\", charset=\"UTF-8\"");
+                json(exchange, 401, BridgeControlJson.error("Anmeldung erforderlich"));
+            }
+        }
+        return false;
     }
 
     private void handleGet(HttpExchange exchange, String path) throws IOException {

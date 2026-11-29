@@ -169,6 +169,25 @@ class BridgeConfigStoreTest {
         assertTrue(loaded.keysCreated(), "the caller saves it so the approval stays valid");
     }
 
+    /** #56: the password limits are set by hand and must survive a save from Bridge Control. */
+    @Test
+    void savingKeepsThePasswordLimitsAnOperatorSetByHand() throws Exception {
+        Path path = temp.resolve("limits.properties");
+        Properties properties = installedTargetProperties("ws://127.0.0.1:44441/bridge/v1/channels/local");
+        properties.setProperty("auth.password_min_length", "12");
+        properties.setProperty("auth.password_max_length", "64");
+        try (var output = Files.newOutputStream(path)) {
+            properties.store(output, null);
+        }
+        BridgeConfigStore store = new BridgeConfigStore(path);
+
+        store.save(store.load());
+
+        String saved = Files.readString(path);
+        assertTrue(saved.contains("auth.password_min_length=12"), saved);
+        assertTrue(saved.contains("auth.password_max_length=64"), saved);
+    }
+
     @Test
     void persistsMultipleTargetsAndPresentation() throws Exception {
         var targets = List.of(
