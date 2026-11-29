@@ -1039,6 +1039,7 @@ sudo winlaufen-web --uninstall            # Dienste und Programmdateien
 sudo winlaufen-web --uninstall --purge    # zusätzlich Konfiguration
 ```
 
+`sudo winlaufen-web --purge` allein bedeutet dasselbe wie `--uninstall --purge`.
 Das Kommando wird dabei mit entfernt. Wer Konfiguration und Startliste später
 doch noch löschen will, braucht dafür das Releasepaket.
 

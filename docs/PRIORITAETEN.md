@@ -22,7 +22,7 @@ In dieser Reihenfolge:
 | [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, Transport `ws`/`wss`, HTTPS über Reverse Proxy | umgesetzt (#62 und PR zum Reverse Proxy); offen: Windows-Lauf und Abnahme auf einem echten Server mit Zertifikat |
 | [#34](https://github.com/richtertoralf/winlaufen-web/issues/34) | Festen Kopplungswert durch die Freigabe ersetzen | umgesetzt mit #14; offen ist der Lauf unter Windows |
 | [#56](https://github.com/richtertoralf/winlaufen-web/issues/56) | Anmeldung an Bridge Control | umgesetzt (PR zu #56); offen ist der Lauf unter Windows |
-| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | entschieden, in Arbeit |
+| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | entschieden; ein Schreiber je Instanz umgesetzt ([#76](https://github.com/richtertoralf/winlaufen-web/pull/76)); offen: `--add-instance`/`--remove-instance` |
 
 ## P2 – danach
 
@@ -61,6 +61,7 @@ Derzeit keine offenen Punkte.
 | [#38](https://github.com/richtertoralf/winlaufen-web/issues/38) | Kodierung beim Startlisten-Import | [#71](https://github.com/richtertoralf/winlaufen-web/pull/71) |
 | [#25](https://github.com/richtertoralf/winlaufen-web/issues/25) | Begriff „Rolle“ und Störungstabelle | [#72](https://github.com/richtertoralf/winlaufen-web/pull/72) |
 | [#36](https://github.com/richtertoralf/winlaufen-web/issues/36) | Fachbegriffe aus dem WinLaufen-Handbuch | [#68](https://github.com/richtertoralf/winlaufen-web/pull/68), [#73](https://github.com/richtertoralf/winlaufen-web/pull/73) |
+| [#77](https://github.com/richtertoralf/winlaufen-web/issues/77) | `--purge` allein wie `--uninstall --purge` | [#78](https://github.com/richtertoralf/winlaufen-web/pull/78) |
 | [#74](https://github.com/richtertoralf/winlaufen-web/issues/74) | Staffel-Startliste: `teamName` und `members` | [#75](https://github.com/richtertoralf/winlaufen-web/pull/75) |
 | [#42](https://github.com/richtertoralf/winlaufen-web/issues/42) | Regel „Prüfen“ | [#43](https://github.com/richtertoralf/winlaufen-web/pull/43) |
 | [#44](https://github.com/richtertoralf/winlaufen-web/issues/44) | Runde je Klassentabelle und je Einlaufhinweis | [#45](https://github.com/richtertoralf/winlaufen-web/pull/45) |
