@@ -8,9 +8,8 @@
     WSS-Ziele abgefragt: diese Werte gehören in die spätere Runtime-Konfiguration
     über Bridge Control.
 
-    Unterstützte Rollen unter Windows: AllInOne und BridgeOnly.
-    Presentation Node wird unter Windows bewusst nicht unterstützt; dafür Linux
-    verwenden.
+    Unterstützte Rollen unter Windows: AllInOne, BridgeOnly und PresentationNode
+    (nur Live Server, für Bridges auf anderen Rechnern).
 
     Die Dienste laufen als geplante Aufgaben (Scheduled Tasks) mit dem Trigger
     "Beim Systemstart" unter dem Konto LocalSystem. Damit starten sie ohne
@@ -20,7 +19,7 @@
     erfordert.
 
 .PARAMETER Profile
-    AllInOne (Standard) oder BridgeOnly.
+    AllInOne (Standard), BridgeOnly oder PresentationNode.
 
 .PARAMETER DistPath
     Wurzel der Distribution (mit lib\ und optional runtime\) oder eines
@@ -35,6 +34,7 @@
 .EXAMPLE
     .\dist\installer\windows\Install-WinLaufenWeb.ps1
     .\installer\windows\Install-WinLaufenWeb.ps1 -Profile BridgeOnly
+    .\installer\windows\Install-WinLaufenWeb.ps1 -Profile PresentationNode
 #>
 
 # Diese Datei ist UTF-8 MIT BOM gespeichert, und das muss so bleiben.
@@ -45,7 +45,7 @@
 # kommt mit BOM ebenso zurecht. Siehe Issue #5; die Installer-Tests pruefen es.
 [CmdletBinding()]
 param(
-    [ValidateSet('AllInOne', 'BridgeOnly')]
+    [ValidateSet('AllInOne', 'BridgeOnly', 'PresentationNode')]
     [string]$Profile,
 
     [string]$DistPath,
@@ -254,20 +254,21 @@ if (-not $Profile) {
     Write-Host "  [2] Bridge only"
     Write-Host "      Nur WinLaufen Bridge"
     Write-Host ""
-    Write-Host "  Presentation Node wird unter Windows nicht unterstützt."
-    Write-Host "  Dafür bitte die Linux-Installation verwenden."
+    Write-Host "  [3] Presentation Node"
+    Write-Host "      Nur Live Server mit Web View, für Bridges auf anderen Rechnern"
     Write-Host ""
     $answer = Read-Host "Auswahl [1]"
     switch ($answer) {
         ''  { $Profile = 'AllInOne' }
         '1' { $Profile = 'AllInOne' }
         '2' { $Profile = 'BridgeOnly' }
+        '3' { $Profile = 'PresentationNode' }
         default { throw "Ungültige Auswahl: $answer" }
     }
 }
 
-$installBridge = $true
-$installLive = ($Profile -eq 'AllInOne')
+$installBridge = ($Profile -ne 'PresentationNode')
+$installLive = ($Profile -ne 'BridgeOnly')
 
 # ------------------------------------------------------------ Vorbedingungen
 
@@ -1099,6 +1100,9 @@ if ([string]::IsNullOrWhiteSpace($StagingRoot) -and -not $SkipTasks) {
     if (-not $installLive) {
         Remove-BackgroundTask -TaskName $LiveTaskName
     }
+    if (-not $installBridge) {
+        Remove-BackgroundTask -TaskName $BridgeTaskName
+    }
 
     # Quellen und Output Targets werden erst nach erfolgreicher lokaler
     # Installation diagnostiziert. Ihr Verbindungszustand ist niemals ein
@@ -1284,5 +1288,20 @@ if ($installLive) {
 
 Bridges auf anderen Rechnern schreiben erst nach einer Freigabe an diesen Live
 Server; siehe INSTALLATION.md, Abschnitt „Bridge am Live Server freigeben“.
+"@
+}
+
+if (-not $installBridge) {
+    $approveJava = Join-Path $InstallPrefix 'runtime\bin\java.exe'
+    if (-not (Test-Path -LiteralPath (Get-StagedPath $approveJava))) { $approveJava = $javaExe -replace 'javaw\.exe$', 'java.exe' }
+    Write-Host @"
+
+Nächster Schritt auf dem Rechner mit der Bridge: in Bridge Control als Ziel
+  ws://<Adresse dieses Rechners>:$LiveWsPort$IngestPathPrefix$LiveChannel
+eintragen. Die Bridge wartet dann auf die Freigabe und nennt ihre Kennung.
+Freigeben hier in einer PowerShell als Administrator:
+  & "$approveJava" ``
+    "-D$LiveConfigProperty=$liveConfig" ``
+    -jar "$(Join-Path $InstallPrefix "lib\$LiveJar")" --approve <Kennung>
 "@
 }
