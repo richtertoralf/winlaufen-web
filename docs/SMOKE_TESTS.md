@@ -435,9 +435,20 @@ Windows 11 Pro x64, Setup-EXE aus `main` `9e620d7` mit dem Skript aus #13, Inno 
 | Deinstallation mit `/PURGE=yes` | zusätzlich Datenordner entfernt |
 | Erstinstallation ohne `/PROFILE` | Exit 0, All-in-One, lokale Bridge selbst freigegeben und verbunden, Web View HTTP 200 |
 
-**Grenzen:** Ungeprüft sind die Oberfläche (Rollenseite, Bericht mit Umlauten,
-Rückfrage bei der Deinstallation) und die Warnung bei verbundener
-WinLaufen-Quelle.
+### Protokoll: mit Oberfläche und verbundenem WinLaufen, 29.11.2026
+
+Dieselbe Setup-EXE. WinLaufen 18 auf demselben Rechner, Sprecher-PC verbunden mit
+einer Kopie einer Wettkampfdatei mit fiktiven Namen; nur Uhrtelegramme.
+
+| Schritt | Ergebnis |
+|---|---|
+| Quelle verbunden, Setup ohne Oberfläche | Exit 7, „Abgebrochen, weil WinLaufen gerade Daten liefert“; keine Änderung, Quelle liefert weiter |
+| Quelle verbunden, Setup mit Oberfläche | Warnung mit vollständigem Text; nach **Ja** Upgrade in 17 s, danach Quelle wieder `CONNECTED` |
+| Deinstallation mit Oberfläche, Rückfrage zu den Daten mit **Nein** | Eintrag unter „Apps“, Programm- und Setup-Ordner entfernt, Datenordner erhalten |
+| Neuinstallation mit Oberfläche | Ergebnisseite mit dem vollständigen Bericht des PowerShell-Installers, Umlaute korrekt; Konten erhalten, deshalb keine neue Anmeldung; lokale Bridge verbunden |
+
+**Grenzen:** Die Anzeige einer neuen Anmeldung auf der Ergebnisseite ist nicht
+eigens gesehen; sie steht im selben Bericht.
 
 ---
 
