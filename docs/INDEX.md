@@ -9,6 +9,7 @@ jeweilige Referenz.
 | Dokument | Primärer Inhalt |
 |---|---|
 | [README](../README.md) | Produkt, Möglichkeiten, Variantenwahl, Schnellinstallation fertiger Pakete und erster Start |
+| [Kurzanleitung](KURZANLEITUNG.md) | Standardbetrieb Schritt für Schritt: Download, Installation, Freigabe in WinLaufen, Adresse in Bridge Control, erstes Ergebnis |
 | [Bedienerhandbuch](BEDIENERHANDBUCH.md) | WinLaufen verbinden, Bridge Control, Startlistenimport, Anzeigen, Ausfälle, Wettkampftag und schnelle Hilfe |
 | [Installation, Abschnitte 1 und 3](INSTALLATION.md) | vollständiger Installationsweg für Releasepakete und Upgrade |
 
