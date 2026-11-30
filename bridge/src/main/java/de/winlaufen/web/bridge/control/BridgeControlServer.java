@@ -150,6 +150,8 @@ public final class BridgeControlServer implements AutoCloseable {
             } else if ("POST".equals(exchange.getRequestMethod())
                     && "/api/v1/startlist".equals(path)) {
                 importStartList(exchange);
+            } else if ("POST".equals(exchange.getRequestMethod()) && "/api/v1/password".equals(path)) {
+                changePassword(exchange);
             } else {
                 text(exchange, 405, "Methode nicht erlaubt");
             }
@@ -202,25 +204,67 @@ public final class BridgeControlServer implements AutoCloseable {
         }
     }
 
-    /** Serializes read, merge, persist and apply so simultaneous saves cannot lose other sections. */
-    private synchronized void update(HttpExchange exchange) throws IOException {
+    /**
+     * The form of a write from this page: form-encoded, same origin, bounded size. Answers and
+     * returns {@code null} when one of these does not hold.
+     */
+    private static Map<String, String> pageForm(HttpExchange exchange) throws IOException {
         String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
         if (contentType == null
                 || !contentType.toLowerCase(Locale.ROOT).startsWith("application/x-www-form-urlencoded")) {
             text(exchange, 415, "Formulardaten erforderlich");
-            return;
+            return null;
         }
         if (!sameOrigin(exchange.getRequestHeaders().getFirst("Origin"),
                 exchange.getRequestHeaders().getFirst("Host"))) {
             text(exchange, 403, "Origin abgelehnt");
-            return;
+            return null;
         }
         byte[] body = exchange.getRequestBody().readNBytes(MAX_BODY_BYTES + 1);
         if (body.length > MAX_BODY_BYTES) {
             text(exchange, 413, "Anfrage zu groß");
+            return null;
+        }
+        return form(new String(body, StandardCharsets.UTF_8));
+    }
+
+    /**
+     * #98: the signed-in user changes their own password. The old one is checked again, so an
+     * unattended open browser is not enough. The same limits apply as for
+     * {@code --reset-admin-password}, and the change works without a restart. A forgotten password
+     * stays a matter for the computer; there is no reset without sign-in.
+     */
+    private synchronized void changePassword(HttpExchange exchange) throws IOException {
+        Map<String, String> form = pageForm(exchange);
+        if (form == null) {
             return;
         }
-        Map<String, String> form = form(new String(body, StandardCharsets.UTF_8));
+        if (accounts == null) {
+            json(exchange, 409, BridgeControlJson.error("Für Bridge Control ist keine Anmeldung eingerichtet."));
+            return;
+        }
+        String user = BridgeControlAccounts.user(exchange.getRequestHeaders().getFirst("Authorization"));
+        if (!accounts.matches(user, form.getOrDefault("oldPassword", ""))) {
+            json(exchange, 403, BridgeControlJson.error("Das bisherige Passwort stimmt nicht."));
+            return;
+        }
+        String next = form.getOrDefault("newPassword", "");
+        if (!next.equals(form.getOrDefault("newPasswordRepeat", ""))) {
+            throw new IllegalArgumentException("Die beiden neuen Passwörter stimmen nicht überein.");
+        }
+        List<String> notes = new ArrayList<>();
+        BridgeControlAccounts.PasswordRules rules = BridgeControlAccounts.PasswordRules.fromConfig(store.path(), notes);
+        notes.addAll(BridgeControlAccounts.setPassword(accounts.file(), user, next, rules));
+        accounts.reloadNow();
+        json(exchange, 200, BridgeControlJson.passwordChanged(user, notes));
+    }
+
+    /** Serializes read, merge, persist and apply so simultaneous saves cannot lose other sections. */
+    private synchronized void update(HttpExchange exchange) throws IOException {
+        Map<String, String> form = pageForm(exchange);
+        if (form == null) {
+            return;
+        }
         BridgeConfig old = config.get();
         String scope = form.getOrDefault("scope", "all");
         if (!"all".equals(scope) && !"outputs".equals(scope)) {

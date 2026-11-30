@@ -143,7 +143,8 @@ http://<IP-des-Rechners>:44442/      aus dem Netzwerk
 > Passwort hat der Installer am Ende der Installation einmal angezeigt.
 > Vergessen? Unter Linux `sudo winlaufen-web --reset-admin-password`, unter
 > Windows Startmenü „WinLaufen Web – Passwort ändern“ oder siehe
-> [Installation](INSTALLATION.md#bridge-control-anmeldung). Die
+> [Installation](INSTALLATION.md#bridge-control-anmeldung). Ein bekanntes
+> Passwort ändern Sie unten auf der Seite unter **Passwort ändern**. Die
 > Anmeldedaten gehen über `http` unverschlüsselt; machen Sie den Port 44442 nur
 > dort erreichbar, wo Sie das zulassen.
 

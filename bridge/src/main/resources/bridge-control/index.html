@@ -106,6 +106,18 @@
   <button type="button" id="startlist-import">Startliste importieren</button>
   <p id="startlist-message" role="status"></p>
 </section>
+<!-- Eigene Aktion wie der Import (#98): ändert nur das Passwort des angemeldeten Benutzers.
+     Ein vergessenes Passwort wird am Rechner zurückgesetzt, nie hier. -->
+<section id="password">
+  <h2>Passwort ändern</h2>
+  <p class="hint">Ändert das Passwort, mit dem Sie angemeldet sind. Ein vergessenes Passwort setzen Sie
+  am Rechner der Bridge zurück, siehe den Hinweis am Fuß der Seite.</p>
+  <label>Bisheriges Passwort<input type="password" id="password-old" autocomplete="current-password"></label>
+  <label>Neues Passwort<input type="password" id="password-new" autocomplete="new-password"></label>
+  <label>Neues Passwort wiederholen<input type="password" id="password-repeat" autocomplete="new-password"></label>
+  <button type="button" id="password-change">Passwort ändern</button>
+  <p id="password-message" role="status"></p>
+</section>
 </main>
 <!-- Version und Build-ID setzt der Build ein: Maven-Projektversion und Git-Commit-ID,
      siehe pom.xml. Beide sind hier bewusst nicht fest hinterlegt. -->

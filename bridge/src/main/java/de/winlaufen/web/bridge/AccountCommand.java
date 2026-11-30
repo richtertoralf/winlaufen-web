@@ -4,14 +4,11 @@ import de.winlaufen.web.bridge.control.BridgeControlAccounts;
 
 import java.io.Console;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.PrintStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Properties;
 
 /**
  * Account administration of Bridge Control (#56): {@code --reset-admin-password [BENUTZER]} for the
@@ -92,15 +89,6 @@ final class AccountCommand {
     }
 
     private static BridgeControlAccounts.PasswordRules rules(Path bridgeConfig, List<String> problems) {
-        Properties values = new Properties();
-        if (Files.isReadable(bridgeConfig)) {
-            try (InputStream input = Files.newInputStream(bridgeConfig)) {
-                values.load(input);
-            } catch (IOException unreadable) {
-                problems.add("Konfiguration nicht lesbar (" + bridgeConfig + "); es gelten die Standardgrenzen.");
-            }
-        }
-        return BridgeControlAccounts.PasswordRules.of(values.getProperty("auth.password_min_length"),
-                values.getProperty("auth.password_max_length"), problems);
+        return BridgeControlAccounts.PasswordRules.fromConfig(bridgeConfig, problems);
     }
 }

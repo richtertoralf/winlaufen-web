@@ -1,6 +1,7 @@
 package de.winlaufen.web.bridge.control;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -22,6 +23,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.regex.Pattern;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -85,6 +87,24 @@ public final class BridgeControlAccounts {
             return DEFAULT;
         }
 
+        /**
+         * The limits from {@code bridge.properties} ({@code auth.password_min_length},
+         * {@code auth.password_max_length}); shared by {@code --reset-admin-password} and the
+         * password change in the browser (#98). An unreadable file leaves the defaults.
+         */
+        public static PasswordRules fromConfig(Path bridgeConfig, List<String> problems) {
+            Properties values = new Properties();
+            if (Files.isReadable(bridgeConfig)) {
+                try (InputStream input = Files.newInputStream(bridgeConfig)) {
+                    values.load(input);
+                } catch (IOException unreadable) {
+                    problems.add("Konfiguration nicht lesbar (" + bridgeConfig + "); es gelten die Standardgrenzen.");
+                }
+            }
+            return of(values.getProperty("auth.password_min_length"),
+                    values.getProperty("auth.password_max_length"), problems);
+        }
+
         /** The message for a password outside the limits, or {@code null}. */
         public String violation(String password) {
             int length = password.codePointCount(0, password.length());
@@ -143,6 +163,28 @@ public final class BridgeControlAccounts {
         }
         verified.put(credentials[0], memo);
         return Check.ACCEPTED;
+    }
+
+    /** The user an authorization header names, or {@code null}; it says nothing about the password. */
+    public static String user(String authorization) {
+        String[] credentials = basic(authorization);
+        return credentials == null ? null : credentials[0];
+    }
+
+    /** Whether {@code password} is the current password of {@code user} (#98). */
+    public synchronized boolean matches(String user, String password) {
+        reload();
+        String stored = user == null ? null : accounts.get(user);
+        return stored != null && password != null && verify(stored, password);
+    }
+
+    /**
+     * Reads the file again on the next check. The file is normally noticed by its modification
+     * time; after a change made in this process that must not depend on the clock resolution of
+     * the file system (#98).
+     */
+    public synchronized void reloadNow() {
+        version = null;
     }
 
     public synchronized boolean locked() {
