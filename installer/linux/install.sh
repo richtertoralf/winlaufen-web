@@ -1253,9 +1253,11 @@ create_initial_account() {
         *) echo "WARNUNG: Konto für Bridge Control nicht angelegt: $output" >&2
            echo "         Nachholen: sudo winlaufen-web --reset-admin-password" >&2 ;;
     esac
+    # Bridge Control ändert Passwörter selbst (#98). Nach dem Standard „Lokale
+    # Benutzerkonten“ gehört die Datei dann dem Dienstkonto, mit 0600.
     if [[ -f "$accounts_file" ]]; then
-        chmod 0640 "$accounts_file"
-        chown root:"$SERVICE_GROUP" "$accounts_file"
+        chmod 0600 "$accounts_file"
+        chown "$SERVICE_USER:$SERVICE_GROUP" "$accounts_file"
     fi
 }
 ((install_bridge)) && create_initial_account

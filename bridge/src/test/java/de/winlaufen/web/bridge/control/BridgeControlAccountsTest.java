@@ -112,15 +112,17 @@ class BridgeControlAccountsTest {
     }
 
     @Test
-    void aNewFileIsReadableByOwnerAndGroupOnlyAndKeepsItsRights() throws Exception {
+    void aNewFileIsReadableByItsOwnerOnlyAndKeepsItsRights() throws Exception {
         assumeTrue(java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix"),
                 "POSIX file permissions only; Windows keeps the rights of the folder");
         Path file = dir.resolve(BridgeControlAccounts.FILE_NAME);
         BridgeControlAccounts.setPassword(file, "admin", "erstes-passwort", BridgeControlAccounts.PasswordRules.DEFAULT);
-        assertEquals("rw-r-----", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)));
-        Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"));
+        assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)),
+                "#98: Bridge Control changes passwords itself, so the standard asks for 0600");
+        Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-r-----"));
         BridgeControlAccounts.setPassword(file, "admin", "zweites-passwort", BridgeControlAccounts.PasswordRules.DEFAULT);
-        assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)));
+        assertEquals("rw-r-----", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)),
+                "a rewrite never changes the rights the installer set");
     }
 
     @Test
