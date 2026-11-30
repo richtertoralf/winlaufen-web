@@ -11,6 +11,7 @@ import de.winlaufen.web.contract.Competition;
 import de.winlaufen.web.contract.CompetitionClass;
 import de.winlaufen.web.contract.ContractJson;
 import de.winlaufen.web.contract.CurrentFinish;
+import de.winlaufen.web.contract.FinishHint;
 import de.winlaufen.web.contract.FinishHistory;
 import de.winlaufen.web.contract.PresentationConfig;
 import de.winlaufen.web.contract.SourceHealth;
@@ -19,7 +20,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -32,6 +35,9 @@ import java.util.function.Consumer;
  * contract limits are enforced, so that an adopted state is always publishable.
  */
 public final class CanonicalStateStore {
+
+    /** Header of the start-number column, the key for new rows of a table (#104). */
+    private static final String START_NUMBER = "StNr";
 
     private final AtomicReference<CanonicalSnapshot> current;
     private final List<Consumer<CanonicalSnapshot>> listeners = new CopyOnWriteArrayList<>();
@@ -178,16 +184,79 @@ public final class CanonicalStateStore {
                 classes.size(), block.winSpringenPosition(), block.roundOrHeat(), classes);
 
         ClassSnapshot addressed = classes.get(block.classIndex()).snapshot();
-        FinishHistory history = old.state().finishHistory().append(revision, block.classIndex(),
-                block.classNames()[block.classIndex()], block.currentFinishIndex(), addressed.headers(),
+        ClassSnapshot previous = sameCompetition
+                ? roundTable(prior.classes().get(block.classIndex()).rounds(), block.roundOrHeat()) : null;
+        String className = block.classNames()[block.classIndex()];
+        FinishHistory history = old.state().finishHistory();
+        // #104: a confirmed time can stay without a block of its own (observed once, condition
+        // unknown), and a block in a connection gap is lost entirely; either way a new row shows
+        // up only in a later table. Such rows get
+        // their own hint, marked as observed, before the unchanged pointer hint.
+        for (int row : newRows(previous, addressed, block.currentFinishIndex())) {
+            history = history.append(revision, block.classIndex(), className, row, addressed.headers(),
+                    addressed.rows().get(row), block.roundOrHeat(), FinishHint.TABLE_NEW);
+        }
+        history = history.append(revision, block.classIndex(), className, block.currentFinishIndex(),
+                addressed.headers(),
                 block.currentFinishIndex() < addressed.rows().size()
                         ? addressed.rows().get(block.currentFinishIndex()) : List.of(),
-                block.roundOrHeat());
+                block.roundOrHeat(), FinishHint.POINTER);
         publish(revision,
                 new CanonicalState(old.state().sourceHealth(), old.state().clock(), competition,
                         new CurrentFinish(block.classIndex(), block.currentFinishIndex(), revision),
                         old.state().message(), old.state().clockSample(), history),
                 old.presentation());
+    }
+
+    /** The table of {@code round} among a class's round tables, or {@code null}. */
+    private static ClassSnapshot roundTable(List<ClassSnapshot> rounds, int round) {
+        for (ClassSnapshot table : rounds) {
+            if (table.roundOrHeat() != null && table.roundOrHeat() == round) {
+                return table;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Rows of {@code after} whose start number was missing in {@code before}, the previous table of
+     * the same class and round (#104). The key is the column {@code StNr} of each table's header.
+     * Nothing is derived without a previous table, when a table has no such column, or when a start
+     * number is empty or occurs twice; the row WinLaufen points to has its own hint already.
+     */
+    static List<Integer> newRows(ClassSnapshot before, ClassSnapshot after, int pointer) {
+        if (before == null || after == null) {
+            return List.of();
+        }
+        Set<String> known = startNumbers(before);
+        Set<String> current = startNumbers(after);
+        if (known == null || current == null) {
+            return List.of();
+        }
+        int key = after.headers().indexOf(START_NUMBER);
+        List<Integer> fresh = new ArrayList<>();
+        for (int row = 0; row < after.rows().size(); row++) {
+            if (row != pointer && !known.contains(after.rows().get(row).get(key).strip())) {
+                fresh.add(row);
+            }
+        }
+        return fresh;
+    }
+
+    /** The start numbers of a table, or {@code null} when they cannot serve as a key. */
+    private static Set<String> startNumbers(ClassSnapshot table) {
+        int key = table.headers().indexOf(START_NUMBER);
+        if (key < 0) {
+            return null;
+        }
+        Set<String> numbers = new HashSet<>();
+        for (List<String> row : table.rows()) {
+            String number = key < row.size() ? row.get(key).strip() : "";
+            if (number.isEmpty() || !numbers.add(number)) {
+                return null;
+            }
+        }
+        return numbers;
     }
 
     /**

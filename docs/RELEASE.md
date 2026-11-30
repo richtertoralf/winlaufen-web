@@ -208,6 +208,19 @@ abgelehnt; die Meldung „keine Startliste“ (Generation 0, ohne Einträge) lie
 der alte Live Server weiter. Eine Startliste der Bridge `v0.4.5` liest der neue
 Live Server mit `teamName: null` und `members: null`.
 
+**Herkunft der Einlaufhinweise (#104).** Version `0.5.1` trägt an jedem
+Einlaufhinweis das Feld `origin`, und die Hinweise eines Blocks teilen dieselbe
+`sourceRevision`. Gegen den Contract des Tags `v0.5.0` gemessen (30.11.2026):
+Ein Snapshot der neuen Bridge wird mit `UnrecognizedPropertyException:
+Unrecognized field "origin"` abgelehnt; ohne das Feld scheitert er an zwei
+Hinweisen mit gleicher Revision (`Invalid finish history pointer`). Einen
+Snapshot der Bridge `v0.5.0` liest der neue Live Server mit `origin: null`.
+**Bei getrennten Rechnern deshalb zwingend zuerst den Live Server auf 0.5.1
+aktualisieren, dann die Bridge**; das gehört in die Versionshinweise. Dasselbe
+gilt für Consumer der Read API, die `finishHistory` lesen: Sie müssen gleiche
+`sourceRevision` innerhalb eines Blocks zulassen und vor der Bridge 0.5.1
+aktualisiert sein.
+
 **Freigabe der Bridge (#14, #34).** Version `0.5.0` nimmt den früheren
 Standardschlüssel nicht mehr an. Bei getrennten Rechnern gilt deshalb:
 

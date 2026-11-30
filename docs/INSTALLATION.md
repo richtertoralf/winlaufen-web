@@ -359,6 +359,8 @@ mit Zeitmesspunkten und ebenso für den Übergang auf 0.4.3: Ein Live Server
 beiden Richtungen kombinierbar. 0.5.0 erweitert ihn erneut (Runden je Klasse,
 Mannschaften in der Startliste) und verlangt zusätzlich die einmalige Freigabe
 der Bridge am Live Server, siehe [Upgrade-Reihenfolge](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern).
+0.5.1 erweitert ihn wieder (Herkunft der Einlaufhinweise); ein Live Server 0.5.0
+lehnt die Daten einer Bridge 0.5.1 ab.
 Daraus folgt keine allgemeine Kompatibilitätszusage für beliebige künftige
 Versionen.
 
