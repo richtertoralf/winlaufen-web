@@ -2118,6 +2118,10 @@ assert_contains "$installer_windows" '--create-initial-account 2>&1' \
     "Windows: der Installer legt das erste Konto von Bridge Control über die Bridge an (#56)"
 assert_contains "$installer_windows" "Join-Path (Split-Path -Parent \$javaExe) 'java.exe'" \
     "Windows: das Konto wird mit java.exe angelegt, damit das Passwort ankommt"
+assert_contains "$installer_windows" "/inheritance:r /grant:r '*S-1-5-18:(OI)(CI)(F)' '*S-1-5-32-544:(OI)(CI)(F)'" \
+    "Windows: Konfigurationsordner nur für SYSTEM und Administratoren, ohne Vererbung"
+assert_contains "$installer_windows" 'Protect-ConfigDirectory -Path $ConfigDir' \
+    "Windows: Installer und Upgrade setzen die Rechte des Konfigurationsordners"
 assert_contains "$installer_windows" 'Protect-SecretFile -Path $stagedLiveConfig' \
     "Die Live-Server-Datei erhält eigene Rechte"
 assert_contains "$installer_windows" "/inheritance:r /grant:r '*S-1-5-18:(F)' '*S-1-5-32-544:(F)'" \
