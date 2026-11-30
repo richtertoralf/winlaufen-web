@@ -4,6 +4,7 @@ import de.winlaufen.web.contract.ContractLimits;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import java.io.OptionalDataException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -40,7 +41,12 @@ public final class WinLaufenProtocolReader {
     }
 
     public void readNext() throws IOException, ClassNotFoundException {
-        Object first = input.readObject();
+        Object first;
+        try {
+            first = input.readObject();
+        } catch (OptionalDataException blockData) {
+            throw skipBlockData(blockData);
+        }
         if (pendingLegacyResult != null) {
             Vector<?> vector = pendingLegacyResult;
             pendingLegacyResult = null;
@@ -188,6 +194,29 @@ public final class WinLaufenProtocolReader {
         Object value = fields.read();
         if (!expected.isInstance(value)) throw new ProtocolException("Invalid " + name + ": " + type(value));
         return expected.cast(value);
+    }
+
+    /**
+     * #108: WinLaufen once sent a clock telegram as primitive block data ({@code TC_BLOCKDATA},
+     * 14 bytes) between two objects. The object stream stays intact, so exactly these bytes are
+     * skipped and reading goes on; dropping the connection would lose the blocks of the gap. The
+     * content is not interpreted, the format is documented only once. Only the end of a custom
+     * object's data ({@code eof}) still ends the connection. Returns the exception that counts the
+     * skipped data as a rejected object.
+     */
+    private ProtocolException skipBlockData(OptionalDataException blockData) throws IOException {
+        if (blockData.eof || blockData.length <= 0) {
+            throw blockData;
+        }
+        int remaining = blockData.length;
+        while (remaining > 0) {
+            int skipped = input.skipBytes(remaining);
+            if (skipped <= 0) {
+                throw new java.io.EOFException("Block data ended early");
+            }
+            remaining -= skipped;
+        }
+        return new ProtocolException("Unexpected block data: " + blockData.length + " bytes");
     }
 
     private static String type(Object object) { return object == null ? "null" : object.getClass().getName(); }
