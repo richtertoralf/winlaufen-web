@@ -29,6 +29,25 @@ Verbindliche sichtbare Benennung:
 ihrer Schnittstelle und wird nicht umbenannt. Technische Namen wie
 `winlaufen-web-*` bleiben aus Kompatibilitätsgründen unverändert.
 
+Bestätigt am 30.11.2026 (#106): **Sprecher-Web ist der einzige Anzeigename**,
+in den Oberflächen, in README und Anwenderdoku und in den sichtbaren
+Einträgen unter Windows (Startmenü: „Sprecher-Web – …“). Die Beschreibung lautet
+„Live-Ergebnisse aus WinLaufen im Browser“. Der Name enthält bewusst nicht den
+Produktnamen des Herstellers: Sprecher-Web ist eine unabhängige Ergänzung zu
+WinLaufen.
+
+Technische Namen bleiben unverändert, auch wenn sie anders lauten: das
+Repository und das Kommando `winlaufen-web`, die Linux-Pfade, unter Windows
+die Ordner `C:\Program Files\WinLaufen Web` und `C:\ProgramData\WinLaufen Web`
+sowie die geplanten Aufgaben „WinLaufen Web Bridge“ und „WinLaufen Web Live
+Server“, außerdem der Quelltyp `winlaufen-web` in den Profilen anderer
+Anwendungen. Die README sagt das in einem Satz.
+
+WinSpringen/NK wird in der Anwenderdoku als geplant erwähnt, etwa
+„Unterstützung für WinSpringen/NK ist geplant, noch nicht verfügbar“. Es gibt
+dafür keinen eigenen Produktnamen und keine Einrichtungsschritte, solange die
+Schnittstelle nicht belegt und umgesetzt ist.
+
 Die Open-Source-Version soll einfach genug sein, dass Sportvereine sie ohne
 zusätzliche Serverinfrastruktur und ohne laufende Kosten einsetzen können.
 
