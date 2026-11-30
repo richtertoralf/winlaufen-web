@@ -1232,6 +1232,11 @@ nach den Anmeldedaten (HTTP Basic).
   der Setup-Assistent unter Windows auf einer eigenen Seite.
   Ein Upgrade behält vorhandene Konten; fehlt noch keines, legt es ebenso eines
   an und zeigt das Passwort.
+* **Passwort im Browser ändern** (#98): In Bridge Control unter „Passwort
+  ändern“ mit dem bisherigen und zweimal dem neuen Passwort. Das geht nur
+  angemeldet und nur für das eigene Konto, mit denselben Längengrenzen wie unten;
+  es wirkt ohne Neustart. Ein vergessenes Passwort lässt sich so nicht
+  zurücksetzen.
 * **Passwort setzen oder vergessen:**
 
   ```bash

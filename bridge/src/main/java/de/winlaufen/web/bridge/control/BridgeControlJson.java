@@ -151,6 +151,13 @@ public final class BridgeControlJson {
                 .count();
     }
 
+    /** #98: whose password changed, and the hints to show (short password, unusable limits). */
+    public record PasswordChangedView(String user, List<String> notes) { }
+
+    public static String passwordChanged(String user, List<String> notes) {
+        return ContractJson.write(new PasswordChangedView(user, List.copyOf(notes)));
+    }
+
     public static String error(String message) {
         return ContractJson.write(new ErrorView(message == null ? "Unbekannter Fehler" : message));
     }

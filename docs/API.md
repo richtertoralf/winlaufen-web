@@ -64,10 +64,11 @@ Vollständige Endpunktmatrix:
 | Bridge Control | HTTP 44442 | GET | `/api/v1/status` | Laufzeitzustand von Quelle, Targets, Startliste | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/config` | Konfiguration speichern | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/startlist?name=<datei>` | Startliste importieren | Veranstalter |
+| Bridge Control | HTTP 44442 | POST | `/api/v1/password` | eigenes Passwort ändern (angemeldet) | Veranstalter |
 
-Gezählt sind das **15 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
+Gezählt sind das **16 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
 `/api/v1/config` kommen in beiden Komponenten oder mit beiden Methoden vor),
-**16 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
+**17 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
 und `POST` — und **2 WebSocket-Endpunkte**. Weitere öffentliche Routen gibt es
 nicht; alles andere antwortet mit `404`.
 
@@ -1298,6 +1299,28 @@ Transportweg, damit ein angenommener Import immer auch veröffentlichbar ist.
 **Ein fehlgeschlagener Import ändert nichts.** Erst eine vollständig geprüfte
 Liste ersetzt den Bestand, und nur dann steigt die `generation` — auch bei einem
 inhaltlich identischen Import.
+
+### POST /api/v1/password
+
+Ändert das Passwort des angemeldeten Benutzers (#98). Angemeldet wird wie bei
+jedem schreibenden Aufruf mit HTTP Basic; das bisherige Passwort wird zusätzlich
+im Formular geprüft, ein offener Browser allein genügt also nicht.
+
+- `Content-Type: application/x-www-form-urlencoded`, sonst `415`
+- `Origin` muss passen, sonst `403`
+- Felder `oldPassword`, `newPassword`, `newPasswordRepeat`
+- Bisheriges Passwort falsch: `403`; Wiederholung weicht ab oder Länge außerhalb
+  der Grenzen: `400` mit verständlicher Meldung
+- Ohne Kontendatei: `503` wie bei jedem schreibenden Aufruf
+- Erfolg: `200` mit `user` und `notes`, etwa dem Hinweis auf ein kurzes Passwort
+
+Es gelten dieselben Regeln wie bei `--reset-admin-password`: die Grenzen
+`auth.password_min_length` und `auth.password_max_length` aus `bridge.properties`,
+ein Hinweis unter 12 Zeichen, Wirkung ohne Neustart. Geändert wird nur das eigene
+Passwort; andere Konten bleiben, wie sie sind. Ein vergessenes Passwort lässt
+sich nur am Rechner der Bridge zurücksetzen, im Browser gibt es kein Zurücksetzen
+ohne Anmeldung. Nach der Änderung fragt der Browser beim nächsten Speichern nach
+dem neuen Passwort.
 
 ## 15. Statuscodes
 

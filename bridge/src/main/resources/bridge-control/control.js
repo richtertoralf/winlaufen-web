@@ -678,6 +678,44 @@ document.querySelector('#startlist-import').onclick = async () => {
   }
 };
 
+const passwordFields = ['#password-old', '#password-new', '#password-repeat']
+  .map(selector => document.querySelector(selector));
+const passwordMessage = document.querySelector('#password-message');
+
+document.querySelector('#password-change').onclick = async () => {
+  const [oldPassword, newPassword, newPasswordRepeat] = passwordFields.map(field => field.value);
+  if (!oldPassword || !newPassword) {
+    passwordMessage.textContent = 'Bitte das bisherige und das neue Passwort eingeben.';
+    passwordMessage.className = 'warn';
+    return;
+  }
+  if (newPassword !== newPasswordRepeat) {
+    passwordMessage.textContent = 'Die beiden neuen Passwörter stimmen nicht überein.';
+    passwordMessage.className = 'warn';
+    return;
+  }
+  const button = document.querySelector('#password-change');
+  button.disabled = true;
+  passwordMessage.textContent = 'Ändere …';
+  passwordMessage.className = '';
+  try {
+    const result = await fetch('/api/v1/password', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({oldPassword, newPassword, newPasswordRepeat})
+    }).then(json);
+    passwordMessage.textContent = ['Passwort geändert. Beim nächsten Speichern fragt der Browser nach '
+      + 'dem neuen Passwort.', ...(result.notes || [])].join(' ');
+    passwordMessage.className = 'ok';
+    passwordFields.forEach(field => { field.value = ''; });
+  } catch (error) {
+    passwordMessage.textContent = `Nicht geändert: ${error.message}`;
+    passwordMessage.className = 'warn';
+  } finally {
+    button.disabled = false;
+  }
+};
+
 document.querySelector('#add').onclick =
   () => addTarget({type: 'SELFHOST', channelId: DEFAULT_CHANNEL, enabled: true});
 
