@@ -485,7 +485,6 @@ Release-Assets von v0.5.0 aus GitHub.
 | Schreiben ohne Anmeldung oder mit falschem Passwort | `401` mit `WWW-Authenticate: Basic realm="Bridge Control"` |
 | Passwort ändern mit einem Testkonto | bisheriges falsch `403`; Wiederholung abweichend `400`; zu kurz `400`; richtig `200`; danach altes Passwort `401`, neues angenommen; 8 Zeichen mit Hinweis auf kurze Passwörter. Die Kontendatei des Betreibers war gesichert und ist unverändert zurückgespielt |
 | `--reset-admin-password` unter Windows | über das Startmenü (Protokoll oben) |
-
 | Anmeldedialog in Edge (Desktop, per Maus und Tastatur bedient) | Klick auf „Speichern“ öffnet „Melden Sie sich an, um auf diese Website zuzugreifen“ mit Benutzername und Kennwort; nach „Abbrechen“ meldet Bridge Control „Speichern fehlgeschlagen: Anmeldung erforderlich“, nichts gespeichert |
 
 **Grenzen:** Den Text der Meldungen bei `400` und `403` hat dieser Lauf nicht erfasst.
