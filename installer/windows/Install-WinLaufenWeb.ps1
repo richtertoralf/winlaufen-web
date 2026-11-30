@@ -61,7 +61,7 @@ $ErrorActionPreference = 'Stop'
 # Diese Werte stammen aus installer/common/dist-manifest.env und damit aus dem
 # Anwendungscode. Sie dürfen hier nicht abweichen.
 
-$ProductName          = 'WinLaufen Web'
+$ProductName          = 'Sprecher-Web'   # Anzeigename (PRODUCT_SPEC §1); Pfade und Aufgaben behalten 'WinLaufen Web'
 $JavaRelease          = 25
 $BridgeJar            = 'winlaufen-web-bridge.jar'
 $LiveJar              = 'winlaufen-web-live-server.jar'
@@ -1325,7 +1325,7 @@ if ($initialAccount) {
 Anmeldung an Bridge Control (wird nur jetzt angezeigt, bitte notieren):
   $($initialAccount -replace '^Bridge Control: ', '')
 Ändern: winlaufen-web --reset-admin-password (Terminal als Administrator)
-        oder Startmenü → „WinLaufen Web – Passwort ändern“;
+        oder Startmenü → „Sprecher-Web – Passwort ändern“;
         siehe INSTALLATION.md, Abschnitt „Bridge Control: Anmeldung“.
 ============================================================
 "@ -ForegroundColor Yellow
