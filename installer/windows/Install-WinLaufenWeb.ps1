@@ -110,6 +110,19 @@ function Protect-SecretFile {
     }
 }
 
+# Der Konfigurationsordner enthält Schlüssel, Konten und Veranstaltungsdaten. Er
+# erbt nicht von ProgramData (dort dürfen alle Benutzer lesen), sondern gewährt nur
+# SYSTEM und Administratoren Zugriff; alle Dateien darin erben das, auch die später
+# von Bridge und Live Server geschriebenen.
+function Protect-ConfigDirectory {
+    param([string]$Path)
+    if (-not [string]::IsNullOrWhiteSpace($StagingRoot)) { return }
+    & icacls.exe $Path /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)(F)' '*S-1-5-32-544:(OI)(CI)(F)' | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Rechte fuer $Path konnten nicht gesetzt werden (icacls, Code $LASTEXITCODE)."
+    }
+}
+
 function Test-Administrator {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = New-Object Security.Principal.WindowsPrincipal($identity)
@@ -576,6 +589,7 @@ Write-Host "Die vorhandene WinLaufen-Installation wird nicht verändert."
 foreach ($dir in @((Join-Path $InstallPrefix 'lib'), $ConfigDir, $StateDir, $LogDir)) {
     New-Item -ItemType Directory -Force -Path (Get-StagedPath $dir) | Out-Null
 }
+Protect-ConfigDirectory -Path $ConfigDir
 
 if ($installBridge) {
     $bridgeExisted = Test-Path -LiteralPath (Get-StagedPath (Join-Path $InstallPrefix "lib\$BridgeJar"))
