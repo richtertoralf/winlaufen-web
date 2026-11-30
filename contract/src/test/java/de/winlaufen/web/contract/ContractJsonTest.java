@@ -53,6 +53,34 @@ class ContractJsonTest {
         assertEquals(7, read.state().finishHistory().hints().get(1).roundOrHeat());
     }
 
+    /**
+     * #104: the hints of one block share its revision and carry their origin; an absent origin
+     * (a bridge before 0.5.1) stays absent, and an unknown one is refused.
+     */
+    @Test
+    void hintsOfOneBlockShareTheRevisionAndCarryTheirOrigin() throws Exception {
+        var table = new ClassSnapshot(4, List.of("Rang", "StNr"), List.of(List.of("1", "9"), List.of("2", "6")), 0);
+        var competition = new Competition("Standardwettkampf", 1, 1, 0, 0,
+                List.of(new CompetitionClass(0, "A", 0, table)));
+        var history = FinishHistory.empty()
+                .append(3, 0, "A", 0, List.of("Rang", "StNr"), List.of("1", "4"), 0)
+                .append(4, 0, "A", 0, List.of("Rang", "StNr"), List.of("1", "9"), 0, FinishHint.TABLE_NEW)
+                .append(4, 0, "A", 1, List.of("Rang", "StNr"), List.of("2", "6"), 0, FinishHint.POINTER);
+        var envelope = new SnapshotEnvelope("local", "stream", 4,
+                new CanonicalState(SourceHealth.CONNECTED, null, competition,
+                        new CurrentFinish(0, 1, 4), null, null, history),
+                PresentationConfig.defaults());
+
+        String json = ContractJson.snapshot(envelope);
+        var read = ContractJson.readSnapshot(json);
+
+        assertEquals(envelope, read);
+        assertNull(read.state().finishHistory().hints().get(0).origin());
+        assertEquals(FinishHint.TABLE_NEW, read.state().finishHistory().hints().get(1).origin());
+        assertThrows(ContractViolationException.class,
+                () -> ContractJson.readSnapshot(json.replace("\"table_new\"", "\"guessed\"")));
+    }
+
     @Test
     void roundTripsTheTableOfEveryRound() throws Exception {
         var round0 = new ClassSnapshot(3, List.of("Rang"), List.of(List.of("1"), List.of("2")), 0);

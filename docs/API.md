@@ -931,24 +931,24 @@ dem kleinen `/api/v1/state`.
 
 `state.finishHistory` ergänzt die bisherigen Snapshots der Read API und von
 `/live/v1`. Die Bridge bewahrt die Hinweise **vor** dem zusammenfassenden
-Output-Slot auf. Jeder akzeptierte Ergebnisblock erhält eine streamlokale
-`sequence`; der zugehörige Originalzeilenzeiger und die angesprochene Zeile
-werden kopiert. Uhren, Health und Darstellungsänderungen erzeugen keinen Hinweis.
+Output-Slot auf. Jeder Hinweis erhält eine streamlokale `sequence`; der
+Zeilenindex und die angesprochene Zeile werden kopiert. Uhren, Health und
+Darstellungsänderungen erzeugen keinen Hinweis.
 
 ```json
 {"lastSequence": 3, "hints": [
   {"sequence": 1, "sourceRevision": 7, "classIndex": 0,
    "className": "Testklasse", "rowIndex": 0,
    "headers": ["Rang", "StNr", "Laufzeit"], "row": ["1", "12", "0:30:00,1"],
-   "roundOrHeat": 0},
+   "roundOrHeat": 0, "origin": "pointer"},
   {"sequence": 2, "sourceRevision": 9, "classIndex": 0,
    "className": "Testklasse", "rowIndex": 1,
    "headers": ["Rang", "StNr", "Laufzeit"], "row": ["2", "0012", "0:30:10,1"],
-   "roundOrHeat": 0},
+   "roundOrHeat": 0, "origin": "pointer"},
   {"sequence": 3, "sourceRevision": 10, "classIndex": 0,
    "className": "Testklasse", "rowIndex": 0,
    "headers": ["Rang", "StNr", "Laufzeit"], "row": ["3", "12", "0:30:00,1"],
-   "roundOrHeat": 0}
+   "roundOrHeat": 0, "origin": "pointer"}
 ]}
 ```
 
@@ -958,11 +958,33 @@ Zielankunft. `rowIndex` ist weder Rang noch Startlistenposition. `row: []` bedeu
 kein Einlauf erfunden werden. Aktuelle Ergebnisse kommen weiterhin aus
 `competition.classes[].snapshot`, nicht aus älteren Hinweiszeilen.
 
-Es gibt genau einen Hinweis je Ergebnisblock, nicht je Zeitnahme. WinLaufen kann
-zwei kurz nacheinander bestätigte Zeiten in einem Block senden; dann steht nur
-die Zeile, auf die WinLaufen zeigt, als Hinweis, die andere nur in der Tabelle
-([Protokoll](WINLAUFEN_PROTOCOL.md#snapshot-semantik)). Wer aus Hinweisen
-Zieleinläufe ableitet, kann deshalb einen übersehen.
+**Herkunft `origin` (#104).** Es darf kein Einlauf verloren gehen. WinLaufen kann
+zwei kurz nacheinander bestätigte Zeiten in einem Block senden, und ein Block in
+einer Verbindungslücke fehlt ganz; in beiden Fällen steht eine neue Zeile nur in
+der nächsten Tabelle ([Protokoll](WINLAUFEN_PROTOCOL.md#snapshot-semantik)).
+Deshalb gibt es zwei Herkünfte:
+
+| `origin` | Bedeutung |
+|---|---|
+| `pointer` | die Zeile, auf die WinLaufen zeigt; genau ein Hinweis je Ergebnisblock, unverändert |
+| `table_new` | eine Startnummer, die in der vorigen Tabelle derselben Klasse und Runde fehlte; von der Bridge beobachtet, ohne Aussage zur Reihenfolge |
+| `null` | Bridge vor 0.5.1 ohne das Feld; ihre Hinweise sind Zeigerhinweise |
+
+- Die `table_new`-Hinweise eines Blocks stehen vor seinem Zeigerhinweis, in
+  Tabellenreihenfolge. Ihre Lage untereinander und zum Zeiger ist ohne Gewähr.
+  Alle Hinweise eines Blocks tragen dieselbe `sourceRevision`.
+- Schlüssel ist die Spalte `StNr` des Tabellenkopfs. Für einen Block entsteht
+  kein `table_new`-Hinweis, wenn der Kopf keine Spalte `StNr` hat, eine
+  Startnummer leer ist oder doppelt vorkommt, oder wenn es in diesem Strom noch
+  keine Tabelle derselben Klasse und Runde gibt: erster Block nach dem Start der
+  Bridge, nach einem Wechsel der Wettkampfstruktur, erster Block einer Runde.
+- Die Zeile des Zeigers bekommt keinen zusätzlichen Hinweis. Eine geänderte Zeit
+  einer bekannten Startnummer ist eine Korrektur und erzeugt keinen; eine
+  gelöschte Zeile ebenso wenig.
+- Grenze: Kommt eine Startnummernkorrektur im selben Block wie eine weitere
+  Bestätigung, erscheint die korrigierte Startnummer als `table_new`.
+- Ob ein Hinweis ein Zieleinlauf ist, entscheidet ein Consumer für beide
+  Herkünfte gleich, wie unten beschrieben.
 
 `roundOrHeat` ist der unveränderte Wert desselben Ergebnisblocks, `null` bei
 einer Bridge vor diesem Feld. Ein Hinweis entsteht für jeden Block, also auch,

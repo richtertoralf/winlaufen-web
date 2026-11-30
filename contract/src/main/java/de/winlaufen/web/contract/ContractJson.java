@@ -157,7 +157,11 @@ public final class ContractJson {
         long prior = history.lastSequence() - history.hints().size();
         long revision = -1;
         for (FinishHint hint : history.hints()) {
-            if (hint.sequence() != ++prior || hint.sourceRevision() <= revision
+            // Hints of one block share its revision (#104): the pointer and the new start numbers
+            // observed in the same table. Across blocks the revision still rises.
+            if (hint.sequence() != ++prior || hint.sourceRevision() < revision
+                    || (hint.origin() != null && !FinishHint.POINTER.equals(hint.origin())
+                            && !FinishHint.TABLE_NEW.equals(hint.origin()))
                     || hint.classIndex() < 0 || hint.rowIndex() < 0
                     || hint.className() == null || hint.className().length() > ContractLimits.MAX_NAME_CHARS
                     || hint.headers().isEmpty() || hint.headers().size() > ContractLimits.MAX_HEADERS
