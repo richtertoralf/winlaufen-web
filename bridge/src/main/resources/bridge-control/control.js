@@ -474,6 +474,39 @@ function showConfig(config, includeSourceAndPresentation = true) {
   showBrowserAddresses();
 }
 
+/**
+ * Fixed hints for updating and for a forgotten password, for the platform the bridge runs on
+ * (#13). Nothing is fetched from the internet; an unknown platform shows nothing.
+ */
+const MAINTENANCE = {
+  windows: [
+    ['Aktualisieren: Startmenü „WinLaufen Web – aktualisieren“ oder ', 'winlaufen-web --upgrade', ''],
+    ['Passwort vergessen? Startmenü „WinLaufen Web – Passwort ändern“ oder ',
+      'winlaufen-web --reset-admin-password', ' (als Administrator)']
+  ],
+  linux: [
+    ['Aktualisieren: ', 'sudo winlaufen-web --upgrade', ''],
+    ['Passwort vergessen? ', 'sudo winlaufen-web --reset-admin-password', '']
+  ]
+};
+
+function showMaintenance(platform) {
+  const node = document.querySelector('#maintenance');
+  const lines = MAINTENANCE[platform];
+  if (!lines) {
+    node.hidden = true;
+    return;
+  }
+  node.replaceChildren(...lines.map(([before, command, after]) => {
+    const line = document.createElement('p');
+    const code = document.createElement('code');
+    code.textContent = command;
+    line.append(before, code, after);
+    return line;
+  }));
+  node.hidden = false;
+}
+
 function showStatus(status) {
   const health = document.querySelector('#health');
   health.textContent = sourceHealthText(status.sourceHealth);
@@ -491,7 +524,10 @@ function showStatus(status) {
   const protocolWarning = document.querySelector('#protocol-warning');
   protocolWarning.textContent = status.protocolWarning || '';
   protocolWarning.hidden = !status.protocolWarning;
-  document.querySelector('#source-help').hidden = status.sourceHealth !== 'DISCONNECTED';
+  // Without the Abwicklung window WinLaufen sends no clock, and the source turns STALE instead.
+  document.querySelector('#source-help').hidden =
+    status.sourceHealth !== 'DISCONNECTED' && status.sourceHealth !== 'STALE';
+  showMaintenance(status.platform);
   showSourceDiagnostics(status.sourceDiagnostics, status.sourceHealth);
 
   showCompetitionTimeZone(status.competitionTimeZone);

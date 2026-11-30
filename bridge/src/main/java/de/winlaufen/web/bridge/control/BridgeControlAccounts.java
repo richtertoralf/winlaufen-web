@@ -52,13 +52,13 @@ public final class BridgeControlAccounts {
      * on: Linux has the administration command, Windows calls the bridge itself.
      */
     public static String remedy() {
-        return remedy(System.getProperty("os.name", ""));
+        return remedy(HostPlatform.current());
     }
 
-    static String remedy(String osName) {
-        return osName.startsWith("Windows")
-                ? "Abhilfe: in einer PowerShell als Administrator die Bridge mit --reset-admin-password aufrufen, "
-                        + "siehe INSTALLATION.md, Abschnitt „Bridge Control: Anmeldung“"
+    static String remedy(String platform) {
+        return HostPlatform.WINDOWS.equals(platform)
+                ? "Abhilfe: Startmenü „WinLaufen Web – Passwort ändern“ oder winlaufen-web --reset-admin-password "
+                        + "als Administrator (INSTALLATION.md, Abschnitt „Bridge Control: Anmeldung“)"
                 : "Abhilfe: sudo winlaufen-web --reset-admin-password";
     }
 

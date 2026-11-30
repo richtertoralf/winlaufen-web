@@ -151,8 +151,7 @@ public final class WinLaufenClient implements AutoCloseable {
                 sleep(500);
                 continue;
             }
-            long delay = switch (failure) { case 0 -> 0; case 1 -> 2_000; case 2 -> 5_000; default -> 10_000; };
-            if (!sleep(delay)) continue;
+            if (!sleep(retryDelayMillis(failure))) continue;
             try {
                 consumeConnection(host);
                 failure = 0;
@@ -208,6 +207,15 @@ public final class WinLaufenClient implements AutoCloseable {
                 throw new SocketTimeoutException(STALE_MESSAGE);
             }
         }
+    }
+
+    /**
+     * Wait before the next attempt after {@code failures} failed ones. A refused connection to
+     * WinLaufen costs nothing, and an operator who just chose „Verbinden“ should not wait long, so
+     * the wait stays short; an unreachable host is limited by the connect timeout anyway.
+     */
+    static long retryDelayMillis(int failures) {
+        return switch (failures) { case 0 -> 0; case 1 -> 2_000; default -> 3_000; };
     }
 
     private boolean sleep(long millis) {

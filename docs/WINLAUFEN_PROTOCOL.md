@@ -119,6 +119,21 @@ Ein gültiger Legacy-Vector schließt die Verbindung nicht und löst keinen
 Reconnect aus. Ein `ObjectInputStream` bleibt für die gesamte TCP-Verbindung
 erhalten, auch für aufeinanderfolgende Legacy-Telegramme.
 
+### Wann WinLaufen Uhrtelegramme sendet
+
+Beobachtetes Anwendungsverhalten, bestätigt vom Produktverantwortlichen aus
+dem Betrieb mit dem Sprecher-PC (30.11.2026): Uhrtelegramme sendet WinLaufen
+erst, wenn das Abwicklungsfenster geöffnet ist. Ohne dieses Fenster kommt nach
+**Abwicklung → Sprecher-PC… → Verbinden** nur der Kopf des
+Serialisierungsstroms (`AC ED 00 05`), keine Uhr. Wurde das Abwicklungsfenster
+einmal geöffnet, läuft die Uhr weiter, auch wenn danach in ein anderes Fenster
+gewechselt wird.
+
+Für die Bridge heißt das: Ohne Abwicklungsfenster bleibt die Verbindung ohne
+Uhr, wird nach vier Sekunden stale und neu aufgebaut (siehe unten). Bridge
+Control nennt deshalb bei „Keine Verbindung“ und „Keine aktuellen Daten“ die
+Schritte in WinLaufen.
+
 ### Gemeinsame Uhr- und Heartbeat-Semantik
 
 Die WinLaufen-Uhr ist autoritativ. Jedes erkannte Uhrentelegramm wird unverändert

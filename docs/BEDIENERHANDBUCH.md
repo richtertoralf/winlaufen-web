@@ -117,8 +117,10 @@ Sie müssen sie in WinLaufen freigeben:
 1. WinLaufen starten
 2. Wettkampf öffnen
 3. **Abwicklung → Sprecher-PC… → Verbinden**
-4. WinLaufen stellt die Schnittstelle jetzt auf TCP 4444 bereit
-5. Sprecher-Web verbindet sich von selbst dorthin
+4. WinLaufen stellt die Schnittstelle jetzt auf TCP 4444 bereit. Die Uhrzeit
+   sendet WinLaufen erst, wenn das **Abwicklungsfenster** geöffnet ist; danach
+   läuft sie weiter, auch wenn Sie in ein anderes Fenster wechseln
+5. Sprecher-Web verbindet sich nach wenigen Sekunden von selbst dorthin
 6. Bridge Control wechselt auf **Daten aktuell**
 7. die Ergebnisse erscheinen im Browser
 
@@ -140,7 +142,8 @@ http://<IP-des-Rechners>:44442/      aus dem Netzwerk
 > Browser einmal nach Benutzer und Passwort.** Benutzer ist `admin`; das
 > Passwort hat der Installer am Ende der Installation einmal angezeigt.
 > Vergessen? Unter Linux `sudo winlaufen-web --reset-admin-password`, unter
-> Windows siehe [Installation](INSTALLATION.md#bridge-control-anmeldung). Die
+> Windows Startmenü „WinLaufen Web – Passwort ändern“ oder siehe
+> [Installation](INSTALLATION.md#bridge-control-anmeldung). Die
 > Anmeldedaten gehen über `http` unverschlüsselt; machen Sie den Port 44442 nur
 > dort erreichbar, wo Sie das zulassen.
 
@@ -159,8 +162,12 @@ etwa „Verbindung abgelehnt – ist in WinLaufen die Sprecher-PC-Verbindung
 aktiviert?“ oder „Rechner nicht gefunden“, dazu wann zuletzt Daten kamen und
 wie oft neu verbunden wurde. Verwirft die Bridge Daten, die sie nicht versteht,
 steht das als eigener Hinweis darunter; der Zustand bleibt „Daten aktuell“.
-Ist er „Keine Verbindung“,
-erinnert Sie ein Hinweis an **Abwicklung → Sprecher-PC… → Verbinden**.
+Ist er „Keine Verbindung“ oder „Keine aktuellen Daten“,
+nennt ein Hinweis die Schritte: Wettkampfdatei öffnen, **Abwicklung →
+Sprecher-PC… → Verbinden**, Abwicklungsfenster öffnen, einige Sekunden warten.
+
+Unter der Versionsangabe am Fuß der Seite stehen die Befehle zum Aktualisieren
+und für ein vergessenes Passwort, passend zum Rechner der Bridge.
 
 Darunter steht die verwendete Wettkampf-Zeitzone. In Deutschland ist hier nichts
 zu tun. Nur bei einem Wettkampf in einer anderen Zeitzone tragen Sie sie unter
@@ -410,7 +417,7 @@ Die Tabelle geht von dem aus, was Sie sehen:
 | Anzeige | Bedeutung | Wahrscheinliche Ursache | Was tun |
 |---|---|---|---|
 | **Daten aktuell** (`CONNECTED`) | WinLaufen liefert laufend die Wettkampfzeit. | – | Nichts. Normalbetrieb. |
-| **Keine aktuellen Daten** (`STALE`) | Verbunden, aber seit über 4 Sekunden keine Wettkampfzeit aus WinLaufen. Sprecher-Web verbindet neu. | WinLaufen ist beschäftigt oder hängt; Netz kurz unterbrochen. | Kurz beobachten. Dauert es an, in Bridge Control nachsehen: Unter dem Zustand steht der Grund. |
+| **Keine aktuellen Daten** (`STALE`) | Verbunden, aber seit über 4 Sekunden keine Wettkampfzeit aus WinLaufen. Sprecher-Web verbindet neu. | In WinLaufen ist das Abwicklungsfenster noch nicht geöffnet (ohne es sendet WinLaufen keine Uhrzeit); WinLaufen ist beschäftigt oder hängt; Netz kurz unterbrochen. | Kurz beobachten. Dauert es an, in Bridge Control nachsehen: Unter dem Zustand steht der Grund. |
 | **Keine Verbindung** (`DISCONNECTED`) | Sprecher-Web erreicht WinLaufen nicht. | In WinLaufen ist **Abwicklung → Sprecher-PC… → Verbinden** nicht aktiv; die eingetragene Adresse des WinLaufen-PCs stimmt nicht; eine Firewall am WinLaufen-PC sperrt TCP 4444; die Bridge läuft nicht. | In Bridge Control den Grund unter dem Zustand lesen, etwa „Verbindung abgelehnt“ oder „Rechner nicht gefunden“. Danach in WinLaufen **Verbinden** wählen oder die Adresse korrigieren. |
 | **WinLaufen noch nicht konfiguriert** (nur Bridge Control) | Es ist keine WinLaufen-Adresse eingetragen; Sprecher-Web versucht keine Verbindung. | „Auf einem anderen Computer“ gewählt, Adresse leer. | Adresse des WinLaufen-PCs eintragen und speichern. |
 | **Roter Hinweis** „Keine Verbindung zum Live-Server“ (nur Ergebnisseite) | Dieser Browser erreicht den Live-Server nicht. | WLAN oder Netz des Geräts; der Live-Server-Rechner startet neu. | Nichts; die Seite verbindet selbst neu. Dauert es an, das Netz dieses Geräts prüfen. |

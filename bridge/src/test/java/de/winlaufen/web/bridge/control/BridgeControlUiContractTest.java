@@ -102,8 +102,10 @@ class BridgeControlUiContractTest {
 
         assertTrue(html.contains("Abwicklung → Sprecher-PC… → Verbinden"),
                 "the help text names the exact WinLaufen menu path");
-        assertTrue(script.contains("hidden = status.sourceHealth !== 'DISCONNECTED'"),
-                "the help text appears only while the source is disconnected");
+        assertTrue(html.contains("Abwicklungsfenster öffnen"),
+                "without the Abwicklung window WinLaufen sends no clock");
+        assertTrue(script.contains("status.sourceHealth !== 'DISCONNECTED' && status.sourceHealth !== 'STALE'"),
+                "the help text appears while the source is disconnected or stale, not while data is current");
     }
 
     @Test

@@ -64,7 +64,7 @@ public final class BridgeControlJson {
                              List<OutputView> outputs, StartListView startList,
                              TimeZoneView competitionTimeZone, List<String> notices,
                              ProtocolVariant protocolVariant, String protocolWarning,
-                             SourceDiagnosticsView sourceDiagnostics) { }
+                             SourceDiagnosticsView sourceDiagnostics, String platform) { }
 
     /**
      * The zone the bridge actually reads the competition time in, and where it came from.
@@ -124,7 +124,8 @@ public final class BridgeControlJson {
                 startList(startList),
                 new TimeZoneView(competitionTimeZone, competitionTimeZoneSource.name()),
                 List.copyOf(notices), protocolVariant, protocolVariant == ProtocolVariant.LEGACY
-                        ? "Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen." : null, source));
+                        ? "Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen." : null, source,
+                HostPlatform.current()));
     }
 
     /** The result of one accepted import, shown to the operator right after the upload. */
