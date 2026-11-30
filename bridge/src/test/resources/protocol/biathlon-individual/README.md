@@ -32,8 +32,9 @@ byte (`aced0005`):
 Before 22:38 UTC both connections carry only clock telegrams.
 
 Connection 1 ends with the complete block of 22:42:11.496 (bib 8, closing
-`ende`), followed by `77 0E` (`TC_BLOCKDATA`, 14 bytes) and the clock string
-`74 00 0B "Uhr23:42:11"`. The recording client stopped reading there and
+`ende`), followed by `77 0E` (`TC_BLOCKDATA`, 14 bytes) at bytes 14391–14406,
+whose content is the clock string `74 00 0B "Uhr23:42:11"`. Nothing is missing
+after it. The recording client stopped reading there and
 reconnected 3 s later; no input happened in that gap, so only clock telegrams
 are missing. Observed afterwards: bibs 9 and 6 (round 0) arrived together in
 one block at 22:42:21.7, and there was no separate block for bib 9. Assumed,
