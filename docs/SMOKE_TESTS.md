@@ -468,9 +468,25 @@ Setup-EXE aus dem Branch zu #13 (Kommando und Startmenü), als Version 0.4.9 geb
 | Deinstallation | PATH-Eintrag und Startmenü-Ordner entfernt |
 | Update mit Oberfläche | Häkchen „Bridge Control im Browser öffnen“ öffnet den Browser; Startmenü mit vier Einträgen „WinLaufen Web – …“ |
 
-**Grenzen:** Der Download aus einem echten Release ist erst mit 0.5.0 prüfbar.
 Aus diesem Lauf stammen die Hinweise auf „Verbinden“ im Abschlussbericht und auf
 der letzten Seite sowie der neue Versuch nach einem Tippfehler.
+
+### Protokoll: Windows-Lauf vor 0.5.1, 30.11.2026
+
+Windows 11 Pro x64. Setup-EXE aus `main` `cca9064` mit #101, gebaut als 0.5.0.1;
+Release-Assets von v0.5.0 aus GitHub.
+
+| Schritt | Ergebnis |
+|---|---|
+| `winlaufen-web --upgrade --yes`, installierte Version als 0.4.9 ausgegeben | lädt `winlaufen-web-0.5.0-windows-x64-setup.exe` und `SHA256SUMS` aus dem Release, „Prüfsumme in Ordnung“, installiert ohne Oberfläche; Bericht im Terminal, keine Berichtsdatei übrig; danach Version 0.5.0 · Build `2523b14` |
+| Rechte vorher (0.5.0) | Ordner erbt von `ProgramData`: Benutzer lesen und schreiben; `bridge.properties` und `live-server-bridges` für Benutzer lesbar |
+| Setup-EXE von `main` + #101 | Exit 0. Ordner geschützt, nur SYSTEM und Administratoren; alle Dateien erben das; ohne Administratorrechte `bridge.properties` nicht lesbar (Zugriff verweigert); Bridge und Web View laufen |
+| Bridge Control im Browser (Edge ohne Fenster, Bildschirmfoto) | bei „Keine Verbindung“ die Schritte „So verbinden Sie WinLaufen“; Abschnitt „Passwort ändern“; unter der Version „Aktualisieren“ und „Passwort vergessen?“ mit den Windows-Wegen |
+| Schreiben ohne Anmeldung oder mit falschem Passwort | `401` mit `WWW-Authenticate: Basic realm="Bridge Control"` |
+| Passwort ändern mit einem Testkonto | bisheriges falsch `403`; Wiederholung abweichend `400`; zu kurz `400`; richtig `200`; danach altes Passwort `401`, neues angenommen; 8 Zeichen mit Hinweis auf kurze Passwörter. Die Kontendatei des Betreibers war gesichert und ist unverändert zurückgespielt |
+| `--reset-admin-password` unter Windows | über das Startmenü (Protokoll oben) |
+
+**Grenzen:** Der Anmeldedialog des Browsers selbst ist nicht als Bild gesehen; belegt ist die Antwort `401` mit `WWW-Authenticate`. Den Text der Meldungen bei `400` und `403` hat dieser Lauf nicht erfasst.
 
 ---
 
