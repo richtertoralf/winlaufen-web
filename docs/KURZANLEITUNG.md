@@ -38,12 +38,24 @@ Am WinLaufen-PC:
 
 1. WinLaufen starten und den Wettkampf öffnen.
 2. **Abwicklung → Sprecher-PC… → Verbinden** wählen.
+
+   <img src="images/winlaufen-menue-sprecher-pc.png" alt="WinLaufen: Menü Abwicklung, Untermenü Sprecher-PC mit Verbinden, Trennen und Nachricht" width="600">
+
 3. Die Meldung „Verbindung für Sprecher-PC wird bereitgestellt.“ mit **OK** bestätigen.
-4. Das Abwicklungsfenster öffnen, etwa **Abwicklung → Zeitenprotokolle**.
+
+   <img src="images/winlaufen-meldung-verbinden.png" alt="WinLaufen: Meldung Verbindung für Sprecher-PC wird bereitgestellt" width="300">
+
+4. Das Abwicklungsfenster öffnen: **Abwicklung → Zeitenprotokolle** (Strg+Z).
    Erst dann sendet WinLaufen die Uhrzeit.
 
-Ein bereits verbundener Sprecher-PC kann verbunden bleiben. Grundlage ist das
-WinLaufen-Handbuch, Kapitel 3.7.6 „Wie funktioniert der Sprecher-PC?“.
+   <img src="images/winlaufen-zeitenprotokolle.png" alt="WinLaufen: Abwicklungsfenster mit Zwischenstand und den Protokollen Start, Ziel und Schießen" width="600">
+
+Ein bereits verbundener Sprecher-PC kann verbunden bleiben; WinLaufen beliefert
+mehrere Empfänger gleichzeitig. Nachlesen im WinLaufen-Handbuch (Version 20.0,
+Dezember 2025): Kapitel 3.7.6 „Wie funktioniert der Sprecher-PC?“, Seite 40–42,
+und Kapitel 4.3.4, Seite 58.
+
+*Bildschirmfotos: WinLaufen 20.0, © Hersteller ([www.winlaufen.de](http://www.winlaufen.de)); Testdatei mit erfundenen Namen.*
 
 ## 4. In Bridge Control verbinden
 
@@ -59,11 +71,18 @@ der Installation; sonst Startmenü → **WinLaufen Web – Bridge Control öffne
 4. Nach wenigen Sekunden wechselt der Zustand auf **Daten aktuell**, und oben
    rechts läuft die Wettkampfzeit.
 
+   <img src="images/bridge-control-verbunden.png" alt="Bridge Control: Wo läuft WinLaufen, Zustand Daten aktuell, Live-Ergebnisse verbunden" width="600">
+
+Die Oberflächen tragen noch den bisherigen Namen „Sprecher-Web“.
+
 ## 5. Ergebnisse ansehen
 
 1. Startmenü → **WinLaufen Web – Ergebnisanzeige öffnen**.
 2. Prüfen, ob die Wettkampfzeit läuft. Ergebnisse erscheinen mit der nächsten
    Zeitnahme in WinLaufen.
+
+   <img src="images/ergebnisanzeige.png" alt="Ergebnisanzeige: LIVE-Tabelle einer Biathlon-Klasse mit Schießen, Gesamtzeit und Rückstand" width="600">
+
 3. Für andere Geräte im Netzwerk: die Adresse aus Bridge Control, Abschnitt
    **Live-Ergebnisse im Browser**, weitergeben, zum Beispiel `http://192.168.1.30:44440/`.
 
