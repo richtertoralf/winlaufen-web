@@ -76,6 +76,28 @@ class SourceDiagnosticsTest {
         }
     }
 
+    /** #108: block data between two objects is skipped and counted; the connection stays. */
+    @Test @Timeout(30)
+    void blockDataBetweenObjectsKeepsTheConnection() throws Exception {
+        var store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        try (var server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
+             var client = new WinLaufenClient("localhost", server.getLocalPort(), store)) {
+            server.setSoTimeout(5_000);
+            client.start();
+            try (var socket = server.accept(); var output = new ObjectOutputStream(socket.getOutputStream())) {
+                output.writeObject("Uhr23:42:10");
+                output.write(new byte[]{0x74, 0x00, 0x0b, 'U', 'h', 'r', '2', '3', ':', '4', '2', ':', '1', '1'});
+                output.writeObject("Uhr23:42:12");
+                output.flush();
+                await(() -> client.diagnostics().rejectedLastMinute() == 1);
+                await(() -> store.get().state().clockSample() != null
+                        && "23:42:12".equals(store.get().state().clockSample().competitionTime()));
+                assertEquals(0, client.diagnostics().reconnects(), "no reconnect after block data");
+                assertEquals(SourceHealth.CONNECTED, store.get().state().sourceHealth());
+            }
+        }
+    }
+
     private static void await(BooleanSupplier condition) throws InterruptedException {
         for (int i = 0; i < 200 && !condition.getAsBoolean(); i++) {
             Thread.sleep(50);

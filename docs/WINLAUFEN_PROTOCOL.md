@@ -511,6 +511,19 @@ darin das Uhrtelegramm), und der Mitleser verband dort neu. Ein Zusammenhang ist
 vermutet, nicht geprüft. Ein Block in einer solchen Lücke fehlt für diesen
 Client ganz.
 
+**Datenblock zwischen zwei Objekten (#108).** Der Datenblock im selben
+Mitschnitt bestand aus `77 0E` (`TC_BLOCKDATA`, 14 Byte) mit dem Inhalt
+`74 00 0B` und `Uhr23:42:11`. Er kam direkt nach einem vollständigen
+Ergebnisblock. `ObjectInputStream.readObject()` meldet ihn als
+`OptionalDataException` mit `length = 14`, der Objektstrom bleibt danach
+lesbar. Ab 0.5.1 überspringt die Bridge genau diese Bytes, zählt sie als
+verworfenes Objekt (`sourceDiagnostics.rejectedLastMinute`) und liest weiter,
+statt die Verbindung neu aufzubauen (`WinLaufenProtocolReader.readNext`). Den
+Inhalt wertet sie nicht aus, das Format ist nur einmal belegt; das nächste
+Uhrtelegramm kommt eine Sekunde später. Nur `OptionalDataException` mit
+`eof = true` beendet die Verbindung weiter. Lokal am Mitschnitt geprüft: Die
+erste Verbindung liest nach den 14 Byte bis zu ihrem Ende ohne Abbruch weiter.
+
 Umgesetzt (#104, Entscheidung vom 30.11.2026, damit kein Einlauf verloren geht):
 Die Bridge bildet je Block den Einlaufhinweis aus dem Zeiger (`origin: "pointer"`)
 und zusätzlich einen Hinweis für jede Startnummer, die in der vorigen Tabelle
@@ -747,8 +760,9 @@ produktive Logik davon abhängt.
   Normalisierung und vollständiger Validierung durch denselben Ergebnisparser.
 
 Ein nackter Clock-String ohne `Uhr` ist kein dokumentiertes aktuelles
-Uhrtelegramm. Unbekannte Objekte, unvollständige oder ungültige Ergebnisblöcke
-und versionsneutrale `nachricht`-Vectoren liefern keine positive Evidenz.
+Uhrtelegramm. Unbekannte Objekte, übersprungene Datenblöcke (#108),
+unvollständige oder ungültige Ergebnisblöcke und versionsneutrale
+`nachricht`-Vectoren liefern keine positive Evidenz.
 Aus dem Wire-Format lässt sich keine zuverlässige WinLaufen-Versionsnummer
 ableiten; insbesondere bedeutet `LEGACY` nicht „WinLaufen 14 erkannt“.
 

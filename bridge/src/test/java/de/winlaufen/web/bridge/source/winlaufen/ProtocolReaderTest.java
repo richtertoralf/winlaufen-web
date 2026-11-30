@@ -68,6 +68,41 @@ class ProtocolReaderTest {
         assertEquals(25_000, count[0]);
     }
 
+    /**
+     * #108: a clock telegram once came as primitive block data (TC_BLOCKDATA, 14 bytes) right after
+     * a result block. The reader skips exactly these bytes, reports them as rejected, and the next
+     * object reads normally instead of the connection being dropped.
+     */
+    @Test void skipsBlockDataBetweenObjectsAndReadsOn() throws Exception {
+        byte[] observed = {0x74, 0x00, 0x0b, 'U', 'h', 'r', '2', '3', ':', '4', '2', ':', '1', '1'};
+        byte[] bytes = stream(out -> {
+            out.writeObject("Uhr23:42:10");
+            out.write(observed);
+            out.writeObject("Uhr23:42:12");
+        });
+        assertTrue(indexOf(bytes, new byte[]{0x77, 0x0e, 0x74, 0x00, 0x0b}) > 0, "the stream holds TC_BLOCKDATA of 14 bytes");
+        List<ClockValue> clocks = new ArrayList<>();
+        try (var input = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+            var reader = new WinLaufenProtocolReader(input, clocks::add, ignored -> {});
+            reader.readNext();
+            var rejected = assertThrows(WinLaufenProtocolReader.ProtocolException.class, reader::readNext);
+            assertTrue(rejected.getMessage().contains("14 bytes"), rejected.getMessage());
+            reader.readNext();
+            assertThrows(EOFException.class, reader::readNext);
+        }
+        assertEquals(List.of("23:42:10", "23:42:12"), clocks.stream().map(ClockValue::wireValue).toList(),
+                "the content of the block data is not interpreted");
+    }
+
+    private static int indexOf(byte[] haystack, byte[] needle) {
+        outer:
+        for (int i = 0; i + needle.length <= haystack.length; i++) {
+            for (int j = 0; j < needle.length; j++) if (haystack[i + j] != needle[j]) continue outer;
+            return i;
+        }
+        return -1;
+    }
+
     @Test void invalidBlockNeverPublishes() throws Exception {
         byte[] bytes = stream(out -> { out.writeObject("Standardwettkampf"); out.writeObject(1); out.writeObject(1); out.writeObject(new String[]{"Klasse"}); out.writeObject(new int[]{0}); out.writeObject(0); out.writeObject(0); out.writeObject(0); out.writeObject(0); out.writeObject(new Object[]{"1"}); out.writeObject("falsch"); });
         List<ResultBlock> blocks = new ArrayList<>();
