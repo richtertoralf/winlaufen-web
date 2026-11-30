@@ -1,4 +1,4 @@
-# WinLaufen Web
+# Sprecher-Web
 
 [![Version](https://img.shields.io/badge/version-0.5.0-blue)](pom.xml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
@@ -6,21 +6,21 @@
 **Live-Ergebnisse aus WinLaufen auf Notebook, Tablet und Smartphone –
 kostenlos und ohne App.**
 
-WinLaufen Web ist eine kostenlose, unabhängige Ergänzung zur
+Sprecher-Web ist eine kostenlose, unabhängige Ergänzung zur
 Wettkampfsoftware [WinLaufen](http://www.winlaufen.de). Es liest mit, was
 WinLaufen über seine Sprecher-PC-Schnittstelle ohnehin bereitstellt, und zeigt
 Wettkampfzeit, Zieleinläufe und Ergebnisse im Browser. Zeitnahme und
 Ergebnisberechnung bleiben in WinLaufen.
 
-Bisher hieß das Projekt „Sprecher-Web“; Repository und Kommando heißen
-weiterhin `winlaufen-web`.
+Repository, Kommando und Installationsordner heißen technisch
+`winlaufen-web` bzw. „WinLaufen Web“; sichtbar heißt das Programm Sprecher-Web.
 
 **Status:** Im Praxistest – bei einem realen Wettkampf in Oederan am
 13.09.2026 im End-to-End-Betrieb mit Uhr- und Ergebnisdaten erprobt
 ([Projektstatus](docs/STATUS.md)). Die Biathlon-Darstellung ist bisher nur mit
 Demo-Daten aus WinLaufen geprüft.
 
-<img src="WinLaufenSprecherWEB.png" alt="Beispiel mit einem Testwettkampf: WinLaufen, Sprecher-PC, Live-Ergebnisse im Browser und die Einrichtung von WinLaufen Web" width="100%">
+<img src="WinLaufenSprecherWEB.png" alt="Beispiel mit einem Testwettkampf: WinLaufen, Sprecher-PC, Live-Ergebnisse im Browser und die Einrichtung von Sprecher-Web" width="100%">
 
 ## Wem hilft es?
 
@@ -40,13 +40,13 @@ Demo-Daten aus WinLaufen geprüft.
 
 - **WinLaufen** auf dem Zeitnahme-PC, wie bisher; geprüft mit mehreren
   Versionen, zuletzt WinLaufen 20.
-- **Einen Rechner für WinLaufen Web** im selben Netzwerk, mit Windows 11 oder
+- **Einen Rechner für Sprecher-Web** im selben Netzwerk, mit Windows 11 oder
   Linux. Zum Ausprobieren geht auch der WinLaufen-PC selbst.
 - **Ein Netzwerk** (LAN oder WLAN), über das Sprecher und Zuschauer die
   Ergebnisadresse erreichen.
 
-Wer schon einen Sprecher-PC an WinLaufen betreibt, kennt das Prinzip: WinLaufen
-Web nutzt dieselbe Schnittstelle. Ein vorhandener Sprecher-PC kann gleichzeitig
+Wer schon einen Sprecher-PC an WinLaufen betreibt, kennt das Prinzip: Sprecher-Web
+nutzt dieselbe Schnittstelle. Ein vorhandener Sprecher-PC kann gleichzeitig
 verbunden bleiben.
 
 ## In drei Schritten zum ersten Ergebnis
@@ -55,7 +55,7 @@ verbunden bleiben.
    ([Windows 11](#windows-11)), unter Linux das Paket ([Linux](#linux)).
 2. **In WinLaufen freigeben:** Wettkampf öffnen, **Abwicklung → Sprecher-PC… →
    Verbinden**, dann das Abwicklungsfenster öffnen.
-3. **In WinLaufen Web verbinden:** In **Bridge Control** die Adresse des
+3. **In Sprecher-Web verbinden:** In **Bridge Control** die Adresse des
    WinLaufen-PCs eintragen und speichern. Die Ergebnisanzeige zeigt nach wenigen
    Sekunden die Wettkampfzeit.
 
@@ -77,8 +77,8 @@ sind nicht zur Installation gedacht.
 3. Benutzer und Passwort für Bridge Control notieren (siehe Kasten).
 4. Am Ende **Bridge Control im Browser öffnen** lassen.
 
-WinLaufen Web läuft danach im Hintergrund und startet mit Windows. Im Startmenü
-unter **WinLaufen Web** stehen „Bridge Control öffnen“, „Ergebnisanzeige
+Sprecher-Web läuft danach im Hintergrund und startet mit Windows. Im Startmenü
+unter **Sprecher-Web** stehen „Bridge Control öffnen“, „Ergebnisanzeige
 öffnen“, „aktualisieren“ und „Passwort ändern“ (ab Version 0.5.1).
 Deinstalliert wird über **Einstellungen → Apps**.
 
@@ -86,7 +86,7 @@ Deinstalliert wird über **Einstellungen → Apps**.
 > Installation zeigt der Setup-Assistent Benutzer und Passwort für Bridge
 > Control, die Veranstalter-Oberfläche, auf einer eigenen Seite. Sie erscheinen
 > nur dieses eine Mal. Ohne sie lassen sich keine Einstellungen speichern.
-> **Passwort ändern oder vergessen:** Startmenü → **WinLaufen Web – Passwort
+> **Passwort ändern oder vergessen:** Startmenü → **Sprecher-Web – Passwort
 > ändern**, siehe [Bridge Control: Anmeldung](docs/INSTALLATION.md#bridge-control-anmeldung).
 
 Ohne Setup-Assistent, mit dem ZIP-Paket und PowerShell:
@@ -149,7 +149,7 @@ WinLaufen-Quelle), 1 technischer Fehler, 2 ungültiger Aufruf oder Konfiguration
 
 ### Aktualisieren
 
-- **Windows:** Startmenü → **WinLaufen Web – aktualisieren** (ab 0.5.1), oder
+- **Windows:** Startmenü → **Sprecher-Web – aktualisieren** (ab 0.5.1), oder
   die Setup-Datei der neuen Version starten.
 - **Linux:** `sudo winlaufen-web --upgrade`.
 
@@ -163,7 +163,7 @@ den Live Server und danach die Bridge**
 - **Normalfall – All-in-One auf einem eigenen Rechner** im Netzwerk von
   WinLaufen: Der Zeitnahme-PC bleibt unberührt, der Sprecher arbeitet
   unabhängig, beliebig viele Geräte lesen mit.
-  `WinLaufen-PC → Rechner mit WinLaufen Web → Browser im Netzwerk`
+  `WinLaufen-PC → Rechner mit Sprecher-Web → Browser im Netzwerk`
 - **Zum Ausprobieren – All-in-One auf dem WinLaufen-PC:** funktioniert ebenso;
   für den regelmäßigen Wettkampfbetrieb empfehlen wir einen eigenen Rechner.
 - **Zusätzlich im Internet (für Fortgeschrittene):** Ein gemieteter Server mit
@@ -190,11 +190,10 @@ Für Entwickler und Integratoren: [Schnittstelle (API)](docs/API.md),
 [Entwicklung](docs/DEVELOPMENT.md) und die
 [Dokumentationsübersicht](docs/INDEX.md).
 
-## WinSpringen Web – in Entwicklung
+## Geplant: WinSpringen/NK
 
-Für die Sprung- und Nordische-Kombinations-Software WinSpringen ist ein
-entsprechendes Angebot geplant. **Es ist noch nicht verfügbar**; ob es eine
-gemeinsame Anwendung oder ein eigenes Programm wird, ist offen.
+Unterstützung für WinSpringen/NK (Skisprung und Nordische Kombination) ist
+geplant, **noch nicht verfügbar**.
 
 ## Projektstatus und Lizenz
 
@@ -202,7 +201,7 @@ gemeinsame Anwendung oder ein eigenes Programm wird, ist offen.
 Veranstaltungsnetze.** Testen Sie Ihren Aufbau vor dem Wettkampftag.
 
 <a id="known-prototype-security-limitation"></a>
-Wo WinLaufen Web läuft und was es veröffentlicht, entscheidet der Betreiber.
+Wo Sprecher-Web läuft und was es veröffentlicht, entscheidet der Betreiber.
 Änderungen in der Veranstalter-Oberfläche verlangen eine Anmeldung; das erste
 Passwort zeigt der Installer einmal an. An einen Live Server
 schreiben nur Bridges, die dort einmal freigegeben wurden; ohne `wss://` ist die
@@ -210,7 +209,7 @@ schreiben nur Bridges, die dort einmal freigegeben wurden; ohne `wss://` ist die
 Teilnehmerdaten zugänglich. Einzelheiten:
 [Einsatzgrenzen](docs/INSTALLATION.md#einsatzgrenzen).
 
-WinLaufen Web ist Open Source unter der [GNU AGPL-3.0](LICENSE) und kostenlos
+Sprecher-Web ist Open Source unter der [GNU AGPL-3.0](LICENSE) und kostenlos
 nutzbar. Es wird von [RICHTER.PROJECTS](https://github.com/richtertoralf)
 entwickelt und steht in keiner Verbindung zum Hersteller von WinLaufen.
 WinLaufen ist ein Produkt von Susanne Bohnsack ([www.winlaufen.de](http://www.winlaufen.de)).
@@ -226,7 +225,7 @@ WinLaufen ist ein Produkt von Susanne Bohnsack ([www.winlaufen.de](http://www.wi
 
 ## RICHTER.PROJECTS
 
-**Möglichkeiten schaffen.** WinLaufen Web gehört zu RICHTER.PROJECTS: Die
+**Möglichkeiten schaffen.** Sprecher-Web gehört zu RICHTER.PROJECTS: Die
 Ergebnisse, die WinLaufen ohnehin erzeugt, werden für alle im
 Veranstaltungsnetz nutzbar. Das Projekt ist bei einem realen Wettkampf
 erprobt, für Biathlon bisher mit Demo-Daten, und offen für Vereine,

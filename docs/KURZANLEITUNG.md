@@ -1,11 +1,11 @@
-# WinLaufen Web – Kurzanleitung
+# Sprecher-Web – Kurzanleitung
 
-Vom Download bis zum ersten Ergebnis im Browser. Normalfall: WinLaufen Web
+Vom Download bis zum ersten Ergebnis im Browser. Normalfall: Sprecher-Web
 (Rolle All-in-One) auf einem Windows-11-Rechner im Netzwerk des WinLaufen-PCs.
 Alles Weitere steht im [Bedienerhandbuch](BEDIENERHANDBUCH.md).
 
 Zeitbedarf: etwa 15 Minuten. Sie brauchen Administratorrechte auf dem Rechner
-für WinLaufen Web.
+für Sprecher-Web.
 
 ## 1. Installieren
 
@@ -19,12 +19,12 @@ für WinLaufen Web.
 7. Setzen Sie das Häkchen „Ich habe Benutzer und Passwort notiert.“ und klicken Sie auf **Weiter**.
 8. Lassen Sie **Bridge Control im Browser öffnen** angehakt und klicken Sie auf **Fertigstellen**.
 
-WinLaufen Web läuft jetzt im Hintergrund und startet künftig mit Windows.
+Sprecher-Web läuft jetzt im Hintergrund und startet künftig mit Windows.
 Linux: [Installation unter Linux](INSTALLATION.md#11-linux).
 
 ## 2. Adresse des WinLaufen-PCs ermitteln
 
-Nur nötig, wenn WinLaufen Web **nicht** auf dem WinLaufen-PC läuft.
+Nur nötig, wenn Sprecher-Web **nicht** auf dem WinLaufen-PC läuft.
 
 1. Am WinLaufen-PC: **Einstellungen → Netzwerk und Internet → Eigenschaften**
    des verbundenen Netzwerks.
@@ -60,10 +60,10 @@ und Kapitel 4.3.4, Seite 58.
 ## 4. In Bridge Control verbinden
 
 Bridge Control ist die Einrichtungsseite für Veranstalter. Sie öffnet sich nach
-der Installation; sonst Startmenü → **WinLaufen Web – Bridge Control öffnen**.
+der Installation; sonst Startmenü → **Sprecher-Web – Bridge Control öffnen**.
 
 1. Unter **Wo läuft WinLaufen?** wählen:
-   - **Auf diesem Computer**, wenn WinLaufen Web auf dem WinLaufen-PC läuft, oder
+   - **Auf diesem Computer**, wenn Sprecher-Web auf dem WinLaufen-PC läuft, oder
    - **Auf einem anderen Computer**, dann die Adresse aus Schritt 2 eintragen,
      ohne `http://` und ohne Port.
 2. Auf **Speichern** klicken.
@@ -73,11 +73,10 @@ der Installation; sonst Startmenü → **WinLaufen Web – Bridge Control öffne
 
    <img src="images/bridge-control-verbunden.png" alt="Bridge Control: Wo läuft WinLaufen, Zustand Daten aktuell, Live-Ergebnisse verbunden" width="600">
 
-Die Oberflächen tragen noch den bisherigen Namen „Sprecher-Web“.
 
 ## 5. Ergebnisse ansehen
 
-1. Startmenü → **WinLaufen Web – Ergebnisanzeige öffnen**.
+1. Startmenü → **Sprecher-Web – Ergebnisanzeige öffnen**.
 2. Prüfen, ob die Wettkampfzeit läuft. Ergebnisse erscheinen mit der nächsten
    Zeitnahme in WinLaufen.
 
@@ -96,6 +95,6 @@ Startliste importieren, Anzeige anpassen und Ablauf am Wettkampftag:
 | Bridge Control: **Keine Verbindung** | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** gewählt? Adresse des WinLaufen-PCs richtig? |
 | **Keine aktuellen Daten**, keine Uhrzeit | Abwicklungsfenster in WinLaufen geöffnet? |
 | Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Windows-Netzwerk als **Privat** eingestellt? |
-| Speichern verlangt ein Passwort, das fehlt | Startmenü → **WinLaufen Web – Passwort ändern** |
+| Speichern verlangt ein Passwort, das fehlt | Startmenü → **Sprecher-Web – Passwort ändern** |
 
 Weitere Hilfe: [Wenn etwas nicht funktioniert](BEDIENERHANDBUCH.md#14-wenn-etwas-nicht-funktioniert).
