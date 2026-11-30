@@ -958,6 +958,12 @@ Zielankunft. `rowIndex` ist weder Rang noch Startlistenposition. `row: []` bedeu
 kein Einlauf erfunden werden. Aktuelle Ergebnisse kommen weiterhin aus
 `competition.classes[].snapshot`, nicht aus älteren Hinweiszeilen.
 
+Es gibt genau einen Hinweis je Ergebnisblock, nicht je Zeitnahme. WinLaufen kann
+zwei kurz nacheinander bestätigte Zeiten in einem Block senden; dann steht nur
+die Zeile, auf die WinLaufen zeigt, als Hinweis, die andere nur in der Tabelle
+([Protokoll](WINLAUFEN_PROTOCOL.md#snapshot-semantik)). Wer aus Hinweisen
+Zieleinläufe ableitet, kann deshalb einen übersehen.
+
 `roundOrHeat` ist der unveränderte Wert desselben Ergebnisblocks, `null` bei
 einer Bridge vor diesem Feld. Ein Hinweis entsteht für jeden Block, also auch,
 wenn WinLaufen einen Rundendurchlauf meldet. Ein Hinweis ist deshalb nicht
