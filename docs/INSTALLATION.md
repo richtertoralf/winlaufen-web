@@ -120,10 +120,45 @@ Konfiguration, Startliste und Veranstaltungsdaten bleiben erhalten. Eine
 Installation aus dem ZIP-Paket erkennt der Assistent und übernimmt sie, ohne
 deren Version zu kennen.
 
+#### Aktualisieren und verwalten (Startmenü und Terminal, ab 0.5.1)
+
+WinLaufen Web läuft als Hintergrunddienst und startet mit Windows; bedient wird
+es im Browser. Der Setup-Assistent legt im Startmenü unter **WinLaufen Web**
+passend zur Rolle diese Einträge an (die Suche nach „WinLaufen“ findet sie) und
+nimmt das Kommando `winlaufen-web` in den Suchpfad auf:
+
+* **WinLaufen Web – Bridge Control öffnen** (`http://127.0.0.1:44442/`) und
+  **WinLaufen Web – Ergebnisanzeige öffnen** (`http://127.0.0.1:44440/`). Am
+  Ende der Installation bietet der Assistent an, Bridge Control zu öffnen.
+* **WinLaufen Web – aktualisieren** vergleicht die installierte Version mit dem
+  neuesten Release. Nach einer Rückfrage lädt es die Setup-Datei, prüft sie
+  gegen `SHA256SUMS` und startet den Setup-Assistenten. Dort gelten Rollenwahl
+  und Wettkampfwarnung wie oben.
+* **WinLaufen Web – Passwort ändern**: siehe
+  [Bridge Control: Anmeldung](#bridge-control-anmeldung). Nach einem Tippfehler
+  fragt das Fenster, ob es noch einmal versuchen soll.
+
+Im Terminal (ein neues Fenster nach der Installation):
+
+```text
+winlaufen-web --help
+winlaufen-web --version
+winlaufen-web --upgrade [SETUP-EXE] [--yes]       neuestes Release oder diese Setup-Datei
+winlaufen-web --reset-admin-password [BENUTZER]   als Administrator
+```
+
+`--upgrade` führt die Setup-Datei ohne Oberfläche aus und zeigt den Bericht des
+Installers im Terminal, auch einen neuen Passwortblock. Liefert WinLaufen
+gerade Daten, bricht es ab. Rückgabecodes: 0 Erfolg oder nichts zu tun,
+1 Fehler, 2 ungültiger Aufruf. Nach einer Installation aus dem ZIP-Paket gibt es
+Startmenü und Kommando nicht; aktualisiert wird dann mit dem neuen Paket.
+
 Für automatisierte Installationen versteht die Setup-Datei die üblichen
 Parameter von Inno Setup (`/VERYSILENT /SUPPRESSMSGBOXES`) und zusätzlich
-`/PROFILE=AllInOne|BridgeOnly|PresentationNode`. Ohne Oberfläche wird die
-Anmeldung an Bridge Control nicht angezeigt; neu setzen lässt sie sich wie in
+`/PROFILE=AllInOne|BridgeOnly|PresentationNode`; `/REPORT=<Datei>` schreibt
+den Bericht des Installers in eine Datei (sie kann ein Passwort enthalten). Ohne
+Oberfläche und ohne `/REPORT` wird die Anmeldung an Bridge Control nicht
+angezeigt; neu setzen lässt sie sich wie in
 [Bridge Control: Anmeldung](#bridge-control-anmeldung) beschrieben.
 
 #### Mit dem ZIP-Paket: Download finden und entpacken
@@ -1192,7 +1227,9 @@ Oberfläche zeigt keine Schlüssel. Der Browser fragt beim ersten Speichern einm
 nach den Anmeldedaten (HTTP Basic).
 
 * **Erstes Konto:** Der Installer legt `admin` mit einem Zufallspasswort von
-  mindestens 16 Zeichen an und zeigt es am Ende der Installation **einmal** an.
+  mindestens 16 Zeichen an und zeigt es am Ende der Installation **einmal** an,
+  als eingerahmten letzten Block „BITTE NOTIEREN: Anmeldung an Bridge Control“;
+  der Setup-Assistent unter Windows auf einer eigenen Seite.
   Ein Upgrade behält vorhandene Konten; fehlt noch keines, legt es ebenso eines
   an und zeigt das Passwort.
 * **Passwort setzen oder vergessen:**
@@ -1207,7 +1244,16 @@ nach den Anmeldedaten (HTTP Basic).
   Kontendatei sichert er vorher als `bridge-control-users.defekt-<Zeitpunkt>`;
   gültige Konten bleiben, nicht übernommene Zeilen nennt er.
 
-  Unter Windows in einer PowerShell als Administrator:
+  Unter Windows nach einer Installation mit dem Setup-Assistenten: im
+  Startmenü **WinLaufen Web – Passwort ändern**, oder in
+  einem Terminal als Administrator:
+
+  ```powershell
+  winlaufen-web --reset-admin-password
+  winlaufen-web --reset-admin-password sprecher
+  ```
+
+  Nach einer Installation aus dem ZIP-Paket in einer PowerShell als Administrator:
 
   ```powershell
   & "C:\Program Files\WinLaufen Web\runtime\bin\java.exe" `

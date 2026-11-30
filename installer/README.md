@@ -43,6 +43,8 @@ installer/
         Install-WinLaufenWeb.ps1
         Uninstall-WinLaufenWeb.ps1
         WinLaufenWeb-Setup.iss Setup-EXE (Inno Setup): Hülle um die beiden Skripte
+        winlaufen-web.ps1      Verwaltungskommando: --version, --upgrade, --reset-admin-password
+        winlaufen-web.cmd      Aufruf des Kommandos aus cmd und PowerShell
     tests/
         run-installer-tests.sh automatisierte Prüfungen ohne root und systemd
 ```

@@ -99,6 +99,25 @@ WinLaufen selbst kann geöffnet bleiben.
 
 ### Windows 11
 
+**Mit dem Setup-Assistenten (ab Version 0.5.0; Startmenü-Einträge, `winlaufen-web` und die Passwortseite ab 0.5.1):** Laden Sie
+`winlaufen-web-<version>-windows-x64-setup.exe` herunter, starten Sie die
+Datei per Doppelklick, bestätigen Sie die Windows-Abfrage und wählen Sie die
+Rolle, im Normalfall **All-in-One**. WinLaufen Web läuft danach im Hintergrund
+und startet mit Windows; bedient wird es im Browser über die Startmenü-Einträge
+**WinLaufen Web – Bridge Control öffnen** und **WinLaufen Web – Ergebnisanzeige
+öffnen**. Aktualisiert wird über **WinLaufen Web – aktualisieren** oder im
+Terminal mit `winlaufen-web --upgrade`; deinstalliert über **Einstellungen → Apps**.
+
+> **Wichtig: Passwort für Bridge Control notieren.** Bei der ersten
+> Installation zeigt der Setup-Assistent auf einer eigenen Seite Benutzer und
+> Passwort für Bridge Control, die Veranstalter-Oberfläche. Sie erscheinen nur
+> dieses eine Mal. Ohne sie lassen sich keine Einstellungen speichern.
+> **Passwort ändern oder vergessen:** Startmenü → **WinLaufen Web – Passwort
+> ändern** oder `winlaufen-web --reset-admin-password` als Administrator, siehe
+> [Bridge Control: Anmeldung](docs/INSTALLATION.md#bridge-control-anmeldung).
+
+**Mit dem ZIP-Paket und PowerShell:**
+
 1. Laden Sie `winlaufen-web-<version>-windows-x64.zip` herunter.
    `<version>` steht für die Versionsnummer des ausgewählten Pakets.
 2. Öffnen Sie im Browser die Downloadliste mit **Strg+J** und wählen Sie bei
@@ -123,10 +142,11 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 Bestätigen Sie gegebenenfalls die Nachfrage zur Skriptausführung mit **J**.
 Diese Einstellung gilt nur für das geöffnete PowerShell-Fenster.
-Warten Sie auf die Erfolgsmeldung. Ab Version 0.5.0 liegt zusätzlich
-ein Setup-Assistent `winlaufen-web-<version>-windows-x64-setup.exe` bei, der
-ohne PowerShell-Eingaben installiert, aktualisiert und über „Apps“
-deinstalliert.
+Warten Sie auf die Erfolgsmeldung. Bei der ersten Installation steht am Ende
+der eingerahmte Block **„BITTE NOTIEREN: Anmeldung an Bridge Control“** mit
+Benutzer und Passwort; notieren Sie beides. Ändern lässt sich das Passwort wie
+unter [Bridge Control: Anmeldung](docs/INSTALLATION.md#bridge-control-anmeldung)
+beschrieben.
 Bei Problemen hilft die [ausführliche Windows-Anleitung](docs/INSTALLATION.md#12-windows-11).
 
 ### Linux

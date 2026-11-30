@@ -452,6 +452,26 @@ einer Kopie einer Wettkampfdatei mit fiktiven Namen; nur Uhrtelegramme.
 Die eigene Seite für das Konto entstand aus diesem Lauf: Im Bericht allein
 würde das Passwort beim Durchklicken leicht übersehen.
 
+### Protokoll: Kommando `winlaufen-web` und Startmenü, 29.11.2026
+
+Setup-EXE aus dem Branch zu #13 (Kommando und Startmenü), als Version 0.4.9 gebaut.
+
+| Schritt | Ergebnis |
+|---|---|
+| PowerShell-Installer direkt, Erstinstallation | Das neue Konto steht als eingerahmter letzter Block „BITTE NOTIEREN“ |
+| Setup-EXE über die ZIP-Installation | Kommando im PATH (einmal), Startmenü-Einträge angelegt |
+| `winlaufen-web --version` | `WinLaufen Web 0.4.9`, Exit 0 |
+| `winlaufen-web --upgrade <Setup-EXE> --yes` | Setup ohne Oberfläche, Bericht im Terminal, keine Berichtsdatei übrig, Exit 0 |
+| `winlaufen-web --upgrade` ohne Paket | „Das Release 0.4.5 enthält keine Setup-Datei“, Exit 1 |
+| `winlaufen-web --reset-admin-password` ohne Administratorrechte bzw. ohne Terminal | Hinweis, Exit 1, nichts geändert |
+| Startmenü „Passwort ändern“ | UAC, verdeckte Eingabe; zwei unterschiedliche Eingaben brechen ab, gleiche setzen das Passwort |
+| Deinstallation | PATH-Eintrag und Startmenü-Ordner entfernt |
+| Update mit Oberfläche | Häkchen „Bridge Control im Browser öffnen“ öffnet den Browser; Startmenü mit vier Einträgen „WinLaufen Web – …“ |
+
+**Grenzen:** Der Download aus einem echten Release ist erst mit 0.5.0 prüfbar.
+Aus diesem Lauf stammen die Hinweise auf „Verbinden“ im Abschlussbericht und auf
+der letzten Seite sowie der neue Versuch nach einem Tippfehler.
+
 ---
 
 ## E — Fan-out
