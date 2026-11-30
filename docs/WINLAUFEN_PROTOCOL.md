@@ -498,14 +498,18 @@ und Schießwerte Strings; der aktuelle Einlauf bleibt der gelieferte
 nullbasierte Zeilenindex. Spätere Werte ersetzen frühere ohne fachlichen
 Plausibilitätsvergleich.
 
-**Ein Block kann mehrere Bestätigungen enthalten.** Beobachtet in der
-Referenzumgebung (30.11.2026, kein Mitschnitt in diesem Repository): Zwei im
-Abstand von etwa 2 s bestätigte Zeiten kamen in einem Block an; 55 Zeiten
-ergaben 54 Blöcke. Der Block enthält dann die Tabelle mit beiden Zeilen, zeigt
-aber nur auf eine davon als aktuellen Einlauf, im beobachteten Fall auf die
-zuletzt bestätigte. Im selben Mitschnitt kam einmal mitten im Strom statt eines
-Objekts ein Datenblock (`TC_BLOCKDATA`); die Verbindung brach dort ab und wurde
-neu aufgebaut. Ein Block in einer solchen Lücke fehlt ganz.
+**Eine Bestätigung kann ohne eigenen Block bleiben.** Einmal beobachtet in der
+Referenzumgebung (Mitschnitt vom 29.11.2026, nicht in diesem Repository): 55
+bestätigte Zeiten ergaben 54 Blöcke. Ein Block enthielt zwei neue Zeilen und
+zeigte nur auf eine davon als aktuellen Einlauf, auf die zuletzt bestätigte. Die
+Bedingung ist unbekannt. Ein kurzer Abstand erklärt es nicht: Eine gezielte
+Probe am 30.11.2026 mit 20 Paaren im Abstand von 0,5 bis 5 s ergab für jede Zeit
+einen eigenen Block. Belegt ist nur, dass die Zeit ohne eigenen Block acht
+Sekunden nach einem Verbindungsabbruch bestätigt wurde: Im selben Mitschnitt kam
+mitten im Strom statt eines Objekts ein Datenblock (`TC_BLOCKDATA`, 14 Byte,
+darin das Uhrtelegramm), und der Mitleser verband dort neu. Ein Zusammenhang ist
+vermutet, nicht geprüft. Ein Block in einer solchen Lücke fehlt für diesen
+Client ganz.
 
 Umgesetzt (#104, Entscheidung vom 30.11.2026, damit kein Einlauf verloren geht):
 Die Bridge bildet je Block den Einlaufhinweis aus dem Zeiger (`origin: "pointer"`)

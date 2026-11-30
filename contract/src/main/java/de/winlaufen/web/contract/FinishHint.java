@@ -10,8 +10,8 @@ import java.util.List;
  *
  * <p>{@code origin} says where the hint comes from (#104). {@link #POINTER}: the row WinLaufen
  * points to, one per block, unchanged. {@link #TABLE_NEW}: a start number that was missing in the
- * previous table of the same class and round, observed by the bridge because WinLaufen can merge
- * two confirmations into one block; it makes no statement about order. {@code null} means an
+ * previous table of the same class and round, observed by the bridge because a confirmed time can
+ * stay without a block of its own; it makes no statement about order. {@code null} means an
  * older bridge, whose hints are all pointers.
  */
 public record FinishHint(long sequence, long sourceRevision, int classIndex, String className,

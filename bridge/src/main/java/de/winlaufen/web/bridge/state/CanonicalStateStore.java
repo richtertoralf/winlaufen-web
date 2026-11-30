@@ -188,8 +188,9 @@ public final class CanonicalStateStore {
                 ? roundTable(prior.classes().get(block.classIndex()).rounds(), block.roundOrHeat()) : null;
         String className = block.classNames()[block.classIndex()];
         FinishHistory history = old.state().finishHistory();
-        // #104: WinLaufen can merge two confirmations into one block, and a block in a connection
-        // gap is lost entirely; either way a new row shows up only in a later table. Such rows get
+        // #104: a confirmed time can stay without a block of its own (observed once, condition
+        // unknown), and a block in a connection gap is lost entirely; either way a new row shows
+        // up only in a later table. Such rows get
         // their own hint, marked as observed, before the unchanged pointer hint.
         for (int row : newRows(previous, addressed, block.currentFinishIndex())) {
             history = history.append(revision, block.classIndex(), className, row, addressed.headers(),

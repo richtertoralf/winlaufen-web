@@ -12,8 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * #104: no finish is lost. WinLaufen can merge two confirmations into one block, and a block in a
- * connection gap is lost; a new row then shows up only in a later table. Each such row gets a hint
+ * #104: no finish is lost. A confirmed time can stay without a block of its own (observed once,
+ * condition unknown), and a block in a connection gap is lost; a new row then shows up only in a
+ * later table. Each such row gets a hint
  * marked {@code table_new}, before the unchanged pointer hint of the block.
  */
 class NewRowHintTest {
@@ -24,7 +25,7 @@ class NewRowHintTest {
     void twoConfirmationsInOneBlockGiveTwoHints() {
         CanonicalStateStore store = store();
         store.result(block(0, 0, 0, row("1", "4", "0:30:00.0")));
-        // StNr 9 and 6 confirmed about 2 s apart, one block; WinLaufen points to 6, the later one.
+        // As observed once: StNr 9 and 6 arrive in one block; WinLaufen points to 6, the later one.
         store.result(block(0, 0, 2, row("1", "4", "0:30:00.0"), row("2", "9", "0:30:10.0"),
                 row("3", "6", "0:30:12.0")));
 

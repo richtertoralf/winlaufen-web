@@ -958,10 +958,11 @@ Zielankunft. `rowIndex` ist weder Rang noch Startlistenposition. `row: []` bedeu
 kein Einlauf erfunden werden. Aktuelle Ergebnisse kommen weiterhin aus
 `competition.classes[].snapshot`, nicht aus älteren Hinweiszeilen.
 
-**Herkunft `origin` (#104).** Es darf kein Einlauf verloren gehen. WinLaufen kann
-zwei kurz nacheinander bestätigte Zeiten in einem Block senden, und ein Block in
-einer Verbindungslücke fehlt ganz; in beiden Fällen steht eine neue Zeile nur in
-der nächsten Tabelle ([Protokoll](WINLAUFEN_PROTOCOL.md#snapshot-semantik)).
+**Herkunft `origin` (#104).** Es darf kein Einlauf verloren gehen. Eine von
+WinLaufen bestätigte Zeit kann ohne eigenen Block bleiben (einmal beobachtet,
+Bedingung unbekannt), und ein Block in einer Verbindungslücke fehlt ganz; in
+beiden Fällen steht eine neue Zeile nur in einer späteren Tabelle
+([Protokoll](WINLAUFEN_PROTOCOL.md#snapshot-semantik)).
 Deshalb gibt es zwei Herkünfte:
 
 | `origin` | Bedeutung |
