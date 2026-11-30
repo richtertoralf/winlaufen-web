@@ -524,7 +524,9 @@ function showStatus(status) {
   const protocolWarning = document.querySelector('#protocol-warning');
   protocolWarning.textContent = status.protocolWarning || '';
   protocolWarning.hidden = !status.protocolWarning;
-  document.querySelector('#source-help').hidden = status.sourceHealth !== 'DISCONNECTED';
+  // Without the Abwicklung window WinLaufen sends no clock, and the source turns STALE instead.
+  document.querySelector('#source-help').hidden =
+    status.sourceHealth !== 'DISCONNECTED' && status.sourceHealth !== 'STALE';
   showMaintenance(status.platform);
   showSourceDiagnostics(status.sourceDiagnostics, status.sourceHealth);
 
