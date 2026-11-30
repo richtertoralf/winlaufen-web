@@ -1,4 +1,4 @@
-# WinLaufen Web — Installer
+# Sprecher-Web — Installer
 
 Zielgruppe: Entwickler und Maintainer der Installer.
 Anwender installieren fertige Releasepakete nach

@@ -332,7 +332,7 @@ done
 
 echo
 echo "=== Profilabhängiger Port-Preflight ==="
-assert_port_conflict all-in-one "$WINLAUFEN_LIVE_HTTP_PORT" "WinLaufen Web View / HTTP" \
+assert_port_conflict all-in-one "$WINLAUFEN_LIVE_HTTP_PORT" "Web View / HTTP" \
     "All-in-One erkennt belegten HTTP-Port"
 assert_port_conflict presentation-node "$WINLAUFEN_LIVE_WS_PORT" "Live WebSocket / Bridge Ingest" \
     "Presentation Node erkennt belegten WebSocket-Port"
@@ -362,7 +362,7 @@ start_listener "$WINLAUFEN_SOURCE_PORT"
 source_listener=$started_listener_pid
 root="$work/source-port-is-remote"
 if run_install all-in-one "$root"; then
-    ok "TCP 4444 wird nicht als lokaler Listener von WinLaufen Web geprüft"
+    ok "TCP 4444 wird nicht als lokaler Listener von Sprecher-Web geprüft"
 fi
 stop_listener "$source_listener"
 
@@ -973,10 +973,12 @@ if run_install all-in-one "$root"; then
         "Gleicher Stand lässt die Installation unverändert"
 
     bash "$cli" --version --staging-root "$root" > "$work/cli-version-release.log" 2>&1
-    assert_contains "$work/cli-version-release.log" "WinLaufen Web v1.2.3 · Rolle all-in-one" \
+    assert_contains "$work/cli-version-release.log" "$WINLAUFEN_PRODUCT_NAME v1.2.3 · Rolle all-in-one" \
         "--version nennt die Releaseversion ohne Zusatz"
     assert_absent "$work/cli-version-release.log" "Entwicklungsstand" \
         "--version kennzeichnet ein Releasepaket nicht als Entwicklungsstand"
+    assert_contains "$work/cli-version-release.log" "Sprecher-Web v1.2.3" \
+        "--version nennt den Anzeigenamen Sprecher-Web (PRODUCT_SPEC §1)"
 
     rm -f "$root/opt/winlaufen-web/INSTALLATION"
     bash "$cli" --version --staging-root "$root" > "$work/cli-version-old.log" 2>&1
