@@ -812,6 +812,20 @@ if run_install all-in-one "$root"; then
     assert_contains "$work/check.log" "Live Server: " "--check prüft die Live-Server-Datei"
     assert_equals "$(sha256sum "$root/etc/winlaufen-web/bridge.properties" "$root/etc/winlaufen-web/live-server.env")" \
         "$before" "--check ändert keine Datei"
+    # Kontendatei nach dem Standard „Lokale Benutzerkonten“: 0600, weil Bridge Control
+    # Passwörter selbst ändert (#98).
+    accounts="$root/etc/winlaufen-web/bridge-control-users"
+    printf 'admin:pbkdf2-sha256$600000$%s$%s\n' "00112233445566778899aabbccddeeff" \
+        "$(printf 'a%.0s' {1..64})" > "$accounts"
+    chmod 0640 "$accounts"
+    bash "$cli" --check --staging-root "$root" > "$work/check.log" 2>&1
+    assert_equals "$?" "0" "--check: abweichende Rechte der Kontendatei sind ein Hinweis, kein Fehler"
+    assert_contains "$work/check.log" "bridge-control-users hat die Rechte 640, erwartet 600" \
+        "--check nennt abweichende Rechte der Kontendatei"
+    chmod 0600 "$accounts"
+    bash "$cli" --check --staging-root "$root" > "$work/check.log" 2>&1
+    assert_absent "$work/check.log" "erwartet 600" "--check: 0600 ist richtig"
+    rm -f "$accounts"
     sed -i 's/^WINLAUFEN_LIVE_HTTP_PORT=.*/WINLAUFEN_LIVE_HTTP_PORT=abc/' "$root/etc/winlaufen-web/live-server.env"
     bash "$cli" --check --staging-root "$root" > "$work/check.log" 2>&1
     assert_equals "$?" "2" "--check: ungültiger Port ergibt Rückgabe 2"
@@ -1760,6 +1774,12 @@ assert_contains "$uninstaller_windows" "Get-NetFirewallRule -Name \$ruleName" \
     "Windows-Uninstaller entfernt Firewallregeln über exakte Namen"
 assert_absent "$uninstaller_windows" "Get-NetFirewallRule -Group" \
     "Windows-Uninstaller entfernt keine fremden Regeln über eine breite Gruppe"
+assert_contains "$installer_linux" 'chmod 0600 "$accounts_file"' \
+    "Die Kontendatei hat 0600 (Standard „Lokale Benutzerkonten“, #98)"
+assert_contains "$installer_linux" 'chown "$SERVICE_USER:$SERVICE_GROUP" "$accounts_file"' \
+    "Die Kontendatei gehört dem Dienstkonto, damit Bridge Control Passwörter ändern kann"
+assert_contains "$repository_root/installer/linux/winlaufen-web" 'chmod 0600 "$file"; chown winlaufen:winlaufen "$file"' \
+    "--reset-admin-password hinterlässt die Kontendatei mit 0600 beim Dienstkonto"
 assert_contains "$installer_linux" "validate_units" \
     "Linux validiert gestartete systemd-Dienste"
 assert_contains "$installer_linux" "NRestarts" \

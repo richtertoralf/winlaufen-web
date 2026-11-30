@@ -332,7 +332,11 @@ public final class BridgeControlAccounts {
         }
     }
 
-    /** Atomically, with the rights of the existing file; a new file is readable by owner and group only. */
+    /**
+     * Atomically, with the rights of the existing file; a new file is readable by its owner only.
+     * Bridge Control changes passwords itself (#98), so under the standard "Lokale Benutzerkonten"
+     * the file belongs to the service account with {@code 0600}.
+     */
     private static void write(Path file, String text) throws IOException {
         Path directory = file.toAbsolutePath().getParent();
         Files.createDirectories(directory);
@@ -350,7 +354,7 @@ public final class BridgeControlAccounts {
                         // The rights never grant more than before.
                     }
                 } else {
-                    view.setPermissions(PosixFilePermissions.fromString("rw-r-----"));
+                    view.setPermissions(PosixFilePermissions.fromString("rw-------"));
                 }
             }
             Files.writeString(temporary, text, StandardCharsets.UTF_8);

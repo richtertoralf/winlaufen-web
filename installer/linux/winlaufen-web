@@ -832,12 +832,28 @@ check_rights() {
     return 0
 }
 
+# Kontendatei nach dem Standard „Lokale Benutzerkonten“: Bridge Control ändert
+# Passwörter selbst (#98), deshalb gehört sie dem Dienstkonto, mit 0600.
+check_accounts_rights() {
+    local file=$1 mode owner
+    [[ -e "$file" ]] || return 0
+    mode=$(stat -c %a "$file" 2>/dev/null) || return 0
+    owner=$(stat -c %U "$file" 2>/dev/null) || owner=""
+    if ((8#$mode & 8#077)); then
+        echo "  HINWEIS: $file hat die Rechte $mode, erwartet 600; beheben mit sudo winlaufen-web --upgrade oder chmod 0600"
+    fi
+    if [[ -z "$STAGING_ROOT" && -n "$owner" && "$owner" != "winlaufen" ]]; then
+        echo "  HINWEIS: $file gehört $owner, erwartet winlaufen; Bridge Control kann Passwörter sonst nicht ändern"
+    fi
+    return 0
+}
+
 check_bridge_file() {
     local file=$1 java rc=0
     echo "Bridge: $file"
     configured_port "$file" 'bridge\.control\.port' "$WINLAUFEN_CONTROL_PORT" >/dev/null || check_result 2
     check_rights "$file"
-    check_rights "$(dirname -- "$file")/bridge-control-users"
+    check_accounts_rights "$(dirname -- "$file")/bridge-control-users"
     if [[ -n "$STAGING_ROOT" ]]; then
         echo "  Testmodus: Prüfung mit dem Code der Bridge übersprungen"
         return 0
@@ -973,7 +989,7 @@ reset_admin_password() {
         -jar "$(staged "$INSTALL_PREFIX/lib/$WINLAUFEN_BRIDGE_JAR")" "${args[@]}" || status=$?
     file=$(staged "$ACCOUNTS_FILE")
     if [[ -f "$file" && -z "$STAGING_ROOT" ]]; then
-        chmod 0640 "$file"; chown root:winlaufen "$file"
+        chmod 0600 "$file"; chown winlaufen:winlaufen "$file"
     fi
     return "$status"
 }

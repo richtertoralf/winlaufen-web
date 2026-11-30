@@ -773,8 +773,11 @@ erhalten, **Kommentare und unbekannte Schlüssel gehen verloren**.
   geplanten Aufgabe (#31).
 - Bridge Control verlangt für jede Änderung eine Anmeldung
   ([Bridge Control: Anmeldung](#bridge-control-anmeldung)). Die Kontendatei
-  `bridge-control-users` liegt neben `bridge.properties`: Linux `0640
-  root:winlaufen`, Windows mit Rechten nur für SYSTEM und Administratoren; sie
+  `bridge-control-users` liegt neben `bridge.properties`: Linux `0600
+  winlaufen:winlaufen`, weil Bridge Control Passwörter selbst ändert (#98) und
+  der Standard „Lokale Benutzerkonten“ dann diese Rechte verlangt; Installer,
+  Upgrade und `--reset-admin-password` setzen sie, `--check` weist auf
+  Abweichungen hin. Windows mit Rechten nur für SYSTEM und Administratoren. Sie
   enthält nur gesalzene Hashes.
 
 ### 8. Installation, Aktualisierung, Entfernen
@@ -1063,7 +1066,8 @@ sudo winlaufen-web --check /etc/winlaufen-web/bridge.properties
 `--check` liest `bridge.properties` und `live-server.env` mit dem Code der
 Dienste, ändert nichts und startet nichts. Es prüft Werte und Ports, die
 Kontendatei von Bridge Control und die Freigabedatei des Live Servers und weist
-auf Dateien hin, die für alle lokalen Konten zugänglich sind. Geheimwerte gibt es
+auf Dateien hin, die für alle lokalen Konten zugänglich sind, sowie auf eine
+Kontendatei, die nicht `0600` hat oder nicht dem Dienstkonto `winlaufen` gehört. Geheimwerte gibt es
 nie aus. Nicht installierte Komponenten sind kein Fehler. Eine geänderte Datei
 lässt sich vor dem Neustart des Dienstes prüfen.
 

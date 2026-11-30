@@ -498,6 +498,16 @@ und Schießwerte Strings; der aktuelle Einlauf bleibt der gelieferte
 nullbasierte Zeilenindex. Spätere Werte ersetzen frühere ohne fachlichen
 Plausibilitätsvergleich.
 
+**Ein Block kann mehrere Bestätigungen enthalten.** Beobachtet in der
+Referenzumgebung (30.11.2026, kein Mitschnitt in diesem Repository): Zwei im
+Abstand von etwa 2 s bestätigte Zeiten kamen in einem Block an; 55 Zeiten
+ergaben 54 Blöcke. Der Block enthält dann die Tabelle mit beiden Zeilen, zeigt
+aber nur auf eine davon als aktuellen Einlauf. Die Bridge bildet je Block genau
+einen Einlaufhinweis aus diesem Zeiger
+(`CanonicalStateStore.result`, [`finishHistory`](API.md#originale-einlaufhinweise-und-startlistenherkunft-issue-8)).
+Die zweite Bestätigung steht deshalb nur in der Tabelle, nicht als eigener
+Hinweis. Sprecher-Web ergänzt keinen Hinweis aus einem Tabellenvergleich.
+
 ## Laufwettkampf
 
 Verifizierter Wettkampftyp:
