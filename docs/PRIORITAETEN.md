@@ -22,10 +22,15 @@
 
 ## P1 – nächste Arbeiten
 
-In dieser Reihenfolge:
+In dieser Reihenfolge. Die ersten fünf Zeilen sind der Vorrang nach 0.5.1, den der Produktverantwortliche am 02.12.2026 festgelegt hat ([#129](https://github.com/richtertoralf/winlaufen-web/issues/129#issuecomment-7355534081)). Ergebnisadresse, QR-Code und Erreichbarkeit gehören als ein Anwenderablauf zusammen in [#126](https://github.com/richtertoralf/winlaufen-web/issues/126).
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
+| [#126](https://github.com/richtertoralf/winlaufen-web/issues/126) | Die tatsächlich für andere Geräte nutzbare Ergebnisadresse automatisch anzeigen, auch beim lokalen Aufruf von Bridge Control | heute zeigt Bridge Control über das Startmenü nur `http://localhost:44440/` |
+| [#126](https://github.com/richtertoralf/winlaufen-web/issues/126) | QR-Code für diese Ergebnisadresse, lokal erzeugt, zum Anzeigen, Speichern und Ausdrucken | heute erstellt der Veranstalter ihn selbst |
+| [#126](https://github.com/richtertoralf/winlaufen-web/issues/126) | Netzwerk- und Firewallprobleme verständlich erkennen, besonders bei erst am Wettkampfmorgen aufgebauten Netzen | ohne pauschale Aufhebung bestehender Sicherheitsmechanismen |
+| [#129](https://github.com/richtertoralf/winlaufen-web/issues/129) | Ergebnisanzeige auf Smartphones aus Sicht der Zuschauer prüfen und bei Bedarf verbessern | Zuschauer bedienen sie ohne jede Anleitung |
+| [#129](https://github.com/richtertoralf/winlaufen-web/issues/129) | Tatsächliche Installationsdauer messen und gezielt verkürzen | Ziel etwa 60 Sekunden im lokalen Standardbetrieb |
 | [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | umgesetzt: ein Schreiber je Instanz ([#76](https://github.com/richtertoralf/winlaufen-web/pull/76)), Instanzen mit `--add-instance`/`--remove-instance` ([#79](https://github.com/richtertoralf/winlaufen-web/pull/79)); offen: Abnahme auf einem Linux-Server mit systemd und Reverse Proxy |
 
 ## P2 – danach

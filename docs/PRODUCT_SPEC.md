@@ -72,6 +72,57 @@ Verbände, Tabellenheader, Zellen oder Current-Finish-Werte anhand fachlicher
 Plausibilität. Protokollstruktur, Java-Typen, Marker und technische
 Ressourcensicherheit werden weiterhin geprüft.
 
+### Minimale Komplexität für den Veranstalter
+
+Verbindlicher Produktgrundsatz, festgelegt vom Produktverantwortlichen am
+02.12.2026 ([#129](https://github.com/richtertoralf/winlaufen-web/issues/129)), im Wortlaut:
+
+> Die Veranstalter haben bereits ausreichend organisatorische und technische
+> Aufgaben bei der Vorbereitung und Durchführung ihrer Wettkämpfe. Sprecher-Web
+> muss sich möglichst ohne zusätzlichen Aufwand in den bestehenden
+> Wettkampfablauf integrieren.
+>
+> Unser angestrebtes Bedienkonzept:
+>
+> - Download und Installation im lokalen Standardbetrieb möglichst innerhalb von 60 Sekunden.
+> - Möglichst wenige Entscheidungen und Eingaben während der Installation.
+> - Sinnvolle Voreinstellungen für den üblichen Vereinswettkampf.
+> - Automatischer Start der Anwendung nach der Installation und beim späteren Einschalten des Rechners.
+> - Möglichst einfache Verbindung zur vorhandenen WinLaufen-Installation.
+> - Direkt nutzbare Ergebnisanzeige im Browser.
+> - Bereitstellung der Ergebnisadresse als URL und QR-Code.
+> - Stadionsprecher, Trainer, Sportler und Zuschauer benötigen weder eine Installation noch eine Anmeldung oder Bedienungsanleitung.
+>
+> Insbesondere die Ergebnisanzeige muss so intuitiv gestaltet sein, dass
+> Zuschauer nach dem Scannen des QR-Codes ohne weitere Erklärungen den
+> Wettkampf live verfolgen können.
+>
+> Nur besondere Betriebsvarianten wie die Einrichtung eines zusätzlichen
+> Internetservers, HTTPS-Zertifikate oder spezielle Netzwerkkonfigurationen
+> rechtfertigen einen höheren Einrichtungsaufwand.
+>
+> Dieser Grundsatz gilt für die gesamte weitere Produktentwicklung, die
+> Benutzeroberflächen, die Installationsprogramme und die
+> Anwenderdokumentation.
+>
+> **Komplexität darf innerhalb der Software existieren, aber möglichst nicht
+> beim Anwender ankommen.**
+
+Ergebnisadresse, QR-Code und Erreichbarkeit gelten als ein Anwenderablauf:
+
+> Der Veranstalter installiert Sprecher-Web, stellt die Verbindung zu WinLaufen
+> her und gibt den Zuschauern den QR-Code. Damit muss seine Aufgabe
+> grundsätzlich erledigt sein.
+
+**Prüffrage für jeden Entwicklungsvorschlag:** Verringert er den Aufwand für
+den Veranstalter tatsächlich, oder erzeugt er unnötige zusätzliche Komplexität?
+
+Das Bedienkonzept ist ein Ziel, nicht der Stand jeder Version. Den Stand vor
+0.5.1 je Ziel und die offenen Hürden hält [#129](https://github.com/richtertoralf/winlaufen-web/issues/129) fest; die
+Reihenfolge der Umsetzung steht in [PRIORITAETEN.md](PRIORITAETEN.md). Heute
+gibt es zum Beispiel noch keinen QR-Code, und die Installationsdauer ist nicht
+gemessen.
+
 ## 3. Unterstützte Deployment-Topologie
 
 Die Bridge muss beide normalen Deployment-Varianten unterstützen.
@@ -630,12 +681,8 @@ Der Endanwender soll keine Entwicklungsumgebung installieren müssen.
 Ausgelieferte Pakete sollen die benötigte Java-Runtime enthalten können; die
 Distribution kann dafür eine per `jlink` reduzierte Runtime bündeln.
 
-Zielerfahrung:
-
-Sprecher-Web installieren und Rolle wählen,
-gegebenenfalls WinLaufen-Host in Bridge Control anpassen,
-Live-Ergebnisse öffnen,
-im LAN verwenden.
+Die Zielerfahrung beschreibt der Produktgrundsatz
+[Minimale Komplexität für den Veranstalter](#minimale-komplexität-für-den-veranstalter).
 
 ## 18. Sprache und WinLaufen-Fachbegriffe
 
