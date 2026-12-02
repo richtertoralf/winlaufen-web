@@ -480,8 +480,8 @@ function showConfig(config, includeSourceAndPresentation = true) {
  */
 const MAINTENANCE = {
   windows: [
-    ['Aktualisieren: Startmenü „WinLaufen Web – aktualisieren“ oder ', 'winlaufen-web --upgrade', ''],
-    ['Passwort vergessen? Startmenü „WinLaufen Web – Passwort ändern“ oder ',
+    ['Aktualisieren: Startmenü „Sprecher-Web – aktualisieren“ oder ', 'winlaufen-web --upgrade', ''],
+    ['Passwort vergessen? Startmenü „Sprecher-Web – Passwort ändern“ oder ',
       'winlaufen-web --reset-admin-password', ' (als Administrator)']
   ],
   linux: [

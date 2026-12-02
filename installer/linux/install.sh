@@ -256,7 +256,7 @@ check_listener_port() {
         return 0
     fi
     if port_owned_by_existing_installation "$port"; then
-        note "TCP-Port $port wird von der bestehenden WinLaufen-Web-Installation übernommen"
+        note "TCP-Port $port wird von der bestehenden $WINLAUFEN_PRODUCT_NAME-Installation übernommen"
         return 0
     fi
 
@@ -306,7 +306,7 @@ preflight_ports() {
         return 0
     fi
     if ((install_live)); then
-        check_listener_port "$WINLAUFEN_LIVE_HTTP_PORT" "WinLaufen Web View / HTTP"
+        check_listener_port "$WINLAUFEN_LIVE_HTTP_PORT" "Web View / HTTP"
         check_listener_port "$WINLAUFEN_LIVE_WS_PORT" "Live WebSocket / Bridge Ingest"
     fi
     if ((install_bridge)); then

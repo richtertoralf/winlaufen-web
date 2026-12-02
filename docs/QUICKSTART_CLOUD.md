@@ -95,7 +95,8 @@ sudo winlaufen-web --status
 ```
 
 Unter „Bridges am Live Server“ steht Ihre Bridge als **wartet** mit derselben
-Kennung. Stimmt sie mit Bridge Control überein:
+Kennung, dahinter in Klammern der Rechnername der Bridge. Stimmt die Kennung mit
+Bridge Control überein:
 
 ```sh
 sudo winlaufen-web --approve 2E58-2088
@@ -103,7 +104,9 @@ sudo winlaufen-web --approve 2E58-2088
 
 Nach höchstens etwa zehn Sekunden steht am Ziel **Verbunden**. Darunter
 erscheint der Hinweis, dass unverschlüsselt übertragen wird. Die Freigabe gilt,
-bis Sie sie mit `sudo winlaufen-web --revoke <Kennung>` entziehen.
+bis Sie sie mit `sudo winlaufen-web --revoke <Kennung>` entziehen. Danach steht
+das Ziel nach wenigen Sekunden wieder auf **Wartet auf Freigabe am Live
+Server**; was schon übertragen ist, bleibt auf dem Server lesbar.
 
 **7. Live-Ergebnisse öffnen und weitergeben**
 
