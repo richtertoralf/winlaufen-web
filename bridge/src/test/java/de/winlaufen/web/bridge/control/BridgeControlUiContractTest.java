@@ -217,58 +217,31 @@ class BridgeControlUiContractTest {
     }
 
     @Test
-    void putsTheResultAddressesAtTheTopForEveryoneToPassOn() throws Exception {
-        String html = resource("/bridge-control/index.html");
-        String section = between(html, "<section id=\"browser-view\"", "</section>");
+    void showsHowToReachTheLocalViewInABrowser() throws Exception {
+        String script = resource("/bridge-control/control.js");
 
-        assertTrue(html.indexOf("<section id=\"browser-view\"") < html.indexOf("<h1>WinLaufen</h1>"),
-                "#126: the addresses to pass on come before everything else on the page");
-        assertTrue(section.contains("Sprecher, Trainer, Sportler und Zuschauer"),
-                "one sentence says that the same address serves everyone");
-        assertTrue(section.contains("<ul id=\"result-addresses\""), "the addresses are a list");
-        assertTrue(section.contains("<div id=\"local-targets\"></div>"),
-                "the built-in target stays in the form, so the request keeps it");
+        assertTrue(script.contains("const LIVE_HTTP_PORT = 44440"), "the fixed HTTP port is used");
+        assertTrue(script.contains("addAddress('Auf diesem Computer:', `http://localhost:${port}/`)"),
+                "the local address is always shown");
+        assertTrue(script.contains("addAddress('Im lokalen Netzwerk:', `http://${host}:${port}/`)"),
+                "the LAN address is shown when a usable host is known");
+        assertTrue(script.contains("link.href = url"), "the addresses are clickable");
+        // Lieber ein Hinweis als eine womöglich falsche Adresse.
+        assertTrue(script.contains("Number(new URL(endpoint).port) === LIVE_WEBSOCKET_PORT ? LIVE_HTTP_PORT : 0"),
+                "an unusual live server port yields no invented address");
+        assertTrue(script.contains("addNote("), "an unknown address is explained instead of guessed");
     }
 
     @Test
-    void takesTheAddressesFromTheBridgeInsteadOfTheAddressBar() throws Exception {
+    void usesOnlyAUsableLanHostForTheNetworkAddress() throws Exception {
         String script = resource("/bridge-control/control.js");
+        String detection = collapse(between(script, "function lanHost", "\n}\n"));
 
-        assertTrue(script.contains("showResultAddresses(status.resultAddresses);"),
-                "the bridge determines the addresses, however the page was opened");
-        assertFalse(script.contains("location.hostname"),
-                "the address bar of this page no longer decides which address is shown");
-        assertTrue(script.contains("if (key === resultAddressesShown) return;"),
-                "an unchanged list is not rebuilt every second");
-        assertTrue(script.contains("link.target = '_blank'") && script.contains("link.rel = 'noopener'"),
-                "an address opens in a new tab and Bridge Control stays open");
-        assertTrue(script.contains("state.textContent = address.note;"),
-                "an address that does not work right now says why, in the bridge's words");
-        assertTrue(script.contains("if (address.scope === 'THIS_COMPUTER') return item;"),
-                "no copy and no QR code for localhost: a notice with it would lead nowhere");
-    }
-
-    @Test
-    void copiesShowsSavesAndPrintsTheQrCodeWithoutAnOnlineService() throws Exception {
-        String html = resource("/bridge-control/index.html");
-        String script = resource("/bridge-control/control.js");
-        String css = resource("/bridge-control/control.css");
-
-        assertTrue(script.contains("return `/api/v1/qr?url=${encodeURIComponent(url)}`;"),
-                "the QR code comes from the bridge itself, the one implementation");
-        assertFalse(html.contains("https://") || script.contains("https://api") || script.contains("cdn"),
-                "no external resource and no online service");
-        assertTrue(script.contains("navigator.clipboard && window.isSecureContext")
-                        && script.contains("document.execCommand('copy')"),
-                "copying works over localhost and from the network over plain http");
-        assertTrue(script.contains("canvas.toBlob(resolve, 'image/png')") && script.contains("link.download"),
-                "the QR code is saved as a picture file");
-        assertTrue(script.contains("window.print()") && html.contains("<div id=\"print-sheet\">"),
-                "a plain print sheet with address and QR code");
-        assertTrue(collapse(css).contains("body>*{display:none!important}")
-                        && collapse(css).contains("#print-sheet{display:block!important"),
-                "the print shows only the sheet");
-        assertTrue(html.contains("<dialog id=\"qr-dialog\""), "the QR code opens in a dialog");
+        assertTrue(detection.contains("location.hostname"),
+                "the host Bridge Control was opened with is demonstrably reachable");
+        assertTrue(detection.contains("isLocalSourceHost(host)"), "loopback is not a LAN address");
+        assertTrue(detection.contains("host === '0.0.0.0'"), "the unspecified address is rejected");
+        assertTrue(detection.contains("/^169\\.254\\./"), "link-local is rejected");
     }
 
     @Test

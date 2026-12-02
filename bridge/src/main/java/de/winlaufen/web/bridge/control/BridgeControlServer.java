@@ -47,7 +47,6 @@ public final class BridgeControlServer implements AutoCloseable {
     private final Supplier<ProtocolVariant> protocolVariant;
     private final BridgeControlAccounts accounts;
     private final Supplier<SourceDiagnostics> sourceDiagnostics;
-    private final ResultAddresses resultAddresses;
     private final HttpServer server;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final CanonicalStateStore state;
@@ -116,22 +115,6 @@ public final class BridgeControlServer implements AutoCloseable {
                                Supplier<ProtocolVariant> protocolVariant,
                                BridgeControlAccounts accounts,
                                Supplier<SourceDiagnostics> sourceDiagnostics) throws IOException {
-        this(bind, port, state, store, startLists, config, runtimes, changed, configNotices, protocolVariant,
-                accounts, sourceDiagnostics, new ResultAddresses());
-    }
-
-    /** @param resultAddresses the addresses for speakers and spectators at the top of the page (#126) */
-    public BridgeControlServer(String bind, int port, CanonicalStateStore state,
-                               BridgeConfigStore store, StartListStore startLists,
-                               Supplier<BridgeConfig> config,
-                               Supplier<List<OutputTargetRuntime>> runtimes,
-                               Consumer<BridgeConfig> changed,
-                               Supplier<List<String>> configNotices,
-                               Supplier<ProtocolVariant> protocolVariant,
-                               BridgeControlAccounts accounts,
-                               Supplier<SourceDiagnostics> sourceDiagnostics,
-                               ResultAddresses resultAddresses) throws IOException {
-        this.resultAddresses = resultAddresses;
         this.sourceDiagnostics = sourceDiagnostics;
         this.accounts = accounts;
         this.protocolVariant = protocolVariant;
@@ -216,31 +199,9 @@ public final class BridgeControlServer implements AutoCloseable {
             case "/api/v1/status" -> json(exchange, 200,
                     BridgeControlJson.status(state.get(), runtimes.get(), startLists.current(),
                             state.competitionTimeZone(), state.competitionTimeZoneSource(),
-                            configNotices.get(), protocolVariant.get(), sourceDiagnostics.get(),
-                            currentResultAddresses()));
-            case "/api/v1/qr" -> qrCode(exchange);
+                            configNotices.get(), protocolVariant.get(), sourceDiagnostics.get()));
             default -> text(exchange, 404, "Nicht gefunden");
         }
-    }
-
-    private ResultAddresses.View currentResultAddresses() {
-        return resultAddresses.view(config.get().targets(), runtimes.get());
-    }
-
-    /**
-     * The QR code of a result address (#126). Only for an address the page offers right now, so
-     * this is no general QR service; reading stays open and carries no secret.
-     */
-    private void qrCode(HttpExchange exchange) throws IOException {
-        String query = exchange.getRequestURI().getRawQuery();
-        String url = query == null ? "" : form(query).getOrDefault("url", "");
-        if (!currentResultAddresses().offers(url)) {
-            text(exchange, 404, "Keine angebotene Ergebnisadresse");
-            return;
-        }
-        exchange.getResponseHeaders().set("Content-Type", "image/svg+xml; charset=utf-8");
-        exchange.getResponseHeaders().set("Cache-Control", "no-store");
-        bytes(exchange, 200, QrSvg.of(url));
     }
 
     /**
