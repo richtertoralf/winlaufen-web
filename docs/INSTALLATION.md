@@ -1002,8 +1002,16 @@ läuft auf der Bridge, nicht auf dem Node.
 ### 7.3 Windows Defender Firewall
 
 Der Installer legt nur die für die Rolle erforderlichen eingehenden TCP-Regeln
-an. Sie sind auf die Netzwerkprofile `Private` und `Domain` beschränkt; für
-`Public` wird keine Freigabe erzeugt. Bridge only erhält nur TCP 44442,
+an. Sie gelten für die Netzwerkprofile `Private` und `Domain`. Die
+Ergebnisanzeige (TCP 44440 und 44441) erhält zusätzlich je eine Regel für
+`Public`, die nur Verbindungen aus dem lokalen Subnetz zulässt
+(`RemoteAddress LocalSubnet`). Windows 11 führt ein neu verbundenes Netz
+zunächst als `Public` (#134); Sprecher und Zuschauer im Netz des Routers
+erreichen die Ergebnisse so ohne Umstellung. Bridge Control (TCP 44442) hat
+keine Regel für `Public`. In einem fremden öffentlichen WLAN sind die
+Ergebnisse damit für Geräte im selben Subnetz lesbar; der Eingang der Bridge
+auf TCP 44441 bleibt durch die Freigabe am Live Server geschützt.
+Bridge only erhält nur TCP 44442,
 Presentation Node TCP 44440 und 44441, All-in-One TCP 44440, 44441 und 44442.
 Bei einem Rollenwechsel entfernt er die Regeln und die Aufgabe, die nicht mehr
 zur Rolle gehören. Der Uninstaller entfernt ausschließlich
@@ -1164,7 +1172,7 @@ Verbraucher erhalten sie nicht.
 | Fehlende Administratorrechte | Windows PowerShell ausdrücklich über „Als Administrator ausführen“ starten. |
 | Ein Port ist belegt | Genannten Prozess/Dienst prüfen; keinen fremden Dienst ungeprüft beenden. Sprecher-Web wechselt nicht selbst auf andere Ports. |
 | Dienste starten nicht | Unter Linux `journalctl -u winlaufen-bridge -u winlaufen-live-server` prüfen; unter Windows Aufgabenstatus aus Abschnitt 6.2 und Installerfehlermeldung prüfen. |
-| Lokal erreichbar, aus dem WLAN nicht | Adressen, Routing und Firewall prüfen. Unter Windows gelten Freigaben nur für Privat/Domäne; nur ein tatsächlich vertrauenswürdiges Veranstaltungsnetz als Privat einstufen. |
+| Lokal erreichbar, aus dem WLAN nicht | Adressen, Routing und Firewall prüfen. Unter Windows ist die Ergebnisanzeige in jedem Netzwerkprofil aus dem lokalen Subnetz erreichbar, aus anderen Subnetzen nur bei Privat/Domäne ([Windows Defender Firewall](#73-windows-defender-firewall)). |
 | Installation erfolgreich, Quelle oder Ziel nicht verbunden | Adresse in Bridge Control, WinLaufen-Sprecher-PC-Funktion und Netzwerkfreigaben prüfen; Bedienablauf im Handbuch. |
 
 ## 9. Deinstallation
