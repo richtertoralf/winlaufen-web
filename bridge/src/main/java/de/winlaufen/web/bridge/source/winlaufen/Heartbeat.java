@@ -4,10 +4,11 @@ package de.winlaufen.web.bridge.source.winlaufen;
  * Liveness of one WinLaufen connection.
  *
  * <p>While WinLaufen sends clock telegrams they are the heartbeat: more than four seconds without
- * one make the connection stale, and the client reconnects. WinLaufen without „PC-Zeit
- * einblenden“ and without a timing device clock sends none at all (#115). Such a connection is
- * never reconnected for the missing clock: it is stale until a result block arrives and current
- * from then on. A peer that is gone is then noticed by TCP keepalive.
+ * one make the connection stale, and the client reconnects. A connection can also deliver no
+ * clock at all; observed once with „Uhrzeit vom Zeitmessgerät einblenden“ and no timing device
+ * (#115, prerequisites in WINLAUFEN_PROTOCOL.md). Such a connection is never reconnected for the
+ * missing clock: it is stale until a result block arrives and current from then on. A peer that
+ * is gone is then noticed by TCP keepalive.
  */
 public final class Heartbeat {
     public static final long STALE_NANOS = 4_000_000_000L;

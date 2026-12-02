@@ -23,7 +23,7 @@ class ClockAndHeartbeatTest {
         assertTrue(heartbeat.isStale(8_000_000_011L));
     }
 
-    /** #115: WinLaufen without „PC-Zeit einblenden“ sends no clock; that alone is no reason to reconnect. */
+    /** #115: a connection that delivers no clock at all is no reason to reconnect. */
     @Test void onlyAConnectionThatDeliveredAClockIsReconnectedWhenTheClockStops() {
         Heartbeat withoutClock = new Heartbeat(10);
         assertFalse(withoutClock.reconnectsWhenStale());

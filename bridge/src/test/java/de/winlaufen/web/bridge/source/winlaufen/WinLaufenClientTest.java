@@ -238,8 +238,8 @@ class WinLaufenClientTest {
     }
 
     /**
-     * #115: WinLaufen without „PC-Zeit einblenden“ and without a timing device clock sends only
-     * result blocks. The connection stays; it is stale until the first result and current from
+     * #115: a stream with result blocks and no clock at all, as observed once with „Uhrzeit vom
+     * Zeitmessgerät einblenden“ and no timing device. The connection stays; it is stale until the first result and current from
      * then on, also longer than the stale window without any clock.
      */
     @Test @Timeout(20)

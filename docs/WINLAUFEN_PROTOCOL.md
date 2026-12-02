@@ -148,10 +148,11 @@ erneuert die technische Liveness. Mehr als vier Sekunden ohne ein solches
 Telegramm setzen eine Verbindung, die schon eine Uhr geliefert hat, auf stale
 und lösen einen Reconnect aus.
 
-**Voraussetzungen für Uhrtelegramme.** Laut Handbuch (20.0, Kap. 3.7.6,
-S. 41) überträgt WinLaufen mit jedem Zwischenstand „ggf.“ auch die Uhrzeit.
-Welche Uhrzeit die Abwicklung anzeigt, regelt Optionen → Setup, Registerkarte
-Abwicklung, „Uhrzeit-Anzeige“ (S. 71): die Uhrzeit eines Zeitmessgeräts über
+**Voraussetzungen für Uhrtelegramme.** Laut Handbuch (Kap. 3.7.6; 20.0
+S. 41, 21.0 S. 43, gleicher Wortlaut) überträgt WinLaufen mit jedem
+Zwischenstand „ggf.“ auch die Uhrzeit. Welche Uhrzeit die Abwicklung anzeigt,
+regelt Optionen → Setup, Registerkarte Abwicklung, „Uhrzeit-Anzeige“ (20.0
+S. 72, 21.0 S. 74, gleicher Wortlaut): die Uhrzeit eines Zeitmessgeräts über
 die serielle Schnittstelle (hellblaues Feld rechts oben in der Abwicklung) oder
 mit „PC-Zeit einblenden“ die Uhrzeit des PCs (dunkelblaues Feld). Beobachtet,
 jeweils mit verbundenem Sprecher-PC und geöffnetem Abwicklungsfenster:
