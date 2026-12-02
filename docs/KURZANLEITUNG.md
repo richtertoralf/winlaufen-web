@@ -66,10 +66,8 @@ Am WinLaufen-PC:
 **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ wählen, und zwar vor dem
 Wettkampf, aber nur, wenn kein Zeitmessgerät die Uhrzeit liefert. Die
 Einstellung ändert auch die Uhr, die der Zeitnehmer in der Abwicklung sieht;
-mit Zeitmessgerät vorher mit dem Zeitnehmer abstimmen. War WinLaufen beim
-Umschalten schon mit der Zeitmessgeräte-Uhr gestartet, kam die Uhrzeit im Test
-erst nach einem Neustart von WinLaufen. Ohne diese Einstellung kommen die Ergebnisse trotzdem; nur die
-Wettkampfzeit bleibt leer. Einzelheiten:
+mit Zeitmessgerät vorher mit dem Zeitnehmer abstimmen. Ohne diese Einstellung
+kommen die Ergebnisse trotzdem; nur die Wettkampfzeit bleibt leer. Einzelheiten:
 [Bedienerhandbuch, Kapitel 6](BEDIENERHANDBUCH.md#6-winlaufen-verbinden).
 
 Ein bereits verbundener Sprecher-PC kann verbunden bleiben; WinLaufen beliefert
@@ -84,15 +82,19 @@ und Kapitel 4.3.4, Seite 60.
 Bridge Control ist die Einrichtungsseite für Veranstalter. Sie öffnet sich nach
 der Installation; sonst Startmenü → **Sprecher-Web – Bridge Control öffnen**.
 
-1. Unter **Wo läuft WinLaufen?** wählen:
-   - **Auf diesem Computer**, wenn Sprecher-Web auf dem WinLaufen-PC läuft, oder
-   - **Auf einem anderen Computer**, dann die Adresse aus Schritt 2 eintragen,
-     ohne `http://` und ohne Port.
+**Sprecher-Web läuft auf dem WinLaufen-PC:** Unter **Wo läuft WinLaufen?** ist
+**Auf diesem Computer** schon gewählt. Hier ist nichts einzutragen.
+
+**Sprecher-Web läuft auf einem anderen Rechner:**
+
+1. Unter **Wo läuft WinLaufen?** **Auf einem anderen Computer** wählen und die
+   Adresse aus Schritt 2 eintragen, ohne `http://` und ohne Port.
 2. Auf **Speichern** klicken.
 3. Der Browser fragt nach Benutzer und Passwort: `admin` und das notierte Passwort.
-4. Nach wenigen Sekunden wechselt der Zustand auf **Verbunden**. Mit
-   „PC-Zeit einblenden“ steht dort **Daten aktuell**, und oben rechts läuft
-   die Wettkampfzeit.
+
+In beiden Fällen wechselt der Zustand nach wenigen Sekunden auf **Verbunden**.
+Mit „PC-Zeit einblenden“ steht dort **Daten aktuell**, und oben rechts läuft die
+Wettkampfzeit.
 
    <img src="images/bridge-control-verbunden.png" alt="Bridge Control: Wo läuft WinLaufen, Zustand Daten aktuell, Live-Ergebnisse verbunden" width="600">
 

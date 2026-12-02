@@ -148,11 +148,10 @@ Für eine laufende Wettkampfzeit in Sprecher-Web „PC-Zeit einblenden“ wähle
 und zwar vor dem Wettkampf, aber nur, wenn kein
 Zeitmessgerät die Uhrzeit liefert: Die Einstellung ändert auch die Uhr, die der
 Zeitnehmer in der Abwicklung sieht (Handbuch S. 74). Mit Zeitmessgerät vorher
-mit dem Zeitnehmer abstimmen. War WinLaufen beim Umschalten schon mit der
-Zeitmessgeräte-Uhr gestartet oder ist ein Zeitmessgerät eingetragen, kam die
-Uhrzeit im Test erst nach einem Neustart von WinLaufen. Stellen Sie die
-Uhrquelle deshalb vor dem Wettkampf ein und prüfen Sie in der Ergebnisanzeige,
-ob die Wettkampfzeit läuft.
+mit dem Zeitnehmer abstimmen. Ist ein Zeitmessgerät eingetragen, kam nach dem
+Umschalten auf „PC-Zeit einblenden“ im Test keine Uhrzeit, bis die Gerätetabelle
+geändert wurde. Stellen Sie die Uhrquelle deshalb vor dem Wettkampf ein und
+prüfen Sie in der Ergebnisanzeige, ob die Wettkampfzeit läuft.
 
 Ohne Uhrzeit zeigt Bridge Control **Verbunden** statt **Daten aktuell**; die
 Ergebnisse kommen trotzdem an, nur die Wettkampfzeit bleibt leer (`--:--:--`).

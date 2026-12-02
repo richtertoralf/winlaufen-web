@@ -533,7 +533,7 @@ Read API gelesen. Zeiten in UTC.
 | D: Trennen 15:56:47 und Verbinden 15:56:59 in WinLaufen | sofort `DISCONNECTED` („Verbindung abgelehnt …“), 2,5 s nach dem Verbinden wieder `CONNECTED`; Zeit angekommen |
 | E: WinLaufen beendet 15:57:23, neu gestartet und verbunden 16:04:07 | `DISCONNECTED`, 4 s nach dem Verbinden `CONNECTED`; Zeit angekommen |
 | Über alle Fälle | `rejectedLastMinute` 0; alle Zeiten als Einlauf in der Read API; Read API `connection.status` folgt dem Zustand |
-| Entferntes Ziel `192.168.95.113` über `POST /api/v1/config` mit Anmeldung | gespeichert, Kennung angezeigt, Hinweis auf unverschlüsseltes `ws://`; Live Server zu dem Zeitpunkt nicht erreichbar (Verbindung abgewiesen), Ziel in `RETRY_WAIT` |
+| Entferntes Ziel (Live Server im lokalen Netz) über `POST /api/v1/config` mit Anmeldung | gespeichert, Kennung angezeigt, Hinweis auf unverschlüsseltes `ws://`; Live Server zu dem Zeitpunkt nicht erreichbar (Verbindung abgewiesen), Ziel in `RETRY_WAIT` |
 
 **Grenzen:** Eine echte Netzunterbrechung zwischen Bridge und WinLaufen ist auf
 einem Rechner nicht prüfbar. Nach dem Neustart in E fehlte in WinLaufen selbst
