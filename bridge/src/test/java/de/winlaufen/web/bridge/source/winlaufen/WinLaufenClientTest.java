@@ -315,6 +315,42 @@ class WinLaufenClientTest {
         assertEquals(expected, store.get().state().clock());
     }
 
+    /**
+     * #115: the original stream without any clock (WinLaufen 21.0, `biathlon-no-clock`) through
+     * the client: connected throughout, every result and both finish hints of the bundled block,
+     * still connected after a pause longer than the clock timeout.
+     */
+    @Test @Timeout(20)
+    void theOriginalStreamWithoutClockStaysConnectedAndDeliversEveryResult() throws Exception {
+        byte[] stream;
+        try (var input = WinLaufenClientTest.class.getResourceAsStream("/protocol/biathlon-no-clock/connection-1.bin")) {
+            stream = input.readAllBytes();
+        }
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            server.setSoTimeout(5_000);
+            CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+            try (WinLaufenClient client = new WinLaufenClient("localhost", server.getLocalPort(), store);
+                 var connection = acceptAfterStart(client, server)) {
+                connection.getOutputStream().write(stream);
+                connection.getOutputStream().flush();
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+                while (finishHints(store) < 14 && System.nanoTime() < deadline) Thread.sleep(10);
+                assertEquals(14, finishHints(store), "13 blocks, one of them with two timings");
+
+                Thread.sleep(Heartbeat.CLOCK_TIMEOUT_NANOS / 1_000_000 + 1_500);
+                assertEquals(SourceHealth.CONNECTED, store.get().state().sourceHealth());
+                assertNull(store.get().state().clock());
+                server.setSoTimeout(200);
+                assertThrows(SocketTimeoutException.class, server::accept, "No reconnect");
+            }
+        }
+    }
+
+    private static int finishHints(CanonicalStateStore store) {
+        var history = store.get().state().finishHistory();
+        return history == null ? 0 : history.hints().size();
+    }
+
     @Test
     void keepAliveIsSetSoThatAMissingPeerIsNoticedWithoutAClock() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
