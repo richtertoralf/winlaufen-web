@@ -151,8 +151,8 @@ Zeitnehmer in der Abwicklung sieht (Handbuch S. 74). Mit Zeitmessgerät vorher
 mit dem Zeitnehmer abstimmen. Wurde WinLaufen mit der Zeitmessgeräte-Uhr
 gestartet oder ist ein Zeitmessgerät eingetragen, kam nach dem Umschalten auf
 „PC-Zeit einblenden“ im Test keine Uhrzeit. Stellen Sie die Uhrquelle deshalb
-vor dem Start von WinLaufen ein und prüfen Sie in der Ergebnisanzeige, ob die
-Wettkampfzeit läuft.
+am Vortag ein; WinLaufen übernimmt sie mit dem nächsten Start. Prüfen Sie am
+Wettkampftag in der Ergebnisanzeige, ob die Wettkampfzeit läuft.
 
 Ohne Uhrzeit zeigt Bridge Control **Verbunden** statt **Daten aktuell**; die
 Ergebnisse kommen trotzdem an, nur die Wettkampfzeit bleibt leer (`--:--:--`).
