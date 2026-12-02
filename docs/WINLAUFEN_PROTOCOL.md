@@ -28,8 +28,8 @@ Evidenz und Herkunft werden bewusst unterschieden:
   erzeugten Eingaben. Sie belegen das Wire-Format von WinLaufen 20, keinen
   Feldeinsatz. Freigegebene Mitschnitte liegen unverändert unter
   `bridge/src/test/resources/protocol/` (`relay`, `multiple-timings`,
-  `evaluation-modes`, je mit Aufbau und Prüfsumme) und sichern
-  `ReferenceRecordingTest` ab. Sie enthalten nur erfundene Namen.
+  `evaluation-modes`, `pursuit`, `biathlon-individual`, je mit Aufbau und
+  Prüfsumme) und sichern `ReferenceRecordingTest` ab. Sie enthalten nur erfundene Namen.
 - Beobachtetes Anwendungsverhalten: die originale Sprecher-PC-Anzeige und die
   WinLaufen-Oberfläche bzw. der Workflow während einer Aufzeichnung. Solche
   Beobachtungen liefern Szenariokontext, sind aber keine zusätzlichen
@@ -499,7 +499,7 @@ nullbasierte Zeilenindex. Spätere Werte ersetzen frühere ohne fachlichen
 Plausibilitätsvergleich.
 
 **Eine Bestätigung kann ohne eigenen Block bleiben.** Einmal beobachtet in der
-Referenzumgebung (Mitschnitt vom 29.11.2026, nicht in diesem Repository): 55
+Referenzumgebung (Mitschnitt vom 29.11.2026, `biathlon-individual`): 55
 bestätigte Zeiten ergaben 54 Blöcke. Ein Block enthielt zwei neue Zeilen und
 zeigte nur auf eine davon als aktuellen Einlauf, auf die zuletzt bestätigte. Die
 Bedingung ist unbekannt. Ein kurzer Abstand erklärt es nicht: Eine gezielte
@@ -521,16 +521,18 @@ verworfenes Objekt (`sourceDiagnostics.rejectedLastMinute`) und liest weiter,
 statt die Verbindung neu aufzubauen (`WinLaufenProtocolReader.readNext`). Den
 Inhalt wertet sie nicht aus, das Format ist nur einmal belegt; das nächste
 Uhrtelegramm kommt eine Sekunde später. Nur `OptionalDataException` mit
-`eof = true` beendet die Verbindung weiter. Lokal am Mitschnitt geprüft: Die
-erste Verbindung liest nach den 14 Byte bis zu ihrem Ende ohne Abbruch weiter.
+`eof = true` beendet die Verbindung weiter. Am Mitschnitt geprüft
+(`ReferenceRecordingTest`): Die erste Verbindung liest nach den 14 Byte bis zu
+ihrem Ende ohne Abbruch weiter.
 
 Umgesetzt (#104, Entscheidung vom 30.11.2026, damit kein Einlauf verloren geht):
 Die Bridge bildet je Block den Einlaufhinweis aus dem Zeiger (`origin: "pointer"`)
 und zusätzlich einen Hinweis für jede Startnummer, die in der vorigen Tabelle
 derselben Klasse und Runde fehlte (`origin: "table_new"`); Regeln und Grenzen in
 [`finishHistory`](API.md#originale-einlaufhinweise-und-startlistenherkunft-issue-8)
-(`CanonicalStateStore.result`). Lokal am Mitschnitt geprüft: 54 Blöcke ergeben
-55 Hinweise, einen je bestätigter Zeit.
+(`CanonicalStateStore.result`). Am Mitschnitt geprüft (`ReferenceRecordingTest`):
+54 Blöcke ergeben 55 Hinweise, einen je bestätigter Zeit; der zusätzliche
+Hinweis (`table_new`) gilt der Zeit ohne eigenen Block.
 
 ## Laufwettkampf
 
