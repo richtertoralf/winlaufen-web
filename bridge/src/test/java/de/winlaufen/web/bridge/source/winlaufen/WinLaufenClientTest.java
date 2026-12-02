@@ -129,7 +129,8 @@ class WinLaufenClientTest {
                      var output = new ObjectOutputStream(connection.getOutputStream())) {
                     output.writeObject(new java.util.Vector<>(List.of("10:29:27")));
                     output.flush();
-                    assertEquals("10:29:27", updates.poll(2, TimeUnit.SECONDS).state().clock());
+                    // #115: the stream header alone already publishes the connection.
+                    assertEquals("10:29:27", next(updates, u -> u.state().clock() != null).state().clock());
                     output.writeObject(LegacyProtocolFixture.result());
                     output.flush();
                     // The separate terminator may arrive after the client's 500ms read timeout.
@@ -164,9 +165,11 @@ class WinLaufenClientTest {
                     var disconnected = updates.poll(2, TimeUnit.SECONDS);
                     assertNotNull(disconnected);
                     assertEquals(SourceHealth.DISCONNECTED, disconnected.state().sourceHealth());
+                    assertNull(next(updates, u -> u.state().clock() == null).state().clockSample(),
+                            "without a connection there is no current competition time (#115)");
                     output.writeObject(new java.util.Vector<>(List.of("10:29:30")));
                     output.flush();
-                    var recovered = updates.poll(2, TimeUnit.SECONDS);
+                    var recovered = next(updates, u -> "10:29:30".equals(u.state().clock()));
                     assertNotNull(recovered);
                     assertEquals("10:29:30", recovered.state().clock());
                     assertEquals(SourceHealth.CONNECTED, recovered.state().sourceHealth());
@@ -200,9 +203,8 @@ class WinLaufenClientTest {
                         assertEquals(SourceHealth.CONNECTED, store.get().state().sourceHealth());
                         Thread.sleep(1_100);
                     }
-                    // More than four seconds since connection establishment: heartbeat refreshed.
-                    assertEquals(List.of(SourceHealth.CONNECTED, SourceHealth.CONNECTED,
-                            SourceHealth.CONNECTED, SourceHealth.CONNECTED), health);
+                    // More than four seconds since connection establishment: still one connection.
+                    assertTrue(health.stream().allMatch(SourceHealth.CONNECTED::equals), health.toString());
                     connection.setSoTimeout(200);
                     assertThrows(SocketTimeoutException.class, () -> connection.getInputStream().read(),
                             "Connection must remain open and read-only");
@@ -214,20 +216,36 @@ class WinLaufenClientTest {
     }
 
     /**
-     * #115: a valid stream that never sends a clock is kept instead of reconnected every four
-     * seconds. It is stale, not current, and the client still sends nothing.
+     * #115: a stream with result blocks and no clock at all, as observed once with „Uhrzeit vom
+     * Zeitmessgerät einblenden“ and no timing device. The connection counts as connected from the
+     * stream header on, also before the first result and through a pause longer than the clock
+     * timeout; results arrive, no competition time is made up, and the client sends nothing.
      */
-    @Test @Timeout(15)
-    void aValidSerializationStreamWithoutAnyClockIsKeptAndStale() throws Exception {
+    @Test @Timeout(20)
+    void withoutAnyClockTheConnectionIsConnectedThroughAPauseAndResultsArrive() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             server.setSoTimeout(5_000);
             CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+            List<SourceHealth> health = new CopyOnWriteArrayList<>();
+            store.addListener(event -> health.add(event.state().sourceHealth()));
             try (WinLaufenClient client = new WinLaufenClient("localhost", server.getLocalPort(), store);
                  var connection = acceptAfterStart(client, server)) {
-                new ObjectOutputStream(connection.getOutputStream()).flush();
-                Thread.sleep(Heartbeat.STALE_NANOS / 1_000_000 + 1_500);
-                assertEquals(SourceHealth.STALE, store.get().state().sourceHealth());
-                assertNull(store.get().state().clock());
+                var output = new ObjectOutputStream(connection.getOutputStream());
+                output.flush();
+                awaitHealth(store, SourceHealth.CONNECTED);
+                assertNull(store.get().state().clock(), "connected before the first result, without a clock");
+
+                Thread.sleep(Heartbeat.CLOCK_TIMEOUT_NANOS / 1_000_000 + 1_500);
+                writeBlock(output);
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+                while (store.get().state().competition() == null && System.nanoTime() < deadline) Thread.sleep(10);
+                assertEquals(1, store.get().state().competition().classes().size(), "the result arrives");
+
+                Thread.sleep(Heartbeat.CLOCK_TIMEOUT_NANOS / 1_000_000 + 1_500);
+                assertEquals(SourceHealth.CONNECTED, store.get().state().sourceHealth(),
+                        "a pause without clock and without results is no connection failure");
+                assertNull(store.get().state().clock(), "no competition time is made up");
+                assertTrue(health.stream().allMatch(SourceHealth.CONNECTED::equals), health.toString());
                 connection.setSoTimeout(200);
                 assertThrows(SocketTimeoutException.class, () -> connection.getInputStream().read(),
                         "Connection must remain open and read-only");
@@ -238,40 +256,63 @@ class WinLaufenClientTest {
     }
 
     /**
-     * #115: a stream with result blocks and no clock at all, as observed once with „Uhrzeit vom
-     * Zeitmessgerät einblenden“ and no timing device. The connection stays; it is stale until the first result and current from
-     * then on, also longer than the stale window without any clock.
+     * #115: a clock that starts and stops on an existing connection only changes the competition
+     * time. After the clock timeout it is unavailable, together with its measurement; the
+     * connection stays, and the next telegram brings the time back.
      */
     @Test @Timeout(20)
-    void aConnectionWithoutClockStaysAndTheFirstResultMakesItCurrent() throws Exception {
+    void aClockThatStopsMakesTheTimeUnavailableWithoutReconnecting() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             server.setSoTimeout(5_000);
-            CountDownLatch stale = new CountDownLatch(1);
-            CountDownLatch current = new CountDownLatch(1);
             CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
-            store.addListener(event -> {
-                if (event.state().sourceHealth() == SourceHealth.STALE) stale.countDown();
-                if (event.state().sourceHealth() == SourceHealth.CONNECTED) current.countDown();
-            });
+            List<SourceHealth> health = new CopyOnWriteArrayList<>();
+            store.addListener(event -> health.add(event.state().sourceHealth()));
             try (WinLaufenClient client = new WinLaufenClient("localhost", server.getLocalPort(), store);
                  var connection = acceptAfterStart(client, server)) {
                 var output = new ObjectOutputStream(connection.getOutputStream());
+                output.writeObject("Uhr12:00:00");
                 output.flush();
-                assertTrue(stale.await(7, TimeUnit.SECONDS), "without any data the source is stale");
-                assertEquals(1, current.getCount(), "not current before a result");
+                awaitClock(store, "12:00:00");
+                assertNotNull(store.get().state().clockSample());
 
-                writeBlock(output);
-                assertTrue(current.await(3, TimeUnit.SECONDS), "the first result without clock counts as current");
-                Thread.sleep(Heartbeat.STALE_NANOS / 1_000_000 + 1_500);
-                assertEquals(SourceHealth.CONNECTED, store.get().state().sourceHealth(),
-                        "a missing clock does not make the source stale again");
-                assertNull(store.get().state().clock(), "no competition time is made up");
-                assertEquals(1, store.get().state().competition().classes().size());
+                Thread.sleep(Heartbeat.CLOCK_TIMEOUT_NANOS / 1_000_000 + 1_500);
+                assertNull(store.get().state().clock(), "the competition time is unavailable");
+                assertNull(store.get().state().clockSample(), "and so is its measurement");
+                assertEquals(SourceHealth.CONNECTED, store.get().state().sourceHealth());
 
+                output.writeObject("Uhr12:00:06");
+                output.flush();
+                awaitClock(store, "12:00:06");
+                assertTrue(health.stream().allMatch(SourceHealth.CONNECTED::equals), health.toString());
                 server.setSoTimeout(200);
-                assertThrows(SocketTimeoutException.class, server::accept, "the client did not reconnect");
+                assertThrows(SocketTimeoutException.class, server::accept, "No reconnect");
             }
         }
+    }
+
+    private static de.winlaufen.web.bridge.state.CanonicalSnapshot next(
+            java.util.concurrent.BlockingQueue<de.winlaufen.web.bridge.state.CanonicalSnapshot> updates,
+            java.util.function.Predicate<de.winlaufen.web.bridge.state.CanonicalSnapshot> wanted)
+            throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        while (System.nanoTime() < deadline) {
+            var update = updates.poll(100, TimeUnit.MILLISECONDS);
+            if (update != null && wanted.test(update)) return update;
+        }
+        fail("no matching update");
+        return null;
+    }
+
+    private static void awaitHealth(CanonicalStateStore store, SourceHealth expected) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        while (store.get().state().sourceHealth() != expected && System.nanoTime() < deadline) Thread.sleep(10);
+        assertEquals(expected, store.get().state().sourceHealth());
+    }
+
+    private static void awaitClock(CanonicalStateStore store, String expected) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        while (!expected.equals(store.get().state().clock()) && System.nanoTime() < deadline) Thread.sleep(10);
+        assertEquals(expected, store.get().state().clock());
     }
 
     @Test
@@ -302,34 +343,5 @@ class WinLaufenClientTest {
         out.writeObject(new String[]{"Rang", "StNr", "Name, Vorname", "Laufzeit"});
         out.writeObject("ende");
         out.flush();
-    }
-
-    @Test @Timeout(10)
-    void becomesStaleClosesReadOnlySocketAndReconnectsImmediately() throws Exception {
-        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
-            server.setSoTimeout(8_000);
-            CountDownLatch secondConnection = new CountDownLatch(1);
-            List<SourceHealth> health = new CopyOnWriteArrayList<>();
-            Thread fake = Thread.ofPlatform().start(() -> {
-                try (var first = server.accept()) {
-                    first.setSoTimeout(7_000);
-                    var output = new ObjectOutputStream(first.getOutputStream());
-                    output.writeObject("Uhr12:00:00"); output.flush();
-                    assertEquals(-1, first.getInputStream().read(), "Client must send no application bytes");
-                } catch (Exception ex) { throw new RuntimeException(ex); }
-                try (var ignored = server.accept()) { secondConnection.countDown(); }
-                catch (Exception ex) { throw new RuntimeException(ex); }
-            });
-            CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
-            store.addListener(event -> health.add(event.state().sourceHealth()));
-            try (WinLaufenClient client = new WinLaufenClient("localhost", server.getLocalPort(), store)) {
-                client.start();
-                assertTrue(secondConnection.await(7, TimeUnit.SECONDS));
-            }
-            fake.join();
-            assertTrue(health.contains(SourceHealth.CONNECTED));
-            assertTrue(health.contains(SourceHealth.STALE));
-            assertTrue(health.contains(SourceHealth.DISCONNECTED));
-        }
     }
 }

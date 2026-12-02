@@ -28,7 +28,12 @@ const TARGET_STATE_TEXT = {
   AWAITING_APPROVAL: 'Wartet auf Freigabe am Live Server'
 };
 
-function sourceHealthText(state) { return SOURCE_HEALTH_TEXT[state] || state; }
+// #115: "Verbunden" means a working connection to WinLaufen; "Daten aktuell" additionally needs
+// the running competition time. Without a clock the connection is still shown as connected.
+function sourceHealthText(state, clock) {
+  if (state === 'CONNECTED' && !clock) return 'Verbunden';
+  return SOURCE_HEALTH_TEXT[state] || state;
+}
 
 function targetStateText(state) { return TARGET_STATE_TEXT[state] || state; }
 
@@ -509,13 +514,13 @@ function showMaintenance(platform) {
 
 function showStatus(status) {
   const health = document.querySelector('#health');
-  health.textContent = sourceHealthText(status.sourceHealth);
+  health.textContent = sourceHealthText(status.sourceHealth, status.clock);
   health.title = status.sourceHealth;
   health.className = stateClass(status.sourceHealth);
   document.querySelector('#clock').textContent = status.clock || '--:--:--';
 
   const sourceStatus = document.querySelector('#source-status');
-  sourceStatus.textContent = sourceHealthText(status.sourceHealth);
+  sourceStatus.textContent = sourceHealthText(status.sourceHealth, status.clock);
   sourceStatus.title = status.sourceHealth;
   sourceStatus.className = stateClass(status.sourceHealth);
   const protocolLabels = {UNKNOWN: 'Erkennung läuft', CURRENT: 'Aktuell', LEGACY: 'Legacy'};
@@ -524,9 +529,10 @@ function showStatus(status) {
   const protocolWarning = document.querySelector('#protocol-warning');
   protocolWarning.textContent = status.protocolWarning || '';
   protocolWarning.hidden = !status.protocolWarning;
-  // Without the Abwicklung window WinLaufen sends no clock, and the source turns STALE instead.
+  // The steps help without a connection and without a competition time: WinLaufen sends its clock
+  // only with the Abwicklung window open and a time shown there (#115).
   document.querySelector('#source-help').hidden =
-    status.sourceHealth !== 'DISCONNECTED' && status.sourceHealth !== 'STALE';
+    status.sourceHealth === 'CONNECTED' && Boolean(status.clock);
   showMaintenance(status.platform);
   showSourceDiagnostics(status.sourceDiagnostics, status.sourceHealth);
 
