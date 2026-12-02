@@ -467,8 +467,9 @@ aktualisieren“ (#13). Dafür fragt die Bridge
 also nur veröffentlichte Releases ohne Vorabversionen: beim ersten Abruf von
 Bridge Control, danach alle sechs Stunden, nach einem Fehlschlag nach 30 Minuten,
 mit kurzer Zeitgrenze und nie bei jedem Statusabruf. Ohne Internet steht dort
-„Prüfung auf neue Version nicht möglich“, nie „aktuell“; der Betrieb bleibt
-unberührt.
+„Ohne Internet keine Prüfung auf neue Versionen“, nie „aktuell“; der Betrieb
+bleibt unberührt. Die Abfrage kommt mit `java.base` aus, also mit der
+reduzierten Laufzeit der Pakete.
 
 Die Bridge lädt und installiert nichts. Der Dialog nennt den vorhandenen Weg:
 unter Windows den Startmenü-Eintrag „Sprecher-Web – aktualisieren“, unter Linux

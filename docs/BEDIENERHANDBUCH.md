@@ -512,8 +512,8 @@ Control und am Fuß der Ergebnisanzeige. Gibt es eine neuere Version, steht in d
 Statusleiste **Neue Version verfügbar** mit der Nummer und **Jetzt
 aktualisieren**. Der Dialog dazu nennt, was die Aktualisierung bedeutet, und den
 Weg auf diesem Rechner; liefert WinLaufen gerade Daten, rät er, nach dem
-Wettkampf zu aktualisieren. Ohne Internet steht dort „Prüfung auf neue Version
-nicht möglich“; der Wettkampfbetrieb läuft davon unberührt. Unter der
+Wettkampf zu aktualisieren. Ohne Internet steht dort „Ohne Internet keine Prüfung
+auf neue Versionen“; der Wettkampfbetrieb läuft davon unberührt. Unter der
 Statusleiste nennt Bridge Control auch den Weg zum Aktualisieren und für ein
 vergessenes Passwort, passend zum Rechner.
 

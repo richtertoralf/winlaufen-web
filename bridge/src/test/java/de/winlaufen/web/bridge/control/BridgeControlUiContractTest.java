@@ -281,8 +281,8 @@ class BridgeControlUiContractTest {
                 "#13: only the bridge asks for a newer version; the page shows its answer");
         assertTrue(script.contains("`Neue Version verfügbar: ${currentUpdate.latest}`"),
                 "a newer version is named in the status bar");
-        assertTrue(script.contains("state === 'FAILED' ? 'Prüfung auf neue Version nicht möglich'"),
-                "a check that was not possible is said as such");
+        assertTrue(script.contains("state === 'FAILED' ? 'Ohne Internet keine Prüfung auf neue Versionen'"),
+                "a check that was not possible names its cause instead of reading like a fault");
         assertTrue(script.contains(": state === 'CURRENT' ? 'aktuell'"),
                 "only a successful check says up to date");
         assertFalse(script.contains("api.github.com"), "the browser asks nothing on the internet");
@@ -301,6 +301,8 @@ class BridgeControlUiContractTest {
         assertTrue(dialog.contains("WinLaufen liefert gerade Daten"));
         assertTrue(script.contains("currentSourceHealth !== 'CONNECTED'"),
                 "the competition warning shows while WinLaufen delivers data");
+        assertTrue(script.contains("Terminal und führen Sie '") && script.contains("'diesen Befehl aus;"),
+                "the command comes with a whole sentence saying what to do and where");
         assertTrue(script.contains("return isLocalSourceHost(location.hostname);")
                         && script.contains("'Aktualisieren Sie am Rechner mit Sprecher-Web.'"),
                 "from another device nothing is updated");

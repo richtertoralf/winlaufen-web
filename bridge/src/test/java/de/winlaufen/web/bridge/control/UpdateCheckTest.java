@@ -67,4 +67,18 @@ class UpdateCheckTest {
         assertEquals("https://api.github.com/repos/richtertoralf/winlaufen-web/releases/latest",
                 UpdateCheck.LATEST_RELEASE.toString(), "releases/latest leaves out drafts and pre-releases");
     }
+
+    @Test
+    void needsNoModuleTheReducedRuntimeOfThePackagesLacks() throws Exception {
+        var root = java.nio.file.Path.of("").toAbsolutePath();
+        if (!java.nio.file.Files.isDirectory(root.resolve("bridge"))) {
+            root = root.getParent();
+        }
+        try (var paths = java.nio.file.Files.walk(root.resolve("bridge/src/main/java"))) {
+            for (var path : paths.filter(file -> file.toString().endsWith(".java")).toList()) {
+                assertFalse(java.nio.file.Files.readString(path).contains("import java.net.http."),
+                        path + ": jlink builds the runtime of the packages without java.net.http");
+            }
+        }
+    }
 }

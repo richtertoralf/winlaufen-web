@@ -5,11 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -27,6 +24,10 @@ import java.util.regex.Pattern;
  *
  * <p>This only reads. Downloading, checking and installing stay with the existing upgrade of the
  * command {@code winlaufen-web --upgrade} and the installers; nothing of that is repeated here.
+ *
+ * <p>Only {@code java.base}: the runtime of the packages is built by jlink without
+ * {@code java.net.http} (installer/common/build-dist.sh), so the request uses
+ * {@link HttpURLConnection}.
  */
 public final class UpdateCheck {
 
@@ -104,7 +105,8 @@ public final class UpdateCheck {
             } else {
                 failed = true;
             }
-        } catch (RuntimeException ex) {
+        } catch (RuntimeException | LinkageError ex) {
+            // A missing class in a reduced runtime is a failed check, never an endless "unknown".
             failed = true;
         } finally {
             running.set(false);
@@ -154,24 +156,27 @@ public final class UpdateCheck {
 
     /** The tag of the latest published release; {@code null} when it cannot be read. */
     private static String fetchLatestRelease() {
+        HttpURLConnection connection = null;
         try {
-            HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5))
-                    .followRedirects(HttpClient.Redirect.NORMAL).build();
-            HttpRequest request = HttpRequest.newBuilder(LATEST_RELEASE).timeout(Duration.ofSeconds(10))
-                    .header("User-Agent", "winlaufen-web-update")
-                    .header("Accept", "application/vnd.github+json")
-                    .GET().build();
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
+            connection = (HttpURLConnection) LATEST_RELEASE.toURL().openConnection();
+            connection.setConnectTimeout(5_000);
+            connection.setReadTimeout(10_000);
+            connection.setInstanceFollowRedirects(true);
+            connection.setRequestProperty("User-Agent", "winlaufen-web-update");
+            connection.setRequestProperty("Accept", "application/vnd.github+json");
+            if (connection.getResponseCode() != 200) {
                 return null;
             }
-            JsonNode tag = JSON.readTree(response.body()).get("tag_name");
-            return tag == null ? null : tag.asText();
+            try (InputStream in = connection.getInputStream()) {
+                JsonNode tag = JSON.readTree(in.readNBytes(1024 * 1024)).get("tag_name");
+                return tag == null ? null : tag.asText();
+            }
         } catch (IOException ex) {
             return null;
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            return null;
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
         }
     }
 }

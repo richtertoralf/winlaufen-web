@@ -658,7 +658,7 @@ function showUpdate(update, platform) {
   status.className = state === 'AVAILABLE' ? 'available' : 'muted';
   status.textContent = state === 'AVAILABLE' ? `Neue Version verfügbar: ${currentUpdate.latest}`
     : state === 'CURRENT' ? 'aktuell'
-    : state === 'FAILED' ? 'Prüfung auf neue Version nicht möglich'
+    : state === 'FAILED' ? 'Ohne Internet keine Prüfung auf neue Versionen'
     : '';
   open.hidden = state !== 'AVAILABLE';
 }
@@ -680,11 +680,14 @@ function showUpdateHow() {
   if (!onThisComputer()) {
     line.textContent = 'Aktualisieren Sie am Rechner mit Sprecher-Web.';
   } else if (currentPlatform === 'windows') {
-    line.textContent = 'Startmenü → „Sprecher-Web – aktualisieren“.';
+    line.textContent = 'So aktualisieren Sie: Öffnen Sie im Startmenü „Sprecher-Web – aktualisieren“ '
+      + 'und folgen Sie den Fragen.';
   } else if (currentPlatform === 'linux') {
     const code = document.createElement('code');
     code.textContent = 'sudo winlaufen-web --upgrade';
-    line.append('Im Terminal: ', code, ' ');
+    line.append('So aktualisieren Sie: Öffnen Sie auf diesem Rechner ein Terminal und führen Sie '
+      + 'diesen Befehl aus; er fragt nach Ihrem Passwort und vor der Installation noch einmal nach. ',
+      code, ' ');
     line.append(actionButton('Kopieren', async () => {
       updateMessage(await copyText('sudo winlaufen-web --upgrade') ? 'Befehl kopiert.' : 'Kopieren nicht möglich.');
     }));
