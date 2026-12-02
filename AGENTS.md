@@ -62,11 +62,13 @@ Gemeinsam beschlossene Regeln der Produktfamilie. **Heute** beschreibt den
 vorhandenen Stand, **Ziel** eine beschlossene, noch offene Umsetzung mit
 Issue. Ein Ziel ist kein Auftrag, es nebenbei oder im Vorgriff umzusetzen.
 
-- Verwaltung heute: `winlaufen-web --help | --version | --status | --check |
-  --upgrade [PAKET] | --uninstall [--purge] [--yes]`; `--purge` allein
-  bedeutet `--uninstall --purge`. Unter Linux zusätzlich `--add-instance
-  NAME | --remove-instance NAME` und `--instance NAME` zu `--approve` und
-  `--revoke` (#15). Rückgabecodes 0/1/2, eine getrennte WinLaufen-Quelle ist
+- Verwaltung heute, Linux: `winlaufen-web --help | --version | --status |
+  --check | --upgrade [PAKET] | --uninstall [--purge] [--yes]`; `--purge`
+  allein bedeutet `--uninstall --purge`; dazu `--add-instance NAME |
+  --remove-instance NAME` und `--instance NAME` zu `--approve` und
+  `--revoke` (#15). Windows: `winlaufen-web --help | --version | --upgrade
+  [SETUP-EXE] [--yes] | --reset-admin-password [BENUTZER]`; deinstalliert
+  wird über „Apps“. Rückgabecodes 0/1/2, eine getrennte WinLaufen-Quelle ist
   kein Fehler.
 - Releasebasiert: `--upgrade` installiert das neueste geeignete Release. Bei
   einem beauftragten Release Tag `vX.Y.Z` und GitHub Release nach

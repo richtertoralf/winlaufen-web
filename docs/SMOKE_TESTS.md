@@ -538,7 +538,7 @@ Read API gelesen. Zeiten in UTC.
 **Grenzen:** Eine echte Netzunterbrechung zwischen Bridge und WinLaufen ist auf
 einem Rechner nicht prüfbar. Nach dem Neustart in E fehlte in WinLaufen selbst
 eine Zeit, die unmittelbar vor dem Beenden eingegeben war; Sprecher-Web zeigte
-WinLaufens Stand. Die Ursache ist nicht geklärt, vermutlich der Testaufbau.
+WinLaufens Stand. Die Ursache ist offen; in der Referenzumgebung zeigte WinLaufen 21.0 nach Beenden und Neustart die zuletzt eingegebenen Zeiten dreimal nicht mehr, auch nach Speichern.
 Bridge Control ohne Uhr („Verbunden“) ist nicht fotografiert.
 
 ---
