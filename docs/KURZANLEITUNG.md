@@ -36,6 +36,15 @@ Das ist die Adresse des WinLaufen-PCs, nicht die Adresse der Ergebnisanzeige.
 
 Am WinLaufen-PC:
 
+**Einmalig: Uhrzeit einstellen.** Ohne Zeitmessgerät mit Uhrzeit sendet WinLaufen
+die Uhrzeit nur, wenn unter
+**Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ gewählt ist. Nach dem
+Update auf WinLaufen 21 steht dort „Uhrzeit vom Zeitmessgerät einblenden“; dann
+kommt ohne Zeitmessgerät mit Uhrzeit keine Uhrzeit bei Sprecher-Web an. Richtig
+eingestellt zeigt WinLaufen 21 im Abwicklungsfenster rechts oben ein dunkelblaues
+Feld mit der laufenden Uhr. Ob ein angeschlossenes Zeitmessgerät mit Uhrzeit
+ebenso funktioniert, ist noch nicht geprüft.
+
 1. WinLaufen starten und den Wettkampf öffnen.
 2. **Abwicklung → Sprecher-PC… → Verbinden** wählen.
 
@@ -93,7 +102,7 @@ Startliste importieren, Anzeige anpassen und Ablauf am Wettkampftag:
 | Anzeige | Prüfen |
 |---|---|
 | Bridge Control: **Keine Verbindung** | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** gewählt? Adresse des WinLaufen-PCs richtig? |
-| **Keine aktuellen Daten**, keine Uhrzeit | Abwicklungsfenster in WinLaufen geöffnet? |
+| **Keine aktuellen Daten**, keine Uhrzeit | Abwicklungsfenster in WinLaufen geöffnet? Unter **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ gewählt? |
 | Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Windows-Netzwerk als **Privat** eingestellt? |
 | Speichern verlangt ein Passwort, das fehlt | Startmenü → **Sprecher-Web – Passwort ändern** |
 
