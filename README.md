@@ -1,6 +1,6 @@
 # Sprecher-Web
 
-[![Version](https://img.shields.io/badge/version-0.5.0-blue)](pom.xml)
+[![Version](https://img.shields.io/badge/version-0.5.1-blue)](pom.xml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
 
 **Live-Ergebnisse aus WinLaufen auf Notebook, Tablet und Smartphone –
@@ -99,9 +99,9 @@ Für einen üblichen 64-Bit-PC mit Intel- oder AMD-Prozessor und systemd
 (etwa Ubuntu oder Debian). Öffnen Sie ein Terminal und führen Sie aus:
 
 ```sh
-wget https://github.com/richtertoralf/winlaufen-web/releases/download/v0.5.0/winlaufen-web-0.5.0-linux-amd64.tar.gz
-tar -xzf winlaufen-web-0.5.0-linux-amd64.tar.gz
-cd winlaufen-web-0.5.0-linux-amd64
+wget https://github.com/richtertoralf/winlaufen-web/releases/download/v0.5.1/winlaufen-web-0.5.1-linux-amd64.tar.gz
+tar -xzf winlaufen-web-0.5.1-linux-amd64.tar.gz
+cd winlaufen-web-0.5.1-linux-amd64
 sudo ./installer/linux/install.sh --profile all-in-one
 ```
 
@@ -164,7 +164,7 @@ geplant, **noch nicht verfügbar**.
 
 ## Projektstatus und Lizenz
 
-**Version 0.5.0 — Entwicklungsversion für kontrollierte Vereins- und
+**Version 0.5.1 — Entwicklungsversion für kontrollierte Vereins- und
 Veranstaltungsnetze.** Testen Sie Ihren Aufbau vor dem Wettkampftag.
 
 <a id="known-prototype-security-limitation"></a>
