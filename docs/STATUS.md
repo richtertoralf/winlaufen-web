@@ -14,6 +14,14 @@ einfacher und verliert keinen Einlauf mehr:
   WinLaufen trägt `origin: "pointer"` (#104). Ein Datenblock im Strom
   (`TC_BLOCKDATA`) wird übersprungen, statt die Verbindung neu aufzubauen
   (#108). Beides ist am Referenzmitschnitt `biathlon-individual` abgesichert.
+  Ein Uhrtelegramm in Kurzform, wie es WinLaufen mit der Uhrzeit eines
+  Zeitmessgeräts sendet (`Uhr14:46:0`), verschluckt keinen folgenden
+  Ergebnisblock mehr (#118).
+- **Verbindung unabhängig von der Uhr:** Die Uhr ist optional (Handbuch
+  Kap. 3.7.6). Fehlende Uhrtelegramme lösen keinen Neuaufbau mehr aus;
+  Abbrüche erkennt die Bridge an der Verbindung, auch über TCP-Keepalive.
+  Bridge Control und Web View zeigen „Daten aktuell“ mit Wettkampfzeit,
+  „Verbunden“ ohne sie und „Keine Verbindung“ (#115).
 - **Ereignisstrom:** `GET /api/v1/events` meldet externen Lesern wie
   gfx-engine und LPE jede neue Veröffentlichung; der Zustand bleibt bei REST
   (#93).
@@ -148,5 +156,4 @@ Ein `.msi` und eine Installation über `winget` sind nicht vorgesehen.
 |---|---|
 | Der `WinLaufenClient`-Test belegt lokal TCP 4444. | `./mvnw clean package` kann auf einem Rechner scheitern, auf dem WinLaufen mit aktiver Sprecher-PC-Verbindung läuft. Vor dem Bauen dort **Trennen** wählen. |
 | Windows PowerShell 5.1 stellte Umlaute in den Installerausgaben von **`v0.4.0`** falsch dar. | **Behoben in 0.4.1** ([Issue #5](https://github.com/richtertoralf/winlaufen-web/issues/5)). Das veröffentlichte `v0.4.0`-ZIP zeigt es weiterhin; nur die Anzeige war betroffen, Installation und Konfiguration waren korrekt. |
-| WinLaufen sendet ohne „PC-Zeit einblenden“ und ohne Zeitmessgerät mit Uhr keine Uhrtelegramme (beobachtet mit WinLaufen 21.0, #115). | Die Bridge baut die Verbindung alle vier Sekunden neu auf und meldet „Keine Verbindung“, obwohl Ergebnisse ankommen. Abhilfe: in WinLaufen unter Optionen → Setup → Abwicklung „PC-Zeit einblenden“ wählen. Ein Betrieb ohne Uhrtelegramme ist für 0.5.2 vorgesehen. |
 | Ob Installation und Upgrade auch bei laufender und verbundener Sprecher-PC-Schnittstelle zuverlässig funktionieren, ist noch nicht geprüft. | Bis dahin gilt verbindlich: vorher **Trennen**, danach **Verbinden**. |
