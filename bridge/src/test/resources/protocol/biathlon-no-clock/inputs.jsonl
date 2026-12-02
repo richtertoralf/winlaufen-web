@@ -1,0 +1,28 @@
+{"kind": "sprecher_pc", "value": "verbunden", "dialog": "Meldung", "text": ["Verbindung für Sprecher-PC wird bereitgestellt."], "wall_utc": "2026-12-02T11:39:35.078440+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 1, "einlage": 1, "fehler": 1, "wall_utc": "2026-12-02T11:39:38.503081+00:00"}
+{"kind": "zeit", "bib": 1, "runde": 1, "zeit": "12:39:41.5", "wall_utc": "2026-12-02T11:39:42.662601+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 2, "einlage": 1, "fehler": 2, "wall_utc": "2026-12-02T11:39:46.887897+00:00"}
+{"kind": "zeit", "bib": 2, "runde": 1, "zeit": "12:39:49.8", "wall_utc": "2026-12-02T11:39:51.039642+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 3, "einlage": 1, "fehler": 0, "wall_utc": "2026-12-02T11:39:55.242926+00:00"}
+{"kind": "zeit", "bib": 3, "runde": 1, "zeit": "12:39:58.2", "wall_utc": "2026-12-02T11:39:59.391204+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 4, "einlage": 1, "fehler": 0, "wall_utc": "2026-12-02T11:40:03.594883+00:00"}
+{"kind": "zeit", "bib": 4, "runde": 1, "zeit": "12:40:06.5", "wall_utc": "2026-12-02T11:40:07.746196+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 5, "einlage": 1, "fehler": 3, "wall_utc": "2026-12-02T11:40:11.960339+00:00"}
+{"kind": "zeit", "bib": 5, "runde": 1, "zeit": "12:40:14.9", "wall_utc": "2026-12-02T11:40:16.107740+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 6, "einlage": 1, "fehler": 1, "wall_utc": "2026-12-02T11:40:20.311390+00:00"}
+{"kind": "zeit", "bib": 6, "runde": 1, "zeit": "12:40:23.3", "wall_utc": "2026-12-02T11:40:24.457050+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 7, "einlage": 1, "fehler": 0, "wall_utc": "2026-12-02T11:40:28.670217+00:00"}
+{"kind": "zeit", "bib": 7, "runde": 1, "zeit": "12:40:31.6", "wall_utc": "2026-12-02T11:40:32.821181+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 8, "einlage": 1, "fehler": 0, "wall_utc": "2026-12-02T11:40:37.024888+00:00"}
+{"kind": "zeit", "bib": 8, "runde": 1, "zeit": "12:40:40.0", "wall_utc": "2026-12-02T11:40:41.174630+00:00"}
+{"kind": "zeit", "bib": 11, "runde": 1, "zeit": "12:40:45.3", "fall": "falsche_stnr", "wall_utc": "2026-12-02T11:40:46.546223+00:00"}
+{"kind": "korrektur_stnr", "von": 11, "auf": 9, "zeit": "12:40:45.3", "wall_utc": "2026-12-02T11:40:51.588126+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 1, "einlage": 2, "fehler": 2, "wall_utc": "2026-12-02T11:40:51.589557+00:00"}
+{"kind": "zeit", "bib": 1, "runde": 2, "zeit": "12:40:54.5", "wall_utc": "2026-12-02T11:40:55.734226+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 2, "einlage": 2, "fehler": 1, "wall_utc": "2026-12-02T11:40:59.947651+00:00"}
+{"kind": "zeit", "bib": 2, "runde": 2, "zeit": "12:41:02.9", "wall_utc": "2026-12-02T11:41:04.100886+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 3, "einlage": 2, "fehler": 1, "wall_utc": "2026-12-02T11:41:08.303584+00:00"}
+{"kind": "zeit", "bib": 3, "runde": 2, "zeit": "12:41:11.3", "wall_utc": "2026-12-02T11:41:12.451290+00:00"}
+{"kind": "schiessen", "quelle": "hora", "bib": 4, "einlage": 2, "fehler": 0, "wall_utc": "2026-12-02T11:41:16.665914+00:00"}
+{"kind": "zeit", "bib": 4, "runde": 2, "zeit": "12:41:19.6", "wall_utc": "2026-12-02T11:41:20.816412+00:00"}
+{"kind": "sprecher_pc", "value": "getrennt", "dialog": "Meldung", "text": ["Verbindung zum Sprecher-PC wurde getrennt."], "wall_utc": "2026-12-02T11:42:34.118561+00:00"}
