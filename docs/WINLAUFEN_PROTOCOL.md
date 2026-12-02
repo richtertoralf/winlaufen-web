@@ -121,17 +121,47 @@ erhalten, auch für aufeinanderfolgende Legacy-Telegramme.
 
 ### Wann WinLaufen Uhrtelegramme sendet
 
-Beobachtetes Anwendungsverhalten, bestätigt vom Produktverantwortlichen aus
-dem Betrieb mit dem Sprecher-PC (30.11.2026): Uhrtelegramme sendet WinLaufen
-erst, wenn das Abwicklungsfenster geöffnet ist. Ohne dieses Fenster kommt nach
-**Abwicklung → Sprecher-PC… → Verbinden** nur der Kopf des
-Serialisierungsstroms (`AC ED 00 05`), keine Uhr. Wurde das Abwicklungsfenster
-einmal geöffnet, läuft die Uhr weiter, auch wenn danach in ein anderes Fenster
-gewechselt wird.
+Laut Handbuch (Kap. 3.7.6; 20.0 S. 41, 21.0 S. 43, gleicher Wortlaut)
+überträgt WinLaufen mit jedem Zwischenstand „ggf.“ auch die Uhrzeit. Welche
+Uhrzeit die Abwicklung anzeigt, regelt Optionen → Setup, Registerkarte
+Abwicklung, „Uhrzeit-Anzeige“ (20.0 S. 72, 21.0 S. 74, gleicher Wortlaut): die
+Uhrzeit eines Zeitmessgeräts über die serielle Schnittstelle (hellblaues Feld
+rechts oben in der Abwicklung) oder mit „PC-Zeit einblenden“ die Uhrzeit des
+PCs (dunkelblaues Feld).
 
-Für die Bridge heißt das: Ohne Abwicklungsfenster ist die Verbindung da, aber
-ohne Wettkampfzeit (siehe unten). Bridge Control nennt deshalb ohne Verbindung
-und ohne Wettkampfzeit die Schritte in WinLaufen.
+Beobachtet in der Referenzumgebung:
+
+| Uhrzeit-Anzeige | Zeitmessgerät | Uhrtelegramme | Beleg |
+|---|---|---|---|
+| PC-Zeit einblenden | keins | jede Sekunde | alle Referenzmitschnitte; zuletzt 02.12.2026 |
+| Uhrzeit vom Zeitmessgerät | keins | keine | 02.12.2026, Mitschnitt `biathlon-no-clock` |
+| während der Verbindung von PC-Zeit auf Zeitmessgerät umgeschaltet | keins | enden sofort; nach dem Zurückschalten wieder nach 0,3 s | 02.12.2026 |
+
+- **Beginn:** Mit „PC-Zeit einblenden“ kam am 02.12.2026 ab dem Verbinden
+  (nach 0,6 s) jede Sekunde ein Uhrtelegramm, unabhängig von der geöffneten
+  Ansicht (Vorbereitung, Listen, Abwicklung und Wechsel dazwischen). Am
+  30.11.2026 war im Betrieb mit dem Sprecher-PC beobachtet worden, dass die Uhr
+  erst mit dem geöffneten Abwicklungsfenster kam. Die beiden Beobachtungen
+  widersprechen sich; die Bedingung ist offen.
+- **Ende:** mit dem Trennen in WinLaufen und mit dem Wechsel der Uhrquelle.
+- **Neue Verbindung:** WinLaufen sendet keinen aktuellen Stand, nur die Uhr bis
+  zur nächsten bestätigten Zeit.
+- **Nicht geprüft:** ein Zeitmessgerät, mit oder ohne eigene Uhrzeit, als
+  Uhrquelle.
+
+Belegt ist damit als Voraussetzung: Sprecher-PC verbunden und „PC-Zeit
+einblenden“ gewählt. Die Hilfe in Bridge Control nennt beides, dazu das
+Abwicklungsfenster, aus dem WinLaufen die Ergebnisse sendet.
+
+**Original-Sprecher-PC als Referenz** (Sprecher-PC 2022-1 mit WinLaufen 21.0,
+02.12.2026): Ohne Uhr bleibt er verbunden, zeigt weiter „Verbindung zum Server:
+… aufgebaut.“ und lässt seine Uhranzeige auf dem letzten Wert stehen; kein
+Hinweis, kein Neuaufbau. Einen echten Abbruch (WinLaufen trennt) erkennt er
+sofort an der Verbindung, zeigt „… wurde unterbrochen.“ und versucht etwa alle
+12 s neu zu verbinden; die letzte Tabelle bleibt bis zur nächsten Zeit stehen.
+Die Bridge erkennt Abbrüche ebenso an der Verbindung. Anders als der
+Sprecher-PC zeigt sie ohne Uhr keine stehende Zeit, sondern `--:--:--`
+(Entscheidung vom 02.12.2026, unten).
 
 ### Gemeinsame Uhr- und Heartbeat-Semantik
 
@@ -166,27 +196,6 @@ Wettkampfzeit „Verbunden“ und ohne Verbindung „Keine Verbindung“
 ([PRODUCT_SPEC.md](PRODUCT_SPEC.md)). `STALE` setzt eine Bridge ab 0.5.1 nicht
 mehr; bis 0.5.0 baute sie eine Verbindung nach vier Sekunden ohne Uhr neu auf
 und meldete „Keine Verbindung“, obwohl Ergebnisse ankamen.
-
-**Voraussetzungen für Uhrtelegramme.** Laut Handbuch (Kap. 3.7.6; 20.0
-S. 41, 21.0 S. 43, gleicher Wortlaut) überträgt WinLaufen mit jedem
-Zwischenstand „ggf.“ auch die Uhrzeit. Welche Uhrzeit die Abwicklung anzeigt,
-regelt Optionen → Setup, Registerkarte Abwicklung, „Uhrzeit-Anzeige“ (20.0
-S. 72, 21.0 S. 74, gleicher Wortlaut): die Uhrzeit eines Zeitmessgeräts über
-die serielle Schnittstelle (hellblaues Feld rechts oben in der Abwicklung) oder
-mit „PC-Zeit einblenden“ die Uhrzeit des PCs (dunkelblaues Feld). Beobachtet,
-jeweils mit verbundenem Sprecher-PC und geöffnetem Abwicklungsfenster:
-
-| WinLaufen | Uhrzeit-Anzeige | Zeitmessgerät | Uhrtelegramme |
-|---|---|---|---|
-| 20.0 | PC-Zeit einblenden | keins | jede Sekunde, in allen Referenzmitschnitten |
-| 21.0 | PC-Zeit einblenden | keins | jede Sekunde (02.12.2026) |
-| 21.0 | Uhrzeit vom Zeitmessgerät | keins | keine (02.12.2026, Mitschnitt `biathlon-no-clock`) |
-
-Nicht geprüft ist ein Zeitmessgerät, das die Uhrzeit liefert; die übrigen
-Fragen zum Beginn und Ende der Übertragung untersucht die Referenzumgebung.
-Belegt ist damit als Voraussetzung: Sprecher-PC verbunden, Abwicklungsfenster
-geöffnet und „PC-Zeit einblenden“ gewählt. Bridge Control nennt diesen Schritt
-in seiner Hilfe.
 
 ### Die Wettkampfzeit auf dem gesamten Weg bis zum Browser
 

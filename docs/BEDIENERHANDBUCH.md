@@ -117,11 +117,12 @@ Sie müssen sie in WinLaufen freigeben:
 1. WinLaufen starten
 2. Wettkampf öffnen
 3. **Abwicklung → Sprecher-PC… → Verbinden**
-4. WinLaufen stellt die Schnittstelle jetzt auf TCP 4444 bereit. Die Uhrzeit
-   sendet WinLaufen erst, wenn das **Abwicklungsfenster** geöffnet ist; danach
-   läuft sie weiter, auch wenn Sie in ein anderes Fenster wechseln
+4. WinLaufen stellt die Schnittstelle jetzt auf TCP 4444 bereit. Die
+   Ergebnisse sendet WinLaufen aus dem **Abwicklungsfenster**
+   (Abwicklung → Zeitenprotokolle), die Uhrzeit, wenn unter Optionen → Setup →
+   Abwicklung „PC-Zeit einblenden“ gewählt ist
 5. Sprecher-Web verbindet sich nach wenigen Sekunden von selbst dorthin
-6. Bridge Control wechselt auf **Daten aktuell**
+6. Bridge Control wechselt auf **Daten aktuell**, ohne Uhrzeit auf **Verbunden**
 7. die Ergebnisse erscheinen im Browser
 
 Solange Schritt 3 fehlt, zeigt Bridge Control **Keine Verbindung**. Das ist ein
@@ -419,7 +420,7 @@ Die Tabelle geht von dem aus, was Sie sehen:
 | Anzeige | Bedeutung | Wahrscheinliche Ursache | Was tun |
 |---|---|---|---|
 | **Daten aktuell** (`CONNECTED`) | Verbunden, und WinLaufen liefert laufend die Wettkampfzeit. | – | Nichts. Normalbetrieb. |
-| **Verbunden**, Wettkampfzeit `--:--:--` (`CONNECTED`) | Verbunden, aber WinLaufen liefert keine Wettkampfzeit. Ergebnisse kommen trotzdem an. | In WinLaufen ist das Abwicklungsfenster nicht geöffnet, oder unter Optionen → Setup → Abwicklung ist nicht „PC-Zeit einblenden“ gewählt und kein Zeitmessgerät liefert die Uhrzeit. | Abwicklungsfenster öffnen bzw. „PC-Zeit einblenden“ wählen. Ohne Uhrzeit läuft alles weiter, nur ohne Wettkampfzeit. |
+| **Verbunden**, Wettkampfzeit `--:--:--` (`CONNECTED`) | Verbunden, aber WinLaufen liefert keine Wettkampfzeit. Ergebnisse kommen trotzdem an. | Unter Optionen → Setup → Abwicklung ist nicht „PC-Zeit einblenden“ gewählt. | In WinLaufen „PC-Zeit einblenden“ wählen. Ohne Uhrzeit läuft alles weiter, nur ohne Wettkampfzeit. |
 | **Keine aktuellen Daten** (`STALE`) | Nur mit einer Bridge bis 0.5.0: seit über 4 Sekunden keine Wettkampfzeit aus WinLaufen. | ältere Bridge | Bridge aktualisieren. |
 | **Keine Verbindung** (`DISCONNECTED`) | Sprecher-Web erreicht WinLaufen nicht. | In WinLaufen ist **Abwicklung → Sprecher-PC… → Verbinden** nicht aktiv; die eingetragene Adresse des WinLaufen-PCs stimmt nicht; eine Firewall am WinLaufen-PC sperrt TCP 4444; das Netz zum WinLaufen-PC ist unterbrochen (erkannt nach etwa 15 Sekunden); die Bridge läuft nicht. | In Bridge Control den Grund unter dem Zustand lesen, etwa „Verbindung abgelehnt“ oder „Rechner nicht gefunden“. Danach in WinLaufen **Verbinden** wählen oder die Adresse korrigieren. |
 | **WinLaufen noch nicht konfiguriert** (nur Bridge Control) | Es ist keine WinLaufen-Adresse eingetragen; Sprecher-Web versucht keine Verbindung. | „Auf einem anderen Computer“ gewählt, Adresse leer. | Adresse des WinLaufen-PCs eintragen und speichern. |
