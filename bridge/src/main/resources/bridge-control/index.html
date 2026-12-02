@@ -22,6 +22,16 @@
      alle angezeigten Zustände unbekannt, nicht mehr der zuletzt gesehene Wert. -->
 <p id="control-link" class="warn" role="alert" hidden></p>
 <form id="config">
+  <!-- #126: Die Adressen zum Weitergeben stehen ganz oben. Die Bridge ermittelt sie selbst,
+       unabhängig davon, wie diese Seite geöffnet wurde; control.js füllt sie nach /api/v1/status. -->
+  <section id="browser-view" hidden>
+    <h2>Live-Ergebnisse im Browser</h2>
+    <p class="hint">Diese Adresse geben Sie an Sprecher, Trainer, Sportler und Zuschauer weiter.
+    Sie öffnen sie im Browser, ohne App und ohne Anmeldung.</p>
+    <ul id="result-addresses" class="result-addresses"></ul>
+    <div id="result-hints" class="warn" role="status" hidden></div>
+    <div id="local-targets"></div>
+  </section>
   <section>
     <h1>WinLaufen</h1>
     <p class="hint" data-role="effect">Eine geänderte Adresse verbindet beim Speichern neu mit WinLaufen.</p>
@@ -70,11 +80,6 @@
          die von Hand eingetragen wurde. Nach dem Speichern gilt die Datei, wie sie dann ist. -->
     <p id="config-notices" class="warn" hidden></p>
   </section>
-  <section id="browser-view" hidden>
-    <h2>Live-Ergebnisse im Browser</h2>
-    <div id="local-targets"></div>
-    <dl id="browser-addresses" class="addresses"></dl>
-  </section>
   <section>
     <h2>Weitere Übertragung</h2>
     <p class="hint" data-role="effect">Speichern verbindet nur geänderte Ziele neu; die übrigen bleiben verbunden.</p>
@@ -122,6 +127,28 @@
   <p id="password-message" role="status"></p>
 </section>
 </main>
+<!-- #126: QR-Code einer Ergebnisadresse. Die Bridge erzeugt ihn selbst (/api/v1/qr), ohne
+     Online-Dienst; dasselbe Bild dient zum Anzeigen, Speichern und Drucken. -->
+<dialog id="qr-dialog" aria-labelledby="qr-title">
+  <h2 id="qr-title">QR-Code der Ergebnisadresse</h2>
+  <img id="qr-image" alt="QR-Code der Ergebnisadresse" width="280" height="280">
+  <p id="qr-url" class="qr-url"></p>
+  <p class="hint">Mit der Kamera eines Smartphones scannen. Als Bild speichern oder als Aushang
+  drucken.</p>
+  <div class="qr-actions">
+    <button type="button" id="qr-copy">Adresse kopieren</button>
+    <button type="button" id="qr-save">Als Bild speichern</button>
+    <button type="button" id="qr-print">Drucken</button>
+    <button type="button" id="qr-close">Schließen</button>
+  </div>
+  <p id="qr-message" class="hint" role="status"></p>
+</dialog>
+<!-- Nur für den Druck sichtbar: Adresse und QR-Code als Aushang. -->
+<div id="print-sheet">
+  <h1>Live-Ergebnisse</h1>
+  <img id="print-image" alt="QR-Code der Ergebnisadresse">
+  <p id="print-url"></p>
+</div>
 <!-- Version und Build-ID setzt der Build ein: Maven-Projektversion und Git-Commit-ID,
      siehe pom.xml. Beide sind hier bewusst nicht fest hinterlegt. -->
 <footer class="version">Sprecher-Web · Version ${project.version} · Build ${git.commit.id.describe}</footer>

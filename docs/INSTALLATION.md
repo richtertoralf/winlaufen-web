@@ -19,6 +19,7 @@ Installationsordner heißen technisch `winlaufen-web` bzw. „WinLaufen Web“
 - [Netzwerk und Firewall](#7-ports-netzwerkvertrag-und-firewall)
 - [Prüfung und Fehlerdiagnose](#8-prüfung-nach-der-installation)
 - [Deinstallation](#9-deinstallation)
+- [Ergebnisadressen in Bridge Control](#ergebnisadressen-in-bridge-control)
 - [Weitere Übertragung in Bridge Control](#weitere-übertragung-in-bridge-control)
 - [Bridge am Live Server freigeben](#bridge-am-live-server-freigeben)
 - [Bridge Control: Anmeldung](#bridge-control-anmeldung)
@@ -989,6 +990,11 @@ Bei einem Rollenwechsel entfernt er die Regeln und die Aufgabe, die nicht mehr
 zur Rolle gehören. Der Uninstaller entfernt ausschließlich
 die von diesem Projekt selbst benannten Regeln.
 
+Stuft Windows das Netzwerk als `Public` ein, nennt Bridge Control das mit dem
+Handgriff in den Windows-Einstellungen
+([Ergebnisadressen](#ergebnisadressen-in-bridge-control)); geändert wird dabei
+nichts.
+
 ## 8. Prüfung nach der Installation
 
 Nach dem Start validiert der Installer die installierten Dienste, ihre
@@ -1220,6 +1226,50 @@ Stelle: im entpackten Releasepaket unter `installer/` und im Checkout ebenso.
 Der aktuelle Abnahmestand steht im [technischen Projektstatus](STATUS.md);
 die manuellen Abnahmetests und ihre protokollierten Nachweise in
 [SMOKE_TESTS.md](SMOKE_TESTS.md).
+
+## Ergebnisadressen in Bridge Control
+
+Oben in Bridge Control stehen unter „Live-Ergebnisse im Browser“ die Adressen, die
+der Veranstalter an Sprecher und Zuschauer weitergibt (#126). Die Bridge ermittelt
+sie selbst, unabhängig davon, wie Bridge Control geöffnet wurde:
+
+1. **Für andere Geräte im Netzwerk:** `http://<IPv4>:44440/` für jede IPv4-Adresse
+   eines aktiven Netzwerkadapters dieses Rechners, ohne Loopback und Link-Local.
+   Erkennbar virtuelle Adapter fallen weg: unter Linux jeder Adapter ohne Gerät
+   dahinter (wie bei `winlaufen-web --status`), unter Windows Adapter, deren Name
+   etwa Hyper-V, VMware, VirtualBox, Docker oder WSL nennt. Bleibt so keine Adresse
+   übrig, gelten alle übrigen. Bei mehreren Adaptern steht ihr Name dabei.
+2. **Weiterer Live Server:** aus jedem aktivierten Ziel unter „Weitere
+   Übertragung“. Ein Ziel mit `wss://<Host>/…` ergibt `https://<Host>/`; ein Ziel
+   mit `ws://<IP>:44441/…` ergibt `http://<IP>:44440/`; bei einem anderen Port gibt
+   es keine Adresse.
+3. **Nur auf diesem Computer:** `http://localhost:44440/`.
+
+Adressen dieses Rechners gibt es nur mit der lokalen Ergebnisanzeige (All-in-One)
+und nur, wenn deren Ziel den vereinbarten Port 44441 verwendet. Eine Adresse gilt
+als nutzbar, solange der Live Server dahinter verbunden ist.
+
+Je Adresse lassen sich die Adresse kopieren und der QR-Code anzeigen, als Bild
+speichern und drucken. Den QR-Code erzeugt die Bridge selbst
+([`GET /api/v1/qr`](API.md#get-apiv1qr)), mit dem eingebetteten
+QR-Code-Generator von Project Nayuki (MIT-Lizenz, Vermerk in
+`META-INF/LICENSE-qrcodegen.txt` der Bridge).
+
+Bridge Control zeigt außerdem Hinweise zur Erreichbarkeit:
+
+- keine Adresse für andere Geräte: Die Ergebnisse sind nur auf diesem Computer
+  sichtbar;
+- die lokale Ergebnisanzeige ist nicht verbunden;
+- unter Windows ein Netzwerk mit dem Profil „Öffentlich“: Die Firewallregeln von
+  Sprecher-Web gelten nur für „Privat“ und „Domäne“
+  ([Windows Defender Firewall](#73-windows-defender-firewall)). Der Hinweis nennt
+  den Handgriff in den Windows-Einstellungen.
+
+Das Netzwerkprofil liest die Bridge unter Windows höchstens alle 15 Sekunden mit
+einem festen PowerShell-Aufruf (`Get-NetConnectionProfile`, `Get-NetIPAddress`).
+Bridge Control ändert weder Firewallregeln noch das Netzwerkprofil. Was der
+Rechner nicht erkennen kann, etwa ein WLAN, das Geräte voneinander trennt, nennt
+das [Bedienerhandbuch](BEDIENERHANDBUCH.md#ergebnisse-bereitstellen).
 
 ## Weitere Übertragung in Bridge Control
 

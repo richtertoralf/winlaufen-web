@@ -39,6 +39,12 @@ live-server/target/winlaufen-web-live-server.jar
 Distributionsarchive mit gebündelter, plattformspezifischer Runtime und deren
 Veröffentlichung beschreibt [RELEASE.md](RELEASE.md).
 
+Eingebetteter fremder Code: der QR-Code-Generator von Project Nayuki (MIT-Lizenz)
+unverändert unter `bridge/src/main/java/io/nayuki/qrcodegen/`, der Lizenzvermerk
+in `bridge/src/main/resources/META-INF/LICENSE-qrcodegen.txt` und damit auch im
+Bridge-JAR. Bridge Control erzeugt damit die QR-Codes der Ergebnisadressen
+(#126).
+
 ## Installation aus dem Quellcode
 
 Ein Checkout installiert den ausgecheckten Entwicklungsstand, nicht zwingend

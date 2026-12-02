@@ -123,10 +123,11 @@ läuft die Wettkampfzeit.
 
    <img src="images/ergebnisanzeige.png" alt="Ergebnisanzeige: LIVE-Tabelle einer Biathlon-Klasse mit Schießen, Gesamtzeit und Rückstand" width="600">
 
-3. Für andere Geräte im Netzwerk: die IPv4-Adresse des Rechners mit
-   Sprecher-Web mit `:44440` weitergeben, zum Beispiel `http://192.168.1.30:44440/`.
-   Die IPv4-Adresse finden Sie wie in Schritt 2, hier am Rechner mit
-   Sprecher-Web.
+3. Für andere Geräte im Netzwerk: In Bridge Control steht ganz oben unter
+   **Live-Ergebnisse im Browser** die Adresse **Für andere Geräte im Netzwerk**,
+   zum Beispiel `http://192.168.1.30:44440/`. Mit **QR-Code** zeigen, speichern
+   oder drucken Sie sie als Aushang; mit **Kopieren** übernehmen Sie sie, etwa
+   für eine Nachricht.
 
 Startliste importieren, Anzeige anpassen und den ganzen Wettkampftag
 beschreibt das [Bedienerhandbuch](BEDIENERHANDBUCH.md).
@@ -167,7 +168,7 @@ Mehr dazu, auch für Linux: [Installationsanleitung](INSTALLATION.md).
 |---|---|
 | Bridge Control: **Keine Verbindung** | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** gewählt? In Fall B: Adresse des WinLaufen-PCs richtig? |
 | **Verbunden**, Wettkampfzeit `--:--:--` | Kein Fehler: Die Ergebnisse kommen an. Zur Wettkampfzeit siehe oben. |
-| Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Windows-Netzwerk als **Privat** eingestellt? |
+| Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Steht in Bridge Control unter den Adressen ein Hinweis, etwa zum Netzwerkprofil, folgen Sie ihm. |
 | Speichern verlangt ein Passwort, das fehlt | Startmenü → **Sprecher-Web – Passwort ändern** |
 
 Weitere Hilfe: [Hilfe bei Störungen](BEDIENERHANDBUCH.md#hilfe-bei-störungen).

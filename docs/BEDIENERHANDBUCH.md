@@ -61,8 +61,9 @@ Sprecher-Web hat zwei Seiten:
 ## Für Stadionsprecher: die Ergebnisanzeige
 
 Öffnen Sie im Browser die Adresse, die Sie vom Veranstalter bekommen haben,
-zum Beispiel `http://192.168.1.30:44440/`. Am Rechner mit Sprecher-Web geht es
-auch über das Startmenü: **Sprecher-Web – Ergebnisanzeige öffnen**.
+zum Beispiel `http://192.168.1.30:44440/`, oder scannen Sie den QR-Code des
+Aushangs. Am Rechner mit Sprecher-Web geht es auch über das Startmenü:
+**Sprecher-Web – Ergebnisanzeige öffnen**.
 
 <img src="images/ergebnisanzeige.png" alt="Ergebnisanzeige: LIVE-Tabelle einer Biathlon-Klasse mit Schießen, Gesamtzeit und Rückstand" width="600">
 
@@ -262,9 +263,9 @@ Sobald Sprecher-Web wieder antwortet, verschwindet der Hinweis von selbst.
 ### Bridge Control öffnen und anmelden
 
 Am Rechner mit Sprecher-Web: Startmenü → **Sprecher-Web – Bridge Control
-öffnen**. Von einem anderen Gerät im Netzwerk: `http://<IPv4-Adresse>:44442/`,
-mit der IPv4-Adresse des Rechners mit Sprecher-Web
-([Adresse ermitteln](#ergebnisse-bereitstellen)).
+öffnen**. Von einem anderen Gerät im Netzwerk: dieselbe Adresse wie oben in
+Bridge Control unter „Für andere Geräte im Netzwerk“, aber mit `:44442` statt
+`:44440`, zum Beispiel `http://192.168.1.30:44442/`.
 
 Ansehen können Sie Bridge Control ohne Anmeldung. **Zum Speichern fragt der
 Browser einmal nach Benutzer und Passwort:** Benutzer `admin` und das Passwort,
@@ -329,25 +330,41 @@ Browsern.
 
 ### Ergebnisse bereitstellen
 
-Die Zuschauer erreichen die Ergebnisanzeige unter
+Ganz oben in Bridge Control stehen unter **Live-Ergebnisse im Browser** die
+Adressen zum Weitergeben. Dieselbe Adresse gilt für Sprecher, Trainer, Sportler
+und Zuschauer:
 
-```text
-http://<IPv4-Adresse>:44440/
-```
+- **Für andere Geräte im Netzwerk**, zum Beispiel `http://192.168.1.30:44440/`:
+  Diese Adresse geben Sie weiter. Hat der Rechner mehrere Netzwerkverbindungen,
+  steht der Name der Verbindung dabei, etwa „WLAN“ oder „Ethernet“.
+- **Im Internet**, wenn zusätzlich ein Server im Internet beliefert wird.
+- **Nur auf diesem Computer**: `http://localhost:44440/`.
 
-mit der IPv4-Adresse des Rechners mit Sprecher-Web. Sie finden sie unter
-Windows bei **Einstellungen → Netzwerk und Internet → Eigenschaften** des
-verbundenen Netzwerks, unter Linux wie in der
-[Installationsanleitung](INSTALLATION.md#betriebszustand-prüfen) beschrieben.
-Bridge Control zeigt sie im Abschnitt „Live-Ergebnisse im Browser" nur, wenn
-Sie Bridge Control selbst über diese Adresse aufrufen; über das Startmenü steht
-dort nur die Adresse auf diesem Computer.
+Je Adresse gibt es zwei Schaltflächen:
 
-Die Adresse kann sich mit dem Netzwerk ändern. Ermitteln Sie sie deshalb nach
-dem Aufbau am Wettkampfort und geben Sie sie dann weiter, als Aushang, als
-Link oder als QR-Code am Zielbereich. Einen QR-Code erstellen Sie bei Bedarf
-selbst; Sprecher-Web erzeugt keinen. Prüfen Sie mit einem Smartphone im WLAN,
-ob die Seite erreichbar ist.
+- **Kopieren** übernimmt die Adresse, etwa für eine Nachricht an die Trainer.
+- **QR-Code** zeigt sie als QR-Code. Dort können Sie ihn **als Bild speichern**
+  oder **drucken**; der Ausdruck zeigt den QR-Code mit der Adresse darunter, als
+  Aushang am Zielbereich. Der QR-Code entsteht auf Ihrem Rechner, ohne Internet.
+
+Die Adresse kann sich mit dem Netzwerk ändern. Drucken Sie den Aushang deshalb
+nach dem Aufbau am Wettkampfort und prüfen Sie mit einem Smartphone im WLAN, ob
+die Seite erreichbar ist.
+
+Erkennt Sprecher-Web ein Problem, steht es direkt unter den Adressen:
+
+- **Keine Netzwerkverbindung:** Die Ergebnisse sind nur auf diesem Computer
+  sichtbar. Verbinden Sie den Rechner mit dem Netzwerk.
+- **Ergebnisanzeige nicht verbunden:** Die Adressen zeigen gerade keine
+  aktuellen Ergebnisse.
+- **Windows stuft das Netzwerk als öffentlich ein:** Dann lässt die Firewall
+  andere Geräte nicht zu den Ergebnissen. Der Hinweis nennt den Handgriff in den
+  Windows-Einstellungen. Stellen Sie nur ein Netzwerk auf „Privat“, dem Sie
+  vertrauen, etwa das Veranstaltungsnetz.
+
+Nicht erkennen kann Sprecher-Web ein WLAN, das die Geräte voneinander trennt,
+wie es manche Gäste-WLANs tun. Dann erreichen Smartphones die Ergebnisse nicht,
+obwohl die Adresse stimmt. Nehmen Sie in diesem Fall ein anderes WLAN.
 
 **Zusätzlich im Internet:** Ein für den Wettkampftag gemieteter Server kann die
 Ergebnisse auch Zuschauern außerhalb des Veranstaltungsnetzes zeigen. Das
@@ -405,7 +422,7 @@ Bei jedem Wettkampf sind es dann nur noch wenige Handgriffe.
 - [ ] Bridge Control zeigt **Verbunden** oder **Daten aktuell**
 - [ ] Startliste importieren, falls sie neu ist
 - [ ] Öffentliche Darstellung prüfen
-- [ ] Zuschaueradresse `http://<IPv4-Adresse>:44440/` ermitteln und aushängen
+- [ ] In Bridge Control oben die Adresse für andere Geräte als QR-Code drucken und aushängen
 - [ ] Funktion prüfen: Ergebnisanzeige auf einem Smartphone im WLAN öffnen;
       mit „PC-Zeit einblenden“ läuft die Wettkampfzeit
 
@@ -466,7 +483,7 @@ hält und dass Sie nichts von Hand nachstarten müssen.
 | Beobachtung | Wahrscheinliche Ursache und was tun |
 |---|---|
 | Bridge Control zeigt „Keine Verbindung zur Bridge seit …“ | Sprecher-Web läuft nicht oder sein Rechner ist nicht erreichbar. Rechner und Netzwerk prüfen; die Seite verbindet selbst wieder. Technische Prüfung: [Betriebszustand prüfen](INSTALLATION.md#betriebszustand-prüfen). |
-| Ergebnisanzeige am Rechner selbst erreichbar, aus dem WLAN nicht | Gleiches Netzwerk? Unter Windows das Netzwerk als **Privat** einstufen, aber nur ein vertrauenswürdiges Veranstaltungsnetz. [Netzwerkhilfe](INSTALLATION.md#fehlerdiagnose). |
+| Ergebnisanzeige am Rechner selbst erreichbar, aus dem WLAN nicht | Gleiches Netzwerk? Steht in Bridge Control unter den Adressen ein Hinweis, folgen Sie ihm. Trennt das WLAN die Geräte voneinander, ein anderes WLAN nehmen. [Netzwerkhilfe](INSTALLATION.md#fehlerdiagnose). |
 | Zeit läuft, aber keine Ergebnisse | WinLaufen hat noch keinen Ergebnisstand gesendet. Erscheint mit dem ersten Zieleinlauf. |
 | Wettkampfzeit steht still, Status „Daten aktuell“ | Sollte nicht auftreten. Ergebnisanzeige einmal neu laden und den Zustand melden. |
 | Speichern fragt nach einem Passwort, das fehlt | Siehe [Passwort](#passwort). |
