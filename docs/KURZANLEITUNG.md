@@ -58,8 +58,9 @@ Für eine laufende Wettkampfzeit in Sprecher-Web „PC-Zeit einblenden“ wähle
 
    <img src="images/winlaufen-meldung-verbinden.png" alt="WinLaufen: Meldung Verbindung für Sprecher-PC wird bereitgestellt" width="300">
 
-4. Das Abwicklungsfenster öffnen: **Abwicklung → Zeitenprotokolle** (Strg+Z).
-   Erst dann sendet WinLaufen die Uhrzeit.
+4. Für die Zeitnahme wie gewohnt das Abwicklungsfenster öffnen:
+   **Abwicklung → Zeitenprotokolle** (Strg+Z). Für die Verbindung zu Sprecher-Web
+   ist das nicht nötig; mit „PC-Zeit einblenden“ kommt die Uhrzeit in jeder Ansicht.
 
    <img src="images/winlaufen-zeitenprotokolle.png" alt="WinLaufen: Abwicklungsfenster mit Zwischenstand und den Protokollen Start, Ziel und Schießen" width="600">
 
@@ -106,7 +107,7 @@ Startliste importieren, Anzeige anpassen und Ablauf am Wettkampftag:
 | Anzeige | Prüfen |
 |---|---|
 | Bridge Control: **Keine Verbindung** | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** gewählt? Adresse des WinLaufen-PCs richtig? |
-| **Keine aktuellen Daten**, keine Uhrzeit | Abwicklungsfenster in WinLaufen geöffnet? Unter **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ gewählt? |
+| **Keine aktuellen Daten**, keine Uhrzeit | In WinLaufen unter **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ gewählt? |
 | Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Windows-Netzwerk als **Privat** eingestellt? |
 | Speichern verlangt ein Passwort, das fehlt | Startmenü → **Sprecher-Web – Passwort ändern** |
 

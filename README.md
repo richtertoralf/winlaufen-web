@@ -54,7 +54,8 @@ verbunden bleiben.
 1. **Installieren:** unter Windows den Setup-Assistenten starten
    ([Windows 11](#windows-11)), unter Linux das Paket ([Linux](#linux)).
 2. **In WinLaufen freigeben:** Wettkampf öffnen, **Abwicklung → Sprecher-PC… →
-   Verbinden**, dann das Abwicklungsfenster öffnen.
+   Verbinden**. Für die laufende Wettkampfzeit unter **Optionen → Setup →
+   Abwicklung** „PC-Zeit einblenden“ wählen.
 3. **In Sprecher-Web verbinden:** In **Bridge Control** die Adresse des
    WinLaufen-PCs eintragen und speichern. Die Ergebnisanzeige zeigt nach wenigen
    Sekunden die Wettkampfzeit.
