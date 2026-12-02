@@ -11,7 +11,10 @@ für Sprecher-Web.
 
 1. Öffnen Sie die [Releases-Seite](https://github.com/richtertoralf/winlaufen-web/releases/latest).
 2. Laden Sie unter **Assets** die Datei herunter, deren Name auf
-   `-windows-x64-setup.exe` endet.
+   `-windows-x64-setup.exe` endet. Edge meldet dabei: „… wird häufig nicht
+   heruntergeladen. Stellen Sie sicher, dass Sie … vertrauen, bevor Sie sie
+   öffnen.“ Behalten Sie die Datei in der Download-Liste von Edge über
+   **Mehr anzeigen**.
 3. Starten Sie die Datei per Doppelklick.
 4. Bestätigen Sie die Windows-Abfrage mit **Ja**.
 5. Wählen Sie die Rolle **All-in-One** und klicken Sie auf **Weiter** und **Installieren**.
@@ -24,6 +27,7 @@ für Sprecher-Web.
    <img src="images/setup-anmeldung.png" alt="Setup-Assistent: Seite Anmeldung an Bridge Control mit Benutzer admin, Passwort unkenntlich gemacht" width="450">
 
 7. Setzen Sie das Häkchen „Ich habe Benutzer und Passwort notiert.“ und klicken Sie auf **Weiter**.
+   Die Seite „Ergebnis“ zeigt den Bericht der Einrichtung; klicken Sie noch einmal auf **Weiter**.
 8. Lassen Sie **Bridge Control im Browser öffnen** angehakt und klicken Sie auf **Fertigstellen**.
 
 Sprecher-Web läuft jetzt im Hintergrund und startet künftig mit Windows.
@@ -60,7 +64,9 @@ Am WinLaufen-PC:
 
 **Freiwillig, für die laufende Wettkampfzeit:** In WinLaufen unter
 **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ wählen, am besten vor dem
-Verbinden. Ohne diese Einstellung kommen die Ergebnisse trotzdem; nur die
+Verbinden, aber nur, wenn kein Zeitmessgerät die Uhrzeit liefert. Die
+Einstellung ändert auch die Uhr, die der Zeitnehmer in der Abwicklung sieht;
+mit Zeitmessgerät vorher mit dem Zeitnehmer abstimmen. Ohne diese Einstellung kommen die Ergebnisse trotzdem; nur die
 Wettkampfzeit bleibt leer. Einzelheiten:
 [Bedienerhandbuch, Kapitel 6](BEDIENERHANDBUCH.md#6-winlaufen-verbinden).
 
@@ -69,7 +75,7 @@ mehrere Empfänger gleichzeitig. Nachlesen im [WinLaufen-Handbuch](referenz/Hand
 Dezember 2026): Kapitel 3.7.6 „Wie funktioniert der Sprecher-PC?“, Seite 42–44,
 und Kapitel 4.3.4, Seite 60.
 
-*Bildschirmfotos: WinLaufen 20.0, © Hersteller ([www.winlaufen.de](http://www.winlaufen.de)); Testdatei mit erfundenen Namen.*
+*Bildschirmfotos: WinLaufen 20.0, Menü und Meldungen in 21.0 unverändert, © Hersteller ([www.winlaufen.de](http://www.winlaufen.de)); Testdatei mit erfundenen Namen.*
 
 ## 4. In Bridge Control verbinden
 

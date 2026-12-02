@@ -145,7 +145,10 @@ Sie müssen sie in WinLaufen freigeben.
   (zum Beispiel `14:46:0`); Sprecher-Web zeigt sie nicht als Wettkampfzeit.
 
 Für eine laufende Wettkampfzeit in Sprecher-Web „PC-Zeit einblenden“ wählen,
-am besten vor **Abwicklung → Sprecher-PC… → Verbinden**. Ist ein Zeitmessgerät
+am besten vor **Abwicklung → Sprecher-PC… → Verbinden**, aber nur, wenn kein
+Zeitmessgerät die Uhrzeit liefert: Die Einstellung ändert auch die Uhr, die der
+Zeitnehmer in der Abwicklung sieht (Handbuch S. 74). Mit Zeitmessgerät vorher
+mit dem Zeitnehmer abstimmen. Ist ein Zeitmessgerät
 eingetragen, kam nach einem Umschalten während der Verbindung im Test keine
 Uhrzeit. Prüfen Sie deshalb in der Ergebnisanzeige, ob die Wettkampfzeit läuft.
 
