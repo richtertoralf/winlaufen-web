@@ -4,3 +4,4 @@
 *.css  text eol=lf
 *.js   text eol=lf
 *.html text eol=lf
+bridge/src/test/resources/protocol/**/*.jsonl -text

@@ -125,7 +125,7 @@ function Invoke-Upgrade {
         Write-Host "Neuestes Release: $($latest.Version)"
         $installedVersion = ConvertTo-ReleaseVersion $installed
         if ($installedVersion -and $installedVersion -ge (ConvertTo-ReleaseVersion $latest.Version)) {
-            Write-Host "WinLaufen Web ist aktuell. Nichts zu tun."
+            Write-Host "Sprecher-Web ist aktuell. Nichts zu tun."
             return 0
         }
     }
@@ -223,7 +223,7 @@ try {
         '--help' { Write-Host $Usage; $code = 0 }
         '--version' {
             $installed = Get-InstalledVersion
-            Write-Host "WinLaufen Web $(if ($installed) { $installed } else { 'unbekannt' })"
+            Write-Host "Sprecher-Web $(if ($installed) { $installed } else { 'unbekannt' })"
             $code = 0
         }
         '--upgrade' { $code = Invoke-Upgrade -Package $operand -Yes $yes }
