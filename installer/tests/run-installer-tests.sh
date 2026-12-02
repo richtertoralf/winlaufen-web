@@ -2512,10 +2512,9 @@ assert_equals "$(grep -c 'img.shields.io/badge/version-' "$repository_root/READM
 assert_contains "$repository_root/README.md" \
     "releases/download/v$pom_version/winlaufen-web-$pom_version-linux-amd64.tar.gz" \
     "README-Download nennt die POM-Version"
-assert_contains "$repository_root/README.md" "tar -xzf winlaufen-web-$pom_version-linux-amd64.tar.gz" \
-    "README-Entpackbefehl nennt die POM-Version"
-assert_contains "$repository_root/README.md" "cd winlaufen-web-$pom_version-linux-amd64" \
-    "README-Verzeichniswechsel nennt die POM-Version"
+assert_contains "$repository_root/README.md" \
+    "releases/download/v$pom_version/winlaufen-web-$pom_version-windows-x64-setup.exe" \
+    "README-Download des Setup-Assistenten nennt die POM-Version"
 assert_contains "$repository_root/docs/RELEASE.md" "Aktuelle Version: \`$pom_version\`." \
     "RELEASE.md nennt die POM-Version"
 

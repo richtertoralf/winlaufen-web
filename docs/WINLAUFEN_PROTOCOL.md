@@ -843,7 +843,7 @@ Logwarnung, ohne Daten zu verwerfen oder einen Reconnect auszulösen.
 `BridgeMain` verbindet `source::protocolVariant` direkt mit Bridge Control.
 Die lokale Statusschnittstelle und die Darstellung der Diagnose sind in
 [API.md](API.md#get-apiv1status) und im
-[Bedienerhandbuch](BEDIENERHANDBUCH.md#protokollanzeige-in-bridge-control)
+[Installationsanleitung](INSTALLATION.md#protokollanzeige-in-bridge-control)
 beschrieben.
 
 Die Legacy-Normalisierung bleibt am Source Boundary. `ResultBlock`,
