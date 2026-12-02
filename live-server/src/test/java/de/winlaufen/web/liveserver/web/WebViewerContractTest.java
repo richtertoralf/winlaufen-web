@@ -270,7 +270,7 @@ class WebViewerContractTest {
 
         assertTrue(script.contains("const shown = linkLive && state ? state.health : 'DISCONNECTED';"),
                 "with a working link the source health decides, unchanged");
-        assertFalse(script.contains("'CONNECTED'"),
+        assertFalse(java.util.regex.Pattern.compile("[^=!]=\\s*'CONNECTED'").matcher(script).find(),
                 "the viewer never writes CONNECTED itself; it can only repeat the source health");
         assertTrue(script.contains("linkNotice.hidden = linkLive;"),
                 "a healthy link shows no live server error, whatever the source health is");
@@ -286,7 +286,7 @@ class WebViewerContractTest {
 
         assertTrue(script.contains("const shown = linkLive && state ? state.health : 'DISCONNECTED';"),
                 "without a working link the last reported source health is not shown as current");
-        assertTrue(script.contains("health.textContent = SOURCE_HEALTH_TEXT[shown] || shown;")
+        assertTrue(script.contains("health.textContent = sourceHealthText(shown, state?.clock);")
                         && script.contains("health.title = shown;")
                         && script.contains("health.className = `pill ${shown.toLowerCase()}`;"),
                 "the pill renders the decided value, not the raw source health");
@@ -509,6 +509,14 @@ class WebViewerContractTest {
         assertTrue(viewer.group().contains("CONNECTED: 'Daten aktuell'"));
         assertTrue(viewer.group().contains("STALE: 'Keine aktuellen Daten'"));
         assertTrue(viewer.group().contains("DISCONNECTED: 'Keine Verbindung'"));
+        // #115: connected without a competition time reads „Verbunden“, the same in both interfaces.
+        java.util.regex.Pattern words = java.util.regex.Pattern.compile("(?s)function sourceHealthText\\(state, clock\\) \\{.*?\\n\\}");
+        var viewerWords = words.matcher(resource("/web-viewer/viewer.js"));
+        var controlWords = words.matcher(java.nio.file.Files.readString(java.nio.file.Path.of(
+                "..", "bridge", "src", "main", "resources", "bridge-control", "control.js")));
+        assertTrue(viewerWords.find() && controlWords.find());
+        assertEquals(controlWords.group(), viewerWords.group());
+        assertTrue(viewerWords.group().contains("if (state === 'CONNECTED' && !clock) return 'Verbunden';"));
     }
 
     private static String resource(String name) throws Exception {

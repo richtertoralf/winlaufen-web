@@ -15,17 +15,18 @@ class ClockAndHeartbeatTest {
         assertEquals("99:99:99", ClockValue.parse("Uhr99:99:99").wireValue());
     }
 
-    @Test void everyClockTelegramRefreshesHeartbeatRegardlessOfValue() {
+    @Test void everyClockTelegramKeepsTheClockAvailableRegardlessOfValue() {
         Heartbeat heartbeat = new Heartbeat(10);
         heartbeat.accept(3_000_000_010L);
         heartbeat.accept(4_000_000_010L);
-        assertFalse(heartbeat.isStale(8_000_000_010L));
-        assertTrue(heartbeat.isStale(8_000_000_011L));
+        assertFalse(heartbeat.clockLapsed(8_000_000_010L));
+        assertTrue(heartbeat.clockLapsed(8_000_000_011L));
     }
 
-    @Test void connectionWithoutAnyClockTelegramBecomesStale() {
+    /** #115: without any clock nothing lapses; a missing clock is no connection failure. */
+    @Test void aConnectionWithoutAnyClockHasNothingToLapse() {
         Heartbeat heartbeat = new Heartbeat(10);
-        assertFalse(heartbeat.isStale(4_000_000_010L));
-        assertTrue(heartbeat.isStale(4_000_000_011L));
+        assertFalse(heartbeat.clockLapsed(4_000_000_011L));
+        assertFalse(heartbeat.clockLapsed(600_000_000_000L));
     }
 }

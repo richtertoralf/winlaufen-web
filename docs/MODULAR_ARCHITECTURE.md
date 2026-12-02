@@ -538,13 +538,15 @@ Vier unabhängige Zustandsmaschinen sind verbindlich:
 
 ### Source Connection: Quelle → Bridge
 
-- Heutige WinLaufen-Regeln bleiben exakt erhalten.
-- Erster strukturell gültiger Clock-Telegramm setzt CONNECTED; jeder
-  weitere gültige Wert bestätigt Liveness unabhängig vom Zahlenwert.
-- Mehr als vier Sekunden ohne Clock setzt STALE, schließt Socket und
-  ObjectInputStream und startet Reconnect sofort/2s/5s/10s.
+- Verbindung und Uhr sind getrennt (#115,
+  [WINLAUFEN_PROTOCOL.md](WINLAUFEN_PROTOCOL.md#gemeinsame-uhr--und-heartbeat-semantik)):
+  CONNECTED, sobald TCP steht und der Kopf des Serialisierungsstroms
+  angekommen ist, mit oder ohne Clock.
+- Mehr als vier Sekunden ohne Clock machen nur die Wettkampfzeit nicht
+  verfügbar (`clock: null`); ein Reconnect folgt erst auf Ende des Stroms,
+  Lesefehler oder TCP-Keepalive.
 - Letzter Competition State bleibt im Bridge-State sichtbar, aber Source
-  Health wird STALE/DISCONNECTED und wird so an alle erreichbaren Targets
+  Health wird DISCONNECTED und wird so an alle erreichbaren Targets
   publiziert.
 - Source-Ausfall beendet keinen Output-Worker und keinen Live Server.
 
@@ -588,7 +590,7 @@ Vier unabhängige Zustandsmaschinen sind verbindlich:
 
 | Ereignis | Verhalten |
 |---|---|
-| WinLaufen verschwindet | Bridge markiert Source stale/disconnected, behält letzten State, publiziert Status soweit Outputs erreichbar sind und reconnectet nur Source |
+| WinLaufen verschwindet | Bridge markiert Source disconnected, behält letzten State, publiziert Status soweit Outputs erreichbar sind und reconnectet nur Source |
 | LOCAL Live Server verschwindet | nur LOCAL-Target retryt; WinLaufen und andere Targets laufen weiter |
 | Cloud Live Server verschwindet | nur dieses Target retryt ausgehend; kein Portforwarding, kein lokaler globaler Stau |
 | Browser verschwindet | nur dessen WS-Verbindung endet; Live Server und Bridge bleiben unverändert |

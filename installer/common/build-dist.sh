@@ -65,7 +65,7 @@ if ((with_runtime)); then
     # --strip-debug wird bewusst nicht verwendet: einige Linux-JDKs delegieren
     # das Strippen an das externe Programm objcopy. Die Distribution soll nur
     # JDK 25 voraussetzen und nicht stillschweigend zusätzlich binutils.
-    jlink --add-modules java.base,java.logging,java.naming,java.xml,jdk.httpserver,jdk.crypto.ec \
+    jlink --add-modules java.base,java.logging,java.naming,java.xml,jdk.httpserver,jdk.crypto.ec,jdk.net \
           --no-header-files --no-man-pages --compress=zip-6 \
           --output "$output/runtime"
     echo "   Runtime: $("$output/runtime/bin/java" -version 2>&1 | head -1)"
