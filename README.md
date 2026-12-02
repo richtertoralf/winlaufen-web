@@ -39,7 +39,7 @@ Demo-Daten aus WinLaufen geprüft.
 ## Was braucht der Verein?
 
 - **WinLaufen** auf dem Zeitnahme-PC, wie bisher; geprüft mit mehreren
-  Versionen, zuletzt WinLaufen 20.
+  Versionen, zuletzt WinLaufen 21.0.
 - **Einen Rechner für Sprecher-Web** im selben Netzwerk, mit Windows 11 oder
   Linux. Zum Ausprobieren geht auch der WinLaufen-PC selbst.
 - **Ein Netzwerk** (LAN oder WLAN), über das Sprecher und Zuschauer die
@@ -54,11 +54,11 @@ verbunden bleiben.
 1. **Installieren:** unter Windows den Setup-Assistenten starten
    ([Windows 11](#windows-11)), unter Linux das Paket ([Linux](#linux)).
 2. **In WinLaufen freigeben:** Wettkampf öffnen, **Abwicklung → Sprecher-PC… →
-   Verbinden**. Für die laufende Wettkampfzeit unter **Optionen → Setup →
-   Abwicklung** „PC-Zeit einblenden“ wählen.
+   Verbinden**. Freiwillig, für die laufende Wettkampfzeit: unter
+   **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ wählen.
 3. **In Sprecher-Web verbinden:** In **Bridge Control** die Adresse des
-   WinLaufen-PCs eintragen und speichern. Die Ergebnisanzeige zeigt nach wenigen
-   Sekunden die Wettkampfzeit.
+   WinLaufen-PCs eintragen und speichern. Nach wenigen Sekunden steht dort
+   **Verbunden**; die Ergebnisse erscheinen mit der nächsten Zeitnahme.
 
 Schritt für Schritt mit Bildern: **[Kurzanleitung](docs/KURZANLEITUNG.md)**.
 
@@ -71,8 +71,8 @@ sind nicht zur Installation gedacht.
 
 ### Windows 11
 
-1. `winlaufen-web-<version>-windows-x64-setup.exe` herunterladen und per
-   Doppelklick starten (ab Version 0.5.0).
+1. Unter **Assets** die Datei herunterladen, deren Name auf
+   `-windows-x64-setup.exe` endet, und per Doppelklick starten.
 2. Die Windows-Abfrage bestätigen und die Rolle wählen, im Normalfall
    **All-in-One**.
 3. Benutzer und Passwort für Bridge Control notieren (siehe Kasten).
@@ -106,47 +106,13 @@ sudo ./installer/linux/install.sh --profile all-in-one
 ```
 
 Geben Sie bei der Nachfrage Ihr Linux-Passwort ein; dabei sind keine Zeichen
-sichtbar. Für die anderen Rollen ersetzen Sie `all-in-one` durch
-`bridge-only` oder `presentation-node`. WinLaufen läuft weiterhin auf dem
-Windows-PC; dessen Adresse tragen Sie beim ersten Start ein.
-Unterstützte Systeme, Prüfsummen und die nötigen Netzwerkfreigaben stehen
-in der [Installationsanleitung](docs/INSTALLATION.md#11-linux).
+sichtbar. WinLaufen läuft weiterhin auf dem Windows-PC; dessen Adresse tragen
+Sie danach in Bridge Control ein (`http://localhost:44442/`). Andere Rollen,
+Prüfsummen, Netzwerkfreigaben und das Verwaltungskommando `winlaufen-web`
+stehen in der [Installationsanleitung](docs/INSTALLATION.md#11-linux).
 Für Raspberry Pi ist noch kein fertiges Releasepaket vorhanden.
 Wenn Sie das brauchen, melden Sie sich gern (siehe [Mitmachen](#mitmachen)).
 
-```sh
-winlaufen-web -h
-Verwaltung einer installierten WinLaufen-Web-Installation unter Linux.
-
-  winlaufen-web --version                  installierte und laufende Version, Herkunft
-  winlaufen-web --status                   Dienste, Erreichbarkeit, WinLaufen-Quelle, Adressen
-  sudo winlaufen-web --check [DATEI]       Konfiguration prüfen, ohne etwas zu ändern
-  sudo winlaufen-web --upgrade             neuestes Release herunterladen und installieren
-  sudo winlaufen-web --upgrade <paket>     aus heruntergeladenem winlaufen-web-*-linux-amd64.tar.gz
-  sudo winlaufen-web --uninstall           Dienste und Programmdateien entfernen
-  sudo winlaufen-web --uninstall --purge   zusätzlich Konfiguration und Startliste entfernen
-  sudo winlaufen-web --approve KENNUNG     wartende Bridge am Live Server freigeben
-  sudo winlaufen-web --revoke KENNUNG      Freigabe einer Bridge entziehen
-  sudo winlaufen-web --add-instance NAME   weiteren Live Server für einen Wettkampf
-                                           einrichten (Rolle Presentation Node)
-  sudo winlaufen-web --remove-instance NAME
-                                           diese Instanz samt ihren Dateien entfernen
-  sudo winlaufen-web --reset-admin-password [BENUTZER]
-                                           Passwort für Bridge Control setzen
-
-  --instance NAME      --approve und --revoke für diese Instanz statt des
-                       bisherigen Live Servers
-  --yes                Rückfrage vor Upgrade oder Deinstallation überspringen
-  --staging-root DIR   Testmodus ohne root und ohne systemd
-
-Upgrade und Deinstallation verwenden die vorhandenen Skripte install.sh und
-uninstall.sh; die Rolle der bestehenden Installation bleibt erhalten. Laufende
-Dienste werden neu gestartet, gestoppte bleiben gestoppt, der Autostart bleibt
-unverändert. Schlägt der Start fehl, stellt install.sh den bisherigen Stand her.
-
-Exitcodes: 0 kein technischer Fehler (auch bei gestopptem Dienst oder getrennter
-WinLaufen-Quelle), 1 technischer Fehler, 2 ungültiger Aufruf oder Konfiguration.
-```
 
 ### Aktualisieren
 
@@ -212,8 +178,8 @@ Teilnehmerdaten zugänglich. Einzelheiten:
 
 Sprecher-Web ist Open Source unter der [GNU AGPL-3.0](LICENSE) und kostenlos
 nutzbar. Es wird von [RICHTER.PROJECTS](https://github.com/richtertoralf)
-entwickelt und steht in keiner Verbindung zum Hersteller von WinLaufen.
-WinLaufen ist ein Produkt von Susanne Bohnsack ([www.winlaufen.de](http://www.winlaufen.de)).
+entwickelt und steht in keiner Verbindung zum Hersteller von WinLaufen
+([www.winlaufen.de](http://www.winlaufen.de)).
 
 ## Mitmachen
 

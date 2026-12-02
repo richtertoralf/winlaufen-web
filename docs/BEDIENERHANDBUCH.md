@@ -70,7 +70,7 @@ Sie bedienen zwei Oberflächen:
 ### Für den Normalfall (Windows)
 
 * Windows 11
-* WinLaufen (geprüft mit mehreren Versionen, zuletzt WinLaufen 20)
+* WinLaufen (geprüft mit mehreren Versionen, zuletzt WinLaufen 21.0)
 * ein Netzwerk (LAN oder WLAN), in dem die Zuschauergeräte den Windows-PC
   erreichen
 
@@ -218,13 +218,13 @@ Die Frage lautet: **Wo läuft WinLaufen?**
   WinLaufen-PC installiert haben. Es ist nichts weiter einzutragen.
 * **Auf einem anderen Computer** — dann erscheint ein Feld für die Adresse.
   Tragen Sie dort die IPv4-Adresse oder den Rechnernamen ein, zum Beispiel
-  `192.168.95.20` oder `WINLAUFEN-PC`. **Ohne** `http://` und **ohne** Port.
+  `192.168.1.20` oder `WINLAUFEN-PC`. **Ohne** `http://` und **ohne** Port.
 
 Darunter sehen Sie den aktuellen Verbindungszustand und in einer Zeile, warum:
 etwa „Verbindung abgelehnt – ist in WinLaufen die Sprecher-PC-Verbindung
 aktiviert?“ oder „Rechner nicht gefunden“, dazu wann zuletzt Daten kamen und
 wie oft neu verbunden wurde. Verwirft die Bridge Daten, die sie nicht versteht,
-steht das als eigener Hinweis darunter; der Zustand bleibt „Daten aktuell“.
+steht das als eigener Hinweis darunter; der Zustand bleibt unverändert.
 Ist er „Keine Verbindung“ oder fehlt die Wettkampfzeit,
 nennt ein Hinweis die Schritte: Wettkampfdatei öffnen, **Abwicklung →
 Sprecher-PC… → Verbinden**, Abwicklungsfenster öffnen, falls keine Uhrzeit
@@ -434,8 +434,11 @@ Sie ist **nicht**:
 Sprecher-Web reicht den Wert, den WinLaufen liefert, unverändert durch und
 erzeugt niemals eine eigene Uhr.
 
-**Kommen keine neuen Zeitwerte aus WinLaufen mehr an, bleibt die Zeit stehen.**
-Sie wird nicht künstlich weitergezählt. Das ist ausdrücklich so gewollt.
+**Kommen keine neuen Zeitwerte aus WinLaufen mehr an, bleibt die Zeit stehen
+und zeigt nach wenigen Sekunden `--:--:--`.** Sie wird nicht künstlich
+weitergezählt. Das ist ausdrücklich so gewollt. Ob WinLaufen eine Uhrzeit
+sendet, hängt an der Uhrquelle (Kapitel 6, „PC-Zeit einblenden“); die
+Verbindung besteht auch ohne Uhrzeit.
 
 > ### Für Sprecher die wichtigste Anzeige überhaupt
 >
@@ -443,8 +446,9 @@ Sie wird nicht künstlich weitergezählt. Das ist ausdrücklich so gewollt.
 > aktuelle Daten von WinLaufen bis zu Ihrer Anzeige durch — über die gesamte
 > Kette hinweg.
 >
-> Steht die Wettkampfzeit still, kommen gerade keine frischen Daten an.
-> Prüfen Sie dann die Verbindung zu WinLaufen.
+> Zeigt sie `--:--:--`, liefert WinLaufen gerade keine Uhrzeit. Ob die
+> Verbindung besteht, sagt die Statusanzeige: **Verbunden** heißt, die
+> Ergebnisse kommen weiter an.
 
 ---
 
@@ -548,7 +552,7 @@ ob das für Ihre Veranstaltung passt, entscheiden Sie als Betreiber.
 - [ ] Rechner starten — Sprecher-Web startet automatisch mit
 - [ ] WinLaufen starten, Wettkampf öffnen
 - [ ] **Abwicklung → Sprecher-PC… → Verbinden**
-- [ ] Bridge Control zeigt **Daten aktuell**
+- [ ] Bridge Control zeigt **Daten aktuell** (mit „PC-Zeit einblenden“) oder **Verbunden**
 - [ ] Ergebnisseite öffnen und prüfen: **Läuft die Wettkampfzeit?**
 
 ### Während der Veranstaltung

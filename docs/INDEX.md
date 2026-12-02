@@ -28,7 +28,7 @@ jeweilige Referenz.
 | [Entwicklung](DEVELOPMENT.md) | Voraussetzungen, Quellcode-Build, Entwicklungsinstallation, Git-Update, Entwicklungsbetrieb, Tests und technische Namen |
 | [Architektur: Ist-Stand](ARCHITECTURE.md) | Umsetzung und Modulgrenzen; zusammen mit den Architekturentscheidungen lesen |
 | [Architekturentscheidungen](MODULAR_ARCHITECTURE.md) | verbindliche Architektur, interne Zustands- und Transportkonzepte sowie Begründungen |
-| [WinLaufen-Protokoll](WINLAUFEN_PROTOCOL.md) | Quellprotokoll, reale Telegrammbelege und Datenfluss laut [WinLaufen-Handbuch](referenz/Handbuch%20WinLaufen.pdf) |
+| [WinLaufen-Protokoll](WINLAUFEN_PROTOCOL.md) | Quellprotokoll, reale Telegrammbelege und Datenfluss laut [WinLaufen-Handbuch](referenz/Handbuch%20WinLaufen%2021.0.pdf) |
 | [Produktspezifikation](PRODUCT_SPEC.md) | fachlicher Umfang, Anforderungen, technische Rahmenbedingungen, Oberflächenregeln und [Sprache der WinLaufen-Fachbegriffe](PRODUCT_SPEC.md#18-sprache-und-winlaufen-fachbegriffe) |
 | [Abnahmetests](SMOKE_TESTS.md) | manuelle Tests, historische Testprotokolle und reale Nachweise |
 | [Technischer Projektstatus](STATUS.md) | Versionshistorie, offene Punkte und Grenzen des Abnahmestands |

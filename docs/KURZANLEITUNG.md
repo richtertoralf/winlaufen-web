@@ -10,12 +10,19 @@ für Sprecher-Web.
 ## 1. Installieren
 
 1. Öffnen Sie die [Releases-Seite](https://github.com/richtertoralf/winlaufen-web/releases/latest).
-2. Laden Sie unter **Assets** `winlaufen-web-<version>-windows-x64-setup.exe` herunter.
+2. Laden Sie unter **Assets** die Datei herunter, deren Name auf
+   `-windows-x64-setup.exe` endet.
 3. Starten Sie die Datei per Doppelklick.
 4. Bestätigen Sie die Windows-Abfrage mit **Ja**.
 5. Wählen Sie die Rolle **All-in-One** und klicken Sie auf **Weiter** und **Installieren**.
+
+   <img src="images/setup-rolle.png" alt="Setup-Assistent: Seite Rolle dieses Rechners mit All-in-One, Bridge only und Presentation Node" width="450">
+
 6. **Notieren Sie Benutzer und Passwort** von der Seite „Anmeldung an Bridge
    Control“. Sie erscheinen nur dieses eine Mal.
+
+   <img src="images/setup-anmeldung.png" alt="Setup-Assistent: Seite Anmeldung an Bridge Control mit Benutzer admin, Passwort unkenntlich gemacht" width="450">
+
 7. Setzen Sie das Häkchen „Ich habe Benutzer und Passwort notiert.“ und klicken Sie auf **Weiter**.
 8. Lassen Sie **Bridge Control im Browser öffnen** angehakt und klicken Sie auf **Fertigstellen**.
 
@@ -36,22 +43,6 @@ Das ist die Adresse des WinLaufen-PCs, nicht die Adresse der Ergebnisanzeige.
 
 Am WinLaufen-PC:
 
-**Einmalig: Uhrquelle wählen.** WinLaufen überträgt die Uhrzeit nur „ggf.“
-(Handbuch Kap. 3.7.6, S. 43). Welche Uhr gilt, steht unter
-**Optionen → Setup → Abwicklung** (Handbuch S. 55 und 74):
-
-- **„PC-Zeit einblenden“:** WinLaufen sendet jede Sekunde die Uhrzeit. Im
-  Abwicklungsfenster steht rechts oben ein dunkelblaues Uhrfeld.
-- **„Uhrzeit vom Zeitmessgerät einblenden“** (hellblaues Uhrfeld): Ohne ein
-  Zeitmessgerät, das eine Uhrzeit liefert, sendet WinLaufen keine Uhrzeit, nur
-  die Ergebnisse. Ob ein Zeitmessgerät mit Uhrzeit die Uhr überträgt, ist noch
-  nicht geprüft.
-
-Für eine laufende Wettkampfzeit in Sprecher-Web „PC-Zeit einblenden“ wählen,
-am besten vor **Abwicklung → Sprecher-PC… → Verbinden**. Ist ein Zeitmessgerät
-eingetragen, kam nach einem Umschalten während der Verbindung im Test keine
-Uhrzeit. Prüfen Sie deshalb in der Ergebnisanzeige, ob die Wettkampfzeit läuft.
-
 1. WinLaufen starten und den Wettkampf öffnen.
 2. **Abwicklung → Sprecher-PC… → Verbinden** wählen.
 
@@ -62,10 +53,16 @@ Uhrzeit. Prüfen Sie deshalb in der Ergebnisanzeige, ob die Wettkampfzeit läuft
    <img src="images/winlaufen-meldung-verbinden.png" alt="WinLaufen: Meldung Verbindung für Sprecher-PC wird bereitgestellt" width="300">
 
 4. Für die Zeitnahme wie gewohnt das Abwicklungsfenster öffnen:
-   **Abwicklung → Zeitenprotokolle** (Strg+Z). Für die Verbindung zu Sprecher-Web
-   ist das nicht nötig; mit „PC-Zeit einblenden“ kommt die Uhrzeit in jeder Ansicht.
+   **Abwicklung → Zeitenprotokolle** (Strg+Z). Von dort sendet WinLaufen die
+   Ergebnisse.
 
    <img src="images/winlaufen-zeitenprotokolle.png" alt="WinLaufen: Abwicklungsfenster mit Zwischenstand und den Protokollen Start, Ziel und Schießen" width="600">
+
+**Freiwillig, für die laufende Wettkampfzeit:** In WinLaufen unter
+**Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ wählen, am besten vor dem
+Verbinden. Ohne diese Einstellung kommen die Ergebnisse trotzdem; nur die
+Wettkampfzeit bleibt leer. Einzelheiten:
+[Bedienerhandbuch, Kapitel 6](BEDIENERHANDBUCH.md#6-winlaufen-verbinden).
 
 Ein bereits verbundener Sprecher-PC kann verbunden bleiben; WinLaufen beliefert
 mehrere Empfänger gleichzeitig. Nachlesen im [WinLaufen-Handbuch](referenz/Handbuch%20WinLaufen%2021.0.pdf) (Version 21.0,
@@ -85,8 +82,9 @@ der Installation; sonst Startmenü → **Sprecher-Web – Bridge Control öffnen
      ohne `http://` und ohne Port.
 2. Auf **Speichern** klicken.
 3. Der Browser fragt nach Benutzer und Passwort: `admin` und das notierte Passwort.
-4. Nach wenigen Sekunden wechselt der Zustand auf **Daten aktuell**, und oben
-   rechts läuft die Wettkampfzeit.
+4. Nach wenigen Sekunden wechselt der Zustand auf **Verbunden**. Mit
+   „PC-Zeit einblenden“ steht dort **Daten aktuell**, und oben rechts läuft
+   die Wettkampfzeit.
 
    <img src="images/bridge-control-verbunden.png" alt="Bridge Control: Wo läuft WinLaufen, Zustand Daten aktuell, Live-Ergebnisse verbunden" width="600">
 
@@ -94,8 +92,8 @@ der Installation; sonst Startmenü → **Sprecher-Web – Bridge Control öffnen
 ## 5. Ergebnisse ansehen
 
 1. Startmenü → **Sprecher-Web – Ergebnisanzeige öffnen**.
-2. Prüfen, ob die Wettkampfzeit läuft. Ergebnisse erscheinen mit der nächsten
-   Zeitnahme in WinLaufen.
+2. Ergebnisse erscheinen mit der nächsten Zeitnahme in WinLaufen. Mit
+   „PC-Zeit einblenden“ läuft oben die Wettkampfzeit.
 
    <img src="images/ergebnisanzeige.png" alt="Ergebnisanzeige: LIVE-Tabelle einer Biathlon-Klasse mit Schießen, Gesamtzeit und Rückstand" width="600">
 
@@ -110,7 +108,7 @@ Startliste importieren, Anzeige anpassen und Ablauf am Wettkampftag:
 | Anzeige | Prüfen |
 |---|---|
 | Bridge Control: **Keine Verbindung** | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** gewählt? Adresse des WinLaufen-PCs richtig? |
-| **Keine aktuellen Daten**, keine Uhrzeit | In WinLaufen unter **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ gewählt? |
+| **Verbunden**, Wettkampfzeit `--:--:--` | Kein Fehler: Die Ergebnisse kommen an. Für die Wettkampfzeit in WinLaufen unter **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ wählen. |
 | Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Windows-Netzwerk als **Privat** eingestellt? |
 | Speichern verlangt ein Passwort, das fehlt | Startmenü → **Sprecher-Web – Passwort ändern** |
 
