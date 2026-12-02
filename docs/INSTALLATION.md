@@ -128,8 +128,10 @@ Eine Installation über `winget` oder ein `.msi` gibt es nicht.
 
 1. Starten Sie die heruntergeladene Setup-Datei per Doppelklick und bestätigen
    Sie die Windows-Abfrage (Benutzerkontensteuerung). Beim Download meldet
-   Edge, die Datei werde „häufig nicht heruntergeladen“; behalten Sie sie in der
-   Download-Liste über **Mehr anzeigen**.
+   Edge, die Datei werde „häufig nicht heruntergeladen“; klicken Sie im
+   Download-Fenster auf **Downloads** und auf der Downloadseite beim Eintrag auf
+   **Beibehalten**. Beim Start erscheint danach direkt die
+   Benutzerkontensteuerung.
 2. Wählen Sie die Rolle dieses Rechners. Vorgewählt ist All-in-One; bei einer
    vorhandenen Installation die bisherige Rolle. Die Seite nennt dann auch die
    installierte und die neue Version.
