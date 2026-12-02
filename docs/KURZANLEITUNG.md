@@ -63,10 +63,12 @@ Am WinLaufen-PC:
    <img src="images/winlaufen-zeitenprotokolle.png" alt="WinLaufen: Abwicklungsfenster mit Zwischenstand und den Protokollen Start, Ziel und Schießen" width="600">
 
 **Freiwillig, für die laufende Wettkampfzeit:** In WinLaufen unter
-**Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ wählen, am besten vor dem
-Verbinden, aber nur, wenn kein Zeitmessgerät die Uhrzeit liefert. Die
+**Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ wählen, und zwar vor dem
+Wettkampf, aber nur, wenn kein Zeitmessgerät die Uhrzeit liefert. Die
 Einstellung ändert auch die Uhr, die der Zeitnehmer in der Abwicklung sieht;
-mit Zeitmessgerät vorher mit dem Zeitnehmer abstimmen. Ohne diese Einstellung kommen die Ergebnisse trotzdem; nur die
+mit Zeitmessgerät vorher mit dem Zeitnehmer abstimmen. War WinLaufen beim
+Umschalten schon mit der Zeitmessgeräte-Uhr gestartet, kam die Uhrzeit im Test
+erst nach einem Neustart von WinLaufen. Ohne diese Einstellung kommen die Ergebnisse trotzdem; nur die
 Wettkampfzeit bleibt leer. Einzelheiten:
 [Bedienerhandbuch, Kapitel 6](BEDIENERHANDBUCH.md#6-winlaufen-verbinden).
 
