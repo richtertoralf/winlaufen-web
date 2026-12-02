@@ -148,10 +148,11 @@ Für eine laufende Wettkampfzeit in Sprecher-Web „PC-Zeit einblenden“ wähle
 und zwar vor dem Wettkampf, aber nur, wenn kein
 Zeitmessgerät die Uhrzeit liefert: Die Einstellung ändert auch die Uhr, die der
 Zeitnehmer in der Abwicklung sieht (Handbuch S. 74). Mit Zeitmessgerät vorher
-mit dem Zeitnehmer abstimmen. Ist ein Zeitmessgerät eingetragen, kam nach dem
-Umschalten auf „PC-Zeit einblenden“ im Test keine Uhrzeit, bis die Gerätetabelle
-geändert wurde. Stellen Sie die Uhrquelle deshalb vor dem Wettkampf ein und
-prüfen Sie in der Ergebnisanzeige, ob die Wettkampfzeit läuft.
+mit dem Zeitnehmer abstimmen. Wurde WinLaufen mit der Zeitmessgeräte-Uhr
+gestartet oder ist ein Zeitmessgerät eingetragen, kam nach dem Umschalten auf
+„PC-Zeit einblenden“ im Test keine Uhrzeit. Stellen Sie die Uhrquelle deshalb
+am Vortag ein; WinLaufen übernimmt sie mit dem nächsten Start. Prüfen Sie am
+Wettkampftag in der Ergebnisanzeige, ob die Wettkampfzeit läuft.
 
 Ohne Uhrzeit zeigt Bridge Control **Verbunden** statt **Daten aktuell**; die
 Ergebnisse kommen trotzdem an, nur die Wettkampfzeit bleibt leer (`--:--:--`).
@@ -366,9 +367,13 @@ http://localhost:44440/              auf dem Rechner selbst
 http://<IP-des-Rechners>:44440/      aus dem Netzwerk
 ```
 
-Die IP-Adresse Ihres Rechners zeigt Ihnen Bridge Control im Abschnitt
-„Live-Ergebnisse im Browser" an. Diese Adresse geben Sie an die Zuschauer
-weiter — als Aushang, als Link oder als QR-Code am Zielbereich.
+Die IPv4-Adresse Ihres Rechners finden Sie unter Windows bei **Einstellungen →
+Netzwerk und Internet → Eigenschaften** des verbundenen Netzwerks, unter Linux
+mit `hostname -I`. Bridge Control zeigt sie im Abschnitt „Live-Ergebnisse im
+Browser" nur, wenn Sie Bridge Control selbst über diese Adresse aufrufen; über
+das Startmenü (`localhost`) steht dort nur die Adresse auf diesem Computer.
+Die Adresse `http://<IPv4-Adresse>:44440/` geben Sie an die Zuschauer weiter —
+als Aushang, als Link oder als QR-Code am Zielbereich.
 
 Die Seite hat drei Ansichten: **Startliste**, **LIVE** und **Ergebnisse**.
 LIVE folgt automatisch der Klasse, aus der WinLaufen zuletzt ein Ergebnis
