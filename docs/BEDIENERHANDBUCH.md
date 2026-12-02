@@ -86,21 +86,40 @@ Java-Umgebung ist enthalten. Für Raspberry Pi gibt es noch kein fertiges Paket.
 
 ## 3. Welche Installation passt zu Ihnen?
 
-Für die meisten Vereine passt **All-in-One auf dem WinLaufen-PC**.
-All-in-One kann auch auf einem separaten Rechner im selben Netz laufen.
+Der Normalfall ist **All-in-One auf einem eigenen Rechner** im Netzwerk von
+WinLaufen: Der Zeitnahme-PC bleibt unberührt, und der Sprecher arbeitet
+unabhängig davon. Zum Ausprobieren geht All-in-One auch auf dem WinLaufen-PC.
 Die [Variantenübersicht](../README.md#welche-variante-brauche-ich) hilft bei der
 Auswahl; die [Rollen (Installationsprofile)](INSTALLATION.md#4-rollen-installationsprofile)
 beschreibt die Installation für technisch versierte Anwender.
 
 ## 4. Windows: All-in-One installieren
 
-Folgen Sie der [Windows-Installationsanleitung](INSTALLATION.md#12-windows-11).
-Sie erklärt den gesamten Weg vom Download über das Entpacken und Kopieren
-des Ordnerpfads bis zum Starten des Installers mit Administratorrechten.
-Wählen Sie **AllInOne**. Danach geht es hier mit Kapitel 6 weiter.
+Mit dem Setup-Assistenten, Schritt für Schritt in der
+[Kurzanleitung](KURZANLEITUNG.md#1-installieren):
 
-Für eine neuere Version folgen Sie dem [Upgrade-Ablauf](INSTALLATION.md#3-upgrade).
-Sprecher-Web startet nach erfolgreicher Installation automatisch mit Windows.
+1. `winlaufen-web-<version>-windows-x64-setup.exe` von der
+   [Releases-Seite](https://github.com/richtertoralf/winlaufen-web/releases/latest)
+   starten und die Windows-Abfrage bestätigen.
+2. Rolle **All-in-One** wählen.
+
+   <img src="images/setup-rolle.png" alt="Setup-Assistent: Seite Rolle dieses Rechners mit All-in-One, Bridge only und Presentation Node" width="450">
+
+3. Auf der Seite **Anmeldung an Bridge Control** Benutzer und Passwort
+   notieren; sie erscheinen nur dieses eine Mal. Weiter geht es erst nach dem
+   Häkchen.
+
+   <img src="images/setup-anmeldung.png" alt="Setup-Assistent: Seite Anmeldung an Bridge Control mit Benutzer admin, Passwort unkenntlich gemacht" width="450">
+
+4. Am Ende Bridge Control im Browser öffnen lassen.
+
+Sprecher-Web startet danach automatisch mit Windows. Im Startmenü unter
+**Sprecher-Web** stehen „Bridge Control öffnen“, „Ergebnisanzeige öffnen“,
+„aktualisieren“ und „Passwort ändern“. Ohne Setup-Assistent, mit dem ZIP-Paket:
+[Windows-Installationsanleitung](INSTALLATION.md#12-windows-11).
+
+Für eine neuere Version: Startmenü → **Sprecher-Web – aktualisieren**, oder
+siehe [Upgrade](INSTALLATION.md#3-upgrade).
 
 ## 5. Linux: All-in-One oder Bridge only installieren
 
@@ -117,15 +136,36 @@ Sie müssen sie in WinLaufen freigeben:
 1. WinLaufen starten
 2. Wettkampf öffnen
 3. **Abwicklung → Sprecher-PC… → Verbinden**
-4. WinLaufen stellt die Schnittstelle jetzt auf TCP 4444 bereit. Die Uhrzeit
-   sendet WinLaufen erst, wenn das **Abwicklungsfenster** geöffnet ist; danach
-   läuft sie weiter, auch wenn Sie in ein anderes Fenster wechseln
-5. Sprecher-Web verbindet sich nach wenigen Sekunden von selbst dorthin
-6. Bridge Control wechselt auf **Daten aktuell**
-7. die Ergebnisse erscheinen im Browser
+
+   <img src="images/winlaufen-menue-sprecher-pc.png" alt="WinLaufen: Menü Abwicklung, Untermenü Sprecher-PC mit Verbinden, Trennen und Nachricht" width="500">
+
+4. Die Meldung „Verbindung für Sprecher-PC wird bereitgestellt.“ mit **OK**
+   bestätigen. WinLaufen stellt die Schnittstelle jetzt auf TCP 4444 bereit.
+5. Das **Abwicklungsfenster** öffnen: **Abwicklung → Zeitenprotokolle**
+   (Strg+Z). Erst dann sendet WinLaufen die Uhrzeit; danach läuft sie weiter,
+   auch wenn Sie in ein anderes Fenster wechseln.
+6. Sprecher-Web verbindet sich nach wenigen Sekunden von selbst dorthin
+7. Bridge Control wechselt auf **Daten aktuell**
+8. die Ergebnisse erscheinen im Browser mit der nächsten Zeitnahme
 
 Solange Schritt 3 fehlt, zeigt Bridge Control **Keine Verbindung**. Das ist ein
 normaler Betriebszustand und kein Installationsfehler.
+
+**Ein vorhandener Sprecher-PC kann verbunden bleiben.** WinLaufen beliefert
+mehrere Empfänger gleichzeitig mit denselben Daten; Sprecher-Web nutzt dieselbe
+Schnittstelle wie der originale Sprecher-PC. Bricht ein anderer Empfänger ab,
+bekommt Sprecher-Web trotzdem alle Daten. Zum Beenden: **Abwicklung →
+Sprecher-PC… → Trennen**; die Meldung „Verbindung zum Sprecher-PC wurde
+getrennt.“ bestätigen.
+
+Läuft Sprecher-Web auf einem anderen Rechner als WinLaufen, tragen Sie in
+Bridge Control die Adresse des WinLaufen-PCs ein ([Kapitel 7](#abschnitt-winlaufen)).
+Das ist die Adresse des WinLaufen-PCs, nicht die der Ergebnisanzeige.
+
+Nachlesen im Handbuch von WinLaufen: Kapitel 3.7.6 „Wie funktioniert der
+Sprecher-PC?“ und Kapitel 4.3.4.
+
+*Bildschirmfoto: WinLaufen, © Hersteller ([www.winlaufen.de](http://www.winlaufen.de)); Testdatei mit erfundenen Namen.*
 
 ---
 
