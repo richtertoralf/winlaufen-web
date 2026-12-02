@@ -2427,6 +2427,23 @@ assert_contains "$setup_windows" "AddToPath(ExpandConstant('{app}'))" "Setup-EXE
 assert_contains "$setup_windows" "RemoveFromPath(ExpandConstant('{app}'))" "Deinstallation entfernt den PATH-Eintrag wieder"
 assert_contains "$setup_windows" '--upgrade --start-menu' "Startmenü: aktualisieren"
 assert_contains "$setup_windows" '--reset-admin-password --start-menu' "Startmenü: Passwort für Bridge Control ändern"
+# Weg B (#13): feste Adresse ohne Werte, Name in der Rückfrage des Browsers, nur mit Bridge.
+assert_contains "$setup_windows" 'Subkey: "Software\Classes\winlaufen-web-upgrade\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{sys}\WindowsPowerShell\v1.0\powershell.exe"" -NoProfile -ExecutionPolicy Bypass -File ""{app}\winlaufen-web.ps1"" --upgrade --from-browser"; Check: HasBridge' \
+    "Setup-EXE registriert winlaufen-web-upgrade: mit festem Befehl"
+assert_absent "$setup_windows" '%1' "Die Adresse reicht keinen Wert an das Kommando durch"
+assert_contains "$setup_windows" 'ValueName: "FriendlyAppName"; ValueData: "Sprecher-Web"' \
+    "Der Browser nennt in seiner Rückfrage Sprecher-Web"
+assert_contains "$setup_windows" 'Flags: uninsdeletekey; Check: HasBridge' "Deinstallation entfernt die Adresse"
+assert_contains "$setup_windows" 'ValueType: none; Flags: deletekey; Check: not HasBridge' \
+    "Rolle ohne Bridge entfernt die Adresse"
+assert_contains "$setup_windows" "WinLaufen und die Zeitnahme laufen ungestört weiter; in WinLaufen muss nichts bestätigt werden." \
+    "Rückfrage im Wettkampf sagt, was unterbrochen wird und was nicht"
+assert_contains "$command_windows" "'--from-browser' { \$FromBrowser = \$true; \$StartMenu = \$true }" \
+    "Kommando kennt den Aufruf aus dem Browser"
+assert_contains "$command_windows" 'return ($status.update.requestPending -eq $true)' \
+    "Kommando fragt ohne Auftrag aus Bridge Control nach"
+assert_contains "$command_windows" "-ArgumentList '/SILENT', '/NORESTART', \"/REPORT=" \
+    "Aufruf aus dem Browser: Setup mit Fortschritt, Rückfrage im Wettkampf bleibt"
 assert_contains "$setup_windows" 'Filename: "http://127.0.0.1:44442/"; Comment:' "Startmenü: Bridge Control öffnen"
 assert_contains "$setup_windows" 'Filename: "http://127.0.0.1:44440/"; Comment:' "Startmenü: Ergebnisanzeige öffnen"
 assert_contains "$setup_windows" 'Description: "Bridge Control im Browser öffnen"; Flags: postinstall' \
