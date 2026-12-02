@@ -24,8 +24,6 @@ In dieser Reihenfolge:
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#115](https://github.com/richtertoralf/winlaufen-web/issues/115) | Verbindung zu WinLaufen unabhängig von der Uhr | umgesetzt ([#117](https://github.com/richtertoralf/winlaufen-web/pull/117)), unter Linux auch bei echter Netzunterbrechung geprüft; offen: Abnahme unter Windows |
-| [#118](https://github.com/richtertoralf/winlaufen-web/issues/118) | Uhrtelegramm in Kurzform verschluckt keinen Ergebnisblock | umgesetzt ([#119](https://github.com/richtertoralf/winlaufen-web/pull/119)); offen: Regressionstest auf dem Mitschnitt |
 | [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | umgesetzt: ein Schreiber je Instanz ([#76](https://github.com/richtertoralf/winlaufen-web/pull/76)), Instanzen mit `--add-instance`/`--remove-instance` ([#79](https://github.com/richtertoralf/winlaufen-web/pull/79)); offen: Abnahme auf einem Linux-Server mit systemd und Reverse Proxy |
 
 ## P2 – danach
@@ -54,6 +52,8 @@ Derzeit keine offenen Punkte.
 
 | Issue | Ziel | PR |
 |---|---|---|
+| [#115](https://github.com/richtertoralf/winlaufen-web/issues/115) | Verbindung zu WinLaufen unabhängig von der Uhr, mit Keepalive; unter Windows mit WinLaufen 21.0 und unter Linux mit echter Netzunterbrechung geprüft; erscheint mit 0.5.1 | [#117](https://github.com/richtertoralf/winlaufen-web/pull/117) |
+| [#118](https://github.com/richtertoralf/winlaufen-web/issues/118) | Uhrtelegramm in Kurzform verschluckt keinen Ergebnisblock, am Originalmitschnitt geprüft; erscheint mit 0.5.1 | [#119](https://github.com/richtertoralf/winlaufen-web/pull/119), [#124](https://github.com/richtertoralf/winlaufen-web/pull/124) |
 | [#104](https://github.com/richtertoralf/winlaufen-web/issues/104) | Kein Einlauf geht verloren: Einlaufhinweise mit Herkunft `origin`, am Mitschnitt `biathlon-individual` geprüft; erscheint mit 0.5.1 | [#107](https://github.com/richtertoralf/winlaufen-web/pull/107), [#114](https://github.com/richtertoralf/winlaufen-web/pull/114) |
 | [#108](https://github.com/richtertoralf/winlaufen-web/issues/108) | Datenblock im Strom überspringen statt neu zu verbinden; erscheint mit 0.5.1 | [#110](https://github.com/richtertoralf/winlaufen-web/pull/110) |
 | [#98](https://github.com/richtertoralf/winlaufen-web/issues/98) | Passwort im Browser ändern (angemeldet), unter Windows geprüft; erscheint mit 0.5.1 | [#102](https://github.com/richtertoralf/winlaufen-web/pull/102) |
