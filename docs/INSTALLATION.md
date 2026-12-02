@@ -85,6 +85,32 @@ Kontrollieren Sie, dass die Prüfung ausdrücklich Ihr Paket als `OK` meldet.
 Der Installer verändert keine Firewall; bei Zugriff von anderen Rechnern
 beachten Sie [Netzwerk und Firewall](#7-ports-netzwerkvertrag-und-firewall).
 
+Danach verwaltet das Kommando `winlaufen-web` die Installation
+(`winlaufen-web -h`):
+
+```text
+Verwaltung einer installierten Sprecher-Web-Installation unter Linux.
+
+  winlaufen-web --version                  installierte und laufende Version, Herkunft
+  winlaufen-web --status                   Dienste, Erreichbarkeit, WinLaufen-Quelle, Adressen
+  sudo winlaufen-web --check [DATEI]       Konfiguration prüfen, ohne etwas zu ändern
+  sudo winlaufen-web --upgrade             neuestes Release herunterladen und installieren
+  sudo winlaufen-web --upgrade <paket>     aus heruntergeladenem winlaufen-web-*-linux-amd64.tar.gz
+  sudo winlaufen-web --uninstall           Dienste und Programmdateien entfernen
+  sudo winlaufen-web --uninstall --purge   zusätzlich Konfiguration und Startliste entfernen
+                                           (--purge allein bedeutet dasselbe)
+  sudo winlaufen-web --approve KENNUNG     wartende Bridge am Live Server freigeben
+  sudo winlaufen-web --revoke KENNUNG      Freigabe einer Bridge entziehen
+  sudo winlaufen-web --add-instance NAME   weiteren Live Server für einen Wettkampf
+                                           einrichten (Rolle Presentation Node)
+  sudo winlaufen-web --remove-instance NAME
+                                           diese Instanz samt ihren Dateien entfernen
+  sudo winlaufen-web --reset-admin-password [BENUTZER]
+                                           Passwort für Bridge Control setzen
+```
+
+Die vollständige Ausgabe mit Optionen und Rückgabecodes zeigt `winlaufen-web -h`.
+
 ### 1.2 Windows 11
 
 Sie brauchen Windows 11 auf einem x64-PC und ein Administratorkonto. Es gibt
@@ -92,7 +118,7 @@ zwei gleichwertige Wege, beide mit demselben Installer und derselben
 mitgelieferten Java-Laufzeit:
 
 * **Setup-Assistent** `winlaufen-web-<version>-windows-x64-setup.exe`, ohne
-  PowerShell-Eingaben; ab dem ersten Release, das die Datei enthält.
+  PowerShell-Eingaben; ab Version 0.5.0.
 * **ZIP-Paket** `winlaufen-web-<version>-windows-x64.zip` mit dem
   PowerShell-Skript.
 
@@ -105,7 +131,7 @@ Eine Installation über `winget` oder ein `.msi` gibt es nicht.
 2. Wählen Sie die Rolle dieses Rechners. Vorgewählt ist All-in-One; bei einer
    vorhandenen Installation die bisherige Rolle. Die Seite nennt dann auch die
    installierte und die neue Version.
-3. Liefert WinLaufen gerade Daten an WinLaufen Web, warnt der Assistent vor dem
+3. Liefert WinLaufen gerade Daten an Sprecher-Web, warnt der Assistent vor dem
    Fortfahren, weil die Einrichtung die Live-Anzeige für etwa eine Minute
    unterbricht. Ohne ausdrückliches **Ja** bricht er ab.
 4. Der Assistent ruft den PowerShell-Installer auf. Legt dieser ein neues Konto
@@ -122,7 +148,7 @@ deren Version zu kennen.
 
 #### Aktualisieren und verwalten (Startmenü und Terminal, ab 0.5.1)
 
-WinLaufen Web läuft als Hintergrunddienst und startet mit Windows; bedient wird
+Sprecher-Web läuft als Hintergrunddienst und startet mit Windows; bedient wird
 es im Browser. Der Setup-Assistent legt im Startmenü unter **Sprecher-Web**
 passend zur Rolle diese Einträge an (die Suche nach „WinLaufen“ findet sie) und
 nimmt das Kommando `winlaufen-web` in den Suchpfad auf:
@@ -1142,7 +1168,7 @@ Windows:
 ```
 
 Wurde mit dem Setup-Assistenten installiert, geht es auch über **Einstellungen
-→ Apps → Installierte Apps → WinLaufen Web → Deinstallieren**. Die
+→ Apps → Installierte Apps → Sprecher-Web → Deinstallieren**. Die
 Deinstallation ruft dasselbe Skript auf und fragt, ob Konfiguration,
 Startliste und Veranstaltungsdaten ebenfalls entfernt werden sollen
 (Voreinstellung: nein). Ohne Oberfläche: `unins000.exe /VERYSILENT` im Ordner

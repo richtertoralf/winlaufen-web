@@ -644,8 +644,8 @@ Festgelegt vom Produktverantwortlichen am 21.11.2026 (#36).
 - **WinLaufen-Fachbegriffe:** Für Begriffe, Bedienwege und Zustände von
   WinLaufen verwendet Sprecher-Web die deutschen Bezeichnungen aus WinLaufen.
   Wer zwischen WinLaufen, Sprecher-PC und Sprecher-Web wechselt, soll dieselbe
-  Sache unter demselben Wort finden. Maßgeblich ist das WinLaufen-Handbuch
-  ([WinLaufen-Handbuch](referenz/Handbuch%20WinLaufen.pdf)). Weicht die ausgelieferte Software
+  Sache unter demselben Wort finden. Maßgeblich ist die aktuellste Fassung des
+  WinLaufen-Handbuchs ([Version 21.0](referenz/Handbuch%20WinLaufen%2021.0.pdf)). Weicht die ausgelieferte Software
   vom Handbuch ab, gilt das Wort der Software, belegt in der
   Referenzumgebung mit der originalen WinLaufen-Software.
 - **Nicht davon erfasst:** Technische Bezeichner (Code, API-Felder, interne

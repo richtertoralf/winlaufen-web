@@ -70,7 +70,7 @@ Sie bedienen zwei Oberflächen:
 ### Für den Normalfall (Windows)
 
 * Windows 11
-* WinLaufen (getestet mit Version 16 und 19)
+* WinLaufen (geprüft mit mehreren Versionen, zuletzt WinLaufen 21.0)
 * ein Netzwerk (LAN oder WLAN), in dem die Zuschauergeräte den Windows-PC
   erreichen
 
@@ -86,21 +86,40 @@ Java-Umgebung ist enthalten. Für Raspberry Pi gibt es noch kein fertiges Paket.
 
 ## 3. Welche Installation passt zu Ihnen?
 
-Für die meisten Vereine passt **All-in-One auf dem WinLaufen-PC**.
-All-in-One kann auch auf einem separaten Rechner im selben Netz laufen.
+Der Normalfall ist **All-in-One auf einem eigenen Rechner** im Netzwerk von
+WinLaufen: Der Zeitnahme-PC bleibt unberührt, und der Sprecher arbeitet
+unabhängig davon. Zum Ausprobieren geht All-in-One auch auf dem WinLaufen-PC.
 Die [Variantenübersicht](../README.md#welche-variante-brauche-ich) hilft bei der
 Auswahl; die [Rollen (Installationsprofile)](INSTALLATION.md#4-rollen-installationsprofile)
 beschreibt die Installation für technisch versierte Anwender.
 
 ## 4. Windows: All-in-One installieren
 
-Folgen Sie der [Windows-Installationsanleitung](INSTALLATION.md#12-windows-11).
-Sie erklärt den gesamten Weg vom Download über das Entpacken und Kopieren
-des Ordnerpfads bis zum Starten des Installers mit Administratorrechten.
-Wählen Sie **AllInOne**. Danach geht es hier mit Kapitel 6 weiter.
+Mit dem Setup-Assistenten, Schritt für Schritt in der
+[Kurzanleitung](KURZANLEITUNG.md#1-installieren):
 
-Für eine neuere Version folgen Sie dem [Upgrade-Ablauf](INSTALLATION.md#3-upgrade).
-Sprecher-Web startet nach erfolgreicher Installation automatisch mit Windows.
+1. `winlaufen-web-<version>-windows-x64-setup.exe` von der
+   [Releases-Seite](https://github.com/richtertoralf/winlaufen-web/releases/latest)
+   starten und die Windows-Abfrage bestätigen.
+2. Rolle **All-in-One** wählen.
+
+   <img src="images/setup-rolle.png" alt="Setup-Assistent: Seite Rolle dieses Rechners mit All-in-One, Bridge only und Presentation Node" width="450">
+
+3. Auf der Seite **Anmeldung an Bridge Control** Benutzer und Passwort
+   notieren; sie erscheinen nur dieses eine Mal. Weiter geht es erst nach dem
+   Häkchen.
+
+   <img src="images/setup-anmeldung.png" alt="Setup-Assistent: Seite Anmeldung an Bridge Control mit Benutzer admin, Passwort unkenntlich gemacht" width="450">
+
+4. Am Ende Bridge Control im Browser öffnen lassen.
+
+Sprecher-Web startet danach automatisch mit Windows. Im Startmenü unter
+**Sprecher-Web** stehen „Bridge Control öffnen“, „Ergebnisanzeige öffnen“,
+„aktualisieren“ und „Passwort ändern“. Ohne Setup-Assistent, mit dem ZIP-Paket:
+[Windows-Installationsanleitung](INSTALLATION.md#12-windows-11).
+
+Für eine neuere Version: Startmenü → **Sprecher-Web – aktualisieren**, oder
+siehe [Upgrade](INSTALLATION.md#3-upgrade).
 
 ## 5. Linux: All-in-One oder Bridge only installieren
 
@@ -112,21 +131,63 @@ Live-Server vorgesehen ist. Danach geht es hier mit Kapitel 6 weiter.
 ## 6. WinLaufen verbinden
 
 Sprecher-Web kann die Sprecher-PC-Schnittstelle **nicht selbst einschalten**.
-Sie müssen sie in WinLaufen freigeben:
+Sie müssen sie in WinLaufen freigeben.
+
+**Einmalig: Uhrquelle wählen.** WinLaufen überträgt die Uhrzeit nur „ggf.“
+(Handbuch Kap. 3.7.6, S. 43). Welche Uhr gilt, steht unter
+**Optionen → Setup → Abwicklung** (Handbuch S. 55 und 74):
+
+- **„PC-Zeit einblenden“:** WinLaufen sendet jede Sekunde die Uhrzeit. Im
+  Abwicklungsfenster steht rechts oben ein dunkelblaues Uhrfeld.
+- **„Uhrzeit vom Zeitmessgerät einblenden“** (hellblaues Uhrfeld): Ohne ein
+  Zeitmessgerät, das eine Uhrzeit liefert, sendet WinLaufen keine Uhrzeit, nur
+  die Ergebnisse. Liefert ein Gerät die Uhrzeit, sendet WinLaufen sie verkürzt
+  (zum Beispiel `14:46:0`); Sprecher-Web zeigt sie nicht als Wettkampfzeit.
+
+Für eine laufende Wettkampfzeit in Sprecher-Web „PC-Zeit einblenden“ wählen,
+am besten vor **Abwicklung → Sprecher-PC… → Verbinden**. Ist ein Zeitmessgerät
+eingetragen, kam nach einem Umschalten während der Verbindung im Test keine
+Uhrzeit. Prüfen Sie deshalb in der Ergebnisanzeige, ob die Wettkampfzeit läuft.
+
+Ohne Uhrzeit zeigt Bridge Control **Verbunden** statt **Daten aktuell**; die
+Ergebnisse kommen trotzdem an, nur die Wettkampfzeit bleibt leer (`--:--:--`).
+
+Danach bei jedem Wettkampf:
 
 1. WinLaufen starten
 2. Wettkampf öffnen
 3. **Abwicklung → Sprecher-PC… → Verbinden**
-4. WinLaufen stellt die Schnittstelle jetzt auf TCP 4444 bereit. Die
-   Ergebnisse sendet WinLaufen aus dem **Abwicklungsfenster**
-   (Abwicklung → Zeitenprotokolle), die Uhrzeit, wenn unter Optionen → Setup →
-   Abwicklung „PC-Zeit einblenden“ gewählt ist
-5. Sprecher-Web verbindet sich nach wenigen Sekunden von selbst dorthin
-6. Bridge Control wechselt auf **Daten aktuell**, ohne Uhrzeit auf **Verbunden**
-7. die Ergebnisse erscheinen im Browser
+   <img src="images/winlaufen-menue-sprecher-pc.png" alt="WinLaufen: Menü Abwicklung, Untermenü Sprecher-PC mit Verbinden, Trennen und Nachricht" width="500">
+
+4. Die Meldung „Verbindung für Sprecher-PC wird bereitgestellt.“ mit **OK**
+   bestätigen. WinLaufen stellt die Schnittstelle jetzt auf TCP 4444 bereit.
+5. Für die Zeitnahme wie gewohnt das **Abwicklungsfenster** öffnen:
+   **Abwicklung → Zeitenprotokolle** (Strg+Z); von dort sendet WinLaufen die
+   Ergebnisse. Mit „PC-Zeit einblenden“ sendet WinLaufen die Uhrzeit ab dem
+   Verbinden, in jeder Ansicht.
+6. Sprecher-Web verbindet sich nach wenigen Sekunden von selbst dorthin
+7. Bridge Control wechselt auf **Verbunden**, mit laufender Wettkampfzeit auf
+   **Daten aktuell**
+8. die Ergebnisse erscheinen im Browser mit der nächsten Zeitnahme
 
 Solange Schritt 3 fehlt, zeigt Bridge Control **Keine Verbindung**. Das ist ein
 normaler Betriebszustand und kein Installationsfehler.
+
+**Ein vorhandener Sprecher-PC kann verbunden bleiben.** WinLaufen beliefert
+mehrere Empfänger gleichzeitig mit denselben Daten; Sprecher-Web nutzt dieselbe
+Schnittstelle wie der originale Sprecher-PC. Bricht ein anderer Empfänger ab,
+bekommt Sprecher-Web trotzdem alle Daten. Zum Beenden: **Abwicklung →
+Sprecher-PC… → Trennen**; die Meldung „Verbindung zum Sprecher-PC wurde
+getrennt.“ bestätigen.
+
+Läuft Sprecher-Web auf einem anderen Rechner als WinLaufen, tragen Sie in
+Bridge Control die Adresse des WinLaufen-PCs ein ([Kapitel 7](#abschnitt-winlaufen)).
+Das ist die Adresse des WinLaufen-PCs, nicht die der Ergebnisanzeige.
+
+Nachlesen im [Handbuch von WinLaufen](referenz/Handbuch%20WinLaufen%2021.0.pdf) (Version 21.0):
+Kapitel 3.7.6 „Wie funktioniert der Sprecher-PC?“, Seite 42–44, und Kapitel 4.3.4, Seite 60.
+
+*Bildschirmfoto: WinLaufen, © Hersteller ([www.winlaufen.de](http://www.winlaufen.de)); Testdatei mit erfundenen Namen.*
 
 ---
 
@@ -157,13 +218,13 @@ Die Frage lautet: **Wo läuft WinLaufen?**
   WinLaufen-PC installiert haben. Es ist nichts weiter einzutragen.
 * **Auf einem anderen Computer** — dann erscheint ein Feld für die Adresse.
   Tragen Sie dort die IPv4-Adresse oder den Rechnernamen ein, zum Beispiel
-  `192.168.95.20` oder `WINLAUFEN-PC`. **Ohne** `http://` und **ohne** Port.
+  `192.168.1.20` oder `WINLAUFEN-PC`. **Ohne** `http://` und **ohne** Port.
 
 Darunter sehen Sie den aktuellen Verbindungszustand und in einer Zeile, warum:
 etwa „Verbindung abgelehnt – ist in WinLaufen die Sprecher-PC-Verbindung
 aktiviert?“ oder „Rechner nicht gefunden“, dazu wann zuletzt Daten kamen und
 wie oft neu verbunden wurde. Verwirft die Bridge Daten, die sie nicht versteht,
-steht das als eigener Hinweis darunter; der Zustand bleibt „Daten aktuell“.
+steht das als eigener Hinweis darunter; der Zustand bleibt unverändert.
 Ist er „Keine Verbindung“ oder fehlt die Wettkampfzeit,
 nennt ein Hinweis die Schritte: Wettkampfdatei öffnen, **Abwicklung →
 Sprecher-PC… → Verbinden**, Abwicklungsfenster öffnen, falls keine Uhrzeit
@@ -373,8 +434,11 @@ Sie ist **nicht**:
 Sprecher-Web reicht den Wert, den WinLaufen liefert, unverändert durch und
 erzeugt niemals eine eigene Uhr.
 
-**Kommen keine neuen Zeitwerte aus WinLaufen mehr an, bleibt die Zeit stehen.**
-Sie wird nicht künstlich weitergezählt. Das ist ausdrücklich so gewollt.
+**Kommen keine neuen Zeitwerte aus WinLaufen mehr an, bleibt die Zeit stehen
+und zeigt nach wenigen Sekunden `--:--:--`.** Sie wird nicht künstlich
+weitergezählt. Das ist ausdrücklich so gewollt. Ob WinLaufen eine Uhrzeit
+sendet, hängt an der Uhrquelle (Kapitel 6, „PC-Zeit einblenden“); die
+Verbindung besteht auch ohne Uhrzeit.
 
 > ### Für Sprecher die wichtigste Anzeige überhaupt
 >
@@ -382,8 +446,9 @@ Sie wird nicht künstlich weitergezählt. Das ist ausdrücklich so gewollt.
 > aktuelle Daten von WinLaufen bis zu Ihrer Anzeige durch — über die gesamte
 > Kette hinweg.
 >
-> Steht die Wettkampfzeit still, kommen gerade keine frischen Daten an.
-> Prüfen Sie dann die Verbindung zu WinLaufen.
+> Zeigt sie `--:--:--`, liefert WinLaufen gerade keine Uhrzeit. Ob die
+> Verbindung besteht, sagt die Statusanzeige: **Verbunden** heißt, die
+> Ergebnisse kommen weiter an.
 
 ---
 
@@ -420,7 +485,7 @@ Die Tabelle geht von dem aus, was Sie sehen:
 | Anzeige | Bedeutung | Wahrscheinliche Ursache | Was tun |
 |---|---|---|---|
 | **Daten aktuell** (`CONNECTED`) | Verbunden, und WinLaufen liefert laufend die Wettkampfzeit. | – | Nichts. Normalbetrieb. |
-| **Verbunden**, Wettkampfzeit `--:--:--` (`CONNECTED`) | Verbunden, aber WinLaufen liefert keine Wettkampfzeit. Ergebnisse kommen trotzdem an. | Unter Optionen → Setup → Abwicklung ist nicht „PC-Zeit einblenden“ gewählt. | In WinLaufen „PC-Zeit einblenden“ wählen. Ohne Uhrzeit läuft alles weiter, nur ohne Wettkampfzeit. |
+| **Verbunden**, Wettkampfzeit `--:--:--` (`CONNECTED`) | Verbunden, aber WinLaufen liefert keine Wettkampfzeit. Ergebnisse kommen trotzdem an. | Unter **Optionen → Setup → Abwicklung** ist nicht „PC-Zeit einblenden“ gewählt, oder die Uhrquelle wurde während der Verbindung umgestellt. | In WinLaufen „PC-Zeit einblenden“ wählen. Ohne Uhrzeit läuft alles weiter, nur ohne Wettkampfzeit. |
 | **Keine aktuellen Daten** (`STALE`) | Nur mit einer Bridge bis 0.5.0: seit über 4 Sekunden keine Wettkampfzeit aus WinLaufen. | ältere Bridge | Bridge aktualisieren. |
 | **Keine Verbindung** (`DISCONNECTED`) | Sprecher-Web erreicht WinLaufen nicht. | In WinLaufen ist **Abwicklung → Sprecher-PC… → Verbinden** nicht aktiv; die eingetragene Adresse des WinLaufen-PCs stimmt nicht; eine Firewall am WinLaufen-PC sperrt TCP 4444; das Netz zum WinLaufen-PC ist unterbrochen (erkannt nach etwa 15 Sekunden); die Bridge läuft nicht. | In Bridge Control den Grund unter dem Zustand lesen, etwa „Verbindung abgelehnt“ oder „Rechner nicht gefunden“. Danach in WinLaufen **Verbinden** wählen oder die Adresse korrigieren. |
 | **WinLaufen noch nicht konfiguriert** (nur Bridge Control) | Es ist keine WinLaufen-Adresse eingetragen; Sprecher-Web versucht keine Verbindung. | „Auf einem anderen Computer“ gewählt, Adresse leer. | Adresse des WinLaufen-PCs eintragen und speichern. |
@@ -480,13 +545,14 @@ ob das für Ihre Veranstaltung passt, entscheiden Sie als Betreiber.
 - [ ] Öffentliche Darstellung eingestellt (welche Spalten sollen erscheinen)
 - [ ] Zuschaueradresse `http://<IP>:44440/` notiert, QR-Code vorbereitet
 - [ ] WLAN geprüft: Erreichen Tablets und Smartphones den Rechner?
+- [ ] In WinLaufen **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ gewählt
 
 ### Am Wettkampftag
 
 - [ ] Rechner starten — Sprecher-Web startet automatisch mit
 - [ ] WinLaufen starten, Wettkampf öffnen
 - [ ] **Abwicklung → Sprecher-PC… → Verbinden**
-- [ ] Bridge Control zeigt **Daten aktuell**
+- [ ] Bridge Control zeigt **Daten aktuell** (mit „PC-Zeit einblenden“) oder **Verbunden**
 - [ ] Ergebnisseite öffnen und prüfen: **Läuft die Wettkampfzeit?**
 
 ### Während der Veranstaltung

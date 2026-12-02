@@ -751,6 +751,7 @@ Nicht im Handbuch beschrieben und deshalb offen:
 | Bezugsquelle | Downloadseite `http://www.winlaufen.de/download.htm`, Datei `http://www.winlaufen.de/dateien/Handbuch%20WinLaufen.pdf` |
 | Datei | 84 Seiten, 1 000 225 Bytes, Serverstand 08.12.2025, abgerufen am 02.11.2026 |
 | SHA256 | `f2e446c7dbf70882617c000badee260ba799dd651a10da2dfe4ca40239d36c40` |
+| Neuere Fassung | [`docs/referenz/Handbuch WinLaufen 21.0.pdf`](referenz/Handbuch%20WinLaufen%2021.0.pdf), unverändertes Original: Version 21.0, Dezember 2026, 86 Seiten, 991 911 Bytes, byte-gleich mit der Datei der Herstellerseite (Stand 01.12.2026) und mit dem Handbuch der WinLaufen-21.0-Installation; SHA256 `02c3e280f608d01f27e93b5ef2ba3ea405d550dcdf4b328c4ee94b73eba037fa`. Gegenüber 20.0 stehen die Kapitel zum Sprecher-PC zwei Seiten später (3.7.6 S. 42–44, 4.3.1 S. 55, 4.3.4 S. 60), der Text ist inhaltlich gleich. Seitenangaben in diesem Dokument beziehen sich weiter auf 20.0. |
 
 Das Handbuch wurde dem Projekt nach Angabe des Projektverantwortlichen für
 diesen Zweck zur Verfügung gestellt (Stand 02.11.2026). Die Datei bleibt
