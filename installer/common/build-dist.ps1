@@ -72,7 +72,7 @@ Set-Content -LiteralPath (Join-Path $Output 'VERSION') -Value $version -Encoding
 if ($WithRuntime) {
     Write-Host "== Erzeuge reduzierte Java-Runtime (jlink) =="
     if (-not (Get-Command 'jlink' -ErrorAction SilentlyContinue)) { throw "jlink nicht gefunden." }
-    & jlink --add-modules java.base,java.logging,java.naming,java.xml,jdk.httpserver,jdk.crypto.ec `
+    & jlink --add-modules java.base,java.logging,java.naming,java.xml,jdk.httpserver,jdk.crypto.ec,jdk.net `
             --no-header-files --no-man-pages --compress=zip-6 `
             --output (Join-Path $Output 'runtime')
     if ($LASTEXITCODE -ne 0) { throw "jlink fehlgeschlagen" }

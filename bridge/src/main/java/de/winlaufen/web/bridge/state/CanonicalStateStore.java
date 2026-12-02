@@ -143,6 +143,23 @@ public final class CanonicalStateStore {
                 old.presentation());
     }
 
+    /**
+     * #115: WinLaufen delivers no clock (any more). The competition time becomes unavailable
+     * instead of standing still, and so does its measurement: a difference nobody measures any
+     * more is not shown as if it were current. The next telegram brings both back.
+     */
+    public synchronized void clockUnavailable() {
+        CanonicalSnapshot old = current.get();
+        if (old.state().clock() == null && old.state().clockSample() == null) {
+            return;
+        }
+        publish(old.sourceRevision() + 1,
+                new CanonicalState(old.state().sourceHealth(), null, old.state().competition(),
+                        old.state().currentFinish(), old.state().message(), null,
+                        old.state().finishHistory()),
+                old.presentation());
+    }
+
     public synchronized void message(String value) {
         CanonicalSnapshot old = current.get();
         publish(old.sourceRevision() + 1,
