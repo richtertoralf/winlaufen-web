@@ -14,8 +14,9 @@ IPv4-Adresse des gemieteten Servers.
 Vorher lesen: [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen). Die
 Übertragung ist in diesem einfachen Betrieb unverschlüsselt.
 
-Diese Anleitung ergänzt das [Bedienerhandbuch](BEDIENERHANDBUCH.md); die
-Installation im Vereinsnetz und die Bedienung von Bridge Control stehen dort.
+Diese Anleitung ergänzt die [Kurzanleitung](KURZANLEITUNG.md) mit der
+Installation im Vereinsnetz und das [Bedienerhandbuch](BEDIENERHANDBUCH.md) mit
+der Bedienung von Bridge Control.
 
 ## Was wo läuft
 
@@ -146,7 +147,7 @@ Ob der einfache Betrieb reicht, entscheiden Sie als Betreiber.
 | Ziel bleibt „Nicht erreichbar" | TCP 44441 in der Firewall des Anbieters nicht freigegeben |
 | Ziel bleibt „Wartet auf Freigabe am Live Server" | Auf dem Cloud-Server `sudo winlaufen-web --approve <Kennung>` ausführen (Schritt 6) |
 | Ziel lässt sich nicht speichern | Adresse mit `http://` oder Port eingetragen — nur die IP-Adresse eintragen |
-| Seite bleibt leer | Die Bridge hat noch keine Verbindung zu WinLaufen; siehe [Bedienerhandbuch, Kapitel 6](BEDIENERHANDBUCH.md#6-winlaufen-verbinden) |
+| Seite bleibt leer | Die Bridge hat noch keine Verbindung zu WinLaufen; siehe [Bedienerhandbuch, WinLaufen freigeben](BEDIENERHANDBUCH.md#winlaufen-freigeben) |
 
 Weitere Hilfe: [BEDIENERHANDBUCH.md](BEDIENERHANDBUCH.md),
 [INSTALLATION.md](INSTALLATION.md) und [DEVELOPMENT.md](DEVELOPMENT.md).

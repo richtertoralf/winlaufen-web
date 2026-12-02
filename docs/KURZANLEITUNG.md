@@ -1,13 +1,29 @@
 # Sprecher-Web – Kurzanleitung
 
-Vom Download bis zum ersten Ergebnis im Browser. Normalfall: Sprecher-Web
-(Rolle All-in-One) auf einem Windows-11-Rechner im Netzwerk des WinLaufen-PCs.
-Alles Weitere steht im [Bedienerhandbuch](BEDIENERHANDBUCH.md).
+Für Zeitnehmer und Vereinshelfer: So installieren Sie Sprecher-Web unter
+Windows 11, verbinden es mit WinLaufen und rufen die Ergebnisse im Browser auf.
+Besondere IT-Kenntnisse brauchen Sie dafür nicht. Wie Sprecher, Zeitnehmer und
+Veranstalter im Wettkampf damit arbeiten, steht im
+[Bedienerhandbuch](BEDIENERHANDBUCH.md).
 
-Zeitbedarf: etwa 15 Minuten. Sie brauchen Administratorrechte auf dem Rechner
-für Sprecher-Web.
+## Welcher Fall passt zu Ihnen?
 
-## 1. Installieren
+| | Fall A: auf dem WinLaufen-PC | Fall B: auf einem eigenen Rechner |
+|---|---|---|
+| Wofür | einfachster Einstieg | Empfehlung für den regelmäßigen Wettkampfbetrieb |
+| Was Sie brauchen | nur den WinLaufen-PC | den WinLaufen-PC und einen zweiten Windows-Rechner im selben Netzwerk |
+| Vorteil | In Sprecher-Web ist nichts einzutragen. | Der WinLaufen-PC bleibt unberührt; der Sprecher arbeitet unabhängig von der Zeitnahme. |
+
+Schritte, die nur für Fall B gelten, sind mit **Nur Fall B** gekennzeichnet.
+
+Sie installieren Sprecher-Web **einmal** (Teil 1). Bei jedem Wettkampf
+nehmen Sie es danach mit wenigen Handgriffen in Betrieb (Teil 2).
+
+## Teil 1: Einmal installieren
+
+Zeitbedarf für Installation und erste Probe: etwa 15 Minuten. Sie brauchen
+Administratorrechte auf dem Rechner, in Fall A auf dem WinLaufen-PC, in Fall B
+auf dem eigenen Rechner.
 
 1. Öffnen Sie die [Releases-Seite](https://github.com/richtertoralf/winlaufen-web/releases/latest).
 2. Laden Sie unter **Assets** die Datei herunter, deren Name auf
@@ -31,19 +47,28 @@ für Sprecher-Web.
 8. Lassen Sie **Bridge Control im Browser öffnen** angehakt und klicken Sie auf **Fertigstellen**.
 
 Sprecher-Web läuft jetzt im Hintergrund und startet künftig mit Windows.
-Linux: [Installation unter Linux](INSTALLATION.md#11-linux).
+Gehen Sie zur Probe einmal Teil 2 durch.
 
-## 2. Adresse des WinLaufen-PCs ermitteln
+Linux und andere Installationsarten: [Installationsanleitung](INSTALLATION.md#1-installation-aus-dem-releasepaket).
 
-Nur nötig, wenn Sprecher-Web **nicht** auf dem WinLaufen-PC läuft.
+## Teil 2: Bei jedem Wettkampf in Betrieb nehmen
+
+### 1. Rechner einschalten
+
+Schalten Sie die Rechner ein und verbinden Sie sie mit dem Netzwerk am
+Wettkampfort. Sprecher-Web startet von selbst.
+
+### 2. Adresse des WinLaufen-PCs ermitteln (Nur Fall B)
 
 1. Am WinLaufen-PC: **Einstellungen → Netzwerk und Internet → Eigenschaften**
    des verbundenen Netzwerks.
 2. Notieren Sie die **IPv4-Adresse**, zum Beispiel `192.168.1.20`.
 
 Das ist die Adresse des WinLaufen-PCs, nicht die Adresse der Ergebnisanzeige.
+Sie kann sich mit dem Netzwerk ändern. Prüfen Sie sie deshalb nach jedem
+Aufbau.
 
-## 3. In WinLaufen die Sprecher-PC-Schnittstelle freigeben
+### 3. In WinLaufen die Sprecher-PC-Schnittstelle freigeben
 
 Am WinLaufen-PC:
 
@@ -62,14 +87,6 @@ Am WinLaufen-PC:
 
    <img src="images/winlaufen-zeitenprotokolle.png" alt="WinLaufen: Abwicklungsfenster mit Zwischenstand und den Protokollen Start, Ziel und Schießen" width="600">
 
-**Freiwillig, für die laufende Wettkampfzeit:** In WinLaufen unter
-**Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ wählen, und zwar vor dem
-Wettkampf, aber nur, wenn kein Zeitmessgerät die Uhrzeit liefert. Die
-Einstellung ändert auch die Uhr, die der Zeitnehmer in der Abwicklung sieht;
-mit Zeitmessgerät vorher mit dem Zeitnehmer abstimmen. Ohne diese Einstellung
-kommen die Ergebnisse trotzdem; nur die Wettkampfzeit bleibt leer. Einzelheiten:
-[Bedienerhandbuch, Kapitel 6](BEDIENERHANDBUCH.md#6-winlaufen-verbinden).
-
 Ein bereits verbundener Sprecher-PC kann verbunden bleiben; WinLaufen beliefert
 mehrere Empfänger gleichzeitig. Nachlesen im [WinLaufen-Handbuch](referenz/Handbuch%20WinLaufen%2021.0.pdf) (Version 21.0,
 Dezember 2026): Kapitel 3.7.6 „Wie funktioniert der Sprecher-PC?“, Seite 42–44,
@@ -77,15 +94,16 @@ und Kapitel 4.3.4, Seite 60.
 
 *Bildschirmfotos: WinLaufen 20.0, Menü und Meldungen in 21.0 unverändert, © Hersteller ([www.winlaufen.de](http://www.winlaufen.de)); Testdatei mit erfundenen Namen.*
 
-## 4. In Bridge Control verbinden
+### 4. In Bridge Control die Verbindung prüfen
 
-Bridge Control ist die Einrichtungsseite für Veranstalter. Sie öffnet sich nach
-der Installation; sonst Startmenü → **Sprecher-Web – Bridge Control öffnen**.
+Bridge Control ist die Einrichtungsseite von Sprecher-Web. Öffnen Sie sie am
+Rechner mit Sprecher-Web: Startmenü → **Sprecher-Web – Bridge Control öffnen**.
 
-**Sprecher-Web läuft auf dem WinLaufen-PC:** Unter **Wo läuft WinLaufen?** ist
-**Auf diesem Computer** schon gewählt. Hier ist nichts einzutragen.
+**Fall A:** Unter **Wo läuft WinLaufen?** ist **Auf diesem Computer** schon
+gewählt. Hier ist nichts einzutragen.
 
-**Sprecher-Web läuft auf einem anderen Rechner:**
+**Nur Fall B:** Beim ersten Mal und wenn sich die Adresse aus Schritt 2
+geändert hat:
 
 1. Unter **Wo läuft WinLaufen?** **Auf einem anderen Computer** wählen und die
    Adresse aus Schritt 2 eintragen, ohne `http://` und ohne Port.
@@ -93,34 +111,63 @@ der Installation; sonst Startmenü → **Sprecher-Web – Bridge Control öffnen
 3. Der Browser fragt nach Benutzer und Passwort: `admin` und das notierte Passwort.
 
 In beiden Fällen wechselt der Zustand nach wenigen Sekunden auf **Verbunden**.
-Mit „PC-Zeit einblenden“ steht dort **Daten aktuell**, und oben rechts läuft die
-Wettkampfzeit.
+Liefert WinLaufen die Uhrzeit, steht dort **Daten aktuell**, und oben rechts
+läuft die Wettkampfzeit.
 
    <img src="images/bridge-control-verbunden.png" alt="Bridge Control: Wo läuft WinLaufen, Zustand Daten aktuell, Live-Ergebnisse verbunden" width="600">
 
+### 5. Ergebnisse ansehen und weitergeben
 
-## 5. Ergebnisse ansehen
-
-1. Startmenü → **Sprecher-Web – Ergebnisanzeige öffnen**.
-2. Ergebnisse erscheinen mit der nächsten Zeitnahme in WinLaufen. Mit
-   „PC-Zeit einblenden“ läuft oben die Wettkampfzeit.
+1. Am Rechner mit Sprecher-Web: Startmenü → **Sprecher-Web – Ergebnisanzeige öffnen**.
+2. Ergebnisse erscheinen mit der nächsten Zeitnahme in WinLaufen.
 
    <img src="images/ergebnisanzeige.png" alt="Ergebnisanzeige: LIVE-Tabelle einer Biathlon-Klasse mit Schießen, Gesamtzeit und Rückstand" width="600">
 
-3. Für andere Geräte im Netzwerk: die IPv4-Adresse dieses Rechners mit `:44440`
-   weitergeben, zum Beispiel `http://192.168.1.30:44440/`. Die IPv4-Adresse
-   finden Sie wie in Schritt 2, hier am Rechner mit Sprecher-Web.
+3. Für andere Geräte im Netzwerk: die IPv4-Adresse des Rechners mit
+   Sprecher-Web mit `:44440` weitergeben, zum Beispiel `http://192.168.1.30:44440/`.
+   Die IPv4-Adresse finden Sie wie in Schritt 2, hier am Rechner mit
+   Sprecher-Web.
 
-Startliste importieren, Anzeige anpassen und Ablauf am Wettkampftag:
-[Bedienerhandbuch](BEDIENERHANDBUCH.md).
+Startliste importieren, Anzeige anpassen und den ganzen Wettkampftag
+beschreibt das [Bedienerhandbuch](BEDIENERHANDBUCH.md).
+
+## Wettkampfzeit (freiwillig)
+
+Die Ergebnisse kommen auch ohne Wettkampfzeit an. Für eine laufende
+Wettkampfzeit in Sprecher-Web wählen Sie in WinLaufen unter
+**Optionen → Setup → Abwicklung** „PC-Zeit einblenden“, aber nur, wenn kein
+Zeitmessgerät die Uhrzeit liefert. Die Einstellung ändert auch die Uhr, die der
+Zeitnehmer in der Abwicklung sieht. Liefert ein Zeitmessgerät die Uhrzeit,
+entscheidet der Zeitnehmer; ohne „PC-Zeit einblenden“ bleibt in Sprecher-Web
+nur die Wettkampfzeit leer. Stellen Sie die Uhrquelle bei der
+Wettkampfvorbereitung ein. Einzelheiten:
+[Bedienerhandbuch, Wettkampfzeit](BEDIENERHANDBUCH.md#uhrquelle-in-winlaufen).
+
+## Aktualisieren, Passwort, Deinstallieren
+
+- **Aktualisieren:** Startmenü → **Sprecher-Web – aktualisieren**. Nach einer
+  Rückfrage lädt es die neue Version und startet den Setup-Assistenten.
+  Einstellungen, Passwort und Startliste bleiben erhalten. Nicht während eines
+  Wettkampfs: Die Live-Anzeige ist dabei etwa eine Minute unterbrochen. Vorher
+  in WinLaufen **Abwicklung → Sprecher-PC… → Trennen**, danach wieder
+  **Verbinden**.
+- **Passwort vergessen oder ändern:** Startmenü → **Sprecher-Web – Passwort
+  ändern**. Kennen Sie das bisherige Passwort, geht es auch in Bridge Control
+  unter **Passwort ändern**.
+- **Deinstallieren:** **Einstellungen → Apps → Installierte Apps →
+  Sprecher-Web → Deinstallieren**. Die Frage, ob auch Einstellungen und
+  Startliste entfernt werden sollen, beantworten Sie mit **Nein**, wenn Sie
+  Sprecher-Web später wieder nutzen wollen.
+
+Mehr dazu, auch für Linux: [Installationsanleitung](INSTALLATION.md).
 
 ## Wenn es nicht klappt
 
 | Anzeige | Prüfen |
 |---|---|
-| Bridge Control: **Keine Verbindung** | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** gewählt? Adresse des WinLaufen-PCs richtig? |
-| **Verbunden**, Wettkampfzeit `--:--:--` | Kein Fehler: Die Ergebnisse kommen an. Für die Wettkampfzeit in WinLaufen unter **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ wählen. |
+| Bridge Control: **Keine Verbindung** | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** gewählt? In Fall B: Adresse des WinLaufen-PCs richtig? |
+| **Verbunden**, Wettkampfzeit `--:--:--` | Kein Fehler: Die Ergebnisse kommen an. Zur Wettkampfzeit siehe oben. |
 | Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Windows-Netzwerk als **Privat** eingestellt? |
 | Speichern verlangt ein Passwort, das fehlt | Startmenü → **Sprecher-Web – Passwort ändern** |
 
-Weitere Hilfe: [Wenn etwas nicht funktioniert](BEDIENERHANDBUCH.md#14-wenn-etwas-nicht-funktioniert).
+Weitere Hilfe: [Hilfe bei Störungen](BEDIENERHANDBUCH.md#hilfe-bei-störungen).
