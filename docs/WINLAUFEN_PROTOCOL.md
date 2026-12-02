@@ -95,6 +95,18 @@ Felder gelten keine Wertebereichsprüfungen. `Uhr99:99:99` ist damit ein
 erkanntes Telegramm und wird als `99:99:99` weitergegeben; das hält fest, was
 WinLaufen gesendet hat, und behauptet nicht, dass es eine gültige Uhrzeit ist.
 
+**Uhrzeit eines Zeitmessgeräts (#118).** Steht WinLaufen auf „Uhrzeit vom
+Zeitmessgerät einblenden“ und liefert ein Gerät Uhrzeitzeilen, sendet WinLaufen
+je Zeile ein Uhrtelegramm mit nur den ersten 7 Zeichen der Gerätezeile, zum
+Beispiel `Uhr14:46:0`. Beobachtet am 02.12.2026 mit WinLaufen 21.0 und einem
+Emulator ALGE Timy; ein echtes Gerät ist nicht geprüft. Diese Form erkennt die
+Bridge nicht als Uhr. Ab 0.5.1 verwirft sie jeden Text, der mit `Uhr` beginnt
+und keine erkannte Uhr ist, als einzelnes Objekt (gezählt in
+`sourceDiagnostics.rejectedLastMinute`). Bis 0.5.0 las sie ihn als Anfang
+eines Ergebnisblocks und verbrauchte das folgende Objekt; ein direkt folgender
+Ergebnisblock ging dabei verloren. Ob die Bridge diese Form als Wettkampfzeit
+zeigen soll, ist offen.
+
 ### Legacy-Variante (mit WinLaufen 14 beobachtet)
 
 Am 13.09.2026 wurde an einem realen WinLaufen-14-PC auf TCP 4444 nach dem
@@ -121,32 +133,81 @@ erhalten, auch für aufeinanderfolgende Legacy-Telegramme.
 
 ### Wann WinLaufen Uhrtelegramme sendet
 
-Beobachtetes Anwendungsverhalten, bestätigt vom Produktverantwortlichen aus
-dem Betrieb mit dem Sprecher-PC (30.11.2026): Uhrtelegramme sendet WinLaufen
-erst, wenn das Abwicklungsfenster geöffnet ist. Ohne dieses Fenster kommt nach
-**Abwicklung → Sprecher-PC… → Verbinden** nur der Kopf des
-Serialisierungsstroms (`AC ED 00 05`), keine Uhr. Wurde das Abwicklungsfenster
-einmal geöffnet, läuft die Uhr weiter, auch wenn danach in ein anderes Fenster
-gewechselt wird.
+Laut Handbuch (Kap. 3.7.6; 20.0 S. 41, 21.0 S. 43, gleicher Wortlaut)
+überträgt WinLaufen mit jedem Zwischenstand „ggf.“ auch die Uhrzeit. Welche
+Uhrzeit die Abwicklung anzeigt, regelt Optionen → Setup, Registerkarte
+Abwicklung, „Uhrzeit-Anzeige“ (20.0 S. 72, 21.0 S. 74, gleicher Wortlaut): die
+Uhrzeit eines Zeitmessgeräts über die serielle Schnittstelle (hellblaues Feld
+rechts oben in der Abwicklung) oder mit „PC-Zeit einblenden“ die Uhrzeit des
+PCs (dunkelblaues Feld).
 
-Für die Bridge heißt das: Ohne Abwicklungsfenster bleibt die Verbindung ohne
-Uhr, wird nach vier Sekunden stale und neu aufgebaut (siehe unten). Bridge
-Control nennt deshalb bei „Keine Verbindung“ und „Keine aktuellen Daten“ die
-Schritte in WinLaufen.
+Beobachtet in der Referenzumgebung:
+
+| Uhrzeit-Anzeige | Zeitmessgerät | Uhrtelegramme | Beleg |
+|---|---|---|---|
+| PC-Zeit einblenden | keins | jede Sekunde | alle Referenzmitschnitte; zuletzt 02.12.2026 |
+| Uhrzeit vom Zeitmessgerät | keins | keine | 02.12.2026, Mitschnitt `biathlon-no-clock` |
+| während der Verbindung von PC-Zeit auf Zeitmessgerät umgeschaltet | keins | enden sofort; nach dem Zurückschalten wieder nach 0,3 s | 02.12.2026 |
+
+- **Beginn:** Mit „PC-Zeit einblenden“ kam am 02.12.2026 ab dem Verbinden
+  (nach 0,6 s) jede Sekunde ein Uhrtelegramm, unabhängig von der geöffneten
+  Ansicht (Vorbereitung, Listen, Abwicklung und Wechsel dazwischen). Am
+  30.11.2026 war im Betrieb mit dem Sprecher-PC beobachtet worden, dass die Uhr
+  erst mit dem geöffneten Abwicklungsfenster kam. Die beiden Beobachtungen
+  widersprechen sich; die Bedingung ist offen.
+- **Ende:** mit dem Trennen in WinLaufen und mit dem Wechsel der Uhrquelle.
+- **Neue Verbindung:** WinLaufen sendet keinen aktuellen Stand, nur die Uhr bis
+  zur nächsten bestätigten Zeit.
+- **Nicht geprüft:** ein Zeitmessgerät, mit oder ohne eigene Uhrzeit, als
+  Uhrquelle.
+
+Belegt ist damit als Voraussetzung: Sprecher-PC verbunden und „PC-Zeit
+einblenden“ gewählt. Die Hilfe in Bridge Control nennt beides, dazu das
+Abwicklungsfenster, aus dem WinLaufen die Ergebnisse sendet.
+
+**Original-Sprecher-PC als Referenz** (Sprecher-PC 2022-1 mit WinLaufen 21.0,
+02.12.2026): Ohne Uhr bleibt er verbunden, zeigt weiter „Verbindung zum Server:
+… aufgebaut.“ und lässt seine Uhranzeige auf dem letzten Wert stehen; kein
+Hinweis, kein Neuaufbau. Einen echten Abbruch (WinLaufen trennt) erkennt er
+sofort an der Verbindung, zeigt „… wurde unterbrochen.“ und versucht etwa alle
+12 s neu zu verbinden; die letzte Tabelle bleibt bis zur nächsten Zeit stehen.
+Die Bridge erkennt Abbrüche ebenso an der Verbindung. Anders als der
+Sprecher-PC zeigt sie ohne Uhr keine stehende Zeit, sondern `--:--:--`
+(Entscheidung vom 02.12.2026, unten).
 
 ### Gemeinsame Uhr- und Heartbeat-Semantik
 
-Die WinLaufen-Uhr ist autoritativ. Jedes erkannte Uhrentelegramm wird unverändert
-veröffentlicht und zählt als Heartbeat, unabhängig davon, ob sein Wert gleich,
-kleiner oder größer als der vorherige ist. Sprecher-Web validiert, korrigiert
-und plausibilisiert den Uhrenverlauf nicht.
+Die WinLaufen-Uhr ist autoritativ. Jedes erkannte Uhrentelegramm wird
+unverändert veröffentlicht, unabhängig davon, ob sein Wert gleich, kleiner oder
+größer als der vorherige ist. Sprecher-Web validiert, korrigiert und
+plausibilisiert den Uhrenverlauf nicht.
 
 Gleiche Werte, rückwärtslaufende Werte, große Sprünge und `Uhr23:59:59` gefolgt
 von `Uhr00:00:00` werden alle unverändert akzeptiert. Es gibt keine Regel für
-Dauer, Überlauf, Mitternacht oder Fortschritt. Jedes erkannte Telegramm
-erneuert die technische Liveness. Mehr als vier Sekunden ohne ein solches
-Telegramm — auch vor der ersten Uhr auf einem frischen Stream — setzt die
-Verbindung auf stale und löst einen Reconnect aus.
+Dauer, Überlauf, Mitternacht oder Fortschritt.
+
+**Verbindung und Uhr sind getrennt (#115, Entscheidung vom 02.12.2026).** Die
+Uhr ist eine optionale Datenquelle, keine Voraussetzung für eine funktionierende
+Verbindung. Die Bridge unterscheidet:
+
+| Sachverhalt | Woran die Bridge ihn erkennt | Folge |
+|---|---|---|
+| Verbindung | Die TCP-Verbindung steht, und der Kopf des Serialisierungsstroms ist angekommen. | `sourceHealth` `CONNECTED`, mit oder ohne Uhr |
+| Abbruch | Ende des Stroms, ein Fehler beim Lesen, oder TCP-Keepalive bekommt keine Antwort (5 s Ruhe, dann 3 Proben im Abstand von 3 s, zusammen etwa 15 s; `WinLaufenClient.keepAlive`) | `DISCONNECTED`, sofortiger Neuaufbau |
+| Anwendungsaktivität | letztes gültiges Objekt, Uhr oder Ergebnisblock | Diagnose („letzte Daten vor …“) |
+| Ergebnisdaten | letzter Ergebnisblock | Eine Pause ohne neue Ergebnisse ist kein Fehler. |
+| Wettkampfzeit | Uhrtelegramme | Mehr als vier Sekunden ohne Uhrtelegramm, auch nach vorherigen, machen `clock` und `clockSample` `null`; die Verbindung bleibt. Das nächste Telegramm bringt beides zurück. |
+
+Fehlende Uhrtelegramme lösen also nie einen Neuaufbau aus, auch nicht, wenn
+vorher welche kamen. Eine Wettkampfzeit wird nicht erzeugt, und eine nicht
+gemessene Abweichung erscheint nicht als Zahl. TCP-Keepalive erkennt nur
+Transportstörungen, nicht eine hängende WinLaufen-Anwendung; ohne Uhr kann die
+Bridge Letzteres nicht feststellen. Die Anzeige in Bridge Control und Web View
+lautet deshalb „Daten aktuell“ nur mit Wettkampfzeit, mit Verbindung ohne
+Wettkampfzeit „Verbunden“ und ohne Verbindung „Keine Verbindung“
+([PRODUCT_SPEC.md](PRODUCT_SPEC.md)). `STALE` setzt eine Bridge ab 0.5.1 nicht
+mehr; bis 0.5.0 baute sie eine Verbindung nach vier Sekunden ohne Uhr neu auf
+und meldete „Keine Verbindung“, obwohl Ergebnisse ankamen.
 
 ### Die Wettkampfzeit auf dem gesamten Weg bis zum Browser
 
@@ -163,16 +224,19 @@ Wettkampfzeit plus vergangene lokale Zeit". Zeitfunktionen für technische
 Zwecke — Timeouts, Reconnect-Backoff, Heartbeat-Überwachung — bleiben davon
 unberührt.
 
-Kommt keine neue Wettkampfzeit an, bleibt im Browser exakt der zuletzt von
-WinLaufen gelieferte Wert stehen. Kommt wieder eine an, wird genau dieser neue
-Wert angezeigt; es wird nichts nachgeholt.
+Kommt keine neue Wettkampfzeit an, bleibt im Browser der zuletzt von WinLaufen
+gelieferte Wert stehen, bis die Bridge nach vier Sekunden ohne Uhrtelegramm
+meldet, dass keine Wettkampfzeit verfügbar ist (`clock: null`, Anzeige
+`--:--:--`). Kommt wieder eine an, wird genau dieser neue Wert angezeigt; es
+wird nichts nachgeholt.
 
-Das ist ausdrücklich gewollt, denn die laufende Wettkampfzeit ist für den
-Sprecher ein **sichtbares End-to-End-Lebenszeichen der fachlichen Kette**
-WinLaufen → Bridge → Live Server → Browser. Eine stehende Wettkampfzeit ist die
-ehrliche Aussage „hier kommen gerade keine frischen Daten an" — genau daran
-wurde der Fehler erkannt, bei dem der Browser trotz verlorener Verbindung
-weiterhin `CONNECTED` anzeigte.
+Liefert WinLaufen eine Uhr, ist die laufende Wettkampfzeit für den Sprecher ein
+**sichtbares End-to-End-Lebenszeichen der fachlichen Kette** WinLaufen →
+Bridge → Live Server → Browser. Eine stehende Wettkampfzeit ist die ehrliche
+Aussage „hier kommen gerade keine frischen Daten an" — genau daran wurde der
+Fehler erkannt, bei dem der Browser trotz verlorener Verbindung weiterhin
+`CONNECTED` anzeigte. Ohne Uhr gibt es dieses Lebenszeichen nicht; dann zeigen
+Bridge Control und Web View „Verbunden“ statt „Daten aktuell“.
 
 Davon strikt getrennt ist das **technische Lebenszeichen** des Live Servers an
 den Browser (siehe `docs/PRODUCT_SPEC.md`, Abschnitt Browser-Synchronisation).
@@ -289,8 +353,8 @@ Original-PCAP dieser Sitzung ist damit nicht als Repository-Fixture behauptet.
 Ein erfolgreich deserialisierter, fachlich unbekannter Vector bzw. eine
 `ProtocolException` der fachlichen Strukturprüfung löst keinen TCP-Reconnect
 aus und veröffentlicht keine fehlerhaften Ergebnisse. Ein isoliertes `ende`
-wird ebenfalls konsumiert. Solche Objekte sind keine Uhr und erneuern den
-Heartbeat nicht. Die bisherige Viersekunden-Heartbeat-Überwachung bleibt bestehen.
+wird ebenfalls konsumiert. Solche Objekte sind keine Uhr; für die Verbindung
+gilt „Verbindung und Uhr sind getrennt“ (oben).
 
 EOF, Socket-/Transportfehler, beschädigte Java-Serialisierung und Ablehnungen
 des restriktiven Deserialisierungsfilters führen weiterhin zum Reconnect.

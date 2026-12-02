@@ -62,6 +62,11 @@ public final class WinLaufenProtocolReader {
             if (clock != null) {
                 clocks.accept(clock);
                 protocolVariant.accept(ProtocolVariant.CURRENT);
+            } else if (string.startsWith("Uhr")) {
+                // #118: a clock telegram in another form, such as the first seven characters of a
+                // timing device line ("Uhr14:46:0"). It is no result block; reading it as one would
+                // swallow the next object, which may be the start of a real block.
+                throw new ProtocolException("Unrecognized clock telegram (" + string.length() + " characters)");
             } else if (!"ende".equals(string)) {
                 readResultBlock(string, input::readObject);
                 protocolVariant.accept(ProtocolVariant.CURRENT);

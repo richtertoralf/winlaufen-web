@@ -7,6 +7,13 @@ const SOURCE_HEALTH_TEXT = {
   DISCONNECTED: 'Keine Verbindung'
 };
 
+// #115: "Verbunden" means a working connection to WinLaufen; "Daten aktuell" additionally needs
+// the running competition time. Without a clock the connection is still shown as connected.
+function sourceHealthText(state, clock) {
+  if (state === 'CONNECTED' && !clock) return 'Verbunden';
+  return SOURCE_HEALTH_TEXT[state] || state;
+}
+
 let state = null;
 let display = null;
 let liveClassIndex = null;
@@ -72,7 +79,7 @@ function renderChrome() {
   // Ohne funktionierende Verbindung ist die zuletzt gemeldete Quellenlage keine Aussage mehr
   // ueber das Jetzt; dann gilt allein der Zustand dieser Verbindung.
   const shown = linkLive && state ? state.health : 'DISCONNECTED';
-  health.textContent = SOURCE_HEALTH_TEXT[shown] || shown;
+  health.textContent = sourceHealthText(shown, state?.clock);
   health.title = shown;
   health.className = `pill ${shown.toLowerCase()}`;
   clock.textContent = state?.clock || '--:--:--';

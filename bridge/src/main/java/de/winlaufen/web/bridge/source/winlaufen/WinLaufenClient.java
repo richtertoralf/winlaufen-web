@@ -4,11 +4,13 @@ import de.winlaufen.web.bridge.state.CanonicalStateStore;
 import de.winlaufen.web.contract.SourceHealth;
 
 import java.io.EOFException;
+import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.net.ConnectException;
 import java.net.InetSocketAddress;
 import java.net.NoRouteToHostException;
 import java.net.Socket;
+import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.time.Clock;
@@ -101,20 +103,19 @@ public final class WinLaufenClient implements AutoCloseable {
         if (failure instanceof NoRouteToHostException) {
             return "Rechner nicht erreichbar: " + host;
         }
-        if (failure instanceof SocketTimeoutException timeout && STALE_MESSAGE.equals(timeout.getMessage())) {
-            return "Keine Uhrzeit mehr von WinLaufen – Verbindung wird erneuert";
-        }
         if (failure instanceof SocketTimeoutException) {
             return "Keine Antwort von " + host + " (Zeitüberschreitung)";
         }
         if (failure instanceof EOFException) {
             return "WinLaufen hat die Verbindung beendet";
         }
+        if (failure instanceof SocketException) {
+            // Reset by the peer or no answer to TCP keepalive (#115).
+            return "Verbindung zu " + host + " unterbrochen";
+        }
         String message = failure.getMessage();
         return failure.getClass().getSimpleName() + (message == null ? "" : ": " + message);
     }
-
-    private static final String STALE_MESSAGE = "WinLaufen clock stale";
 
     private void recognizeProtocolVariant(ProtocolVariant detected) {
         if (detected == ProtocolVariant.UNKNOWN) return;
@@ -160,6 +161,7 @@ public final class WinLaufenClient implements AutoCloseable {
                 reason = describe(ex, host);
                 boolean tcpWasConnected = socket != null && socket.isConnected();
                 store.health(SourceHealth.DISCONNECTED);
+                store.clockUnavailable();
                 failure = tcpWasConnected ? 0 : failure + 1;
             } finally { closeSocket(); }
         }
@@ -180,7 +182,10 @@ public final class WinLaufenClient implements AutoCloseable {
         connection.connect(new InetSocketAddress(targetHost, port), 5_000);
         connections.incrementAndGet();
         connection.setSoTimeout(500);
+        keepAlive(connection);
         ObjectInputStream objects = new ObjectInputStream(connection.getInputStream());
+        // #115: the stream header arrived, so WinLaufen is connected, with or without a clock.
+        store.health(SourceHealth.CONNECTED);
         Heartbeat heartbeat = new Heartbeat(System.nanoTime());
         WinLaufenProtocolReader reader = new WinLaufenProtocolReader(objects, value -> {
             heartbeat.accept(System.nanoTime());
@@ -202,10 +207,24 @@ public final class WinLaufenClient implements AutoCloseable {
             }
             catch (SocketTimeoutException ignored) { }
             catch (EOFException ex) { throw ex; }
-            if (heartbeat.isStale(System.nanoTime())) {
-                store.health(SourceHealth.STALE);
-                throw new SocketTimeoutException(STALE_MESSAGE);
-            }
+            // #115: a missing clock is no connection failure; only the competition time lapses.
+            if (heartbeat.clockLapsed(System.nanoTime())) store.clockUnavailable();
+        }
+    }
+
+    /**
+     * #115: without clock telegrams nothing shows that WinLaufen is still there. TCP keepalive
+     * notices a peer that is gone after about 15 s (5 s idle, then 3 probes 3 s apart). Where the
+     * runtime cannot set these values, the operating system defaults stay.
+     */
+    static void keepAlive(Socket connection) {
+        try {
+            connection.setKeepAlive(true);
+            connection.setOption(jdk.net.ExtendedSocketOptions.TCP_KEEPIDLE, 5);
+            connection.setOption(jdk.net.ExtendedSocketOptions.TCP_KEEPINTERVAL, 3);
+            connection.setOption(jdk.net.ExtendedSocketOptions.TCP_KEEPCOUNT, 3);
+        } catch (IOException | UnsupportedOperationException | LinkageError ignored) {
+            // Keepalive with the system defaults, or none; reading continues either way.
         }
     }
 

@@ -1,5 +1,6 @@
 package de.winlaufen.web.bridge.state;
 
+import de.winlaufen.web.bridge.source.winlaufen.ClockValue;
 import de.winlaufen.web.bridge.source.winlaufen.ResultBlock;
 import de.winlaufen.web.bridge.source.winlaufen.WinLaufenProtocolReader;
 import de.winlaufen.web.contract.ClassSnapshot;
@@ -194,6 +195,41 @@ class ReferenceRecordingTest {
         CompetitionClass men = store.get().state().competition().classes().get(0);
         assertEquals(2, men.snapshot().roundOrHeat());
         assertEquals(List.of(19, 18, 18), men.rounds().stream().map(round -> round.rows().size()).toList());
+        ContractJson.validateState(store.get().state(), PresentationConfig.defaults());
+    }
+
+    /** #115: WinLaufen 21.0 without „PC-Zeit einblenden“ and without a timing device clock. */
+    @Test
+    void withoutPcTimeWinLaufenSendsResultBlocksButNoClockTelegram() throws Exception {
+        List<ClockValue> clocks = new ArrayList<>();
+        List<ResultBlock> blocks = new ArrayList<>();
+        try (InputStream source = ReferenceRecordingTest.class.getResourceAsStream("/protocol/biathlon-no-clock/connection-1.bin");
+             ObjectInputStream input = new ObjectInputStream(source)) {
+            WinLaufenProtocolReader reader = new WinLaufenProtocolReader(input, clocks::add, blocks::add);
+            while (true) {
+                try {
+                    reader.readNext();
+                } catch (EOFException done) {
+                    break;
+                }
+            }
+        }
+        assertEquals(List.of(), clocks, "not a single clock telegram in about three minutes");
+        assertEquals(13, blocks.size(), "14 timings and a correction, two timings in one block");
+        assertEquals(List.of("Rang", "StNr", "Name, Vorname", "Verein", "Vbd", "Schießen", "Gesamtzeit", "Rückstand"),
+                blocks.get(0).headers());
+
+        CanonicalStateStore store = replay(blocks);
+        List<FinishHint> hints = store.get().state().finishHistory().hints();
+        assertEquals(14, hints.size());
+        List<FinishHint> derived = hints.stream().filter(hint -> FinishHint.TABLE_NEW.equals(hint.origin())).toList();
+        assertEquals(1, derived.size());
+        assertEquals("4", startNumber(derived.get(0)), "bib 4 got no block of its own");
+        CompetitionClass men = store.get().state().competition().classes().get(0);
+        assertEquals(List.of(9, 4), men.rounds().stream().map(round -> round.rows().size()).toList());
+        assertTrue(men.rounds().get(0).rows().stream().noneMatch(row -> row.get(1).equals("11")),
+                "the correction 11 → 9 replaces the row");
+        assertNull(store.get().state().clock(), "no competition time is made up");
         ContractJson.validateState(store.get().state(), PresentationConfig.defaults());
     }
 

@@ -30,8 +30,9 @@ class SourceDiagnosticsTest {
         assertTrue(WinLaufenClient.describe(new ConnectException("refused"), "h").startsWith("Verbindung abgelehnt"));
         assertEquals("Rechner nicht erreichbar: h", WinLaufenClient.describe(new NoRouteToHostException(), "h"));
         assertEquals("Keine Antwort von h (Zeitüberschreitung)", WinLaufenClient.describe(new SocketTimeoutException(), "h"));
-        assertTrue(WinLaufenClient.describe(new SocketTimeoutException("WinLaufen clock stale"), "h")
-                .startsWith("Keine Uhrzeit mehr von WinLaufen"));
+        assertEquals("Verbindung zu h unterbrochen",
+                WinLaufenClient.describe(new java.net.SocketException("Connection timed out"), "h"),
+                "reset or no answer to TCP keepalive (#115)");
         assertEquals("WinLaufen hat die Verbindung beendet", WinLaufenClient.describe(new EOFException(), "h"));
     }
 

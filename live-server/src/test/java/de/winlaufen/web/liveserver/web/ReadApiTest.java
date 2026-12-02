@@ -680,6 +680,31 @@ class ReadApiTest {
                 body.get("time").get("bridge").get("systemTimeAtReceipt").asText());
     }
 
+    /**
+     * #115: WinLaufen stops delivering a clock on a working connection. The bridge then sends no
+     * clock and no sample; the connection stays connected and fresh, and neither measuring point
+     * keeps a difference that nobody measures any more.
+     */
+    @Test
+    void aClockThatIsNoLongerDeliveredLeavesNoMeasurementBehind() throws Exception {
+        states.ingestConnected();
+        bridgeNow.set(Instant.parse("2026-09-10T12:30:00.000Z"));
+        now.set(Instant.parse("2026-09-10T12:30:00.000Z"));
+        publishClockAndResults("10:42:17");
+        assertFalse(json("/api/v1/state").get("time").get("liveServer").isNull());
+
+        publishSnapshot(SourceHealth.CONNECTED, null, null, null, PresentationConfig.defaults());
+
+        JsonNode body = json("/api/v1/state");
+        assertEquals("CONNECTED", body.get("connection").get("status").asText());
+        assertTrue(body.get("connection").get("fresh").asBoolean());
+        JsonNode time = body.get("time");
+        assertTrue(time.get("competitionTime").isNull());
+        assertTrue(time.get("clockSampleRevision").isNull());
+        assertTrue(time.get("bridge").isNull());
+        assertTrue(time.get("liveServer").isNull(), "no frozen difference at the live server either");
+    }
+
     @Test
     void aLostBridgeKeepsTheLastSampleVisible() throws Exception {
         states.ingestConnected();

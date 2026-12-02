@@ -4,12 +4,14 @@ package de.winlaufen.web.contract;
  * Output-neutral competition state. Wire values are carried through without correction.
  *
  * <p>{@code clock} is the WinLaufen competition time, never a local clock: no stage of the chain
- * produces, advances or interpolates it.
+ * produces, advances or interpolates it. {@code null} means WinLaufen delivers no time: none yet,
+ * or none for longer than four seconds (#115). It says nothing about the connection.
  *
  * <p>{@code clockSample} is the bridge's measurement of the telegram that last delivered a clock —
  * every telegram, including one repeating the current value. The competition time alone cannot say
  * whether telegrams are still arriving, because a standing value is a legitimate state; the sample
- * can. {@code null} means no clock telegram has been processed on this stream yet.
+ * can. {@code null} means no current clock: none processed on this stream yet, or none for longer
+ * than four seconds (#115).
  *
  * <p>A {@code null} {@code competition} means "not yet received from the source", not "the source
  * reports nothing". An authoritative empty standing is a real {@link Competition} whose classes

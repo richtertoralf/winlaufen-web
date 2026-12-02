@@ -363,56 +363,57 @@ festgeschrieben werden.
 
 ## 13. Verbindungszustand
 
-Die WinLaufen-Uhr ist autoritativ.
+Die WinLaufen-Uhr ist autoritativ, aber optional: WinLaufen überträgt sie nur
+„ggf.“ (Handbuch Kap. 3.7.6). Verbindung und Wettkampfzeit sind deshalb
+getrennt (#115, Entscheidung vom 02.12.2026); die Regeln stehen in
+[WINLAUFEN_PROTOCOL.md](WINLAUFEN_PROTOCOL.md#gemeinsame-uhr--und-heartbeat-semantik).
 
-Sie ist zugleich der Heartbeat der Anwendung.
-
-Mindestens zu unterscheiden:
+Zu unterscheiden sind:
 
 - verbunden und Uhrentelegramme werden empfangen,
-- stale / keine Uhrentelegramme,
+- verbunden ohne Uhrentelegramme,
 - getrennt.
 
-Die v0.1-Regel lautet:
+Die Regel lautet:
 
 - TCP-Port 4444 und 5 Sekunden Verbindungstimeout,
-- die erste syntaktisch gültige `UhrHH:MM:SS`-Nachricht setzt den Zustand auf
-  verbunden,
-- Syntax bedeutet das Präfix `Uhr` gefolgt von drei Feldern mit exakt zwei
-  Dezimalziffern; es wird kein Wertebereich erzwungen, `Uhr99:99:99` bleibt also
-  erhalten,
-- jedes weitere gültige Uhrentelegramm bestätigt die Verbindung, unabhängig
-  davon, ob sein Wert gleich, kleiner oder größer als der vorherige ist,
+- verbunden, sobald die TCP-Verbindung steht und der Kopf des
+  Serialisierungsstroms angekommen ist, mit oder ohne Uhr,
+- Syntax eines Uhrentelegramms ist das Präfix `Uhr` gefolgt von drei Feldern
+  mit exakt zwei Dezimalziffern; es wird kein Wertebereich erzwungen,
+  `Uhr99:99:99` bleibt also erhalten,
+- jedes gültige Uhrentelegramm wird übernommen, unabhängig davon, ob sein Wert
+  gleich, kleiner oder größer als der vorherige ist,
 - Sprecher-Web validiert, korrigiert und plausibilisiert den Uhrenverlauf
   nicht,
-- stale, wenn länger als 4 Sekunden kein gültiges Uhrentelegramm eingetroffen
-  ist,
-- dieselbe Frist gilt ab einer frischen Verbindung und beendet einen Stream, der
-  sein erstes Uhrentelegramm nie liefert,
-- eine stale Verbindung wird geschlossen und der Reconnect beginnt,
-- Reconnect sofort, dann nach 2 Sekunden, dann nach 5 Sekunden, danach alle 10
-  Sekunden,
+- länger als 4 Sekunden kein gültiges Uhrentelegramm: keine Wettkampfzeit
+  verfügbar (`clock: null`); die Verbindung bleibt,
+- getrennt bei Ende des Stroms, einem Lesefehler oder ausbleibender Antwort auf
+  TCP-Keepalive (etwa 15 s); dann beginnt der Reconnect,
+- Reconnect sofort, dann nach 2 Sekunden, danach alle 3 Sekunden,
 - nach jedem Reconnect werden Socket, `ObjectInputStream` und
   Java-Serialisierungskontext neu erzeugt.
 
 Der letzte gültige Wettkampfstand darf während des Reconnects sichtbar bleiben,
-sein Verbindungszustand muss aber als stale oder getrennt angezeigt werden.
+sein Verbindungszustand muss aber als getrennt angezeigt werden.
 
 Lokale monotone Zeit darf ausschließlich zum Messen des 4-Sekunden-Intervalls
 verwendet werden. Sie darf die angezeigte WinLaufen-Uhr niemals ersetzen oder
 verändern.
 
 Die API-Health-Werte sind exakt `DISCONNECTED`, `CONNECTED` und `STALE`.
-`CONNECTED` beschreibt ausschließlich fortgesetzten Telegrammempfang, nicht den
-Uhrenverlauf.
+`CONNECTED` beschreibt die bestehende Verbindung zu WinLaufen, nicht den
+Uhrenverlauf. `STALE` setzt eine Bridge ab 0.5.1 nicht mehr; der Wert bleibt
+für ältere Bridges.
 
 Bridge Control und Web View zeigen den Zustand der WinLaufen-Quelle mit
 denselben Wörtern; der Maschinenwert steht im Tooltip:
 
 | Wert | Anzeige | Stufe |
 |---|---|---|
-| `CONNECTED` | Daten aktuell | normal: neutrale Schrift, grüner Punkt |
-| `STALE` | Keine aktuellen Daten | Warnung |
+| `CONNECTED` mit Wettkampfzeit | Daten aktuell | normal: neutrale Schrift, grüner Punkt |
+| `CONNECTED` ohne Wettkampfzeit (`clock: null`) | Verbunden | normal: neutrale Schrift, grüner Punkt; Wettkampfzeit `--:--:--` |
+| `STALE` (nur ältere Bridges) | Keine aktuellen Daten | Warnung |
 | `DISCONNECTED` | Keine Verbindung | Fehler |
 
 Die Zeit im Kopf beider Oberflächen trägt die Beschriftung „Wettkampfzeit
@@ -566,10 +567,10 @@ selbständig neu (sofort, 2 s, 5 s, dann 10 s).
 
 | | technisches Lebenszeichen | fachliches Lebenszeichen |
 |---|---|---|
-| Frage | Trägt die Verbindung Browser ↔ Live Server? | Liefert WinLaufen noch aktuelle Daten? |
-| Träger | Browser-Heartbeat gemäß [API.md](API.md#12-websocket-livev1--browser) alle 2 s | WinLaufen-Wettkampfzeit im Snapshot |
-| Grenzwert | 6 s ohne Nachricht | `SourceHealth` der Bridge, 4 s ohne Uhrentelegramm |
-| Anzeige | roter Verbindungshinweis, Daten abgeblendet | `CONNECTED` / `STALE` / `DISCONNECTED` |
+| Frage | Trägt die Verbindung Browser ↔ Live Server? | Ist WinLaufen verbunden, und kommt eine Wettkampfzeit? |
+| Träger | Browser-Heartbeat gemäß [API.md](API.md#12-websocket-livev1--browser) alle 2 s | `SourceHealth` der Bridge und die WinLaufen-Wettkampfzeit im Snapshot |
+| Grenzwert | 6 s ohne Nachricht | Verbindung: TCP und Keepalive; Wettkampfzeit: 4 s ohne Uhrentelegramm |
+| Anzeige | roter Verbindungshinweis, Daten abgeblendet | Daten aktuell / Verbunden / Keine Verbindung |
 
 Das technische Lebenszeichen ist zustandslos. Es darf die Wettkampfzeit nicht
 verändern, `SourceHealth` nicht auf `CONNECTED` setzen, die
@@ -581,9 +582,10 @@ Daraus ergeben sich drei unterscheidbare Zustände:
 
 | Lage | Verbindungshinweis | Statusanzeige | Wettkampfzeit |
 |---|---|---|---|
-| Kette vollständig in Ordnung | aus | `CONNECTED` | folgt den WinLaufen-Werten |
+| Kette vollständig in Ordnung | aus | `CONNECTED`, „Daten aktuell“ | folgt den WinLaufen-Werten |
+| Kette in Ordnung, WinLaufen liefert keine Uhr | aus | `CONNECTED`, „Verbunden“ | `--:--:--` |
 | Browser erreicht Live Server nicht | **an**, Daten abgeblendet | `DISCONNECTED` | bleibt beim letzten empfangenen Wert |
-| Live Server erreichbar, WinLaufen liefert nicht | aus | `STALE` bzw. `DISCONNECTED` | bleibt beim letzten empfangenen Wert |
+| Live Server erreichbar, Bridge ohne Verbindung zu WinLaufen | aus | `DISCONNECTED` | `--:--:--` |
 
 Verliert der Live Server seine Bridge-Ingest-Verbindung, veröffentlicht er
 seine letzte Kopie mit `SourceHealth` `DISCONNECTED` weiter — Ergebnisse und
@@ -674,4 +676,4 @@ Daraus folgt keine Umbenennung; Abweichungen sind benannt.
 | LIVE (Reiter) | „Zwischenstand für den aktuellen Ziel- oder Rundendurchlauf“ (3.7.6) | kein Handbuchbegriff; ungeklärt |
 | aktueller Einlauf | „der aktuelle Durchlauf erscheint unterlegt“ (Abwicklung, Zeitenprotokolle) | Handbuch sagt „Durchlauf“; ungeklärt |
 | Wettkampfzeit (WinLaufen) | „ggf. die Uhrzeit übertragen“ (3.7.6), „Uhrzeit-Anzeige“ | Handbuch sagt „Uhrzeit“; Beschriftung nach #24; ungeklärt |
-| Daten aktuell, Keine aktuellen Daten, Keine Verbindung | Nur Meldungen des Sprecher-PC: „Verbindung zum Server: … aufgebaut“, „Server: … ist nicht bereit“, „Unbekannter Servername“, „Timeout …“, „… wurde unterbrochen“ (3.7.6) | keine Handbuchvorgabe für diese Zustände; Wörter aus dem gemeinsamen UI-Standard; ungeklärt |
+| Daten aktuell, Verbunden, Keine aktuellen Daten, Keine Verbindung | Nur Meldungen des Sprecher-PC: „Verbindung zum Server: … aufgebaut“, „Server: … ist nicht bereit“, „Unbekannter Servername“, „Timeout …“, „… wurde unterbrochen“ (3.7.6) | keine Handbuchvorgabe für diese Zustände; Wörter aus dem gemeinsamen UI-Standard; ungeklärt |
