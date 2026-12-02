@@ -20,7 +20,7 @@ Es gibt zwei getrennte Versionsangaben, die nicht vermischt werden dürfen:
   abgeleiteter `latest`-Wert, damit sie immer genau den Stand dieses Repositorys
   nennt, und verlinkt auf `pom.xml`. Sie wird deshalb bei jedem Release
   mitgeführt (siehe Vorbereitung). `installer/tests/run-installer-tests.sh`
-  vergleicht Badge, Download-Befehle im README und die Angabe „Aktuelle
+  vergleicht Badge, Download-Links im README und die Angabe „Aktuelle
   Version" in diesem Dokument mit der Root-POM-Version.
 - Die **Build-ID** ist die Git-Commit-ID des gebauten Standes, bewusst kein
   Release-Tag. Sie kommt vom `git-commit-id-maven-plugin`, das die Angabe mit
@@ -57,8 +57,8 @@ den Tag statt der Commit-ID liefert.
    ```
 
 2. Die Version-Badge oben in `README.md` auf `X.Y.Z` setzen und die
-   Versionsangaben in `README.md` (Projektstatus und Lizenz, Download-Befehle
-   im Linux-Schnellstart), `docs/STATUS.md` sowie in diesem Dokument nachziehen:
+   Versionsangaben in `README.md` (Projektstatus und Lizenz, Download-Links
+   für Windows und Linux), `docs/STATUS.md` sowie in diesem Dokument nachziehen:
 
    ```text
    ![Version](https://img.shields.io/badge/version-X.Y.Z-blue)

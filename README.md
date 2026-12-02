@@ -12,9 +12,6 @@ WinLaufen über seine Sprecher-PC-Schnittstelle ohnehin bereitstellt, und zeigt
 Wettkampfzeit, Zieleinläufe und Ergebnisse im Browser. Zeitnahme und
 Ergebnisberechnung bleiben in WinLaufen.
 
-Repository, Kommando und Installationsordner heißen technisch
-`winlaufen-web` bzw. „WinLaufen Web“; sichtbar heißt das Programm Sprecher-Web.
-
 **Status:** Im Praxistest – bei einem realen Wettkampf in Oederan am
 13.09.2026 im End-to-End-Betrieb mit Uhr- und Ergebnisdaten erprobt
 ([Projektstatus](docs/STATUS.md)). Die Biathlon-Darstellung ist bisher nur mit
@@ -24,134 +21,87 @@ Demo-Daten aus WinLaufen geprüft.
 
 ## Wem hilft es?
 
-- **Sprecher:** laufende Wettkampfzeit, aktuelle Zieleinläufe und
+- **Stadionsprecher:** laufende Wettkampfzeit, aktuelle Zieleinläufe und
   Ergebnistabellen auf dem eigenen Notebook oder Tablet, unabhängig vom
   Zeitnahme-PC.
-- **Trainer, Sportler und Zuschauer:** Ergebnisse und Startlisten nach Klassen
-  im Browser des Smartphones. Bei Biathlon erscheint die Spalte „Schießen“ mit
-  dem Zieleinlauf, so wie WinLaufen sie überträgt
-  ([Hintergrund](docs/WINLAUFEN_PROTOCOL.md#datenfluss-der-schießergebnisse-laut-handbuch)).
-- **Veranstalter:** Startliste aus WinLaufen importieren (CSV, TXT, XLSX),
-  Anzeige anpassen (Verein, Verband, Nation, Schießen, WinLaufen-Nachrichten),
-  Verbindungsprobleme erkennen. Vor Ort ist kein Internet nötig; die Ergebnisse
-  können zusätzlich über einen Server im Internet erscheinen.
+- **Zuschauer, Trainer und Sportler:** Ergebnisse und Startlisten nach Klassen
+  im Browser des Smartphones. Sie brauchen nur die Adresse, keine App und keine
+  Anmeldung. Bei Biathlon erscheint die Spalte „Schießen“ mit dem Zieleinlauf,
+  so wie WinLaufen sie überträgt.
+- **Zeitnehmer:** WinLaufen bleibt, wie es ist. Sprecher-Web liest nur mit und
+  wird in WinLaufen mit einem Menüpunkt freigegeben. Ein vorhandener
+  Sprecher-PC kann gleichzeitig verbunden bleiben.
+- **Veranstalter:** Startliste aus WinLaufen importieren, festlegen, welche
+  Angaben die Zuschauer sehen (Verein, Verband, Nation, Schießen,
+  WinLaufen-Nachrichten), und die Verbindung im Blick behalten. Vor Ort ist kein
+  Internet nötig; die Ergebnisse können zusätzlich über einen Server im
+  Internet erscheinen.
 
 ## Was braucht der Verein?
 
 - **WinLaufen** auf dem Zeitnahme-PC, wie bisher; geprüft mit mehreren
   Versionen, zuletzt WinLaufen 21.0.
-- **Einen Rechner für Sprecher-Web** im selben Netzwerk, mit Windows 11 oder
-  Linux. Zum Ausprobieren geht auch der WinLaufen-PC selbst.
+- **Einen Rechner für Sprecher-Web** mit Windows 11 oder Linux: für den
+  Einstieg den WinLaufen-PC selbst, für den regelmäßigen Wettkampfbetrieb einen
+  eigenen Rechner im selben Netzwerk.
 - **Ein Netzwerk** (LAN oder WLAN), über das Sprecher und Zuschauer die
   Ergebnisadresse erreichen.
 
-Wer schon einen Sprecher-PC an WinLaufen betreibt, kennt das Prinzip: Sprecher-Web
-nutzt dieselbe Schnittstelle. Ein vorhandener Sprecher-PC kann gleichzeitig
-verbunden bleiben.
+## Typische Einsätze
 
-## In drei Schritten zum ersten Ergebnis
+- **Einstieg auf dem WinLaufen-PC:** Sprecher-Web läuft neben WinLaufen auf
+  demselben Rechner; in Sprecher-Web ist nichts einzutragen.
+- **Eigener Rechner im selben Netzwerk**, die Empfehlung für den regelmäßigen
+  Wettkampfbetrieb: Der WinLaufen-PC bleibt unberührt, der Sprecher arbeitet
+  unabhängig von der Zeitnahme, beliebig viele Geräte lesen mit.
+- **Zusätzlich im Internet:** Ein für den Wettkampftag gemieteter Server zeigt
+  die Ergebnisse auch außerhalb des Veranstaltungsnetzes. Das ist etwas für
+  technisch versierte Anwender ([Cloud-Kurzanleitung](docs/QUICKSTART_CLOUD.md)).
 
-1. **Installieren:** unter Windows den Setup-Assistenten starten
-   ([Windows 11](#windows-11)), unter Linux das Paket ([Linux](#linux)).
+## So kommen Sie zum ersten Ergebnis
+
+1. **Einmal installieren:** unter Windows mit dem Setup-Assistenten.
 2. **In WinLaufen freigeben:** Wettkampf öffnen, **Abwicklung → Sprecher-PC… →
-   Verbinden**. Freiwillig, für die laufende Wettkampfzeit: unter
-   **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ wählen.
-3. **In Sprecher-Web verbinden:** In **Bridge Control** die Adresse des
-   WinLaufen-PCs eintragen und speichern. Nach wenigen Sekunden steht dort
-   **Verbunden**; die Ergebnisse erscheinen mit der nächsten Zeitnahme.
+   Verbinden**.
+3. **Ergebnisse ansehen:** Läuft Sprecher-Web auf einem eigenen Rechner,
+   tragen Sie dort einmal die Adresse des WinLaufen-PCs ein. Die Ergebnisse
+   erscheinen mit der nächsten Zeitnahme im Browser.
 
-Schritt für Schritt mit Bildern: **[Kurzanleitung](docs/KURZANLEITUNG.md)**.
+Bei jedem weiteren Wettkampf sind es nur noch wenige Handgriffe. Schritt für
+Schritt mit Bildern, auch zu Aktualisierung, Passwort und Deinstallation:
+**[Kurzanleitung](docs/KURZANLEITUNG.md)**.
 
-## Installation
+## Download
 
-Die fertigen Pakete stehen auf der
-[Releases-Seite](https://github.com/richtertoralf/winlaufen-web/releases) unter
-**Assets**. Die nötige Java-Umgebung ist enthalten. Die Anhänge **Source code**
-sind nicht zur Installation gedacht.
+- **Windows 11:** [Setup-Assistent herunterladen](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.5.1/winlaufen-web-0.5.1-windows-x64-setup.exe),
+  Installation nach der [Kurzanleitung](docs/KURZANLEITUNG.md).
+- **Linux** (64-Bit-PC mit Intel- oder AMD-Prozessor):
+  [Paket herunterladen](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.5.1/winlaufen-web-0.5.1-linux-amd64.tar.gz),
+  Installation nach der [Installationsanleitung](docs/INSTALLATION.md#11-linux).
 
-### Windows 11
+Die nötige Java-Umgebung ist enthalten. Alle Versionen und Prüfsummen stehen auf
+der [Releases-Seite](https://github.com/richtertoralf/winlaufen-web/releases).
+Dateien, Repository und Installationsordner heißen technisch `winlaufen-web`
+bzw. „WinLaufen Web“; sichtbar heißt das Programm Sprecher-Web.
 
-1. Unter **Assets** die Datei herunterladen, deren Name auf
-   `-windows-x64-setup.exe` endet, und per Doppelklick starten.
-2. Die Windows-Abfrage bestätigen und die Rolle wählen, im Normalfall
-   **All-in-One**.
-3. Benutzer und Passwort für Bridge Control notieren (siehe Kasten).
-4. Am Ende **Bridge Control im Browser öffnen** lassen.
+## Datenschutz und Sicherheit
 
-Sprecher-Web läuft danach im Hintergrund und startet mit Windows. Im Startmenü
-unter **Sprecher-Web** stehen „Bridge Control öffnen“, „Ergebnisanzeige
-öffnen“, „aktualisieren“ und „Passwort ändern“ (ab Version 0.5.1).
-Deinstalliert wird über **Einstellungen → Apps**.
+Sprecher-Web ist für Vereins- und Veranstaltungsnetze gedacht. Die
+Ergebnisanzeige ist für alle im Netzwerk ohne Anmeldung lesbar, auch die
+importierte Startliste mit Namen und Vereinen. Einstellungen ändert nur, wer das
+Passwort kennt. Was öffentlich wird, entscheidet der Veranstalter; worauf er
+achten muss, steht im
+[Bedienerhandbuch](docs/BEDIENERHANDBUCH.md#was-öffentlich-lesbar-ist).
 
-> **Wichtig: Passwort für Bridge Control notieren.** Bei der ersten
-> Installation zeigt der Setup-Assistent Benutzer und Passwort für Bridge
-> Control, die Veranstalter-Oberfläche, auf einer eigenen Seite. Sie erscheinen
-> nur dieses eine Mal. Ohne sie lassen sich keine Einstellungen speichern.
-> **Passwort ändern oder vergessen:** Startmenü → **Sprecher-Web – Passwort
-> ändern**, siehe [Bridge Control: Anmeldung](docs/INSTALLATION.md#bridge-control-anmeldung).
+## Anleitungen
 
-Ohne Setup-Assistent, mit dem ZIP-Paket und PowerShell:
-[ausführliche Windows-Anleitung](docs/INSTALLATION.md#12-windows-11).
-
-### Linux
-
-Für einen üblichen 64-Bit-PC mit Intel- oder AMD-Prozessor und systemd
-(etwa Ubuntu oder Debian). Öffnen Sie ein Terminal und führen Sie aus:
-
-```sh
-wget https://github.com/richtertoralf/winlaufen-web/releases/download/v0.5.1/winlaufen-web-0.5.1-linux-amd64.tar.gz
-tar -xzf winlaufen-web-0.5.1-linux-amd64.tar.gz
-cd winlaufen-web-0.5.1-linux-amd64
-sudo ./installer/linux/install.sh --profile all-in-one
-```
-
-Geben Sie bei der Nachfrage Ihr Linux-Passwort ein; dabei sind keine Zeichen
-sichtbar. WinLaufen läuft weiterhin auf dem Windows-PC; dessen Adresse tragen
-Sie danach in Bridge Control ein (`http://localhost:44442/`). Andere Rollen,
-Prüfsummen, Netzwerkfreigaben und das Verwaltungskommando `winlaufen-web`
-stehen in der [Installationsanleitung](docs/INSTALLATION.md#11-linux).
-Für Raspberry Pi ist noch kein fertiges Releasepaket vorhanden.
-Wenn Sie das brauchen, melden Sie sich gern (siehe [Mitmachen](#mitmachen)).
-
-
-### Aktualisieren
-
-- **Windows:** Startmenü → **Sprecher-Web – aktualisieren** (ab 0.5.1), oder
-  die Setup-Datei der neuen Version starten.
-- **Linux:** `sudo winlaufen-web --upgrade`.
-
-Einstellungen, Konten und die importierte Startliste bleiben erhalten. Stehen
-Bridge und Live Server auf verschiedenen Rechnern, aktualisieren Sie **zuerst
-den Live Server und danach die Bridge**
-([Upgrade](docs/INSTALLATION.md#3-upgrade)).
-
-## Welche Variante brauche ich?
-
-- **Normalfall – All-in-One auf einem eigenen Rechner** im Netzwerk von
-  WinLaufen: Der Zeitnahme-PC bleibt unberührt, der Sprecher arbeitet
-  unabhängig, beliebig viele Geräte lesen mit.
-  `WinLaufen-PC → Rechner mit Sprecher-Web → Browser im Netzwerk`
-- **Zum Ausprobieren – All-in-One auf dem WinLaufen-PC:** funktioniert ebenso;
-  für den regelmäßigen Wettkampfbetrieb empfehlen wir einen eigenen Rechner.
-- **Zusätzlich im Internet (für Fortgeschrittene):** Ein gemieteter Server mit
-  der Rolle **Presentation Node** zeigt die Ergebnisse auch außerhalb des
-  Veranstaltungsnetzes; die Installation vor Ort bleibt, wie sie ist.
-  Anleitung: [Cloud-Server](docs/QUICKSTART_CLOUD.md). Die Rolle **Bridge
-  only** leitet nur weiter, ohne eigene Anzeige.
-
-Was öffentlich lesbar ist und wie die Übertragung geschützt ist, steht in den
-[Einsatzgrenzen](docs/INSTALLATION.md#einsatzgrenzen).
-
-## Bedienung und Hilfe
-
-- **[Kurzanleitung](docs/KURZANLEITUNG.md):** vom Download bis zum ersten
-  Ergebnis.
-- **[Bedienerhandbuch](docs/BEDIENERHANDBUCH.md):** Bridge Control, Startliste,
-  Anzeige, Ablauf am Wettkampftag, Hilfe bei Störungen.
-- **[Installation](docs/INSTALLATION.md):** alle Rollen, Netzwerk und Firewall,
-  Konfigurationsdateien, Fehlerdiagnose, Deinstallation.
-- **[Cloud-Server](docs/QUICKSTART_CLOUD.md):** temporärer Server im Internet,
-  für technisch versierte Anwender.
+- **[Kurzanleitung](docs/KURZANLEITUNG.md)** für Zeitnehmer und Vereinshelfer:
+  installieren, mit WinLaufen verbinden, Ergebnisse aufrufen.
+- **[Bedienerhandbuch](docs/BEDIENERHANDBUCH.md)** für Stadionsprecher,
+  Zeitnehmer und Veranstalter: Ergebnisanzeige, Verbindung, Startliste, Ablauf
+  am Wettkampftag, Hilfe bei Störungen.
+- **[Installationsanleitung](docs/INSTALLATION.md)** für IT-Verantwortliche:
+  Linux, Netzwerk und Firewall, Server im Internet, Konfiguration, Diagnose.
 
 Für Entwickler und Integratoren: [Schnittstelle (API)](docs/API.md),
 [Entwicklung](docs/DEVELOPMENT.md) und die
@@ -165,16 +115,7 @@ geplant, **noch nicht verfügbar**.
 ## Projektstatus und Lizenz
 
 **Version 0.5.1 — Entwicklungsversion für kontrollierte Vereins- und
-Veranstaltungsnetze.** Testen Sie Ihren Aufbau vor dem Wettkampftag.
-
-<a id="known-prototype-security-limitation"></a>
-Wo Sprecher-Web läuft und was es veröffentlicht, entscheidet der Betreiber.
-Änderungen in der Veranstalter-Oberfläche verlangen eine Anmeldung; das erste
-Passwort zeigt der Installer einmal an. An einen Live Server
-schreiben nur Bridges, die dort einmal freigegeben wurden; ohne `wss://` ist die
-Übertragung unverschlüsselt. Über die Ergebnisadresse sind auch importierte
-Teilnehmerdaten zugänglich. Einzelheiten:
-[Einsatzgrenzen](docs/INSTALLATION.md#einsatzgrenzen).
+Veranstaltungsnetze.** Testen Sie Ihren Aufbau vor dem ersten Einsatz.
 
 Sprecher-Web ist Open Source unter der [GNU AGPL-3.0](LICENSE) und kostenlos
 nutzbar. Es wird von [RICHTER.PROJECTS](https://github.com/richtertoralf)
@@ -184,7 +125,7 @@ entwickelt und steht in keiner Verbindung zum Hersteller von WinLaufen
 ## Mitmachen
 
 - **Fehler und Wünsche:** als [Issue auf GitHub](https://github.com/richtertoralf/winlaufen-web/issues)
-  melden, gern mit WinLaufen-Version und Rolle.
+  melden, gern mit WinLaufen-Version und einer kurzen Beschreibung des Aufbaus.
 - **Erfahrungen vom Wettkampf:** Rückmeldungen aus dem Einsatz helfen, die
   Bedienung und die Anleitungen zu verbessern.
 - **Code und Dokumentation:** Der Einstieg steht unter

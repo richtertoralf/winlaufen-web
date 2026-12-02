@@ -1,23 +1,24 @@
 # Sprecher-Web — Dokumentationsübersicht
 
-Jedes Thema hat einen primären Ort. Die README bietet nur den Produkteinstieg
-und eine Schnellinstallation; weiterführende Anleitungen verlinken auf die
-jeweilige Referenz.
+Jedes Thema hat einen primären Ort. Jedes Anwenderdokument richtet sich an eine
+Lesergruppe und verweist für alles Weitere auf die jeweilige Referenz.
 
-## Endanwender: Vereine, Veranstalter und Sprecher
+## Anwender
+
+| Dokument | Leser | Primärer Inhalt |
+|---|---|---|
+| [README](../README.md) | Interessierte, auch Besucher von der WinLaufen-Herstellerseite | Produktvorstellung: Nutzen, Zielgruppen, Voraussetzungen, typische Einsätze, Erprobungsstand, Download, Lizenz, geplante Unterstützung von WinSpringen/NK |
+| [Kurzanleitung](KURZANLEITUNG.md) | Zeitnehmer und Vereinshelfer ohne IT-Fachkenntnisse | Installation unter Windows auf dem WinLaufen-PC oder einem eigenen Rechner, Inbetriebnahme bei jedem Wettkampf, Aktualisierung, Passwort, Deinstallation |
+| [Bedienerhandbuch](BEDIENERHANDBUCH.md) | Stadionsprecher, Zeitnehmer, Veranstalter | Wettkampfbetrieb nach Aufgaben: Ergebnisanzeige, Verbindung zu WinLaufen, Startliste, Anzeige und Bereitstellung, Ablauf am Wettkampftag, Hilfe bei Störungen, Pflege |
+
+Zuschauer bekommen nur die Adresse der Ergebnisanzeige; für sie gibt es kein
+eigenes Dokument.
+
+## IT-Verantwortliche und technisch versierte Anwender
 
 | Dokument | Primärer Inhalt |
 |---|---|
-| [README](../README.md) | Produkt, Möglichkeiten, Variantenwahl, Schnellinstallation fertiger Pakete und erster Start |
-| [Kurzanleitung](KURZANLEITUNG.md) | Standardbetrieb Schritt für Schritt: Download, Installation, Freigabe in WinLaufen, Adresse in Bridge Control, erstes Ergebnis |
-| [Bedienerhandbuch](BEDIENERHANDBUCH.md) | WinLaufen verbinden, Bridge Control, Startlistenimport, Anzeigen, Ausfälle, Wettkampftag und schnelle Hilfe |
-| [Installation, Abschnitte 1 und 3](INSTALLATION.md) | vollständiger Installationsweg für Releasepakete und Upgrade |
-
-## Administratoren und technisch versierte Anwender
-
-| Dokument | Primärer Inhalt |
-|---|---|
-| [Installation und Administration](INSTALLATION.md) | Rollen, Plattformen, Pfade, Dienste, Netzwerk, Firewall, Zeitzone, Upgrade, Fehlerdiagnose, Deinstallation und verbindliche Einsatzgrenzen |
+| [Installation und Administration](INSTALLATION.md) | technische Referenz: Releasepakete unter Windows und Linux, Upgrade, Rollen, Plattformen, Pfade, Dienste, Netzwerk, Firewall, Zeitzone, Weitere Übertragung und Freigabe, Fehlerdiagnose, Deinstallation und verbindliche Einsatzgrenzen |
 | [Cloud-Kurzanleitung](QUICKSTART_CLOUD.md) | zusätzlicher temporärer Internetserver; verweist für allgemeine Betriebsdetails auf die Installation |
 
 ## Entwickler und Integratoren

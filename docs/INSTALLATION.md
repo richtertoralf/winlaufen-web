@@ -1,11 +1,14 @@
 # Sprecher-Web — Installation und Administration
 
-**Für Anwender:** Abschnitt 1 führt durch die Installation fertiger Releasepakete,
-Abschnitt 3 durch ein Upgrade. Für Einrichtung und Wettkampfbetrieb lesen Sie
-anschließend das [Bedienerhandbuch](BEDIENERHANDBUCH.md).
+Diese Anleitung ist die technische Referenz für IT-Verantwortliche und
+technisch versierte Anwender; hier stehen die verbindlichen Betriebsdetails.
+Die Installation unter Windows mit dem Setup-Assistenten beschreibt die
+[Kurzanleitung](KURZANLEITUNG.md) Schritt für Schritt, den Wettkampfbetrieb das
+[Bedienerhandbuch](BEDIENERHANDBUCH.md). [Dokumentationsübersicht](INDEX.md).
 
-**Für Administratoren und technisch versierte Anwender:** Hier stehen die
-verbindlichen Betriebsdetails. [Dokumentationsübersicht](INDEX.md).
+Sichtbar heißt das Programm Sprecher-Web. Kommando, Dienste und
+Installationsordner heißen technisch `winlaufen-web` bzw. „WinLaufen Web“
+([technische Namen](DEVELOPMENT.md)).
 
 - [Releasepakete installieren](#1-installation-aus-dem-releasepaket)
 - [Upgrade](#3-upgrade)
@@ -16,6 +19,7 @@ verbindlichen Betriebsdetails. [Dokumentationsübersicht](INDEX.md).
 - [Netzwerk und Firewall](#7-ports-netzwerkvertrag-und-firewall)
 - [Prüfung und Fehlerdiagnose](#8-prüfung-nach-der-installation)
 - [Deinstallation](#9-deinstallation)
+- [Weitere Übertragung in Bridge Control](#weitere-übertragung-in-bridge-control)
 - [Bridge am Live Server freigeben](#bridge-am-live-server-freigeben)
 - [Bridge Control: Anmeldung](#bridge-control-anmeldung)
 - [HTTPS über einen Reverse Proxy](#https-über-einen-reverse-proxy)
@@ -247,7 +251,7 @@ Ohne `-Profile` fragt der Installer nach der Rolle.
    die Einrichtung noch fehlt. Bei einem Abbruch beachten Sie die Fehlermeldung
    und [Fehlerdiagnose](#fehlerdiagnose).
 6. Verbinden Sie WinLaufen wieder und fahren Sie mit
-   [WinLaufen verbinden](BEDIENERHANDBUCH.md#6-winlaufen-verbinden) fort.
+   [WinLaufen freigeben](BEDIENERHANDBUCH.md#winlaufen-freigeben) fort.
 
 **Optionale Prüfsummenkontrolle vor dem Entpacken:** Öffnen Sie im Ordner der
 ZIP-Datei über die Explorer-Adressleiste mit `powershell` und **Enter** ein
@@ -761,7 +765,7 @@ Die Bedeutung für externe Anwendungen beschreibt das [Zeitmodell](API.md#5-zeit
 
 | Was | Weg |
 |---|---|
-| WinLaufen-Adresse, Output Targets, öffentliche Darstellung | Bridge Control, Bedienung im [Bedienerhandbuch](BEDIENERHANDBUCH.md#7-bridge-control-bedienen) |
+| WinLaufen-Adresse, Output Targets, öffentliche Darstellung | Bridge Control, Bedienung im [Bedienerhandbuch](BEDIENERHANDBUCH.md#für-veranstalter-startliste-anzeige-und-bereitstellung) und unter [Weitere Übertragung](#weitere-übertragung-in-bridge-control) |
 | Wettkampf-Zeitzone | Bridge Control, Abschnitt „WinLaufen“, siehe [Wettkampf-Zeitzone](#wettkampf-zeitzone) |
 | Adresse/Port von Bridge Control | `bridge.properties` bearbeiten, Bridge neu starten |
 | Live-Server-Werte, eigenes Ingest-Secret | Live-Server-Datei bearbeiten, wirksam machen wie in 6; danach dasselbe Secret im Target der Bridge eintragen |
@@ -1060,8 +1064,8 @@ Browseradressen, Statusanzeigen, Verhalten bei Ausfällen — steht im
 
 1. In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** wählen. Erst dann
    stellt WinLaufen die Schnittstelle auf TCP 4444 bereit; die Bridge verbindet
-   sich von selbst dorthin. Solange das fehlt, meldet Bridge Control **Nicht
-   verbunden** — ein erwarteter Betriebszustand, kein Installationsfehler.
+   sich von selbst dorthin. Solange das fehlt, meldet Bridge Control **Keine
+   Verbindung** — ein erwarteter Betriebszustand, kein Installationsfehler.
 2. Bridge Control unter `http://<bridge-ip>:44442/` öffnen und, falls WinLaufen
    auf einem anderen Rechner läuft, dessen Adresse eintragen.
 3. Live-Ergebnisse unter `http://<live-server-ip>:44440/` prüfen.
@@ -1112,7 +1116,19 @@ lässt sich vor dem Neustart des Dienstes prüfen.
 | 1 | technischer Fehler, etwa eine nicht lesbare Datei |
 | 2 | ungültige Konfiguration oder ungültiger Aufruf, mit Datei und Schlüssel |
 
-Windows hat noch kein Verwaltungskommando.
+Unter Windows gibt es `--check` nicht.
+
+### Protokollanzeige in Bridge Control
+
+Im WinLaufen-Verbindungsstatus zeigt Bridge Control „Protokoll: Erkennung läuft“,
+bis ein eindeutiges Telegramm eingetroffen ist. Danach steht dort „Protokoll:
+Aktuell“ oder „Protokoll: Legacy“. Bei Legacy erscheint zusätzlich:
+„Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen.“
+Die unterstützten Wettkampfdaten werden weiterhin verarbeitet. Die Anzeige
+bezeichnet das Protokollformat, keine zuverlässig erkannte Versionsnummer.
+Nach einem Verbindungsneuaufbau beginnt die Erkennung erneut.
+Diese Diagnose bleibt in Bridge Control; die Live-Ergebnisseite und externe
+Verbraucher erhalten sie nicht.
 
 ### Fehlerdiagnose
 
@@ -1205,6 +1221,45 @@ Der aktuelle Abnahmestand steht im [technischen Projektstatus](STATUS.md);
 die manuellen Abnahmetests und ihre protokollierten Nachweise in
 [SMOKE_TESTS.md](SMOKE_TESTS.md).
 
+## Weitere Übertragung in Bridge Control
+
+Der Abschnitt **Weitere Übertragung** in Bridge Control ist nur nötig, wenn die
+Bridge zusätzlich einen weiteren Live Server beliefern soll, etwa einen
+gemieteten Server im Internet ([Cloud-Kurzanleitung](QUICKSTART_CLOUD.md)). Bei
+All-in-One trägt der Installer den lokalen Live Server selbst ein.
+
+1. **Weiteren Live-Server verbinden** anklicken.
+2. Im Normalfall ausschließlich die **IP-Adresse** des Live Servers eintragen,
+   ohne `http://` und ohne `:44441`; mit Port schlägt das Speichern fehl.
+3. **Speichern** oder **Übertragungsziele speichern**.
+
+Alles Weitere setzt Sprecher-Web selbst, auch einen eigenen Schlüssel der
+Bridge für dieses Ziel. Bei einer IP-Adresse wird unverschlüsselt übertragen;
+ein Hostname wird verschlüsselt über `wss://` verbunden
+([HTTPS über einen Reverse Proxy](#https-über-einen-reverse-proxy)). Danach steht
+am Ziel **Wartet auf Freigabe am Live Server** und eine **Kennung**, zum
+Beispiel `2E58-2088`; der Betreiber des Live Servers gibt die Bridge einmal frei
+([Bridge am Live Server freigeben](#bridge-am-live-server-freigeben)). Kurz
+darauf steht am Ziel **Verbunden**.
+
+Unter **Erweiterte Einstellungen** liegen die technischen Felder (ID, Typ,
+Endpoint, Channel, Verbindungsschlüssel). Im Normalfall bleiben sie unberührt.
+
+**Übertragungsziele speichern** speichert nur die Ziele; WinLaufen-Quelle und
+öffentliche Darstellung bleiben unverändert. Ein Ziel zeigt **Nicht
+gespeichert**, solange es nur im Formular steht oder geändert wurde.
+**Gespeichert · Noch kein Status** bedeutet: gespeichert, aber noch kein
+Laufzeitstatus. Ziele und importierte Startliste arbeiten unabhängig davon, ob
+eine WinLaufen-Adresse eingetragen ist; die Startliste wird auch an später
+hinzugefügte Ziele übertragen.
+
+Meldet ein Ziel „Am Live Server schreibt bereits eine andere Bridge in diesen
+Kanal“: Ein Live Server nimmt nur eine Bridge zugleich an. Die andere Bridge
+trennen oder deren Ziel abschalten; diese Bridge verbindet sich dann innerhalb
+von etwa 10 Sekunden selbst. Ist die andere Verbindung ohne Abmeldung
+weggefallen (Netz weg), gibt der Live Server sie nach etwa 10 bis 20 Sekunden
+frei.
+
 ## Bridge am Live Server freigeben
 
 Ein Live Server nimmt Daten nur von Bridges an, die einmal freigegeben wurden
@@ -1236,8 +1291,8 @@ den Namen einer wartenden Anfrage nennt der Absender selbst. Gespeichert wird
 am Live Server nur der Hash. Wartende Anfragen verfallen nach 24 Stunden,
 höchstens zehn werden gemerkt.
 
-Windows hat kein Verwaltungskommando. Ein Live Server unter Windows entsteht mit
-All-in-One oder Presentation Node; bei All-in-One koppelt er seine lokale Bridge
+Unter Windows kennt das Kommando `winlaufen-web` kein `--approve`. Ein Live
+Server unter Windows entsteht mit All-in-One oder Presentation Node; bei All-in-One koppelt er seine lokale Bridge
 selbst. Eine Bridge von einem anderen Rechner gibt man in einer PowerShell als
 Administrator frei; der Installer nennt den Aufruf bei Presentation Node am Ende:
 
