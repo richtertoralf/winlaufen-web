@@ -1705,10 +1705,16 @@ assert_contains "$installer_windows" "PowerShell als Administrator starten" \
     "Windows fordert bei fehlenden Rechten eine Administrator-PowerShell"
 assert_contains "$installer_windows" "New-NetFirewallRule -Name \$rule.Name" \
     "Windows legt eigene benannte Firewallregeln an"
-assert_contains "$installer_windows" "-Profile Private,Domain" \
-    "Windows beschränkt Freigaben auf Private-/Domain-Netze"
-assert_absent "$installer_windows" "-Profile Public" \
-    "Windows legt keine Public-Firewallfreigabe an"
+assert_contains "$installer_windows" "Name = 'WinLaufenWeb-BridgeControl-44442'; Port = 44442; Role = 'Bridge'; Profiles = 'Private,Domain'; Remote = 'Any'" \
+    "Windows gibt Bridge Control nur in Private-/Domain-Netzen frei"
+assert_contains "$installer_windows" "Name = 'WinLaufenWeb-HTTP-44440-Public'; Port = 44440; Role = 'Live'; Profiles = 'Public'; Remote = 'LocalSubnet'" \
+    "Windows gibt die Web View im Profil Public nur für das lokale Subnetz frei (#134)"
+assert_contains "$installer_windows" "Name = 'WinLaufenWeb-WebSocket-44441-Public'; Port = 44441; Role = 'Live'; Profiles = 'Public'; Remote = 'LocalSubnet'" \
+    "Windows gibt den Live WebSocket im Profil Public nur für das lokale Subnetz frei (#134)"
+assert_absent "$installer_windows" "Role = 'Bridge'; Profiles = 'Public'" \
+    "Windows legt keine Public-Freigabe für Bridge Control an"
+assert_contains "$installer_windows" '-RemoteAddress $rule.Remote' \
+    "Windows setzt die Einschränkung der Gegenstelle je Regel"
 
 windows_java_line=$(grep -n '^\$javaExe = Resolve-JavaExecutable' "$installer_windows" | cut -d: -f1)
 windows_config_check_line=$(grep -n '^Assert-ConfigurationPrerequisites$' "$installer_windows" | cut -d: -f1)
@@ -1768,7 +1774,8 @@ assert_contains "$installer_windows" '$previouslyRunningTasks = @(Get-RunningWin
 assert_contains "$installer_windows" 'if ($installationWasStopped -and $previouslyRunningTasks.Count -gt 0)' \
     "Windows startet beim Fresh Install keine nicht vorhandenen Tasks zurück"
 for firewall_rule in WinLaufenWeb-HTTP-44440 WinLaufenWeb-WebSocket-44441 \
-                     WinLaufenWeb-BridgeControl-44442; do
+                     WinLaufenWeb-BridgeControl-44442 WinLaufenWeb-HTTP-44440-Public \
+                     WinLaufenWeb-WebSocket-44441-Public; do
     assert_contains "$uninstaller_windows" "'$firewall_rule'" \
         "Windows-Uninstaller kennt nur eigene Regel $firewall_rule"
 done
