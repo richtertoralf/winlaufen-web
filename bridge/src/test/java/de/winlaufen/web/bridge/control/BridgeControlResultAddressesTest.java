@@ -23,7 +23,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,7 +52,7 @@ class BridgeControlResultAddressesTest {
         List<OutputTargetRuntime> runtimes = List.of(
                 new OutputTargetRuntime("local", OutputConnectionState.CONNECTED, null, -1, 0, null));
         ResultAddresses addresses = new ResultAddresses(
-                () -> List.of(new NetworkAdapters.Adapter("wlp2s0", "WLAN", true, "192.168.1.30")), Map::of);
+                () -> List.of(new NetworkAdapters.Adapter("wlp2s0", "WLAN", true, "192.168.1.30")));
         server = new BridgeControlServer("127.0.0.1", 0,
                 new CanonicalStateStore(PresentationConfig.defaults(), null), store,
                 StartListStore.besideConfig(configFile), current::get, () -> runtimes, current::set, List::of,

@@ -1009,11 +1009,6 @@ Bei einem Rollenwechsel entfernt er die Regeln und die Aufgabe, die nicht mehr
 zur Rolle gehören. Der Uninstaller entfernt ausschließlich
 die von diesem Projekt selbst benannten Regeln.
 
-Stuft Windows das Netzwerk als `Public` ein, nennt Bridge Control das mit dem
-Handgriff in den Windows-Einstellungen
-([Ergebnisadressen](#ergebnisadressen-in-bridge-control)); geändert wird dabei
-nichts.
-
 ## 8. Prüfung nach der Installation
 
 Nach dem Start validiert der Installer die installierten Dienste, ihre
@@ -1266,9 +1261,7 @@ sie selbst, unabhängig davon, wie Bridge Control geöffnet wurde:
 
 Adressen dieses Rechners gibt es nur mit der lokalen Ergebnisanzeige (All-in-One)
 und nur, wenn deren Ziel den vereinbarten Port 44441 verwendet. Eine Adresse gilt
-als nutzbar, solange der Live Server dahinter verbunden ist; eine Adresse in einem
-Windows-Netzwerk mit dem Profil „Öffentlich“ ist an der Adresse selbst als gesperrt
-gekennzeichnet.
+als nutzbar, solange der Live Server dahinter verbunden ist.
 
 Je Adresse für andere Geräte lassen sich die Adresse kopieren und der QR-Code
 anzeigen, als Bild speichern und drucken; für `localhost` nicht, weil sie nur auf
@@ -1281,20 +1274,11 @@ Bridge Control zeigt außerdem Hinweise zur Erreichbarkeit:
 
 - keine Adresse für andere Geräte: Die Ergebnisse sind nur auf diesem Computer
   sichtbar;
-- die lokale Ergebnisanzeige ist nicht verbunden;
-- unter Windows ein Netzwerk mit dem Profil „Öffentlich“: Die Firewallregeln von
-  Sprecher-Web gelten nur für „Privat“ und „Domäne“
-  ([Windows Defender Firewall](#73-windows-defender-firewall)). Der Hinweis nennt
-  den Handgriff in den Windows-Einstellungen.
+- die lokale Ergebnisanzeige ist nicht verbunden.
 
-Das Netzwerkprofil liest die Bridge unter Windows mit einem festen
-PowerShell-Aufruf (`Get-NetConnectionProfile`, `Get-NetIPAddress`) im
-Hintergrund, solange Bridge Control offen ist: sofort bei einer geänderten
-Adapteradresse, alle 15 Sekunden, solange eine Adresse in einem Netzwerk mit dem
-Profil „Öffentlich“ liegt, sonst alle 5 Minuten.
-Bridge Control ändert weder Firewallregeln noch das Netzwerkprofil. Was der
-Rechner nicht erkennen kann, etwa ein WLAN, das Geräte voneinander trennt, nennt
-das [Bedienerhandbuch](BEDIENERHANDBUCH.md#ergebnisse-bereitstellen).
+Bridge Control ändert keine Firewallregeln. Was der Rechner nicht erkennen kann,
+etwa ein WLAN, das Geräte voneinander trennt, nennt das
+[Bedienerhandbuch](BEDIENERHANDBUCH.md#ergebnisse-bereitstellen).
 
 ## Weitere Übertragung in Bridge Control
 

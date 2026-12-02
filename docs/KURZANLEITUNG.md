@@ -170,7 +170,7 @@ Mehr dazu, auch für Linux: [Installationsanleitung](INSTALLATION.md).
 |---|---|
 | Bridge Control: **Keine Verbindung** | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** gewählt? In Fall B: Adresse des WinLaufen-PCs richtig? |
 | **Verbunden**, Wettkampfzeit `--:--:--` | Kein Fehler: Die Ergebnisse kommen an. Zur Wettkampfzeit siehe oben. |
-| Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Steht in Bridge Control unter den Adressen ein Hinweis, etwa zum Netzwerkprofil, folgen Sie ihm. |
+| Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Steht in Bridge Control unter den Adressen ein Hinweis, folgen Sie ihm. |
 | Speichern verlangt ein Passwort, das fehlt | Startmenü → **Sprecher-Web – Passwort ändern** |
 
 Weitere Hilfe: [Hilfe bei Störungen](BEDIENERHANDBUCH.md#hilfe-bei-störungen).
