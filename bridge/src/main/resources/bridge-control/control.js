@@ -2,6 +2,7 @@ const form = document.querySelector('#config');
 const targets = document.querySelector('#targets');
 const localTargets = document.querySelector('#local-targets');
 const browserView = document.querySelector('#browser-view');
+const browserAddresses = document.querySelector('#browser-addresses');
 const template = document.querySelector('#target-template');
 const localTemplate = document.querySelector('#local-target-template');
 const message = document.querySelector('#message');
@@ -119,6 +120,7 @@ for (const radio of form.elements.sourceLocation) radio.onchange = sourceLocatio
 hostInput.oninput = sourceHostTyped;
 
 /** Fester Portblock des Produkts; siehe installer/common/dist-manifest.env. */
+const LIVE_HTTP_PORT = 44440;
 const LIVE_WEBSOCKET_PORT = 44441;
 
 /** Vertragswerte des Bridge-Ingest; siehe docs/MODULAR_ARCHITECTURE.md. */
@@ -354,195 +356,69 @@ function setManualTarget(node) {
   advanced(node).open = true;
 }
 
-const resultAddressList = document.querySelector('#result-addresses');
-const resultHints = document.querySelector('#result-hints');
-const qrDialog = document.querySelector('#qr-dialog');
-let resultAddressesShown = '';
-let resultAddressCount = 0;
-let qrUrl = '';
-
-/** Der Abschnitt steht, sobald es eine lokale Ergebnisanzeige oder eine Adresse gibt. */
-function updateBrowserView() {
-  browserView.hidden = !localTargets.firstElementChild && resultAddressCount === 0;
-}
-
-/** Wofür eine Adresse gilt, in den Worten des Veranstalters. */
-function addressLabel(address, networkCount) {
-  if (address.scope === 'NETWORK') {
-    return networkCount > 1 && address.adapter
-      ? `Für andere Geräte im Netzwerk · ${address.adapter}` : 'Für andere Geräte im Netzwerk';
-  }
-  if (address.scope === 'LIVE_SERVER') {
-    return address.url.startsWith('https://') ? 'Im Internet' : 'Über den weiteren Live-Server';
-  }
-  return 'Nur auf diesem Computer';
-}
-
-function actionButton(text, onclick) {
-  const node = document.createElement('button');
-  node.type = 'button';
-  node.textContent = text;
-  node.onclick = onclick;
-  return node;
-}
-
-function resultAddressItem(address, networkCount) {
-  const item = document.createElement('li');
-  const scope = document.createElement('span');
-  scope.className = 'scope';
-  scope.textContent = addressLabel(address, networkCount);
-  const link = document.createElement('a');
-  link.href = address.url;
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.textContent = address.url;
-  item.append(scope, link);
-  if (address.note) {
-    // Warum die Adresse gerade nicht taugt, in den Worten der Bridge.
-    const state = document.createElement('span');
-    state.className = 'warn';
-    state.textContent = address.note;
-    item.append(state);
-  }
-  // localhost taugt nur auf diesem Rechner; ein Aushang damit führte ins Leere.
-  if (address.scope === 'THIS_COMPUTER') return item;
-  const actions = document.createElement('span');
-  actions.className = 'actions';
-  const copy = actionButton('Kopieren', async () => {
-    copy.textContent = await copyText(address.url) ? 'Kopiert' : 'Nicht kopiert';
-    setTimeout(() => { copy.textContent = 'Kopieren'; }, 2000);
-  });
-  actions.append(copy, actionButton('QR-Code', () => showQrCode(address.url)));
-  item.append(actions);
-  return item;
-}
-
 /**
- * #126: die Adressen zum Weitergeben, wie die Bridge sie ermittelt. Die Liste wird nur neu
- * aufgebaut, wenn sie sich ändert; sonst gingen Fokus und Rückmeldung jede Sekunde verloren.
+ * Bridge Control kennt den HTTP-Port des Live Servers nicht aus der API. Adressen werden
+ * deshalb nur gezeigt, wenn das lokale Ziel den vereinbarten WebSocket-Port verwendet;
+ * andernfalls ist ein Hinweis ehrlicher als eine womöglich falsche Adresse.
  */
-function showResultAddresses(view) {
-  const value = view || {};
-  const key = JSON.stringify(value);
-  if (key === resultAddressesShown) return;
-  resultAddressesShown = key;
-  const addresses = Array.isArray(value.addresses) ? value.addresses : [];
-  const networkCount = addresses.filter(address => address.scope === 'NETWORK').length;
-  resultAddressCount = addresses.length;
-  resultAddressList.replaceChildren(...addresses.map(address => resultAddressItem(address, networkCount)));
-  const hints = Array.isArray(value.hints) ? value.hints : [];
-  resultHints.replaceChildren(...hints.map(text => {
-    const line = document.createElement('p');
-    line.textContent = text;
-    return line;
-  }));
-  resultHints.hidden = hints.length === 0;
-  updateBrowserView();
-}
-
-/**
- * In die Zwischenablage. navigator.clipboard gibt es nur in einem sicheren Kontext, also über
- * localhost; aus dem Netzwerk über http hilft der ältere Weg über ein markiertes Textfeld. Bei
- * offenem QR-Dialog liegt es im Dialog, weil der Rest der Seite dann nicht bedienbar ist.
- */
-async function copyText(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch (error) {
-      // weiter mit dem älteren Weg
-    }
-  }
-  const field = document.createElement('textarea');
-  field.value = text;
-  field.readOnly = true;
-  field.className = 'copy-buffer';
-  (qrDialog.open ? qrDialog : document.body).append(field);
-  field.select();
-  let copied = false;
+function localViewPort(node) {
+  const endpoint = node.querySelector('[data-name=endpoint]').value;
   try {
-    copied = document.execCommand('copy');
+    return Number(new URL(endpoint).port) === LIVE_WEBSOCKET_PORT ? LIVE_HTTP_PORT : 0;
   } catch (error) {
-    copied = false;
+    return 0;
   }
-  field.remove();
-  return copied;
 }
 
-/** Den QR-Code erzeugt die Bridge; die Seite holt ihn von dort und nirgends sonst. */
-function qrSource(url) {
-  return `/api/v1/qr?url=${encodeURIComponent(url)}`;
-}
-
-function qrMessage(text) {
-  document.querySelector('#qr-message').textContent = text;
-}
-
-function showQrCode(url) {
-  qrUrl = url;
-  document.querySelector('#qr-image').src = qrSource(url);
-  document.querySelector('#qr-url').textContent = url;
-  qrMessage('');
-  if (typeof qrDialog.showModal === 'function') qrDialog.showModal();
-  else qrDialog.setAttribute('open', '');
-}
-
-function pictureName(url) {
-  let host = 'adresse';
-  try {
-    host = new URL(url).host;
-  } catch (error) {
-    // Dateiname ohne Adresse
+/** Loopback, unspezifische und Link-Local-Adressen taugen nicht als LAN-Adresse. */
+function lanHost() {
+  const host = location.hostname;
+  if (!host || isLocalSourceHost(host) || host === '0.0.0.0'
+      || /^169\.254\./.test(host)) {
+    return '';
   }
-  return `live-ergebnisse-${host.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '')}.png`;
+  return host;
 }
 
-/** Als PNG-Datei: das Bild der Bridge auf einer Zeichenfläche, ohne fremden Dienst. */
-async function saveQrPicture(url) {
-  const image = new Image();
-  image.src = qrSource(url);
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = 1000;
-  canvas.height = 1000;
-  const context = canvas.getContext('2d');
-  context.imageSmoothingEnabled = false;
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-  if (!blob) throw new Error('Das Bild ließ sich nicht erzeugen');
+function addAddress(label, url) {
+  const term = document.createElement('dt');
+  term.textContent = label;
+  const value = document.createElement('dd');
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = pictureName(url);
-  qrDialog.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  link.href = url;
+  link.textContent = url;
+  value.append(link);
+  browserAddresses.append(term, value);
 }
 
-/** Druckt nur den Aushang mit Überschrift, QR-Code und Adresse (siehe @media print). */
-async function printQrCode(url) {
-  document.querySelector('#print-url').textContent = url;
-  const image = document.querySelector('#print-image');
-  image.src = qrSource(url);
-  try {
-    await image.decode();
-  } catch (error) {
-    // Auch ohne geladenes Bild bleibt die Adresse auf dem Aushang.
+function addNote(text) {
+  const note = document.createElement('dd');
+  note.className = 'hint';
+  note.textContent = text;
+  browserAddresses.append(note);
+}
+
+function showBrowserAddresses() {
+  const node = localTargets.firstElementChild;
+  browserView.hidden = !node;
+  browserAddresses.replaceChildren();
+  if (!node) {
+    return;
   }
-  window.print();
+  const port = localViewPort(node);
+  if (!port) {
+    addNote('Die Adresse hängt von der Konfiguration des Live Servers ab.');
+    return;
+  }
+  addAddress('Auf diesem Computer:', `http://localhost:${port}/`);
+  const host = lanHost();
+  if (host) {
+    addAddress('Im lokalen Netzwerk:', `http://${host}:${port}/`);
+  } else {
+    addNote(`Im lokalen Netzwerk über die Adresse dieses Computers auf Port ${port}. `
+      + 'Rufen Sie Bridge Control über diese Adresse auf, um sie hier zu sehen.');
+  }
 }
-
-document.querySelector('#qr-close').onclick = () => qrDialog.close();
-document.querySelector('#qr-copy').onclick = async () => {
-  qrMessage(await copyText(qrUrl) ? 'Adresse kopiert.'
-    : 'Kopieren nicht möglich. Bitte die Adresse markieren und kopieren.');
-};
-document.querySelector('#qr-save').onclick = () => {
-  saveQrPicture(qrUrl).then(() => qrMessage('Bild gespeichert.'),
-    error => qrMessage(`Nicht gespeichert: ${error.message}`));
-};
-document.querySelector('#qr-print').onclick = () => printQrCode(qrUrl);
 
 /**
  * Die lokale Webansicht und die weiteren Live Server stehen in getrennten Abschnitten,
@@ -600,7 +476,7 @@ function showConfig(config, includeSourceAndPresentation = true) {
   localTargets.replaceChildren();
   nextTargetOrder = 0;
   config.targets.forEach(value => addTarget(value, true));
-  updateBrowserView();
+  showBrowserAddresses();
 }
 
 /**
@@ -660,7 +536,6 @@ function showStatus(status) {
   showMaintenance(status.platform);
   showSourceDiagnostics(status.sourceDiagnostics, status.sourceHealth);
 
-  showResultAddresses(status.resultAddresses);
   showCompetitionTimeZone(status.competitionTimeZone);
   showConfigNotices(status.notices);
   showStartList(status.startList);

@@ -64,8 +64,7 @@ public final class BridgeControlJson {
                              List<OutputView> outputs, StartListView startList,
                              TimeZoneView competitionTimeZone, List<String> notices,
                              ProtocolVariant protocolVariant, String protocolWarning,
-                             SourceDiagnosticsView sourceDiagnostics, String platform,
-                             ResultAddresses.View resultAddresses) { }
+                             SourceDiagnosticsView sourceDiagnostics, String platform) { }
 
     /**
      * The zone the bridge actually reads the competition time in, and where it came from.
@@ -112,16 +111,6 @@ public final class BridgeControlJson {
                                 CompetitionTimeZoneSource competitionTimeZoneSource,
                                 List<String> notices, ProtocolVariant protocolVariant,
                                 SourceDiagnostics diagnostics) {
-        return status(snapshot, runtimes, startList, competitionTimeZone, competitionTimeZoneSource, notices,
-                protocolVariant, diagnostics, ResultAddresses.View.NONE);
-    }
-
-    /** @param resultAddresses the addresses to pass on to speakers and spectators (#126) */
-    public static String status(CanonicalSnapshot snapshot, List<OutputTargetRuntime> runtimes,
-                                CanonicalStartList startList, String competitionTimeZone,
-                                CompetitionTimeZoneSource competitionTimeZoneSource,
-                                List<String> notices, ProtocolVariant protocolVariant,
-                                SourceDiagnostics diagnostics, ResultAddresses.View resultAddresses) {
         List<OutputView> outputs = runtimes.stream()
                 .map(runtime -> new OutputView(runtime.targetId(), runtime.state().name(),
                         runtime.lastAckedSourceRevision(), runtime.retryAttempt(), runtime.lastError(),
@@ -136,7 +125,7 @@ public final class BridgeControlJson {
                 new TimeZoneView(competitionTimeZone, competitionTimeZoneSource.name()),
                 List.copyOf(notices), protocolVariant, protocolVariant == ProtocolVariant.LEGACY
                         ? "Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen." : null, source,
-                HostPlatform.current(), resultAddresses));
+                HostPlatform.current()));
     }
 
     /** The result of one accepted import, shown to the operator right after the upload. */
