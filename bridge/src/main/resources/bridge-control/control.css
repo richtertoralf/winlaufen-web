@@ -60,3 +60,26 @@ code{font-family:var(--rp-mono);font-size:.92em}
 /* Die Zustandsfarbe kommt aus der vom Skript gesetzten Klasse. */
 #source-status{margin:8px 0 0;font-size:14px}
 #message{margin-left:10px;font-size:14px;color:var(--muted)}
+/* #126: Adressen zum Weitergeben, ganz oben. Die Adresse selbst ist das Wichtigste. */
+.result-addresses{list-style:none;margin:10px 0 0;padding:0}
+.result-addresses li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.result-addresses li:first-child{border-top:0}
+.result-addresses .scope{flex:1 0 100%;color:var(--muted);font-size:13px}
+.result-addresses a{color:var(--accent);font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.result-addresses .actions{display:flex;gap:6px;margin-left:auto}
+.result-addresses button,.qr-actions button{min-height:32px;padding:4px 10px;background:var(--surface);border-color:var(--line-strong);color:var(--ink);font-size:13px}
+#result-hints p{margin:8px 0 0;font-size:14px}
+#qr-dialog{max-width:min(420px,92vw);padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);text-align:center}
+#qr-image{display:block;width:280px;max-width:100%;height:auto;margin:8px auto}
+.qr-url{margin:4px 0;font-weight:700;overflow-wrap:anywhere}
+.qr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+/* Hilfsfeld für das Kopieren ohne sicheren Kontext; nie sichtbar. */
+.copy-buffer{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
+#print-sheet{display:none}
+@media print{
+  body>*{display:none!important}
+  #print-sheet{display:block!important;padding-top:20mm;text-align:center}
+  #print-sheet h1{font-size:28pt}
+  #print-sheet img{width:120mm;height:120mm}
+  #print-sheet p{font-size:20pt;font-weight:700;overflow-wrap:anywhere}
+}
