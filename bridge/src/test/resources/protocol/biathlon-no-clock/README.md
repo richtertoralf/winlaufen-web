@@ -14,7 +14,8 @@ sent one clock telegram per second again.
 
 Scenario (02.12.2026):
 - WinLaufen 21.0, biathlon, "Standardwettkampf", evaluation by age class
-- one class "Männer", two timings per runner (round field 0 and 1)
+- one class "Männer", three timings configured per runner (packet field 4
+  `roundsOrTeamSize` = 2), two used in the input (round field 0 and 1)
 - times typed by hand (bib, round, time); shooting results from an emulated
   HoRa 2000 printer output (serial), one line per bout, before each timing
 - 8 timings in round 0, then bib 11 typed by mistake and corrected to bib 9
