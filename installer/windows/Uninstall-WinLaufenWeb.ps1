@@ -33,7 +33,9 @@ $LiveTaskName   = 'WinLaufen Web Live Server'
 $FirewallRuleNames = @(
     'WinLaufenWeb-HTTP-44440',
     'WinLaufenWeb-WebSocket-44441',
-    'WinLaufenWeb-BridgeControl-44442'
+    'WinLaufenWeb-BridgeControl-44442',
+    'WinLaufenWeb-HTTP-44440-Public',
+    'WinLaufenWeb-WebSocket-44441-Public'
 )
 
 function Get-StagedPath {

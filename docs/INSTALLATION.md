@@ -141,8 +141,10 @@ Eine Installation über `winget` oder ein `.msi` gibt es nicht.
    vorhandenen Installation die bisherige Rolle. Die Seite nennt dann auch die
    installierte und die neue Version.
 3. Liefert WinLaufen gerade Daten an Sprecher-Web, warnt der Assistent vor dem
-   Fortfahren, weil die Einrichtung die Live-Anzeige für etwa eine Minute
-   unterbricht. Ohne ausdrückliches **Ja** bricht er ab.
+   Fortfahren: Während der Einrichtung (etwa eine Minute) sind die
+   Live-Ergebnisse von Sprecher-Web nicht erreichbar; WinLaufen und die
+   Zeitnahme laufen ungestört weiter, in WinLaufen muss nichts bestätigt werden.
+   Ohne ausdrückliches **Ja** bricht er ab.
 4. Der Assistent ruft den PowerShell-Installer auf. Legt dieser ein neues Konto
    für Bridge Control an, zeigt eine eigene Seite Benutzer und Passwort; weiter
    geht es erst nach dem Häkchen „Ich habe Benutzer und Passwort notiert“. Das
@@ -187,6 +189,17 @@ Installers im Terminal, auch einen neuen Passwortblock. Liefert WinLaufen
 gerade Daten, bricht es ab. Rückgabecodes: 0 Erfolg oder nichts zu tun,
 1 Fehler, 2 ungültiger Aufruf. Nach einer Installation aus dem ZIP-Paket gibt es
 Startmenü und Kommando nicht; aktualisiert wird dann mit dem neuen Paket.
+
+Für die Aktualisierung aus Bridge Control registriert die Setup-Datei in Rollen
+mit Bridge die Adresse `winlaufen-web-upgrade:`
+(`HKLM\Software\Classes\winlaufen-web-upgrade`). Sie ruft fest
+`winlaufen-web --upgrade --from-browser` auf, ohne einen Wert aus dem Link. Der
+Browser nennt in seiner Rückfrage „Sprecher-Web“. Mit `--from-browser` fragt das
+Kommando nur nach, wenn Bridge Control keinen frischen Auftrag meldet
+(`update.requestPending`, [API](API.md)). Es führt das Setup mit
+Fortschrittsanzeige ohne die Seiten des Assistenten aus; die Rückfrage, solange
+WinLaufen Daten liefert, bleibt. Das Fenster nennt am Ende das Ergebnis. Die
+Deinstallation und eine Rolle ohne Bridge entfernen die Adresse.
 
 Für automatisierte Installationen versteht die Setup-Datei die üblichen
 Parameter von Inno Setup (`/VERYSILENT /SUPPRESSMSGBOXES`) und zusätzlich
@@ -1001,13 +1014,49 @@ läuft auf der Bridge, nicht auf dem Node.
 
 ### 7.3 Windows Defender Firewall
 
-Der Installer legt nur die für die Rolle erforderlichen eingehenden TCP-Regeln
-an. Sie sind auf die Netzwerkprofile `Private` und `Domain` beschränkt; für
-`Public` wird keine Freigabe erzeugt. Bridge only erhält nur TCP 44442,
-Presentation Node TCP 44440 und 44441, All-in-One TCP 44440, 44441 und 44442.
-Bei einem Rollenwechsel entfernt er die Regeln und die Aufgabe, die nicht mehr
-zur Rolle gehören. Der Uninstaller entfernt ausschließlich
-die von diesem Projekt selbst benannten Regeln.
+**Netzwerkprofile.** Windows ordnet jedes verbundene Netz einem Profil zu:
+„Privat“, „Öffentlich“, in Firmennetzen „Domäne“. Je Profil gelten andere
+Firewallregeln. Ein neu verbundenes Netz gilt zunächst als öffentlich. Ob
+Windows es später umstellt, hängt vom Netz ab: Am 02.12.2026 stellte Windows 11
+das Netz eines Routers nach etwa einer Minute von selbst auf „Privat“ um
+(beobachtet an einem Router, #134).
+
+**Was der Installer einrichtet.** Nur die eingehenden TCP-Regeln, die zur Rolle
+gehören:
+
+| Port | Zweck | Profile | Zugelassene Gegenstelle |
+|---|---|---|---|
+| 44440 | Ergebnisanzeige (Web View) | Privat, Domäne | alle |
+| 44440 | Ergebnisanzeige (Web View) | Öffentlich | nur lokales Subnetz |
+| 44441 | Live-Verbindung der Ergebnisanzeige, Eingang der Bridge | Privat, Domäne | alle |
+| 44441 | Live-Verbindung der Ergebnisanzeige, Eingang der Bridge | Öffentlich | nur lokales Subnetz |
+| 44442 | Bridge Control | Privat, Domäne | alle |
+
+Bridge only erhält nur TCP 44442, Presentation Node TCP 44440 und 44441,
+All-in-One alle drei Ports. Bei einem Rollenwechsel entfernt der Installer die
+Regeln und die Aufgabe, die nicht mehr zur Rolle gehören. Der Uninstaller
+entfernt ausschließlich die von diesem Projekt selbst benannten Regeln.
+
+**Warum auch „Öffentlich“.** Die Ergebnisanzeige soll im Netz des Veranstalters
+erreichbar sein, ohne dass jemand Windows umstellt. Sie ist nur lesend und
+ohnehin für alle im Netzwerk gedacht.
+
+**Was geschützt bleibt.** Bridge Control ist im Profil „Öffentlich“ von anderen
+Geräten nicht erreichbar. Die Freigabe der Ergebnisanzeige gilt dort nur für
+Geräte im selben Subnetz; in einem fremden öffentlichen WLAN sind die
+Ergebnisse für diese Geräte lesbar. Der Eingang der Bridge auf TCP 44441 nimmt
+weiter nur Bridges an, die am Live Server freigegeben sind.
+
+**Wer es enger will**, schaltet die beiden Regeln für „Öffentlich“ als
+Administrator ab:
+
+```powershell
+Disable-NetFirewallRule -Name 'WinLaufenWeb-HTTP-44440-Public', 'WinLaufenWeb-WebSocket-44441-Public'
+```
+
+Der Installer legt seine Regeln bei jeder Einrichtung neu an. Nach einer
+Aktualisierung sind die beiden Regeln deshalb wieder aktiv und müssen erneut
+abgeschaltet werden.
 
 ## 8. Prüfung nach der Installation
 
@@ -1159,7 +1208,7 @@ Verbraucher erhalten sie nicht.
 | Fehlende Administratorrechte | Windows PowerShell ausdrücklich über „Als Administrator ausführen“ starten. |
 | Ein Port ist belegt | Genannten Prozess/Dienst prüfen; keinen fremden Dienst ungeprüft beenden. Sprecher-Web wechselt nicht selbst auf andere Ports. |
 | Dienste starten nicht | Unter Linux `journalctl -u winlaufen-bridge -u winlaufen-live-server` prüfen; unter Windows Aufgabenstatus aus Abschnitt 6.2 und Installerfehlermeldung prüfen. |
-| Lokal erreichbar, aus dem WLAN nicht | Adressen, Routing und Firewall prüfen. Unter Windows gelten Freigaben nur für Privat/Domäne; nur ein tatsächlich vertrauenswürdiges Veranstaltungsnetz als Privat einstufen. |
+| Lokal erreichbar, aus dem WLAN nicht | Adressen, Routing und Firewall prüfen. Unter Windows ist die Ergebnisanzeige in jedem Netzwerkprofil aus dem lokalen Subnetz erreichbar, aus anderen Subnetzen nur bei Privat/Domäne ([Windows Defender Firewall](#73-windows-defender-firewall)). |
 | Installation erfolgreich, Quelle oder Ziel nicht verbunden | Adresse in Bridge Control, WinLaufen-Sprecher-PC-Funktion und Netzwerkfreigaben prüfen; Bedienablauf im Handbuch. |
 
 ## 9. Deinstallation

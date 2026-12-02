@@ -13,6 +13,13 @@
     --start-menu auf: Dann startet der Setup-Assistent mit Oberfläche, und das
     Fenster bleibt am Ende offen.
 
+    Die Adresse winlaufen-web-upgrade: (Aktualisierung aus Bridge Control, #13)
+    ruft --upgrade --from-browser auf. Das Kommando fragt dann nur nach, wenn
+    Bridge Control keinen frischen Auftrag meldet (update.requestPending im
+    Status), und führt das Setup mit Fortschrittsanzeige ohne die Seiten des
+    Assistenten aus; die Rückfrage des Setups, solange WinLaufen Daten liefert,
+    bleibt. Das Fenster bleibt am Ende offen und nennt das Ergebnis.
+
     Rückgabecodes: 0 Erfolg oder nichts zu tun, 1 Fehler, 2 ungültiger Aufruf.
 #>
 
@@ -46,11 +53,24 @@ Verwendung: winlaufen-web BEFEHL
 # ------------------------------------------------------------ Hilfsfunktionen
 
 $StartMenu = $false
+$FromBrowser = $false
+$StatusUrl = 'http://127.0.0.1:44442/api/v1/status'
 
 function Exit-Command {
     param([int]$Code)
     if ($StartMenu) { [void](Read-Host "`nEnter schließt dieses Fenster") }
     exit $Code
+}
+
+# Hat Bridge Control die Aktualisierung gerade angefordert (#13)? Nur lesend; ohne
+# Antwort oder ohne das Feld gilt: kein Auftrag, also mit Rückfrage.
+function Test-UpdateRequested {
+    try {
+        $status = Invoke-RestMethod -Uri $StatusUrl -TimeoutSec 3 -UseBasicParsing
+        return ($status.update.requestPending -eq $true)
+    } catch {
+        return $false
+    }
 }
 
 function Get-InstalledVersion {
@@ -130,6 +150,15 @@ function Invoke-Upgrade {
         }
     }
 
+    if ($FromBrowser -and -not $Yes) {
+        if (Test-UpdateRequested) {
+            Write-Host "Aktualisierung in Bridge Control bestätigt."
+            $Yes = $true
+        } else {
+            Write-Host "Bridge Control hat keine Aktualisierung angefordert; deshalb hier die Rückfrage."
+        }
+    }
+
     if (-not $Yes) {
         Write-Host ""
         Write-Host "Die Aktualisierung unterbricht die Live-Anzeige für etwa eine Minute."
@@ -141,6 +170,26 @@ function Invoke-Upgrade {
         }
     }
     if (-not $Package) { $setupPath = Save-VerifiedSetup $latest }
+
+    if ($FromBrowser) {
+        # Fortschrittsanzeige ohne die Seiten des Assistenten. Ohne /SUPPRESSMSGBOXES,
+        # damit die Rückfrage des Setups erscheint, solange WinLaufen Daten liefert.
+        $report = Join-Path $env:TEMP ("winlaufen-web-report-" + [guid]::NewGuid().ToString('N') + '.txt')
+        Write-Host "Das Setup startet; bitte die Windows-Abfrage bestätigen. Das dauert etwa eine Minute."
+        try {
+            $process = Start-Process -FilePath $setupPath -Wait -PassThru `
+                -ArgumentList '/SILENT', '/NORESTART', "/REPORT=`"$report`""
+            if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report -Encoding UTF8 | Write-Host }
+        } finally {
+            Remove-Item -LiteralPath $report -Force -ErrorAction SilentlyContinue
+        }
+        switch ($process.ExitCode) {
+            0 { Write-Host "Aktualisierung abgeschlossen: Sprecher-Web $(Get-InstalledVersion)."; return 0 }
+            2 { Write-Host "Nicht aktualisiert: abgebrochen, bevor die Einrichtung begann (zum Beispiel die Windows-Abfrage abgelehnt)."; return 1 }
+            7 { Write-Host "Nicht aktualisiert: WinLaufen liefert gerade Daten, oder die Einrichtung ist fehlgeschlagen (siehe oben)." -ForegroundColor Red; return 1 }
+            default { Write-Host "Nicht aktualisiert: Setup endete mit Code $($process.ExitCode)." -ForegroundColor Red; return 1 }
+        }
+    }
 
     if ($StartMenu) {
         Write-Host "Der Setup-Assistent startet; bitte die Windows-Abfrage bestätigen."
@@ -201,6 +250,8 @@ $invalid = $false
 foreach ($argument in $args) {
     switch ($argument) {
         '--start-menu' { $StartMenu = $true }
+        # Aufruf über die Adresse winlaufen-web-upgrade: (#13); das Fenster bleibt offen.
+        '--from-browser' { $FromBrowser = $true; $StartMenu = $true }
         '--yes' { $yes = $true }
         { $_ -in '--help', '--version', '--upgrade', '--reset-admin-password' } {
             if ($command) { $invalid = $true } else { $command = $argument }
@@ -213,6 +264,7 @@ foreach ($argument in $args) {
     }
 }
 if ($yes -and $command -ne '--upgrade') { $invalid = $true }
+if ($FromBrowser -and ($command -ne '--upgrade' -or $operand)) { $invalid = $true }
 if (-not $command -or $invalid) {
     Write-Host $Usage
     Exit-Command 2
