@@ -95,6 +95,18 @@ Felder gelten keine Wertebereichsprüfungen. `Uhr99:99:99` ist damit ein
 erkanntes Telegramm und wird als `99:99:99` weitergegeben; das hält fest, was
 WinLaufen gesendet hat, und behauptet nicht, dass es eine gültige Uhrzeit ist.
 
+**Uhrzeit eines Zeitmessgeräts (#118).** Steht WinLaufen auf „Uhrzeit vom
+Zeitmessgerät einblenden“ und liefert ein Gerät Uhrzeitzeilen, sendet WinLaufen
+je Zeile ein Uhrtelegramm mit nur den ersten 7 Zeichen der Gerätezeile, zum
+Beispiel `Uhr14:46:0`. Beobachtet am 02.12.2026 mit WinLaufen 21.0 und einem
+Emulator ALGE Timy; ein echtes Gerät ist nicht geprüft. Diese Form erkennt die
+Bridge nicht als Uhr. Ab 0.5.1 verwirft sie jeden Text, der mit `Uhr` beginnt
+und keine erkannte Uhr ist, als einzelnes Objekt (gezählt in
+`sourceDiagnostics.rejectedLastMinute`). Bis 0.5.0 las sie ihn als Anfang
+eines Ergebnisblocks und verbrauchte das folgende Objekt; ein direkt folgender
+Ergebnisblock ging dabei verloren. Ob die Bridge diese Form als Wettkampfzeit
+zeigen soll, ist offen.
+
 ### Legacy-Variante (mit WinLaufen 14 beobachtet)
 
 Am 13.09.2026 wurde an einem realen WinLaufen-14-PC auf TCP 4444 nach dem
