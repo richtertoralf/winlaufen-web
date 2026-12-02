@@ -150,7 +150,7 @@ class BridgeControlAccountsTest {
         assertEquals("Abhilfe: sudo winlaufen-web --reset-admin-password",
                 BridgeControlAccounts.remedy(HostPlatform.LINUX));
         String windows = BridgeControlAccounts.remedy(HostPlatform.WINDOWS);
-        assertTrue(windows.contains("Startmenü „WinLaufen Web – Passwort ändern“"), windows);
+        assertTrue(windows.contains("Startmenü „Sprecher-Web – Passwort ändern“"), windows);
         assertTrue(windows.contains("winlaufen-web --reset-admin-password als Administrator"), windows);
         assertTrue(windows.contains("INSTALLATION.md"), windows);
         assertFalse(windows.contains("sudo"), windows);

@@ -59,7 +59,7 @@ public final class BridgeControlAccounts {
 
     static String remedy(String platform) {
         return HostPlatform.WINDOWS.equals(platform)
-                ? "Abhilfe: Startmenü „WinLaufen Web – Passwort ändern“ oder winlaufen-web --reset-admin-password "
+                ? "Abhilfe: Startmenü „Sprecher-Web – Passwort ändern“ oder winlaufen-web --reset-admin-password "
                         + "als Administrator (INSTALLATION.md, Abschnitt „Bridge Control: Anmeldung“)"
                 : "Abhilfe: sudo winlaufen-web --reset-admin-password";
     }

@@ -147,7 +147,7 @@ Fragen beantworten und nicht ineinander umgerechnet werden dürfen.
 | `time.competitionTimeZone` | In welcher Zeitzone wurde diese Tageszeit für die Differenzen unten gelesen? |
 | `time.competitionTimeZoneSource` | Wurde diese Zone ausdrücklich konfiguriert oder gilt der WinLaufen-Standard? |
 | `time.clockChangedAt` | Seit wann hat die Wettkampfzeit diesen Wert? |
-| `time.clockSampleRevision` | Wie viele echte Uhrtelegramme hat die Bridge in diesem Lauf verarbeitet? |
+| `time.clockSampleRevision` | Wie viele echte Uhrtelegramme hat die Bridge in diesem Lauf verarbeitet? `null`, solange keine aktuelle Uhr vorliegt (#115). |
 | `time.bridge` | Was hat die **Bridge** beim Empfang dieses Telegramms gemessen? |
 | `time.liveServer` | Was hat der **Live Server** beim Eintreffen desselben Samples gemessen? |
 | `time.apiGeneratedAt` | Wann hat der Live Server diese Antwort erzeugt? |
@@ -208,6 +208,11 @@ dabei.
 - `referenceSource` — woher die Zeitstempel stammen, derzeit `SYSTEM_CLOCK`.
 
 `liveServer` hat dieselbe Struktur und misst dasselbe Sample beim Eintreffen.
+
+Liefert WinLaufen keine Uhr, oder kam länger als vier Sekunden kein
+Uhrtelegramm, sind `competitionTime`, `clockSampleRevision`, `bridge` und
+`liveServer` `null` (#115). Eine nicht mehr gemessene Differenz wird nicht als
+letzter Wert weitergegeben; das nächste Telegramm bringt eine neue Messung.
 
 ### Messdifferenz, kein Uhrenfehler
 
@@ -398,8 +403,8 @@ Jede Antwort enthält ein `connection`-Objekt:
 
 | `status` | Bedeutung |
 |---|---|
-| `CONNECTED` | WinLaufen ist mit der Bridge verbunden **und** die Bridge veröffentlicht an diesen Live Server. Nur dieser Wert bedeutet, dass die Kette gerade gesund ist. |
-| `STALE` | Die Bridge ist verbunden und meldet, dass ihre WinLaufen-Quelle verstummt ist — kein Uhrtelegramm länger als das Stale-Fenster des Protokolls. |
+| `CONNECTED` | WinLaufen ist mit der Bridge verbunden **und** die Bridge veröffentlicht an diesen Live Server. Nur dieser Wert bedeutet, dass die Kette gerade gesund ist. Ob WinLaufen dabei eine Wettkampfzeit liefert, sagt `state.clock` (`null`: keine; [Uhr- und Heartbeat-Semantik](WINLAUFEN_PROTOCOL.md#gemeinsame-uhr--und-heartbeat-semantik)). |
+| `STALE` | Nur von Bridges bis 0.5.0: Die Bridge ist verbunden, hat aber länger als vier Sekunden kein Uhrtelegramm bekommen. Ab 0.5.1 bleibt eine Verbindung ohne Uhr `CONNECTED`. |
 | `WINLAUFEN_DISCONNECTED` | Bridge und Live Server arbeiten, die Bridge hat aber aktuell keine Verbindung zu WinLaufen. |
 | `BRIDGE_DISCONNECTED` | Dieser Live Server hat aktuell keine Bridge-Ingest-Verbindung. Was WinLaufen tut, ist von hier aus nicht beobachtbar. |
 | `NO_STATE` | Seit dem Start dieses Live Servers ist noch kein einziger Snapshot eingetroffen. |
@@ -413,7 +418,9 @@ Kette unterbrochen ist:
   aktueller: Ohne Bridge kann niemand WinLaufen beobachten.
 - `bridge` — `CONNECTED`, solange gerade eine Bridge-Ingest-Verbindung zu
   diesem Live Server besteht, sonst `DISCONNECTED`.
-- `fresh` — Kurzform für `status == "CONNECTED"`.
+- `fresh` — Kurzform für `status == "CONNECTED"`. Es heißt „verbunden“, nicht
+  „Daten aktuell“: Ob eine Wettkampfzeit kommt, sagt `state.clock`, und ob noch
+  Daten fließen, `lastUpdateAt`.
 - `stateAvailable` — ob überhaupt schon einmal ein Zustand empfangen wurde.
 - `lastUpdateAt` — wann zuletzt ein Snapshot der Bridge angenommen wurde,
   unabhängig davon, was er enthielt. Das ist das einzige ehrliche Maß dafür,
@@ -667,9 +674,9 @@ Vollständig beschrieben unter [Verbindung und Freshness](#6-verbindung-und-fres
 | Feld | Bedeutung |
 |---|---|
 | `status` | `CONNECTED`, `STALE`, `WINLAUFEN_DISCONNECTED`, `BRIDGE_DISCONNECTED` oder `NO_STATE`. |
-| `winlaufen` | Was die **Bridge** über ihre Quelle gemeldet hat: `CONNECTED`, `STALE` oder `DISCONNECTED`. Ohne Bridge-Verbindung der zuletzt bekannte Wert. |
+| `winlaufen` | Was die **Bridge** über ihre Quelle gemeldet hat: `CONNECTED`, `STALE` (nur bis 0.5.0) oder `DISCONNECTED`. Ohne Bridge-Verbindung der zuletzt bekannte Wert. |
 | `bridge` | `CONNECTED`, solange eine Bridge-Ingest-Verbindung besteht, sonst `DISCONNECTED`. |
-| `fresh` | Kurzform für `status == "CONNECTED"`. |
+| `fresh` | Kurzform für `status == "CONNECTED"`: verbunden, nicht zwingend mit Wettkampfzeit (`state.clock`). |
 | `stateAvailable` | Ob überhaupt schon einmal ein Zustand empfangen wurde. |
 | `lastUpdateAt` | Wann zuletzt ein Snapshot der Bridge angenommen wurde. `null`, solange keiner ankam. |
 
@@ -1227,7 +1234,7 @@ Anmeldung. **Jeder `POST` verlangt eine Anmeldung** mit HTTP Basic (#56):
 | Antwort | Bedeutung |
 |---|---|
 | `401` mit `WWW-Authenticate: Basic realm="Bridge Control", charset="UTF-8"` | Anmeldedaten fehlen oder sind falsch |
-| `503` mit Fehlertext | keine gültige Kontendatei; Speichern gesperrt. Der Text nennt die Abhilfe der Plattform der Bridge: unter Linux `sudo winlaufen-web --reset-admin-password`, unter Windows den Startmenü-Eintrag „WinLaufen Web – Passwort ändern“ oder `winlaufen-web --reset-admin-password` als Administrator ([Anmeldung](INSTALLATION.md#bridge-control-anmeldung)) |
+| `503` mit Fehlertext | keine gültige Kontendatei; Speichern gesperrt. Der Text nennt die Abhilfe der Plattform der Bridge: unter Linux `sudo winlaufen-web --reset-admin-password`, unter Windows den Startmenü-Eintrag „Sprecher-Web – Passwort ändern“ oder `winlaufen-web --reset-admin-password` als Administrator ([Anmeldung](INSTALLATION.md#bridge-control-anmeldung)) |
 
 Details unter [Sicherheit](#17-sicherheit) und
 [Installation](INSTALLATION.md#bridge-control-anmeldung).
@@ -1260,7 +1267,7 @@ Der Laufzeitzustand:
 | Feld | Inhalt |
 |---|---|
 | `sourceRevision` | aktuelle Revision des kanonischen Zustands |
-| `sourceHealth` | `CONNECTED`, `STALE` oder `DISCONNECTED` |
+| `sourceHealth` | `CONNECTED` (verbunden, mit oder ohne Uhr) oder `DISCONNECTED`; `STALE` nur bis 0.5.0 |
 | `protocolVariant` | lokale Erkennung: `UNKNOWN`, `CURRENT` oder `LEGACY`; wird bei jedem neuen Verbindungsversuch zurückgesetzt |
 | `protocolWarning` | bei `LEGACY`: „Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen.“; sonst `null` |
 | `clock` | zuletzt gemeldete Wettkampfzeit oder `null` |

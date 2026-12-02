@@ -340,6 +340,30 @@ separater Presentation Node
    Danach wechselt das Target auf `CONNECTED`, ACK-Revision steigt.
 6. Live-Ergebnisse auf `http://<rechner-2>:44440/` zeigen die Daten.
 
+### Protokoll: Ablauf nach QUICKSTART_CLOUD, 30.11.2026
+
+Zwei frische VMs mit Ubuntu 24.04: der Presentation Node in der einen, die
+Bridge only in der anderen. Die Bridge erreichte den Server nur über die
+Portweiterleitung eines dritten Rechners (TCP 44440 und 44441), wie ein
+entfernter Server. Beide installiert aus einem Paket mit gebündelter Runtime,
+gebaut aus `main` `df23122` (`build-dist.sh --with-runtime`), nicht aus einem
+Release. Daten lieferte eine Ersatz-Quelle mit den Referenzmitschnitten
+„mehrere Zeitnahmen“ auf `127.0.0.1:4444` der Bridge.
+
+| Schritt | Ergebnis |
+|---|---|
+| Installation als normaler Benutzer mit `sudo ./installer/linux/install.sh`, Auswahl [3] bzw. [2] | ohne weitere Fragen; Presentation Node: Web View und Live WebSocket lauschen, „Bridge-Ingest wartet auf eine Bridge“; Bridge only: WinLaufen-Quelle `DISCONNECTED` nur als Warnung, erstes Passwort einmal angezeigt |
+| Ziel mit der Adresse des weiterleitenden Rechners speichern | „Wartet auf Freigabe am Live Server“, Kennung, eigener Schlüssel, Hinweis auf unverschlüsselte Übertragung |
+| `sudo winlaufen-web --status` auf dem Server | „wartet <Kennung> (<Rechnername der Bridge>)“ |
+| `sudo winlaufen-web --approve <Kennung>` | Ziel nach 7 s `CONNECTED`, ACK-Revision steigt |
+| Web View, `/api/v1/state`, `/api/v1/events` über die Weiterleitung | HTTP 200; zwei Klassen mit ihren Runden, Einlaufhinweise, Wettkampfzeit; `hello`- und `state`-Ereignisse |
+| `sudo winlaufen-web --revoke <Kennung>` | Ziel nach 2 s wieder `AWAITING_APPROVAL` mit Hinweis auf die erneute Freigabe; der Stand des Servers bleibt lesbar |
+
+**Grenzen:** Das Ziel wurde mit derselben Anfrage gespeichert, die Bridge
+Control beim Speichern schickt (`POST /api/v1/config`, Felder wie aus der
+Adresse abgeleitet), nicht per Klick im Browser. Keine Firewall aktiv,
+kein Internet und kein NAT beim Anbieter.
+
 ---
 
 ## D — Windows Bridge only

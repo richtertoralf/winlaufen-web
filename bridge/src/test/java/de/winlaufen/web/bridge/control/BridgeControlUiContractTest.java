@@ -103,9 +103,13 @@ class BridgeControlUiContractTest {
         assertTrue(html.contains("Abwicklung → Sprecher-PC… → Verbinden"),
                 "the help text names the exact WinLaufen menu path");
         assertTrue(html.contains("Abwicklungsfenster öffnen"),
-                "without the Abwicklung window WinLaufen sends no clock");
-        assertTrue(script.contains("status.sourceHealth !== 'DISCONNECTED' && status.sourceHealth !== 'STALE'"),
-                "the help text appears while the source is disconnected or stale, not while data is current");
+                "WinLaufen sends its results from the Abwicklung window");
+        assertTrue(html.contains("„PC-Zeit einblenden“"),
+                "without PC time and without a timing device clock WinLaufen sends no clock (#115)");
+        assertTrue(script.contains("status.sourceHealth === 'CONNECTED' && Boolean(status.clock)"),
+                "the help text appears without a connection or without a competition time (#115)");
+        assertTrue(script.contains("if (state === 'CONNECTED' && !clock) return 'Verbunden';"),
+                "connected without a clock reads „Verbunden“, not „Daten aktuell“ (#115)");
     }
 
     @Test

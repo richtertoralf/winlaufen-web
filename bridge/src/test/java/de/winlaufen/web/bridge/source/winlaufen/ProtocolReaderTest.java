@@ -103,6 +103,50 @@ class ProtocolReaderTest {
         return -1;
     }
 
+    /**
+     * #118: with „Uhrzeit vom Zeitmessgerät einblenden“ WinLaufen sends the first seven characters
+     * of a timing device line as a clock telegram (observed with an ALGE Timy emulator). It is
+     * rejected on its own; the result block after it is read in full.
+     */
+    @Test void aClockTelegramInAnotherFormNeverSwallowsTheFollowingBlock() throws Exception {
+        String[] classes = {"Herren"};
+        String[] headers = {"Rang", "StNr", "Name, Vorname", "Laufzeit"};
+        byte[] bytes = stream(out -> {
+            out.writeObject("Uhr14:46:0");
+            writeBlock(out, classes, new Object[][]{{"1", "7", "Muster, Max", "0:12:34.5"}}, headers);
+            out.writeObject("Uhr14:46:1");
+            out.writeObject("Uhr14:46:1");
+            writeBlock(out, classes, new Object[][]{{"1", "8", "Beispiel, Ben", "0:12:40.1"}}, headers);
+        });
+        List<ResultBlock> blocks = new ArrayList<>();
+        List<ClockValue> clocks = new ArrayList<>();
+        int rejected = 0;
+        try (var input = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+            var reader = new WinLaufenProtocolReader(input, clocks::add, blocks::add);
+            while (true) {
+                try {
+                    reader.readNext();
+                } catch (WinLaufenProtocolReader.ProtocolException expected) {
+                    assertTrue(expected.getMessage().startsWith("Unrecognized clock telegram"), expected.getMessage());
+                    rejected++;
+                } catch (EOFException done) {
+                    break;
+                }
+            }
+        }
+        assertEquals(List.of("7", "8"), blocks.stream().map(block -> block.rows().get(0).get(1)).toList(),
+                "no result block is lost");
+        assertEquals(3, rejected, "each device telegram is rejected on its own");
+        assertTrue(clocks.isEmpty(), "the shortened form is not shown as competition time");
+    }
+
+    private static void writeBlock(ObjectOutputStream out, String[] classes, Object[][] rows, String[] headers) throws Exception {
+        out.writeObject("Standardwettkampf"); out.writeObject(1); out.writeObject(classes.length); out.writeObject(classes);
+        out.writeObject(new int[classes.length]); out.writeObject(0); out.writeObject(0); out.writeObject(0); out.writeObject(0);
+        for (Object[] row : rows) out.writeObject(row);
+        out.writeObject("tabelle"); out.writeObject(headers); out.writeObject("ende");
+    }
+
     @Test void invalidBlockNeverPublishes() throws Exception {
         byte[] bytes = stream(out -> { out.writeObject("Standardwettkampf"); out.writeObject(1); out.writeObject(1); out.writeObject(new String[]{"Klasse"}); out.writeObject(new int[]{0}); out.writeObject(0); out.writeObject(0); out.writeObject(0); out.writeObject(0); out.writeObject(new Object[]{"1"}); out.writeObject("falsch"); });
         List<ResultBlock> blocks = new ArrayList<>();

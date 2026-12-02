@@ -188,7 +188,8 @@ public final class PublishedStateStore {
      */
     private ClockMeasurement measure(PublishedState old, ClockSample sample) {
         if (sample == null) {
-            return old.liveServerMeasurement();
+            // #115: no current clock, so nothing is measured here either.
+            return ClockMeasurement.none();
         }
         ClockMeasurement previous = old.liveServerMeasurement();
         if (previous.present() && previous.sampleRevision() == sample.revision()
