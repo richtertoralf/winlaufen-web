@@ -127,7 +127,9 @@ Eine Installation über `winget` oder ein `.msi` gibt es nicht.
 #### Mit dem Setup-Assistenten
 
 1. Starten Sie die heruntergeladene Setup-Datei per Doppelklick und bestätigen
-   Sie die Windows-Abfrage (Benutzerkontensteuerung).
+   Sie die Windows-Abfrage (Benutzerkontensteuerung). Beim Download meldet
+   Edge, die Datei werde „häufig nicht heruntergeladen“; behalten Sie sie in der
+   Download-Liste über **Mehr anzeigen**.
 2. Wählen Sie die Rolle dieses Rechners. Vorgewählt ist All-in-One; bei einer
    vorhandenen Installation die bisherige Rolle. Die Seite nennt dann auch die
    installierte und die neue Version.

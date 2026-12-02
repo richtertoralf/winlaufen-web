@@ -513,6 +513,34 @@ Release-Assets von v0.5.0 aus GitHub.
 
 **Grenzen:** Den Text der Meldungen bei `400` und `403` hat dieser Lauf nicht erfasst.
 
+### Protokoll: Abnahme 0.5.1 mit WinLaufen 21.0, 02.12.2026
+
+Windows 11 Pro x64. Setup-EXE aus `main` `bbf3d1e`, gebaut als 0.5.0.3 (Upgrade)
+und als 0.5.1 (Neuinstallation); WinLaufen 21.0 mit einer Testdatei mit
+erfundenen Namen. Den Setup-Assistenten hat ein Skript durchgeklickt; WinLaufen
+hat ein zweiter Bediener bedient; Sprecher-Web wurde nur über Status-API und
+Read API gelesen. Zeiten in UTC.
+
+| Schritt | Ergebnis |
+|---|---|
+| Upgrade 0.5.0.1 → 0.5.0.3 im Assistenten | Titel „Setup – Sprecher-Web“; Rollenseite nennt vorhandene und neue Version; Exit 0 |
+| Deinstallation `unins000.exe /VERYSILENT /PURGE=yes` | Apps-Eintrag und `C:\ProgramData\WinLaufen Web` entfernt |
+| Neuinstallation 0.5.1 im Assistenten, Ablauf der Kurzanleitung | „Erstinstallation, Version 0.5.1“; Seite „Anmeldung an Bridge Control“: **Weiter** gesperrt bis zum Häkchen; danach Seite „Ergebnis“ mit dem Bericht, dann letzte Seite ohne Überlappung; Exit 0. Startmenü „Sprecher-Web – aktualisieren / Bridge Control öffnen / Ergebnisanzeige öffnen / Passwort ändern“; beide geplanten Aufgaben laufen; Quelle 127.0.0.1 voreingestellt |
+| Download der Setup-EXE von v0.5.0 in Edge | Dateiwarnung „… wird häufig nicht heruntergeladen. Stellen Sie sicher, dass Sie … vertrauen, bevor Sie sie öffnen.“, Schaltfläche „Mehr anzeigen“ |
+| A: Uhrquelle Zeitmessgerät ohne Gerät, Verbinden 15:52:30 | sofort `CONNECTED`, Wettkampfzeit leer; kein Neuaufbau in 60 s vor dem ersten Ergebnis, bei drei Zeiten und in 90 s Pause; jede Zeit ein Block |
+| B: Umschalten auf PC-Zeit in der Verbindung, 15:55:34 | Wettkampfzeit läuft ab 15:55:35 in derselben Verbindung; zwei Zeiten angekommen |
+| C: zurück auf Zeitmessgerät, 15:56:08 | etwa 3 s später Wettkampfzeit leer, weiter `CONNECTED`, kein Neuaufbau; Zeit angekommen |
+| D: Trennen 15:56:47 und Verbinden 15:56:59 in WinLaufen | sofort `DISCONNECTED` („Verbindung abgelehnt …“), 2,5 s nach dem Verbinden wieder `CONNECTED`; Zeit angekommen |
+| E: WinLaufen beendet 15:57:23, neu gestartet und verbunden 16:04:07 | `DISCONNECTED`, 4 s nach dem Verbinden `CONNECTED`; Zeit angekommen |
+| Über alle Fälle | `rejectedLastMinute` 0; alle Zeiten als Einlauf in der Read API; Read API `connection.status` folgt dem Zustand |
+| Entferntes Ziel `192.168.95.113` über `POST /api/v1/config` mit Anmeldung | gespeichert, Kennung angezeigt, Hinweis auf unverschlüsseltes `ws://`; Live Server zu dem Zeitpunkt nicht erreichbar (Verbindung abgewiesen), Ziel in `RETRY_WAIT` |
+
+**Grenzen:** Eine echte Netzunterbrechung zwischen Bridge und WinLaufen ist auf
+einem Rechner nicht prüfbar. Nach dem Neustart in E fehlte in WinLaufen selbst
+eine Zeit, die unmittelbar vor dem Beenden eingegeben war; Sprecher-Web zeigte
+WinLaufens Stand. Die Ursache ist nicht geklärt, vermutlich der Testaufbau.
+Bridge Control ohne Uhr („Verbunden“) ist nicht fotografiert.
+
 ---
 
 ## E — Fan-out
