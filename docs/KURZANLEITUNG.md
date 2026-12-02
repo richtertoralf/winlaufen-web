@@ -13,8 +13,8 @@ für Sprecher-Web.
 2. Laden Sie unter **Assets** die Datei herunter, deren Name auf
    `-windows-x64-setup.exe` endet. Edge meldet dabei: „… wird häufig nicht
    heruntergeladen. Stellen Sie sicher, dass Sie … vertrauen, bevor Sie sie
-   öffnen.“ Behalten Sie die Datei in der Download-Liste von Edge über
-   **Mehr anzeigen**.
+   öffnen.“ Klicken Sie im Download-Fenster von Edge auf **Downloads** und auf
+   der Downloadseite beim Eintrag auf **Beibehalten**.
 3. Starten Sie die Datei per Doppelklick.
 4. Bestätigen Sie die Windows-Abfrage mit **Ja**.
 5. Wählen Sie die Rolle **All-in-One** und klicken Sie auf **Weiter** und **Installieren**.
@@ -107,8 +107,9 @@ Wettkampfzeit.
 
    <img src="images/ergebnisanzeige.png" alt="Ergebnisanzeige: LIVE-Tabelle einer Biathlon-Klasse mit Schießen, Gesamtzeit und Rückstand" width="600">
 
-3. Für andere Geräte im Netzwerk: die Adresse aus Bridge Control, Abschnitt
-   **Live-Ergebnisse im Browser**, weitergeben, zum Beispiel `http://192.168.1.30:44440/`.
+3. Für andere Geräte im Netzwerk: die IPv4-Adresse dieses Rechners mit `:44440`
+   weitergeben, zum Beispiel `http://192.168.1.30:44440/`. Die IPv4-Adresse
+   finden Sie wie in Schritt 2, hier am Rechner mit Sprecher-Web.
 
 Startliste importieren, Anzeige anpassen und Ablauf am Wettkampftag:
 [Bedienerhandbuch](BEDIENERHANDBUCH.md).
