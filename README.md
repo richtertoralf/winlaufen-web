@@ -104,15 +104,15 @@ WinLaufen selbst kann geöffnet bleiben.
 Datei per Doppelklick, bestätigen Sie die Windows-Abfrage und wählen Sie die
 Rolle, im Normalfall **All-in-One**. WinLaufen Web läuft danach im Hintergrund
 und startet mit Windows; bedient wird es im Browser über die Startmenü-Einträge
-**WinLaufen Web – Bridge Control öffnen** und **WinLaufen Web – Ergebnisanzeige
-öffnen**. Aktualisiert wird über **WinLaufen Web – aktualisieren** oder im
+**Sprecher-Web – Bridge Control öffnen** und **Sprecher-Web – Ergebnisanzeige
+öffnen**. Aktualisiert wird über **Sprecher-Web – aktualisieren** oder im
 Terminal mit `winlaufen-web --upgrade`; deinstalliert über **Einstellungen → Apps**.
 
 > **Wichtig: Passwort für Bridge Control notieren.** Bei der ersten
 > Installation zeigt der Setup-Assistent auf einer eigenen Seite Benutzer und
 > Passwort für Bridge Control, die Veranstalter-Oberfläche. Sie erscheinen nur
 > dieses eine Mal. Ohne sie lassen sich keine Einstellungen speichern.
-> **Passwort ändern oder vergessen:** Startmenü → **WinLaufen Web – Passwort
+> **Passwort ändern oder vergessen:** Startmenü → **Sprecher-Web – Passwort
 > ändern** oder `winlaufen-web --reset-admin-password` als Administrator, siehe
 > [Bridge Control: Anmeldung](docs/INSTALLATION.md#bridge-control-anmeldung).
 

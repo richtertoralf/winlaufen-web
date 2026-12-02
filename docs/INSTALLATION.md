@@ -123,18 +123,18 @@ deren Version zu kennen.
 #### Aktualisieren und verwalten (Startmenü und Terminal, ab 0.5.1)
 
 WinLaufen Web läuft als Hintergrunddienst und startet mit Windows; bedient wird
-es im Browser. Der Setup-Assistent legt im Startmenü unter **WinLaufen Web**
+es im Browser. Der Setup-Assistent legt im Startmenü unter **Sprecher-Web**
 passend zur Rolle diese Einträge an (die Suche nach „WinLaufen“ findet sie) und
 nimmt das Kommando `winlaufen-web` in den Suchpfad auf:
 
-* **WinLaufen Web – Bridge Control öffnen** (`http://127.0.0.1:44442/`) und
-  **WinLaufen Web – Ergebnisanzeige öffnen** (`http://127.0.0.1:44440/`). Am
+* **Sprecher-Web – Bridge Control öffnen** (`http://127.0.0.1:44442/`) und
+  **Sprecher-Web – Ergebnisanzeige öffnen** (`http://127.0.0.1:44440/`). Am
   Ende der Installation bietet der Assistent an, Bridge Control zu öffnen.
-* **WinLaufen Web – aktualisieren** vergleicht die installierte Version mit dem
+* **Sprecher-Web – aktualisieren** vergleicht die installierte Version mit dem
   neuesten Release. Nach einer Rückfrage lädt es die Setup-Datei, prüft sie
   gegen `SHA256SUMS` und startet den Setup-Assistenten. Dort gelten Rollenwahl
   und Wettkampfwarnung wie oben.
-* **WinLaufen Web – Passwort ändern**: siehe
+* **Sprecher-Web – Passwort ändern**: siehe
   [Bridge Control: Anmeldung](#bridge-control-anmeldung). Nach einem Tippfehler
   fragt das Fenster, ob es noch einmal versuchen soll.
 
@@ -1259,7 +1259,7 @@ nach den Anmeldedaten (HTTP Basic).
   gültige Konten bleiben, nicht übernommene Zeilen nennt er.
 
   Unter Windows nach einer Installation mit dem Setup-Assistenten: im
-  Startmenü **WinLaufen Web – Passwort ändern**, oder in
+  Startmenü **Sprecher-Web – Passwort ändern**, oder in
   einem Terminal als Administrator:
 
   ```powershell

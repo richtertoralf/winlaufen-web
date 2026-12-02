@@ -2416,7 +2416,7 @@ assert_contains "$setup_windows" 'Source: "{#DistDir}\installer\windows\winlaufe
     "Setup-EXE installiert das Verwaltungskommando"
 assert_contains "$setup_windows" "AddToPath(ExpandConstant('{app}'))" "Setup-EXE nimmt das Kommando in den PATH auf"
 assert_contains "$setup_windows" "RemoveFromPath(ExpandConstant('{app}'))" "Deinstallation entfernt den PATH-Eintrag wieder"
-assert_contains "$setup_windows" '--upgrade --start-menu' "Startmenü: WinLaufen Web aktualisieren"
+assert_contains "$setup_windows" '--upgrade --start-menu' "Startmenü: aktualisieren"
 assert_contains "$setup_windows" '--reset-admin-password --start-menu' "Startmenü: Passwort für Bridge Control ändern"
 assert_contains "$setup_windows" 'Filename: "http://127.0.0.1:44442/"; Comment:' "Startmenü: Bridge Control öffnen"
 assert_contains "$setup_windows" 'Filename: "http://127.0.0.1:44440/"; Comment:' "Startmenü: Ergebnisanzeige öffnen"
@@ -2426,6 +2426,12 @@ assert_contains "$command_windows" 'Noch einmal versuchen? [J/n]' \
     "Passwort ändern aus dem Startmenü bietet nach einem Tippfehler einen neuen Versuch"
 assert_contains "$setup_windows" "FileCopy(LogFile, ReportFile, False)" \
     "Setup-EXE gibt den Bericht für winlaufen-web --upgrade weiter"
+assert_contains "$setup_windows" "AppName=Sprecher-Web" \
+    "Setup-EXE zeigt den Anzeigenamen Sprecher-Web (PRODUCT_SPEC §1)"
+assert_contains "$setup_windows" '{autoprograms}\Sprecher-Web\Sprecher-Web – Passwort ändern' \
+    "Startmenü-Einträge heißen „Sprecher-Web – …“"
+assert_contains "$setup_windows" "WizardForm.RunList.Top := WizardForm.FinishedLabel.Top + WizardForm.FinishedLabel.Height" \
+    "Letzte Seite: Häkchen stehen unter dem Hinweistext, nicht darüber"
 
 echo
 echo "=== Packaging: keine Entwicklerpfade, keine Build-Artefakte ==="
