@@ -511,7 +511,12 @@ Control und am Fuß der Ergebnisanzeige. Gibt es eine neuere Version, steht in d
 Statusleiste **Neue Version verfügbar** mit der Nummer und **Jetzt
 aktualisieren**. Der Dialog dazu nennt, was die Aktualisierung bedeutet, und den
 Weg auf diesem Rechner; liefert WinLaufen gerade Daten, rät er, nach dem
-Wettkampf zu aktualisieren. Ohne Internet steht dort „Ohne Internet keine Prüfung
+Wettkampf zu aktualisieren. Unter Windows wählen Sie dort **Aktualisierung
+starten**. Der Browser fragt: „Diese Website versucht, Sprecher-Web zu
+öffnen.“ Wählen Sie **Öffnen**. Danach fragt Windows nach der Berechtigung, und ein Fenster zeigt
+Fortschritt und Ergebnis. Die Statusleiste zeigt „Aktualisierung läuft …“, und
+mit der neuen Version lädt Bridge Control sich selbst neu. Unter Linux nennt der
+Dialog den Befehl zum Kopieren. Ohne Internet steht dort „Ohne Internet keine Prüfung
 auf neue Versionen“; der Wettkampfbetrieb läuft davon unberührt. Unter der
 Statusleiste nennt Bridge Control auch den Weg zum Aktualisieren und für ein
 vergessenes Passwort, passend zum Rechner.

@@ -13,7 +13,7 @@ class UpdateCheckTest {
     void namesANewerReleaseAndOnlyANewerOne() {
         UpdateCheck newer = new UpdateCheck("0.5.2", () -> "v0.5.3");
         newer.check();
-        assertEquals(new UpdateCheck.View("0.5.2", "0.5.3", "AVAILABLE"), newer.current());
+        assertEquals(new UpdateCheck.View("0.5.2", "0.5.3", "AVAILABLE", false), newer.current());
 
         UpdateCheck same = new UpdateCheck("0.5.2", () -> "v0.5.2");
         same.check();
@@ -29,7 +29,7 @@ class UpdateCheckTest {
         UpdateCheck offline = new UpdateCheck("0.5.2", () -> null);
         assertEquals("UNKNOWN", offline.current().state(), "nothing is claimed before the first answer");
         offline.check();
-        assertEquals(new UpdateCheck.View("0.5.2", null, "FAILED"), offline.current());
+        assertEquals(new UpdateCheck.View("0.5.2", null, "FAILED", false), offline.current());
 
         UpdateCheck odd = new UpdateCheck("0.5.2", () -> "nightly");
         odd.check();
@@ -54,6 +54,24 @@ class UpdateCheckTest {
         UpdateCheck disabled = UpdateCheck.disabled();
         assertEquals("UNKNOWN", disabled.view().state());
         assertEquals("UNKNOWN", disabled.view().state());
+    }
+
+    @Test
+    void aRequestFromBridgeControlHoldsForOneMinuteAndOnlyUnderWindows() {
+        long[] now = {0};
+        UpdateCheck windows = new UpdateCheck("0.5.2", null, true, () -> now[0]);
+        assertFalse(windows.current().requestPending(), "nothing requested yet");
+        windows.request();
+        assertTrue(windows.current().requestPending());
+        now[0] = java.util.concurrent.TimeUnit.SECONDS.toNanos(60);
+        assertTrue(windows.current().requestPending(), "still within the minute");
+        now[0] = java.util.concurrent.TimeUnit.SECONDS.toNanos(61);
+        assertFalse(windows.current().requestPending(), "it expires by time alone; reading changes nothing");
+
+        UpdateCheck linux = new UpdateCheck("0.5.2", null, false, () -> now[0]);
+        linux.request();
+        assertFalse(linux.acceptsRequests());
+        assertFalse(linux.current().requestPending(), "under Linux the dialog names the command instead");
     }
 
     @Test

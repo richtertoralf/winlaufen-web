@@ -66,10 +66,11 @@ Vollständige Endpunktmatrix:
 | Bridge Control | HTTP 44442 | POST | `/api/v1/config` | Konfiguration speichern | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/startlist?name=<datei>` | Startliste importieren | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/password` | eigenes Passwort ändern (angemeldet) | Veranstalter |
+| Bridge Control | HTTP 44442 | POST | `/api/v1/update/request` | Aktualisierung anfordern, nur unter Windows und am Rechner selbst (#13) | Veranstalter |
 
-Gezählt sind das **16 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
+Gezählt sind das **18 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
 `/api/v1/config` kommen in beiden Komponenten oder mit beiden Methoden vor),
-**17 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
+**19 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
 und `POST` — und **2 WebSocket-Endpunkte**. Weitere öffentliche Routen gibt es
 nicht; alles andere antwortet mit `404`.
 
@@ -1276,7 +1277,7 @@ Der Laufzeitzustand:
 | `startList` | `generation`, `source`, `sourceLabel`, `entryCount`, `classCount` |
 | `platform` | Plattform der Bridge: `windows`, `linux` oder `other`. Bridge Control nennt danach unter der Versionsangabe die Befehle zum Aktualisieren und für ein vergessenes Passwort; bei `other` keine |
 | `sourceDiagnostics` | lokale Diagnose der WinLaufen-Quelle (#22): `reason` (Grund einer Störung als Text oder `null`), `lastDataAt` (letzte gültige Daten, UTC, oder `null`), `reconnects` (Wiederverbindungen seit dem Start), `rejectedLastMinute` (verworfene Objekte der letzten 60 s, auch übersprungene Datenblöcke nach #108; ändert den Zustand nicht) |
-| `update` | Hinweis auf eine neuere Version (#13): `installed` (Version dieser Bridge), `latest` (neuestes veröffentlichtes Release aus der letzten erfolgreichen Prüfung oder `null`), `state` (`UNKNOWN` vor der ersten Antwort, `CURRENT`, `AVAILABLE` oder `FAILED`, wenn die letzte Prüfung nicht möglich war). Die Bridge fragt `https://api.github.com/repos/richtertoralf/winlaufen-web/releases/latest` beim ersten Abruf und danach alle sechs Stunden, nach einem Fehlschlag nach 30 Minuten; nie bei jedem Statusabruf |
+| `update` | Hinweis auf eine neuere Version (#13): `installed` (Version dieser Bridge), `latest` (neuestes veröffentlichtes Release aus der letzten erfolgreichen Prüfung oder `null`), `state` (`UNKNOWN` vor der ersten Antwort, `CURRENT`, `AVAILABLE` oder `FAILED`, wenn die letzte Prüfung nicht möglich war), `requestPending` (`true`, solange eine Anforderung aus Bridge Control jünger als 60 Sekunden ist, siehe [`POST /api/v1/update/request`](#post-apiv1updaterequest)). Die Bridge fragt `https://api.github.com/repos/richtertoralf/winlaufen-web/releases/latest` beim ersten Abruf und danach alle sechs Stunden, nach einem Fehlschlag nach 30 Minuten; nie bei jedem Statusabruf |
 | `resultAddresses` | Adressen der Live-Ergebnisse zum Weitergeben (#126): `addresses`, je Adresse `scope` (`NETWORK`: dieser Rechner für andere Geräte; `LIVE_SERVER`: ein weiterer Live Server; `THIS_COMPUTER`: nur auf diesem Rechner), `url`, `adapter` (Name des Netzwerkadapters bei `NETWORK`, sonst `null`), `usable` (der Live Server dahinter ist verbunden) und `note` (warum die Adresse gerade nicht taugt, als Text, sonst `null`); `hints`: verständliche Hinweise zur Erreichbarkeit. Ableitung: [INSTALLATION.md](INSTALLATION.md#ergebnisadressen-in-bridge-control) |
 
 Die Protokolldiagnose bleibt in Bridge Control. Sie wird nicht an den Live
@@ -1368,6 +1369,28 @@ Passwort; andere Konten bleiben, wie sie sind. Ein vergessenes Passwort lässt
 sich nur am Rechner der Bridge zurücksetzen, im Browser gibt es kein Zurücksetzen
 ohne Anmeldung. Nach der Änderung fragt der Browser beim nächsten Speichern nach
 dem neuen Passwort.
+
+### POST /api/v1/update/request
+
+Fordert unter Windows die Aktualisierung an (#13, Weg B). Bridge Control ruft das
+nach der Bestätigung im Dialog auf und öffnet danach die vom Installer
+eingerichtete Adresse `winlaufen-web-upgrade:`. Das dort registrierte Kommando
+liest `update.requestPending` aus `GET /api/v1/status`: Liegt eine Anforderung
+vor, fragt es nicht noch einmal nach, sonst fragt es wie aus dem Startmenü.
+Installiert wird immer das neueste Release, mit der Windows-Abfrage und der
+Rückfrage des Setups, solange WinLaufen Daten liefert. Die Bridge führt nichts
+aus.
+
+- nur unter Windows, sonst `404`; unter Linux nennt der Dialog den Befehl
+- nur über Loopback, also am Rechner selbst, sonst `403`
+- `Content-Type: application/x-www-form-urlencoded`, sonst `415`
+- `Origin` muss passen, sonst `403`
+- ohne Inhalt; ein mitgeschickter wird nicht ausgewertet
+- Erfolg: `200` mit demselben Objekt wie `update` im Status, `requestPending`
+  ist `true`
+
+Die Anforderung gilt 60 Sekunden und verfällt nur durch die Zeit; Lesen ändert
+nichts.
 
 ## 15. Statuscodes
 

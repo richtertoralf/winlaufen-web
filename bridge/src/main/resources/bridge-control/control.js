@@ -646,21 +646,63 @@ let currentUpdate = null;
 let currentSourceHealth = '';
 let currentPlatform = '';
 
+/**
+ * #13, Weg B unter Windows: die feste Adresse, die der Installer für das Kommando einrichtet. Sie
+ * trägt nichts; was installiert wird, bestimmt allein das Kommando.
+ */
+const UPGRADE_LINK = 'winlaufen-web-upgrade:';
+/** So lange wartet die Seite auf das Setup, solange die Bridge nicht neu startet. */
+const UPDATE_WAIT_MS = 5 * 60 * 1000;
+/** Eine gestartete Aktualisierung: Version vorher, Startzeit, ob die Bridge inzwischen weg war. */
+let updateRun = null;
+let updateRunText = '';
+
 function showUpdate(update, platform) {
   currentUpdate = update || null;
   currentPlatform = platform || '';
-  const key = JSON.stringify(currentUpdate);
+  const key = JSON.stringify(currentUpdate) + updateRunText;
   if (key === updateShown) return;
   updateShown = key;
   const status = document.querySelector('#update-status');
   const open = document.querySelector('#update-open');
   const state = currentUpdate ? currentUpdate.state : 'UNKNOWN';
-  status.className = state === 'AVAILABLE' ? 'available' : 'muted';
-  status.textContent = state === 'AVAILABLE' ? `Neue Version verfügbar: ${currentUpdate.latest}`
+  status.className = state === 'AVAILABLE' || updateRunText ? 'available' : 'muted';
+  status.textContent = updateRunText ? updateRunText
+    : state === 'AVAILABLE' ? `Neue Version verfügbar: ${currentUpdate.latest}`
     : state === 'CURRENT' ? 'aktuell'
     : state === 'FAILED' ? 'Ohne Internet keine Prüfung auf neue Versionen'
     : '';
   open.hidden = state !== 'AVAILABLE';
+}
+
+function setUpdateRunText(text) {
+  updateRunText = text;
+  updateShown = '';
+  showUpdate(currentUpdate, currentPlatform);
+}
+
+/**
+ * Das Ergebnis einer gestarteten Aktualisierung, allein aus dem Status: Ist die Bridge weg, läuft
+ * das Setup. Kommt sie mit einer anderen Version zurück, lädt die Seite die neue Oberfläche. Kommt
+ * sie mit derselben zurück oder war sie nach der Wartezeit nie weg, steht der Grund im Fenster am
+ * Rechner (abgebrochen, Windows-Abfrage abgelehnt, Wettkampf läuft).
+ */
+function followUpdateRun(update) {
+  if (!updateRun) return;
+  if (!update) {
+    updateRun.bridgeGone = true;
+    setUpdateRunText('Aktualisierung läuft …');
+    return;
+  }
+  if (update.installed && update.installed !== updateRun.from) {
+    updateRun = null;
+    location.reload();
+    return;
+  }
+  if (updateRun.bridgeGone || Date.now() - updateRun.startedAt > UPDATE_WAIT_MS) {
+    updateRun = null;
+    setUpdateRunText('Nicht aktualisiert, Hinweis im Fenster am Rechner');
+  }
 }
 
 /** Nur am Rechner selbst: von einem anderen Gerät aus lässt sich nichts aktualisieren. */
@@ -669,19 +711,25 @@ function onThisComputer() {
 }
 
 /**
- * Wie die Aktualisierung hier ausgelöst wird. Den Auslöser unter Windows (Weg B, mit
- * Windows-Abfrage) und unter Linux richtet der Installer ein; bis dahin nennt der Dialog den
- * vorhandenen Weg.
+ * Wie die Aktualisierung hier ausgelöst wird. Unter Windows startet die Seite das vorhandene
+ * Kommando über die vom Installer eingerichtete Adresse (Weg B, mit Windows-Abfrage); unter Linux
+ * nennt sie den Befehl. Von einem anderen Gerät aus nur der Hinweis auf den Rechner.
  */
 function showUpdateHow() {
   const how = document.querySelector('#update-how');
+  const start = document.querySelector('#update-start');
   how.replaceChildren();
+  start.hidden = true;
   const line = document.createElement('p');
   if (!onThisComputer()) {
     line.textContent = 'Aktualisieren Sie am Rechner mit Sprecher-Web.';
   } else if (currentPlatform === 'windows') {
-    line.textContent = 'So aktualisieren Sie: Öffnen Sie im Startmenü „Sprecher-Web – aktualisieren“ '
-      + 'und folgen Sie den Fragen.';
+    line.textContent = 'So aktualisieren Sie: Wählen Sie „Aktualisierung starten“. Der Browser fragt: '
+      + '„Diese Website versucht, Sprecher-Web zu öffnen.“ Wählen Sie „Öffnen“. Danach fragt Windows nach '
+      + 'der Berechtigung, und das Setup zeigt den Fortschritt; das Fenster nennt am Ende das Ergebnis. '
+      + 'Geht das nicht, öffnen Sie im Startmenü „Sprecher-Web – aktualisieren“.';
+    start.hidden = false;
+    start.textContent = updateRun ? 'Erneut öffnen' : 'Aktualisierung starten';
   } else if (currentPlatform === 'linux') {
     const code = document.createElement('code');
     code.textContent = 'sudo winlaufen-web --upgrade';
@@ -699,8 +747,38 @@ function updateMessage(text) {
   document.querySelector('#update-message').textContent = text;
 }
 
+/**
+ * Nach der Bestätigung im Dialog: erst der Auftrag an die Bridge (angemeldet, nur an diesem
+ * Rechner, eine Minute gültig), dann die feste Adresse des Kommandos. Das Kommando liest den
+ * Auftrag aus dem Status und fragt deshalb nicht noch einmal; ohne Auftrag fragt es wie aus dem
+ * Startmenü. „Erneut öffnen“ wiederholt beides, falls der Browser nicht gefragt hat.
+ */
+async function startUpdate() {
+  const start = document.querySelector('#update-start');
+  start.disabled = true;
+  updateMessage('Starte …');
+  try {
+    await fetch('/api/v1/update/request', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: ''
+    }).then(json);
+  } catch (error) {
+    updateMessage(`Nicht gestartet: ${error.message}`);
+    start.disabled = false;
+    return;
+  }
+  if (!updateRun) updateRun = {from: currentUpdate.installed, startedAt: Date.now(), bridgeGone: false};
+  start.textContent = 'Erneut öffnen';
+  start.disabled = false;
+  updateMessage('Folgen Sie jetzt den Fragen am Rechner. Fragt der Browser nicht, wählen Sie „Erneut öffnen“.');
+  setUpdateRunText('Aktualisierung gestartet …');
+  location.href = UPGRADE_LINK;
+}
+
 function openUpdateDialog() {
   if (!currentUpdate) return;
+  if (!updateRun && updateRunText) setUpdateRunText('');
   document.querySelector('#update-versions').textContent =
     `Installiert: ${currentUpdate.installed || 'unbekannt'} · Neu: ${currentUpdate.latest}`;
   document.querySelector('#update-competition').hidden = currentSourceHealth !== 'CONNECTED';
@@ -711,6 +789,7 @@ function openUpdateDialog() {
 }
 
 document.querySelector('#update-open').onclick = openUpdateDialog;
+document.querySelector('#update-start').onclick = startUpdate;
 document.querySelector('#update-close').onclick = () => updateDialog.close();
 
 function showStatus(status) {
@@ -1016,9 +1095,13 @@ async function pollStatus() {
     const status = await fetch('/api/v1/status', {signal: abort.signal}).then(json);
     showBridgeReachable();
     showStatus(status);
+    followUpdateRun(status.update);
   } catch (error) {
     statusFailures += 1;
-    if (statusFailures >= STATUS_FAILURES_BEFORE_NOTICE) showBridgeUnreachable();
+    if (statusFailures >= STATUS_FAILURES_BEFORE_NOTICE) {
+      showBridgeUnreachable();
+      followUpdateRun(null);
+    }
   } finally {
     clearTimeout(timer);
     setTimeout(pollStatus, STATUS_INTERVAL_MS);

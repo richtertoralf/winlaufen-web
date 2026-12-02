@@ -10,6 +10,7 @@ import java.net.URI;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -24,6 +25,8 @@ import java.util.regex.Pattern;
  *
  * <p>This only reads. Downloading, checking and installing stay with the existing upgrade of the
  * command {@code winlaufen-web --upgrade} and the installers; nothing of that is repeated here.
+ * Under Windows it also holds the short-lived request from Bridge Control (Weg B): a mark without
+ * content that the operator confirmed the update at this computer, read by the command.
  *
  * <p>Only {@code java.base}: the runtime of the packages is built by jlink without
  * {@code java.net.http} (installer/common/build-dist.sh), so the request uses
@@ -35,26 +38,34 @@ public final class UpdateCheck {
      * {@code state}: {@code UNKNOWN} before the first answer (or without checking at all),
      * {@code CURRENT}, {@code AVAILABLE} or {@code FAILED} when the last check was not possible.
      * {@code latest}: newest release from the last successful check, otherwise {@code null}.
+     * {@code requestPending}: Bridge Control requested the update less than a minute ago.
      */
-    public record View(String installed, String latest, String state) { }
+    public record View(String installed, String latest, String state, boolean requestPending) { }
 
     static final URI LATEST_RELEASE = URI.create("https://api.github.com/repos/richtertoralf/winlaufen-web/releases/latest");
     private static final Pattern VERSION = Pattern.compile("v?(\\d+)\\.(\\d+)\\.(\\d+)");
     private static final long SUCCESS_INTERVAL_NANOS = TimeUnit.HOURS.toNanos(6);
     private static final long FAILURE_INTERVAL_NANOS = TimeUnit.MINUTES.toNanos(30);
+    /** Long enough for the browser's question, short enough that a late call finds nothing. */
+    static final long REQUEST_VALID_NANOS = TimeUnit.SECONDS.toNanos(60);
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final String installed;
     private final Supplier<String> latestRelease;
+    private final boolean acceptsRequests;
+    private final LongSupplier clock;
     private final AtomicBoolean running = new AtomicBoolean();
     private volatile String latest;
     private volatile boolean checked;
     private volatile boolean failed;
     private volatile boolean attempted;
     private volatile long attemptedAt;
+    private volatile boolean requested;
+    private volatile long requestedAt;
 
     public UpdateCheck() {
-        this(installedVersion(), UpdateCheck::fetchLatestRelease);
+        this(installedVersion(), UpdateCheck::fetchLatestRelease,
+                HostPlatform.WINDOWS.equals(HostPlatform.current()), System::nanoTime);
     }
 
     /** No check at all, for surfaces without internet access such as the tests of other parts. */
@@ -64,8 +75,38 @@ public final class UpdateCheck {
 
     /** For tests: a fixed installed version and a fixed answer instead of the internet. */
     UpdateCheck(String installed, Supplier<String> latestRelease) {
+        this(installed, latestRelease, false, System::nanoTime);
+    }
+
+    /**
+     * {@code acceptsRequests}: only under Windows starts a command from the browser (Weg B); under
+     * Linux the dialog names the command instead. {@code clock}: {@link System#nanoTime()}.
+     */
+    UpdateCheck(String installed, Supplier<String> latestRelease, boolean acceptsRequests, LongSupplier clock) {
         this.installed = installed;
         this.latestRelease = latestRelease;
+        this.acceptsRequests = acceptsRequests;
+        this.clock = clock;
+    }
+
+    /** Whether Bridge Control may request the update here at all. */
+    boolean acceptsRequests() {
+        return acceptsRequests;
+    }
+
+    /**
+     * The signed-in operator confirmed the update in Bridge Control at this computer. Only marks
+     * that for {@link #REQUEST_VALID_NANOS}; nothing is started or executed here.
+     */
+    void request() {
+        if (acceptsRequests) {
+            requestedAt = clock.getAsLong();
+            requested = true;
+        }
+    }
+
+    private boolean requestPending() {
+        return requested && clock.getAsLong() - requestedAt <= REQUEST_VALID_NANOS;
     }
 
     /** The last known answer; starts a check in the background when one is due. */
@@ -84,14 +125,15 @@ public final class UpdateCheck {
     }
 
     View current() {
+        boolean pending = requestPending();
         if (failed) {
-            return new View(installed, null, "FAILED");
+            return new View(installed, null, "FAILED", pending);
         }
         if (!checked) {
-            return new View(installed, null, "UNKNOWN");
+            return new View(installed, null, "UNKNOWN", pending);
         }
         String newest = latest;
-        return new View(installed, newest, newer(newest, installed) ? "AVAILABLE" : "CURRENT");
+        return new View(installed, newest, newer(newest, installed) ? "AVAILABLE" : "CURRENT", pending);
     }
 
     /** One check, synchronous; {@link #view()} runs it in the background. */
