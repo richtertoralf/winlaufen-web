@@ -21,8 +21,9 @@ nehmen Sie es danach mit wenigen Handgriffen in Betrieb (Teil 2).
 
 ## Teil 1: Einmal installieren
 
-Zeitbedarf: etwa 15 Minuten. Sie brauchen Administratorrechte auf dem Rechner,
-in Fall A auf dem WinLaufen-PC, in Fall B auf dem eigenen Rechner.
+Zeitbedarf für Installation und erste Probe: etwa 15 Minuten. Sie brauchen
+Administratorrechte auf dem Rechner, in Fall A auf dem WinLaufen-PC, in Fall B
+auf dem eigenen Rechner.
 
 1. Öffnen Sie die [Releases-Seite](https://github.com/richtertoralf/winlaufen-web/releases/latest).
 2. Laden Sie unter **Assets** die Datei herunter, deren Name auf
