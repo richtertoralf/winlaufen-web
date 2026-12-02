@@ -148,22 +148,38 @@ erneuert die technische Liveness. Mehr als vier Sekunden ohne ein solches
 Telegramm setzen eine Verbindung, die schon eine Uhr geliefert hat, auf stale
 und lösen einen Reconnect aus.
 
-**Ohne Uhrtelegramme (#115).** Beobachtet mit WinLaufen 21.0 am 02.12.2026:
-Steht unter Optionen → Setup, Registerkarte Abwicklung, „Uhrzeit vom
-Zeitmessgerät einblenden“ und liefert kein Zeitmessgerät eine Uhr, sendet
-WinLaufen über die Sprecher-PC-Schnittstelle nur Ergebnisblöcke. Mit „PC-Zeit
-einblenden“ kam auf derselben Installation wieder jede Sekunde ein
-Uhrtelegramm. Ob ein Zeitmessgerät mit Uhr die Telegramme ebenfalls auslöst,
-ist nicht geprüft. Ab 0.5.1 baut die Bridge eine Verbindung, die noch keine Uhr
-geliefert hat, nicht wegen der fehlenden Uhr neu auf (`Heartbeat`): Bis zum
-ersten Ergebnisblock ist sie stale, danach `CONNECTED`, auch ohne Uhr. Die
-Wettkampfzeit bleibt dann leer; erfunden wird keine. Kommt später eine Uhr,
-gilt für diese Verbindung wieder die Vier-Sekunden-Regel. Einen ausgefallenen
-WinLaufen-PC erkennt die Bridge ohne Uhr über TCP-Keepalive nach etwa
-15 Sekunden (`WinLaufenClient.keepAlive`); bis dahin bleibt der Zustand
-stehen. Bis 0.5.0 baute die Bridge auch eine Verbindung ohne jede Uhr nach vier
-Sekunden neu auf und meldete „Keine Verbindung“, obwohl Ergebnisse ankamen.
-Bridge Control nennt in seiner Hilfe „PC-Zeit einblenden“.
+**Voraussetzungen für Uhrtelegramme.** Laut Handbuch (20.0, Kap. 3.7.6,
+S. 41) überträgt WinLaufen mit jedem Zwischenstand „ggf.“ auch die Uhrzeit.
+Welche Uhrzeit die Abwicklung anzeigt, regelt Optionen → Setup, Registerkarte
+Abwicklung, „Uhrzeit-Anzeige“ (S. 71): die Uhrzeit eines Zeitmessgeräts über
+die serielle Schnittstelle (hellblaues Feld rechts oben in der Abwicklung) oder
+mit „PC-Zeit einblenden“ die Uhrzeit des PCs (dunkelblaues Feld). Beobachtet,
+jeweils mit verbundenem Sprecher-PC und geöffnetem Abwicklungsfenster:
+
+| WinLaufen | Uhrzeit-Anzeige | Zeitmessgerät | Uhrtelegramme |
+|---|---|---|---|
+| 20.0 | PC-Zeit einblenden | keins | jede Sekunde, in allen Referenzmitschnitten |
+| 21.0 | PC-Zeit einblenden | keins | jede Sekunde (02.12.2026) |
+| 21.0 | Uhrzeit vom Zeitmessgerät | keins | keine (02.12.2026, Mitschnitt `biathlon-no-clock`) |
+
+Nicht geprüft sind WinLaufen 20.0 mit „Uhrzeit vom Zeitmessgerät“ ohne Gerät
+und ein Zeitmessgerät, das die Uhrzeit liefert. Belegt ist damit als
+Voraussetzung: Sprecher-PC verbunden, Abwicklungsfenster geöffnet und
+„PC-Zeit einblenden“ gewählt. Ein Zusammenhang mit der Version von WinLaufen
+ist nicht belegt.
+
+**Ohne Uhrtelegramme (#115).** Die Unterstützung für Uhrtelegramme ist davon
+unberührt und hängt nicht von der Version ab: Jede Uhr wird wie oben
+übernommen, und für eine Verbindung, die schon eine Uhr geliefert hat, gilt die
+Vier-Sekunden-Regel. Ab 0.5.1 baut die Bridge eine Verbindung, die noch keine
+Uhr geliefert hat, nicht wegen der fehlenden Uhr neu auf (`Heartbeat`): Bis zum
+ersten Ergebnisblock ist sie stale, danach `CONNECTED`. Die Wettkampfzeit
+bleibt dann leer; erfunden wird keine. Einen ausgefallenen WinLaufen-PC erkennt
+die Bridge ohne Uhr über TCP-Keepalive nach etwa 15 Sekunden
+(`WinLaufenClient.keepAlive`); bis dahin bleibt der Zustand stehen. Bis 0.5.0
+baute die Bridge auch eine Verbindung ohne jede Uhr nach vier Sekunden neu auf
+und meldete „Keine Verbindung“, obwohl Ergebnisse ankamen. Bridge Control nennt
+in seiner Hilfe „PC-Zeit einblenden“.
 
 ### Die Wettkampfzeit auf dem gesamten Weg bis zum Browser
 
