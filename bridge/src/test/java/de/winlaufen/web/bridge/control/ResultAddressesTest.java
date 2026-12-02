@@ -29,8 +29,10 @@ class ResultAddressesTest {
                 List.of(WLAN), Map.of());
 
         assertEquals(List.of(
-                new ResultAddresses.Address(ResultAddresses.Scope.NETWORK, "http://192.168.1.30:44440/", "WLAN", true),
-                new ResultAddresses.Address(ResultAddresses.Scope.THIS_COMPUTER, "http://localhost:44440/", null, true)),
+                new ResultAddresses.Address(ResultAddresses.Scope.NETWORK, "http://192.168.1.30:44440/", "WLAN",
+                        true, null),
+                new ResultAddresses.Address(ResultAddresses.Scope.THIS_COMPUTER, "http://localhost:44440/", null,
+                        true, null)),
                 view.addresses());
         assertEquals(List.of(), view.hints(), "nothing to explain in the normal case");
         assertTrue(view.offers("http://192.168.1.30:44440/"));
@@ -65,7 +67,7 @@ class ResultAddressesTest {
                 List.of(), Map.of());
 
         assertEquals(List.of(new ResultAddresses.Address(ResultAddresses.Scope.THIS_COMPUTER,
-                "http://localhost:44440/", null, true)), view.addresses());
+                "http://localhost:44440/", null, true, null)), view.addresses());
         assertEquals(List.of("Keine Netzwerkverbindung: Die Ergebnisse sind nur auf diesem Computer sichtbar."),
                 view.hints());
     }
@@ -76,6 +78,8 @@ class ResultAddressesTest {
                 List.of(runtime("local", OutputConnectionState.RETRY_WAIT)), List.of(WLAN), Map.of());
 
         assertTrue(view.addresses().stream().noneMatch(ResultAddresses.Address::usable));
+        assertTrue(view.addresses().stream().allMatch(address -> "Ergebnisanzeige nicht verbunden".equals(address.note())),
+                "each address says why it does not work right now");
         assertEquals(List.of("Die Ergebnisanzeige auf diesem Computer ist gerade nicht verbunden."), view.hints());
     }
 
@@ -89,8 +93,10 @@ class ResultAddressesTest {
         assertTrue(hint.startsWith("Windows stuft das Netzwerk „WLAN“ als öffentlich ein."), hint);
         assertTrue(hint.contains("Einstellungen → Netzwerk und Internet → „WLAN“ → "
                 + "Netzwerkprofiltyp „Privates Netzwerk“"), hint);
-        assertTrue(view.addresses().get(0).usable(),
-                "the address itself stays as it is; only the hint names the cause");
+        assertFalse(view.addresses().get(0).usable(), "other devices cannot reach an address in a public network");
+        assertEquals("Windows-Netzwerk „Öffentlich“: für andere Geräte gesperrt", view.addresses().get(0).note(),
+                "the address itself is marked, not only the hint below the list");
+        assertTrue(view.addresses().get(1).usable(), "on this computer it still works");
 
         assertEquals(List.of(), ResultAddresses.view(List.of(LOCAL), List.of(connected("local")),
                 List.of(WLAN), Map.of("192.168.1.30", new NetworkAdapters.WindowsProfile("WLAN", false))).hints(),
@@ -130,6 +136,7 @@ class ResultAddressesTest {
         assertEquals(List.of(true, true, false, true),
                 view.addresses().stream().map(ResultAddresses.Address::usable).toList(),
                 "a further live server counts as usable only while its target is connected");
+        assertEquals("Live-Server nicht verbunden", view.addresses().get(2).note());
     }
 
     @Test
@@ -141,7 +148,7 @@ class ResultAddressesTest {
                 List.of(WLAN), Map.of());
 
         assertEquals(List.of(new ResultAddresses.Address(ResultAddresses.Scope.LIVE_SERVER,
-                "https://ergebnisse.example.org/", null, true)), view.addresses());
+                "https://ergebnisse.example.org/", null, true, null)), view.addresses());
         assertEquals(List.of(), view.hints(), "no network hint without a result display on this computer");
     }
 

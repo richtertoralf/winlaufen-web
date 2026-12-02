@@ -72,7 +72,8 @@ class BridgeControlResultAddressesTest {
 
         assertEquals(200, status.statusCode());
         assertTrue(status.body().contains("\"resultAddresses\":{\"addresses\":[{\"scope\":\"NETWORK\","
-                + "\"url\":\"http://192.168.1.30:44440/\",\"adapter\":\"WLAN\",\"usable\":true}"), status.body());
+                + "\"url\":\"http://192.168.1.30:44440/\",\"adapter\":\"WLAN\",\"usable\":true,\"note\":null}"),
+                status.body());
         assertTrue(status.body().contains("\"url\":\"http://localhost:44440/\""), status.body());
     }
 

@@ -1247,10 +1247,13 @@ sie selbst, unabhängig davon, wie Bridge Control geöffnet wurde:
 
 Adressen dieses Rechners gibt es nur mit der lokalen Ergebnisanzeige (All-in-One)
 und nur, wenn deren Ziel den vereinbarten Port 44441 verwendet. Eine Adresse gilt
-als nutzbar, solange der Live Server dahinter verbunden ist.
+als nutzbar, solange der Live Server dahinter verbunden ist; eine Adresse in einem
+Windows-Netzwerk mit dem Profil „Öffentlich“ ist an der Adresse selbst als gesperrt
+gekennzeichnet.
 
-Je Adresse lassen sich die Adresse kopieren und der QR-Code anzeigen, als Bild
-speichern und drucken. Den QR-Code erzeugt die Bridge selbst
+Je Adresse für andere Geräte lassen sich die Adresse kopieren und der QR-Code
+anzeigen, als Bild speichern und drucken; für `localhost` nicht, weil sie nur auf
+diesem Rechner gilt. Den QR-Code erzeugt die Bridge selbst
 ([`GET /api/v1/qr`](API.md#get-apiv1qr)), mit dem eingebetteten
 QR-Code-Generator von Project Nayuki (MIT-Lizenz, Vermerk in
 `META-INF/LICENSE-qrcodegen.txt` der Bridge).
@@ -1265,8 +1268,11 @@ Bridge Control zeigt außerdem Hinweise zur Erreichbarkeit:
   ([Windows Defender Firewall](#73-windows-defender-firewall)). Der Hinweis nennt
   den Handgriff in den Windows-Einstellungen.
 
-Das Netzwerkprofil liest die Bridge unter Windows höchstens alle 15 Sekunden mit
-einem festen PowerShell-Aufruf (`Get-NetConnectionProfile`, `Get-NetIPAddress`).
+Das Netzwerkprofil liest die Bridge unter Windows mit einem festen
+PowerShell-Aufruf (`Get-NetConnectionProfile`, `Get-NetIPAddress`) im
+Hintergrund, solange Bridge Control offen ist: sofort bei einer geänderten
+Adapteradresse, alle 15 Sekunden, solange eine Adresse in einem Netzwerk mit dem
+Profil „Öffentlich“ liegt, sonst alle 5 Minuten.
 Bridge Control ändert weder Firewallregeln noch das Netzwerkprofil. Was der
 Rechner nicht erkennen kann, etwa ein WLAN, das Geräte voneinander trennt, nennt
 das [Bedienerhandbuch](BEDIENERHANDBUCH.md#ergebnisse-bereitstellen).

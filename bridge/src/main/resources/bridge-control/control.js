@@ -397,13 +397,15 @@ function resultAddressItem(address, networkCount) {
   link.rel = 'noopener';
   link.textContent = address.url;
   item.append(scope, link);
-  if (!address.usable) {
+  if (address.note) {
+    // Warum die Adresse gerade nicht taugt, in den Worten der Bridge.
     const state = document.createElement('span');
     state.className = 'warn';
-    state.textContent = address.scope === 'LIVE_SERVER'
-      ? 'Live-Server nicht verbunden' : 'Ergebnisanzeige nicht verbunden';
+    state.textContent = address.note;
     item.append(state);
   }
+  // localhost taugt nur auf diesem Rechner; ein Aushang damit führte ins Leere.
+  if (address.scope === 'THIS_COMPUTER') return item;
   const actions = document.createElement('span');
   actions.className = 'actions';
   const copy = actionButton('Kopieren', async () => {

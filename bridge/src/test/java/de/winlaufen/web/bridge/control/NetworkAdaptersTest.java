@@ -3,6 +3,8 @@ package de.winlaufen.web.bridge.control;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -43,5 +45,27 @@ class NetworkAdaptersTest {
         assertTrue(NetworkAdapters.looksVirtual("docker0", "docker0"));
         assertFalse(NetworkAdapters.looksVirtual("wlan1", "Intel(R) Wi-Fi 6E AX211 160MHz"));
         assertFalse(NetworkAdapters.looksVirtual("eth2", "Realtek PCIe GbE Family Controller"));
+    }
+
+    @Test
+    void asksWindowsOftenOnlyWhileItMatters() {
+        Set<String> addresses = Set.of("192.168.1.30");
+        Map<String, NetworkAdapters.WindowsProfile> privateNet =
+                Map.of("192.168.1.30", new NetworkAdapters.WindowsProfile("WLAN", false));
+        Map<String, NetworkAdapters.WindowsProfile> publicNet =
+                Map.of("192.168.1.30", new NetworkAdapters.WindowsProfile("WLAN", true));
+        long seconds20 = TimeUnit.SECONDS.toNanos(20);
+        long minutes6 = TimeUnit.MINUTES.toNanos(6);
+
+        assertTrue(NetworkAdapters.profileQueryDue(false, Set.of(), addresses, Map.of(), 0),
+                "no answer yet: ask");
+        assertTrue(NetworkAdapters.profileQueryDue(true, Set.of("10.0.0.5"), addresses, privateNet, 0),
+                "a changed adapter address: ask at once");
+        assertTrue(NetworkAdapters.profileQueryDue(true, addresses, addresses, publicNet, seconds20),
+                "a public network: ask again soon, so the hint goes once it is switched");
+        assertFalse(NetworkAdapters.profileQueryDue(true, addresses, addresses, privateNet, seconds20),
+                "a private network: no PowerShell every 15 seconds all day long");
+        assertTrue(NetworkAdapters.profileQueryDue(true, addresses, addresses, privateNet, minutes6),
+                "but still now and then");
     }
 }

@@ -340,7 +340,7 @@ und Zuschauer:
 - **Im Internet**, wenn zusätzlich ein Server im Internet beliefert wird.
 - **Nur auf diesem Computer**: `http://localhost:44440/`.
 
-Je Adresse gibt es zwei Schaltflächen:
+Je Adresse für andere Geräte gibt es zwei Schaltflächen:
 
 - **Kopieren** übernimmt die Adresse, etwa für eine Nachricht an die Trainer.
 - **QR-Code** zeigt sie als QR-Code. Dort können Sie ihn **als Bild speichern**
@@ -358,8 +358,8 @@ Erkennt Sprecher-Web ein Problem, steht es direkt unter den Adressen:
 - **Ergebnisanzeige nicht verbunden:** Die Adressen zeigen gerade keine
   aktuellen Ergebnisse.
 - **Windows stuft das Netzwerk als öffentlich ein:** Dann lässt die Firewall
-  andere Geräte nicht zu den Ergebnissen. Der Hinweis nennt den Handgriff in den
-  Windows-Einstellungen. Stellen Sie nur ein Netzwerk auf „Privat“, dem Sie
+  andere Geräte nicht zu den Ergebnissen; die Adresse ist als gesperrt
+  gekennzeichnet. Der Hinweis nennt den Handgriff in den Windows-Einstellungen. Stellen Sie nur ein Netzwerk auf „Privat“, dem Sie
   vertrauen, etwa das Veranstaltungsnetz.
 
 Nicht erkennen kann Sprecher-Web ein WLAN, das die Geräte voneinander trennt,

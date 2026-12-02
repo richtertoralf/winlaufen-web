@@ -242,8 +242,10 @@ class BridgeControlUiContractTest {
                 "an unchanged list is not rebuilt every second");
         assertTrue(script.contains("link.target = '_blank'") && script.contains("link.rel = 'noopener'"),
                 "an address opens in a new tab and Bridge Control stays open");
-        assertTrue(script.contains("'Ergebnisanzeige nicht verbunden'"),
-                "an address that does not work right now says so");
+        assertTrue(script.contains("state.textContent = address.note;"),
+                "an address that does not work right now says why, in the bridge's words");
+        assertTrue(script.contains("if (address.scope === 'THIS_COMPUTER') return item;"),
+                "no copy and no QR code for localhost: a notice with it would lead nowhere");
     }
 
     @Test

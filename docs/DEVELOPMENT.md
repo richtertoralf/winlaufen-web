@@ -40,7 +40,8 @@ Distributionsarchive mit gebündelter, plattformspezifischer Runtime und deren
 Veröffentlichung beschreibt [RELEASE.md](RELEASE.md).
 
 Eingebetteter fremder Code: der QR-Code-Generator von Project Nayuki (MIT-Lizenz)
-unverändert unter `bridge/src/main/java/io/nayuki/qrcodegen/`, der Lizenzvermerk
+unverändert unter `bridge/src/main/java/io/nayuki/qrcodegen/`, bytegleich mit
+Commit `9a217d443937` des Herstellers (03.11.2026); der Lizenzvermerk
 in `bridge/src/main/resources/META-INF/LICENSE-qrcodegen.txt` und damit auch im
 Bridge-JAR. Bridge Control erzeugt damit die QR-Codes der Ergebnisadressen
 (#126).

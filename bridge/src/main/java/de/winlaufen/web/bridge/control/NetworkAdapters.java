@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
@@ -36,7 +37,10 @@ final class NetworkAdapters {
     record WindowsProfile(String alias, boolean isPublic) { }
 
     private static final long ADAPTER_TTL_NANOS = TimeUnit.SECONDS.toNanos(5);
-    private static final long PROFILE_TTL_NANOS = TimeUnit.SECONDS.toNanos(15);
+    /** Often only while it matters: an address in a network with the profile "Öffentlich". */
+    private static final long PROFILE_PUBLIC_NANOS = TimeUnit.SECONDS.toNanos(15);
+    /** Otherwise rarely; a changed adapter address asks again at once. */
+    private static final long PROFILE_CALM_NANOS = TimeUnit.MINUTES.toNanos(5);
     private static final long PROFILE_TIMEOUT_SECONDS = 10;
 
     /** Adapters that exist only inside this computer or for virtual machines and containers. */
@@ -61,6 +65,7 @@ final class NetworkAdapters {
     private volatile Map<String, WindowsProfile> profiles = Map.of();
     private volatile long profilesReadAt;
     private volatile boolean profilesRead;
+    private volatile Set<String> profileAddresses = Set.of();
     private final AtomicBoolean profileQueryRunning = new AtomicBoolean();
 
     NetworkAdapters() {
@@ -85,19 +90,23 @@ final class NetworkAdapters {
     /**
      * Windows network profiles by IPv4 address; empty elsewhere and until the first query answered.
      * A query starts PowerShell and takes a moment, so it runs in the background and the last
-     * answer is used meanwhile.
+     * answer is used meanwhile. It runs again when an adapter address changed, every 15 seconds
+     * while an address is in a public network (so the hint goes once the operator switched), and
+     * otherwise every 5 minutes: on the WinLaufen PC Bridge Control may stay open all day.
      */
     Map<String, WindowsProfile> profiles() {
         if (!windows) {
             return Map.of();
         }
-        long now = System.nanoTime();
-        if ((!profilesRead || now - profilesReadAt > PROFILE_TTL_NANOS)
+        Set<String> addresses = Set.copyOf(adapters.stream().map(Adapter::address).toList());
+        if (profileQueryDue(profilesRead, profileAddresses, addresses, profiles,
+                System.nanoTime() - profilesReadAt)
                 && profileQueryRunning.compareAndSet(false, true)) {
             Thread.ofVirtual().name("network-profiles").start(() -> {
                 try {
                     profiles = queryWindowsProfiles();
                 } finally {
+                    profileAddresses = addresses;
                     profilesReadAt = System.nanoTime();
                     profilesRead = true;
                     profileQueryRunning.set(false);
@@ -105,6 +114,17 @@ final class NetworkAdapters {
             });
         }
         return profiles;
+    }
+
+    static boolean profileQueryDue(boolean read, Set<String> askedFor, Set<String> addresses,
+                                   Map<String, WindowsProfile> answer, long ageNanos) {
+        if (!read || !askedFor.equals(addresses)) {
+            return true;
+        }
+        boolean anyPublic = addresses.stream()
+                .map(answer::get)
+                .anyMatch(profile -> profile != null && profile.isPublic());
+        return ageNanos > (anyPublic ? PROFILE_PUBLIC_NANOS : PROFILE_CALM_NANOS);
     }
 
     private static List<Adapter> read(Map<String, WindowsProfile> profiles) {

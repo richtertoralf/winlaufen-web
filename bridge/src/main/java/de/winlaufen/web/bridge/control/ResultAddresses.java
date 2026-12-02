@@ -34,8 +34,14 @@ public final class ResultAddresses {
 
     public enum Scope { NETWORK, LIVE_SERVER, THIS_COMPUTER }
 
-    /** {@code adapter}: the adapter of a network address, otherwise {@code null}. */
-    public record Address(Scope scope, String url, String adapter, boolean usable) { }
+    private static final String NOT_CONNECTED = "Ergebnisanzeige nicht verbunden";
+    private static final String PUBLIC_NETWORK = "Windows-Netzwerk „Öffentlich“: für andere Geräte gesperrt";
+
+    /**
+     * {@code adapter}: the adapter of a network address, otherwise {@code null}. {@code note}: why
+     * the address does not work right now, in the operator's words, or {@code null}.
+     */
+    public record Address(Scope scope, String url, String adapter, boolean usable, String note) { }
 
     public record View(List<Address> addresses, List<String> hints) {
         public static final View NONE = new View(List.of(), List.of());
@@ -81,12 +87,16 @@ public final class ResultAddresses {
                 .findFirst().orElse(null);
         if (local != null && local.endpoint().getPort() == LIVE_WEBSOCKET_PORT) {
             boolean usable = connected(local, runtimes);
+            String localNote = usable ? null : NOT_CONNECTED;
             List<NetworkAdapters.Adapter> forOthers = forOtherDevices(adapters);
             for (NetworkAdapters.Adapter adapter : forOthers) {
+                NetworkAdapters.WindowsProfile profile = profiles.get(adapter.address());
+                boolean blocked = profile != null && profile.isPublic();
                 network.add(new Address(Scope.NETWORK, "http://" + adapter.address() + ":" + LIVE_HTTP_PORT + "/",
-                        adapter.label(), usable));
+                        adapter.label(), usable && !blocked, blocked ? PUBLIC_NETWORK : localNote));
             }
-            thisComputer = new Address(Scope.THIS_COMPUTER, "http://localhost:" + LIVE_HTTP_PORT + "/", null, usable);
+            thisComputer = new Address(Scope.THIS_COMPUTER, "http://localhost:" + LIVE_HTTP_PORT + "/", null,
+                    usable, localNote);
             if (!usable) {
                 hints.add("Die Ergebnisanzeige auf diesem Computer ist gerade nicht verbunden.");
             }
@@ -117,7 +127,9 @@ public final class ResultAddresses {
             }
             String url = viewerUrl(target.endpoint());
             if (url != null) {
-                liveServers.add(new Address(Scope.LIVE_SERVER, url, null, connected(target, runtimes)));
+                boolean usable = connected(target, runtimes);
+                liveServers.add(new Address(Scope.LIVE_SERVER, url, null, usable,
+                        usable ? null : "Live-Server nicht verbunden"));
             }
         }
 
