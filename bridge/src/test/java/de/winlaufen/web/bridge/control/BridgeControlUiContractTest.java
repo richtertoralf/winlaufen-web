@@ -42,9 +42,9 @@ class BridgeControlUiContractTest {
         String buildId = System.getProperty("git.commit.id.describe", "unbekannt");
 
         assertNotNull(version, "the build passes the Maven project version to this test");
-        assertTrue(html.contains("<footer class=\"version\">Sprecher-Web · Version " + version
-                        + " · Build " + buildId + "</footer>"),
-                "the footer shows exactly the built version and commit, never a hand-written copy");
+        assertTrue(html.contains("<footer class=\"version\"><span id=\"installed-version\" title=\"Build "
+                        + buildId + "\">Sprecher-Web · Version " + version + "</span>"),
+                "the status bar shows exactly the built version, the commit stays as diagnosis in the title");
         assertTrue(buildId.matches("unbekannt|[0-9a-f]{7,40}(-dirty)?"),
                 "the build id stays an abbreviated commit id and never becomes a release tag");
         assertFalse(html.contains("${"), "no unresolved build placeholder reaches the browser");
@@ -236,7 +236,8 @@ class BridgeControlUiContractTest {
 
         assertTrue(script.contains("showResultAddresses(status.resultAddresses);"),
                 "the bridge determines the addresses, however the page was opened");
-        assertFalse(script.contains("location.hostname"),
+        assertFalse(script.contains("function lanHost") || between(script, "function resultAddressItem", "\n}\n")
+                        .contains("location"),
                 "the address bar of this page no longer decides which address is shown");
         assertTrue(script.contains("if (key === resultAddressesShown) return;"),
                 "an unchanged list is not rebuilt every second");
@@ -269,6 +270,40 @@ class BridgeControlUiContractTest {
                         && collapse(css).contains("#print-sheet{display:block!important"),
                 "the print shows only the sheet");
         assertTrue(html.contains("<dialog id=\"qr-dialog\""), "the QR code opens in a dialog");
+    }
+
+    @Test
+    void theStatusBarOffersANewVersionButNeverCallsAnUnknownCheckCurrent() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String script = resource("/bridge-control/control.js");
+
+        assertTrue(script.contains("showUpdate(status.update, status.platform);"),
+                "#13: only the bridge asks for a newer version; the page shows its answer");
+        assertTrue(script.contains("`Neue Version verfügbar: ${currentUpdate.latest}`"),
+                "a newer version is named in the status bar");
+        assertTrue(script.contains("state === 'FAILED' ? 'Prüfung auf neue Version nicht möglich'"),
+                "a check that was not possible is said as such");
+        assertTrue(script.contains(": state === 'CURRENT' ? 'aktuell'"),
+                "only a successful check says up to date");
+        assertFalse(script.contains("api.github.com"), "the browser asks nothing on the internet");
+        assertTrue(html.contains(">Jetzt aktualisieren</button></footer>"), "the button sits in the status bar");
+    }
+
+    @Test
+    void theUpdateDialogExplainsTheInterruptionAndWorksOnlyOnThisComputer() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String script = resource("/bridge-control/control.js");
+        String dialog = between(html, "<dialog id=\"update-dialog\"", "</dialog>");
+
+        assertTrue(dialog.contains("etwa eine Minute unterbrochen"));
+        assertTrue(dialog.contains("Einstellungen, Passwort und Startliste bleiben erhalten"));
+        assertTrue(dialog.contains("zuerst den Live Server aktualisieren"));
+        assertTrue(dialog.contains("WinLaufen liefert gerade Daten"));
+        assertTrue(script.contains("currentSourceHealth !== 'CONNECTED'"),
+                "the competition warning shows while WinLaufen delivers data");
+        assertTrue(script.contains("return isLocalSourceHost(location.hostname);")
+                        && script.contains("'Aktualisieren Sie am Rechner mit Sprecher-Web.'"),
+                "from another device nothing is updated");
     }
 
     @Test

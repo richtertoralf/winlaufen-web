@@ -507,9 +507,15 @@ danach wieder **Verbinden**. Offene Seiten danach einmal neu laden.
 Unter Linux, und wenn zusätzlich ein Server im Internet läuft:
 [Upgrade](INSTALLATION.md#3-upgrade).
 
-Die installierte Version steht am Fuß von Bridge Control und der
-Ergebnisanzeige. Darunter nennt Bridge Control auch den Weg zum Aktualisieren
-und für ein vergessenes Passwort, passend zum Rechner.
+Die installierte Version steht in der Statusleiste am unteren Rand von Bridge
+Control und am Fuß der Ergebnisanzeige. Gibt es eine neuere Version, steht in der
+Statusleiste **Neue Version verfügbar** mit der Nummer und **Jetzt
+aktualisieren**. Der Dialog dazu nennt, was die Aktualisierung bedeutet, und den
+Weg auf diesem Rechner; liefert WinLaufen gerade Daten, rät er, nach dem
+Wettkampf zu aktualisieren. Ohne Internet steht dort „Prüfung auf neue Version
+nicht möglich“; der Wettkampfbetrieb läuft davon unberührt. Unter der
+Statusleiste nennt Bridge Control auch den Weg zum Aktualisieren und für ein
+vergessenes Passwort, passend zum Rechner.
 
 ### Passwort
 

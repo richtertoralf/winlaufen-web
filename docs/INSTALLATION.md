@@ -458,6 +458,24 @@ das Releasepaket — ist möglich: Beide schreiben in dieselben Pfade und
 ersetzen Programmdateien und Units. Konfiguration und Startliste bleiben dabei
 ebenfalls erhalten.
 
+### 3.7 Hinweis auf neue Versionen in Bridge Control
+
+Die Statusleiste am unteren Rand von Bridge Control zeigt die installierte
+Version und, wenn es eine gibt, „Neue Version verfügbar: X.Y.Z“ mit „Jetzt
+aktualisieren“ (#13). Dafür fragt die Bridge
+`https://api.github.com/repos/richtertoralf/winlaufen-web/releases/latest` ab,
+also nur veröffentlichte Releases ohne Vorabversionen: beim ersten Abruf von
+Bridge Control, danach alle sechs Stunden, nach einem Fehlschlag nach 30 Minuten,
+mit kurzer Zeitgrenze und nie bei jedem Statusabruf. Ohne Internet steht dort
+„Prüfung auf neue Version nicht möglich“, nie „aktuell“; der Betrieb bleibt
+unberührt.
+
+Die Bridge lädt und installiert nichts. Der Dialog nennt den vorhandenen Weg:
+unter Windows den Startmenü-Eintrag „Sprecher-Web – aktualisieren“, unter Linux
+`sudo winlaufen-web --upgrade` zum Kopieren. Von einem anderen Gerät im Netzwerk
+aus nennt er nur, dass am Rechner mit Sprecher-Web aktualisiert wird. Liefert
+WinLaufen gerade Daten, rät er, nach dem Wettkampf zu aktualisieren.
+
 ## 4. Rollen (Installationsprofile)
 
 Der Installer fragt genau eine Sache ab: die Rolle des Rechners, das

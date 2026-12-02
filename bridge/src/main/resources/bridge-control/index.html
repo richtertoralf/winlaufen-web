@@ -149,12 +149,33 @@
   <img id="print-image" alt="QR-Code der Ergebnisadresse">
   <p id="print-url"></p>
 </div>
-<!-- Version und Build-ID setzt der Build ein: Maven-Projektversion und Git-Commit-ID,
-     siehe pom.xml. Beide sind hier bewusst nicht fest hinterlegt. -->
-<footer class="version">Sprecher-Web · Version ${project.version} · Build ${git.commit.id.describe}</footer>
-<!-- Feste Hinweise für die Plattform dieser Bridge (#13): kein Internetzugriff, keine
-     Prüfung auf neue Versionen. control.js füllt sie nach /api/v1/status aus. -->
+<!-- #13: Statusleiste am unteren Rand. Version und Build-ID setzt der Build ein (Maven-Projektversion
+     und Git-Commit-ID, siehe pom.xml); die Build-ID steht als Diagnose im Titel. Ob es eine neuere
+     Version gibt, fragt allein die Bridge ab (/api/v1/status, update); control.js füllt das aus. -->
+<footer class="version"><span id="installed-version" title="Build ${git.commit.id.describe}">Sprecher-Web · Version ${project.version}</span>
+  <span id="update-status" class="muted"></span>
+  <button type="button" id="update-open" hidden>Jetzt aktualisieren</button></footer>
+<!-- Feste Hinweise für die Plattform dieser Bridge (#13). control.js füllt sie nach /api/v1/status aus. -->
 <div id="maintenance" class="maintenance" hidden></div>
+<!-- #13: Dialog vor einer Aktualisierung. Die Bridge selbst lädt und installiert nichts; die Arbeit
+     erledigt das vorhandene Upgrade (winlaufen-web --upgrade, Installer). -->
+<dialog id="update-dialog" aria-labelledby="update-title">
+  <h2 id="update-title">Neue Version installieren</h2>
+  <p id="update-versions" class="qr-url"></p>
+  <ul class="update-facts">
+    <li>Die Live-Anzeige ist dabei etwa eine Minute unterbrochen.</li>
+    <li>Einstellungen, Passwort und Startliste bleiben erhalten.</li>
+    <li>Bei getrennten Rechnern zuerst den Live Server aktualisieren, danach den Rechner mit der Bridge.</li>
+  </ul>
+  <p id="update-competition" class="warn" hidden>WinLaufen liefert gerade Daten. Aktualisieren Sie
+  besser nach dem Wettkampf.</p>
+  <div id="update-how"></div>
+  <div class="qr-actions">
+    <button type="button" id="update-start" hidden>Jetzt aktualisieren</button>
+    <button type="button" id="update-close">Abbrechen</button>
+  </div>
+  <p id="update-message" class="hint" role="status"></p>
+</dialog>
 <template id="local-target-template">
   <fieldset class="local-target">
     <!-- Unveränderte Werte des bestehenden Targets; sie gehen vollständig mit in den POST. -->

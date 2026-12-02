@@ -94,6 +94,11 @@ Passwort kennt. Was öffentlich wird, entscheidet der Veranstalter; worauf er
 achten muss, steht im
 [Bedienerhandbuch](docs/BEDIENERHANDBUCH.md#was-öffentlich-lesbar-ist).
 
+Um eine neuere Version anzuzeigen, fragt Sprecher-Web bei GitHub nach dem
+neuesten Release dieses Projekts, beim ersten Öffnen von Bridge Control und
+danach alle sechs Stunden. Dabei geht nur die übliche Anfrage an GitHub hinaus,
+keine Wettkampf- oder Teilnehmerdaten. Ohne Internet unterbleibt die Anzeige.
+
 ## Anleitungen
 
 - **[Kurzanleitung](docs/KURZANLEITUNG.md)** für Zeitnehmer und Vereinshelfer:

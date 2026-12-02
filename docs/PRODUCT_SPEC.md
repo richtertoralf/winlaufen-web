@@ -284,6 +284,9 @@ Mindestens vorhanden:
   Erreichbarkeit (#126; Ableitung in
   [INSTALLATION.md](INSTALLATION.md#ergebnisadressen-in-bridge-control)),
 - WinLaufen-Host/IP,
+- am unteren Rand eine Statusleiste mit der installierten Version und dem
+  Hinweis auf eine neuere (#13; Prüfung in
+  [INSTALLATION.md](INSTALLATION.md#37-hinweis-auf-neue-versionen-in-bridge-control)),
 - WinLaufen-Verbindungszustand,
 - aktuelle WinLaufen-Uhr,
 - unabhängig aktivierbare Output Targets und deren Runtime-Zustand,
