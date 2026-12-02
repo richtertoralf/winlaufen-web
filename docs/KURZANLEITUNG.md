@@ -47,7 +47,10 @@ Am WinLaufen-PC:
   die Ergebnisse. Ob ein Zeitmessgerät mit Uhrzeit die Uhr überträgt, ist noch
   nicht geprüft.
 
-Für eine laufende Wettkampfzeit in Sprecher-Web „PC-Zeit einblenden“ wählen.
+Für eine laufende Wettkampfzeit in Sprecher-Web „PC-Zeit einblenden“ wählen,
+am besten vor **Abwicklung → Sprecher-PC… → Verbinden**. Ist ein Zeitmessgerät
+eingetragen, kam nach einem Umschalten während der Verbindung im Test keine
+Uhrzeit. Prüfen Sie deshalb in der Ergebnisanzeige, ob die Wettkampfzeit läuft.
 
 1. WinLaufen starten und den Wettkampf öffnen.
 2. **Abwicklung → Sprecher-PC… → Verbinden** wählen.

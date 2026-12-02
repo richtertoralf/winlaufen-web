@@ -144,7 +144,10 @@ Sie müssen sie in WinLaufen freigeben.
   die Ergebnisse. Ob ein Zeitmessgerät mit Uhrzeit die Uhr überträgt, ist noch
   nicht geprüft.
 
-Für eine laufende Wettkampfzeit in Sprecher-Web „PC-Zeit einblenden“ wählen.
+Für eine laufende Wettkampfzeit in Sprecher-Web „PC-Zeit einblenden“ wählen,
+am besten vor **Abwicklung → Sprecher-PC… → Verbinden**. Ist ein Zeitmessgerät
+eingetragen, kam nach einem Umschalten während der Verbindung im Test keine
+Uhrzeit. Prüfen Sie deshalb in der Ergebnisanzeige, ob die Wettkampfzeit läuft.
 
 Ohne Uhrzeit zeigt Bridge Control derzeit **Keine aktuellen Daten** bzw.
 **Keine Verbindung**, obwohl die Ergebnisse ankommen; Sprecher-Web baut die
