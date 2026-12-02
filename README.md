@@ -25,15 +25,16 @@ Demo-Daten aus WinLaufen geprüft.
   Ergebnistabellen auf dem eigenen Notebook oder Tablet, unabhängig vom
   Zeitnahme-PC.
 - **Zuschauer, Trainer und Sportler:** Ergebnisse und Startlisten nach Klassen
-  im Browser des Smartphones. Sie brauchen nur die Adresse, keine App und keine
-  Anmeldung. Bei Biathlon erscheint die Spalte „Schießen“ mit dem Zieleinlauf,
+  im Browser des Smartphones. Sie brauchen nur die Adresse oder den QR-Code des
+  Aushangs, keine App und keine Anmeldung. Bei Biathlon erscheint die Spalte „Schießen“ mit dem Zieleinlauf,
   so wie WinLaufen sie überträgt.
 - **Zeitnehmer:** WinLaufen bleibt, wie es ist. Sprecher-Web liest nur mit und
   wird in WinLaufen mit einem Menüpunkt freigegeben. Ein vorhandener
   Sprecher-PC kann gleichzeitig verbunden bleiben.
 - **Veranstalter:** Startliste aus WinLaufen importieren, festlegen, welche
   Angaben die Zuschauer sehen (Verein, Verband, Nation, Schießen,
-  WinLaufen-Nachrichten), und die Verbindung im Blick behalten. Vor Ort ist kein
+  WinLaufen-Nachrichten), die Ergebnisadresse als Link oder ausgedruckten
+  QR-Code weitergeben und die Verbindung im Blick behalten. Vor Ort ist kein
   Internet nötig; die Ergebnisse können zusätzlich über einen Server im
   Internet erscheinen.
 

@@ -120,8 +120,7 @@ den Veranstalter tatsächlich, oder erzeugt er unnötige zusätzliche Komplexit�
 Das Bedienkonzept ist ein Ziel, nicht der Stand jeder Version. Den Stand vor
 0.5.1 je Ziel und die offenen Hürden hält [#129](https://github.com/richtertoralf/winlaufen-web/issues/129) fest; die
 Reihenfolge der Umsetzung steht in [PRIORITAETEN.md](PRIORITAETEN.md). Heute
-gibt es zum Beispiel noch keinen QR-Code, und die Installationsdauer ist nicht
-gemessen.
+ist zum Beispiel die Installationsdauer nicht gemessen.
 
 ## 3. Unterstützte Deployment-Topologie
 
@@ -280,6 +279,10 @@ Bridge Control konfiguriert und zeigt den Bridge-Zustand.
 
 Mindestens vorhanden:
 
+- ganz oben die Adressen der Live-Ergebnisse zum Weitergeben, von der Bridge
+  ermittelt, mit Kopieren, QR-Code, Speichern, Drucken und Hinweisen zur
+  Erreichbarkeit (#126; Ableitung in
+  [INSTALLATION.md](INSTALLATION.md#ergebnisadressen-in-bridge-control)),
 - WinLaufen-Host/IP,
 - WinLaufen-Verbindungszustand,
 - aktuelle WinLaufen-Uhr,

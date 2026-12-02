@@ -61,7 +61,8 @@ Vollständige Endpunktmatrix:
 | Bridge Control | HTTP 44442 | GET | `/` | Oberfläche | Veranstalter |
 | Bridge Control | HTTP 44442 | GET | `/assets/ui-tokens.css`, `/assets/control.css`, `/assets/control.js` | Oberflächen-Ressourcen | Veranstalter |
 | Bridge Control | HTTP 44442 | GET | `/api/v1/config` | aktuelle Konfiguration | Veranstalter |
-| Bridge Control | HTTP 44442 | GET | `/api/v1/status` | Laufzeitzustand von Quelle, Targets, Startliste | Veranstalter |
+| Bridge Control | HTTP 44442 | GET | `/api/v1/status` | Laufzeitzustand von Quelle, Targets, Startliste, Ergebnisadressen | Veranstalter |
+| Bridge Control | HTTP 44442 | GET | `/api/v1/qr?url=…` | QR-Code einer angebotenen Ergebnisadresse (SVG) | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/config` | Konfiguration speichern | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/startlist?name=<datei>` | Startliste importieren | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/password` | eigenes Passwort ändern (angemeldet) | Veranstalter |
@@ -1275,10 +1276,19 @@ Der Laufzeitzustand:
 | `startList` | `generation`, `source`, `sourceLabel`, `entryCount`, `classCount` |
 | `platform` | Plattform der Bridge: `windows`, `linux` oder `other`. Bridge Control nennt danach unter der Versionsangabe die Befehle zum Aktualisieren und für ein vergessenes Passwort; bei `other` keine |
 | `sourceDiagnostics` | lokale Diagnose der WinLaufen-Quelle (#22): `reason` (Grund einer Störung als Text oder `null`), `lastDataAt` (letzte gültige Daten, UTC, oder `null`), `reconnects` (Wiederverbindungen seit dem Start), `rejectedLastMinute` (verworfene Objekte der letzten 60 s, auch übersprungene Datenblöcke nach #108; ändert den Zustand nicht) |
+| `resultAddresses` | Adressen der Live-Ergebnisse zum Weitergeben (#126): `addresses`, je Adresse `scope` (`NETWORK`: dieser Rechner für andere Geräte; `LIVE_SERVER`: ein weiterer Live Server; `THIS_COMPUTER`: nur auf diesem Rechner), `url`, `adapter` (Name des Netzwerkadapters bei `NETWORK`, sonst `null`), `usable` (der Live Server dahinter ist verbunden und, unter Windows, das Netzwerk nicht „Öffentlich“) und `note` (warum die Adresse gerade nicht taugt, als Text, sonst `null`); `hints`: verständliche Hinweise zur Erreichbarkeit. Ableitung: [INSTALLATION.md](INSTALLATION.md#ergebnisadressen-in-bridge-control) |
 
 Die Protokolldiagnose bleibt in Bridge Control. Sie wird nicht an den Live
 Server oder dessen externe Verbraucher übertragen. Erkennung und Evidenz:
 [WINLAUFEN_PROTOCOL.md](WINLAUFEN_PROTOCOL.md).
+
+### GET /api/v1/qr
+
+`GET /api/v1/qr?url=<adresse>` liefert den QR-Code einer Ergebnisadresse als SVG
+(`image/svg+xml`), schwarz auf weiß mit Ruhezone, erzeugt in der Bridge ohne
+Online-Dienst (#126). Es gibt ihn nur für eine
+Adresse, die `resultAddresses` gerade anbietet; jede andere ergibt `404`. Bridge
+Control zeigt, speichert und druckt dieses Bild.
 
 ### POST /api/v1/config
 
