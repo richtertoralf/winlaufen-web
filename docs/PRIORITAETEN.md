@@ -1,6 +1,6 @@
 # Prioritäten und Roadmap – winlaufen-web
 
-**Stand: 29.11.2026.** Auf Anweisung des Betreibers aktualisiert. Die Stufen gehen auf die vorläufige Betreiberpriorisierung vom 15.11.2026 zurück. Die Reihenfolge innerhalb der Stufen folgt den Abhängigkeiten aus der Durchsicht der offenen Issues vom 29.11.2026. Maßgeblich für Anforderungen und tatsächliche Umsetzung sind die verlinkten Issues und PRs. Ein offenes Issue ist nicht automatisch ein neuer Programmierauftrag. Bei früheren Festlegungen und Feldtests die im Issue dokumentierten Entscheidungen berücksichtigen.
+**Stand: 02.12.2026.** Auf Anweisung des Betreibers aktualisiert. Die Stufen gehen auf die vorläufige Betreiberpriorisierung vom 15.11.2026 zurück. Die Reihenfolge innerhalb der Stufen folgt den Abhängigkeiten aus der Durchsicht der offenen Issues vom 29.11.2026. Maßgeblich für Anforderungen und tatsächliche Umsetzung sind die verlinkten Issues und PRs. Ein offenes Issue ist nicht automatisch ein neuer Programmierauftrag. Bei früheren Festlegungen und Feldtests die im Issue dokumentierten Entscheidungen berücksichtigen.
 
 ## Entschieden
 
@@ -12,9 +12,12 @@
 | [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe (29.11.2026): Befehle `--add-instance`/`--remove-instance`, ein Schreiber je Instanz, Name der Instanz = Channel-ID ([Vorschlag](https://github.com/richtertoralf/winlaufen-web/issues/15#issuecomment-7249481170)). |
 | [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Grafischer Windows-Installer (29.11.2026): Inno Setup als Hülle um den vorhandenen PowerShell-Installer ([Entscheidung](https://github.com/richtertoralf/winlaufen-web/issues/13#issuecomment-7261219912)). Die Aktualisierung aus dem Startmenü wird ebenfalls gebaut ([Kommentar](https://github.com/richtertoralf/winlaufen-web/issues/13#issuecomment-7262230131)). |
 | [#93](https://github.com/richtertoralf/winlaufen-web/issues/93) | Ereignisgesteuerter Bezug für externe Consumer (29.11.2026): SSE-Endpunkt `GET /api/v1/events` als Auslöser, der Zustand bleibt bei REST ([Entscheidung](https://github.com/richtertoralf/winlaufen-web/issues/93#issuecomment-7262978861)). Kommt mit 0.5.1, nach dem Release 0.5.0. |
-| Release 0.5.1 | Umfang (30.11.2026): Ereignisstrom ([#93](https://github.com/richtertoralf/winlaufen-web/issues/93)), Windows-Kommando und Startmenü ([#99](https://github.com/richtertoralf/winlaufen-web/pull/99)), Hinweise zum ersten Start ([#100](https://github.com/richtertoralf/winlaufen-web/pull/100)), Passwort im Browser ändern ([#98](https://github.com/richtertoralf/winlaufen-web/issues/98)), Ordnerrechte unter Windows ([#101](https://github.com/richtertoralf/winlaufen-web/issues/101)), dazu seit dem 30.11.2026 kein verlorener Einlauf ([#104](https://github.com/richtertoralf/winlaufen-web/issues/104), Teil A) und Datenblock überspringen statt neu zu verbinden ([#108](https://github.com/richtertoralf/winlaufen-web/issues/108)). Vor dem Tag ein Windows-Lauf mit der fertigen Setup-EXE. |
+| Release 0.5.1 | Umfang (30.11.2026): Ereignisstrom ([#93](https://github.com/richtertoralf/winlaufen-web/issues/93)), Windows-Kommando und Startmenü ([#99](https://github.com/richtertoralf/winlaufen-web/pull/99)), Hinweise zum ersten Start ([#100](https://github.com/richtertoralf/winlaufen-web/pull/100)), Passwort im Browser ändern ([#98](https://github.com/richtertoralf/winlaufen-web/issues/98)), Ordnerrechte unter Windows ([#101](https://github.com/richtertoralf/winlaufen-web/issues/101)), dazu seit dem 30.11.2026 kein verlorener Einlauf ([#104](https://github.com/richtertoralf/winlaufen-web/issues/104), Teil A) und Datenblock überspringen statt neu zu verbinden ([#108](https://github.com/richtertoralf/winlaufen-web/issues/108)). Seit dem 02.12.2026 auch die Verbindung unabhängig von der Uhr ([#115](https://github.com/richtertoralf/winlaufen-web/issues/115)) und die Kurzform-Uhr ([#118](https://github.com/richtertoralf/winlaufen-web/issues/118)). Seit dem 30.11.2026 auch die Anwenderdokumentation ([#106](https://github.com/richtertoralf/winlaufen-web/issues/106)). Vor dem Tag ein Windows-Lauf mit der fertigen Setup-EXE. |
 | [#104](https://github.com/richtertoralf/winlaufen-web/issues/104) | Kein Einlauf geht verloren (30.11.2026): Zusätzlich zum Zeiger von WinLaufen ein gekennzeichneter Einlaufhinweis (`origin: "table_new"`) für jede neue Startnummer gegenüber der vorigen Tabelle derselben Klasse und Runde ([Entscheidung](https://github.com/richtertoralf/winlaufen-web/issues/104)). Kommt mit 0.5.1. |
 | [#108](https://github.com/richtertoralf/winlaufen-web/issues/108) | Datenblock (`TC_BLOCKDATA`) im Strom überspringen statt neu zu verbinden (30.11.2026 für 0.5.1 entschieden). |
+| [#115](https://github.com/richtertoralf/winlaufen-web/issues/115) | Verbindung zu WinLaufen unabhängig von der Uhr (02.12.2026): fehlende Uhr ist keine Störung, „Verbunden“ getrennt von „Daten aktuell“, keine erfundene Wettkampfzeit; kommt mit 0.5.1 ([Entscheidung](https://github.com/richtertoralf/winlaufen-web/issues/115)). |
+| [#106](https://github.com/richtertoralf/winlaufen-web/issues/106) | Anwenderdoku aus Sicht der Vereine (30.11.2026 für 0.5.1); zielgruppengerechte Überarbeitung als Releasevoraussetzung (02.12.2026): README als Produktvorstellung, Kurzanleitung mit zwei Fällen, Bedienerhandbuch nach Aufgaben ([#130](https://github.com/richtertoralf/winlaufen-web/pull/130)); das Issue schließt nach der Abnahme. |
+| [#129](https://github.com/richtertoralf/winlaufen-web/issues/129) | Produktgrundsatz „Minimale Komplexität für den Veranstalter“ (02.12.2026); gilt für die weitere Entwicklung, kein Auftrag für 0.5.1. |
 | [#16](https://github.com/richtertoralf/winlaufen-web/issues/16), [#17](https://github.com/richtertoralf/winlaufen-web/issues/17) | Geschlossen, nicht umgesetzt (29.11.2026): Datenschutz liegt beim Betreiber; Read API und Web-Ansicht bleiben ohne Anmeldung. |
 
 ## P1 – nächste Arbeiten
@@ -23,14 +26,13 @@ In dieser Reihenfolge:
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#56](https://github.com/richtertoralf/winlaufen-web/issues/56) | Anmeldung an Bridge Control | umgesetzt (PR zu #56); Windows-Lauf am 29.11.2026 bestanden; offen: `--reset-admin-password` unter Windows und der Anmeldedialog im Browser |
 | [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | umgesetzt: ein Schreiber je Instanz ([#76](https://github.com/richtertoralf/winlaufen-web/pull/76)), Instanzen mit `--add-instance`/`--remove-instance` ([#79](https://github.com/richtertoralf/winlaufen-web/pull/79)); offen: Abnahme auf einem Linux-Server mit systemd und Reverse Proxy |
 
 ## P2 – danach
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | Technik entschieden: Inno Setup; Setup-EXE mit Rollenwahl, Versionsanzeige, Wettkampfwarnung und Deinstallation über „Apps“ umgesetzt (#92) und unter Windows mit Oberfläche geprüft; Kommando `winlaufen-web` (`--upgrade`, `--reset-admin-password`) und Startmenü-Einträge (PR zu #13); offen: erster Release-Build |
+| [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | Technik entschieden: Inno Setup; Setup-EXE mit Rollenwahl, Versionsanzeige, Wettkampfwarnung und Deinstallation über „Apps“ umgesetzt (#92) und unter Windows mit Oberfläche geprüft; Kommando `winlaufen-web` (`--upgrade`, `--reset-admin-password`) und Startmenü-Einträge ([#99](https://github.com/richtertoralf/winlaufen-web/pull/99)), Hinweise zum ersten Start ([#100](https://github.com/richtertoralf/winlaufen-web/pull/100)), Anzeigename und letzte Setup-Seite ([#112](https://github.com/richtertoralf/winlaufen-web/pull/112)); offen: Windows-Lauf mit der Setup-EXE von 0.5.1 |
 
 ## P3 – später und Wartung
 
@@ -40,7 +42,7 @@ Derzeit keine offenen Punkte.
 
 | Issue | Ziel | Stand |
 |---|---|---|
-| [#35](https://github.com/richtertoralf/winlaufen-web/issues/35) | Altersklassen und Wertungskategorien abgrenzen | belegt; offen nur der Querverweis im Wettkampfsimulator |
+| – | derzeit keine | |
 
 ## Zurückgestellt
 
@@ -52,6 +54,14 @@ Derzeit keine offenen Punkte.
 
 | Issue | Ziel | PR |
 |---|---|---|
+| [#115](https://github.com/richtertoralf/winlaufen-web/issues/115) | Verbindung zu WinLaufen unabhängig von der Uhr, mit Keepalive; unter Windows mit WinLaufen 21.0 und unter Linux mit echter Netzunterbrechung geprüft; erscheint mit 0.5.1 | [#117](https://github.com/richtertoralf/winlaufen-web/pull/117) |
+| [#118](https://github.com/richtertoralf/winlaufen-web/issues/118) | Uhrtelegramm in Kurzform verschluckt keinen Ergebnisblock, am Originalmitschnitt geprüft; erscheint mit 0.5.1 | [#119](https://github.com/richtertoralf/winlaufen-web/pull/119), [#124](https://github.com/richtertoralf/winlaufen-web/pull/124) |
+| [#104](https://github.com/richtertoralf/winlaufen-web/issues/104) | Kein Einlauf geht verloren: Einlaufhinweise mit Herkunft `origin`, am Mitschnitt `biathlon-individual` geprüft; erscheint mit 0.5.1 | [#107](https://github.com/richtertoralf/winlaufen-web/pull/107), [#114](https://github.com/richtertoralf/winlaufen-web/pull/114) |
+| [#108](https://github.com/richtertoralf/winlaufen-web/issues/108) | Datenblock im Strom überspringen statt neu zu verbinden; erscheint mit 0.5.1 | [#110](https://github.com/richtertoralf/winlaufen-web/pull/110) |
+| [#98](https://github.com/richtertoralf/winlaufen-web/issues/98) | Passwort im Browser ändern (angemeldet), unter Windows geprüft; erscheint mit 0.5.1 | [#102](https://github.com/richtertoralf/winlaufen-web/pull/102) |
+| [#101](https://github.com/richtertoralf/winlaufen-web/issues/101) | Konfigurationsordner unter Windows nur für SYSTEM und Administratoren; erscheint mit 0.5.1 | [#105](https://github.com/richtertoralf/winlaufen-web/pull/105) |
+| [#56](https://github.com/richtertoralf/winlaufen-web/issues/56) | Anmeldung an Bridge Control, unter Linux und Windows geprüft, mit Anmeldedialog im Browser | [#64](https://github.com/richtertoralf/winlaufen-web/pull/64) |
+| [#35](https://github.com/richtertoralf/winlaufen-web/issues/35) | Altersklassen und Wertungskategorien am Original belegt, Querverweis im Wettkampfsimulator | [#51](https://github.com/richtertoralf/winlaufen-web/pull/51) |
 | [#93](https://github.com/richtertoralf/winlaufen-web/issues/93) | Ereignisstrom `GET /api/v1/events` für externe Consumer, mit den Lesern von gfx-engine und LPE geprüft; erscheint mit 0.5.1 | [#96](https://github.com/richtertoralf/winlaufen-web/pull/96) |
 | [#31](https://github.com/richtertoralf/winlaufen-web/issues/31) | Secret aus der Prozessliste entfernen, unter Linux und Windows geprüft | [#59](https://github.com/richtertoralf/winlaufen-web/pull/59) |
 | [#14](https://github.com/richtertoralf/winlaufen-web/issues/14) | Freigabe der Bridge am Live Server, `ws`/`wss`, HTTPS über Reverse Proxy; unter Linux und Windows geprüft, Bridge auf einem zweiten Windows-Rechner ungeprüft | [#62](https://github.com/richtertoralf/winlaufen-web/pull/62), [#63](https://github.com/richtertoralf/winlaufen-web/pull/63) |

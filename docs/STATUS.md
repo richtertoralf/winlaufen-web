@@ -1,12 +1,56 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 29.11.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 02.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
 
-**Version `0.5.0`.** Dieses Release bringt vor allem den geschützten Zugang
-und die Trennung von Wettkämpfen:
+**Version `0.5.1`.** Dieses Release macht die Einrichtung für Vereine
+einfacher und verliert keinen Einlauf mehr:
+
+- **Kein Einlauf geht verloren:** Kommen zwei Zeiten in einem Block oder fehlt
+  ein Block, erscheint jede neue Startnummer trotzdem als Einlaufhinweis,
+  gekennzeichnet mit `origin: "table_new"`; der Hinweis aus dem Zeiger von
+  WinLaufen trägt `origin: "pointer"` (#104). Ein Datenblock im Strom
+  (`TC_BLOCKDATA`) wird übersprungen, statt die Verbindung neu aufzubauen
+  (#108). Beides ist am Referenzmitschnitt `biathlon-individual` abgesichert.
+  Ein Uhrtelegramm in Kurzform, wie es WinLaufen mit der Uhrzeit eines
+  Zeitmessgeräts sendet (`Uhr14:46:0`), verschluckt keinen folgenden
+  Ergebnisblock mehr (#118).
+- **Verbindung unabhängig von der Uhr:** Die Uhr ist optional (Handbuch
+  Kap. 3.7.6). Fehlende Uhrtelegramme lösen keinen Neuaufbau mehr aus;
+  Abbrüche erkennt die Bridge an der Verbindung, auch über TCP-Keepalive.
+  Bridge Control und Web View zeigen „Daten aktuell“ mit Wettkampfzeit,
+  „Verbunden“ ohne sie und „Keine Verbindung“ (#115).
+- **Ereignisstrom:** `GET /api/v1/events` meldet externen Lesern wie
+  gfx-engine und LPE jede neue Veröffentlichung; der Zustand bleibt bei REST
+  (#93).
+- **Windows:** Setup-EXE, Startmenü und Meldungen zeigen den Anzeigenamen
+  „Sprecher-Web“; im Startmenü stehen „Bridge Control öffnen“,
+  „Ergebnisanzeige öffnen“, „aktualisieren“ und „Passwort ändern“, dazu das
+  Kommando `winlaufen-web` (#13). Das erste Passwort für Bridge Control
+  erscheint auf einer eigenen Seite des Setup-Assistenten. Der
+  Konfigurationsordner ist nur für SYSTEM und Administratoren zugänglich
+  (#101).
+- **Bedienung:** Das Passwort für Bridge Control lässt sich angemeldet im
+  Browser ändern (#98). Bridge Control nennt bei „Keine Verbindung“ die Schritte
+  in WinLaufen (#100). Unter Linux hat die Kontendatei `0600` und gehört dem
+  Dienstkonto.
+- **Anwenderdokumentation** nach Lesergruppen (#106): README als
+  Produktvorstellung, Kurzanleitung für Zeitnehmer und Vereinshelfer (auf dem
+  WinLaufen-PC oder einem eigenen Rechner, einmalige Installation getrennt von
+  der Inbetriebnahme bei jedem Wettkampf), Bedienerhandbuch nach Aufgaben mit
+  dem Wettkampftag in vier Phasen. Linux-Installer und Kommando zeigen
+  „Sprecher-Web“.
+
+Bei getrennten Rechnern gilt beim Upgrade: zuerst Live Server, dann Bridge.
+Ein Live Server 0.5.0 lehnt die Daten einer Bridge 0.5.1 ab. Leser der Read
+API, die `finishHistory` auswerten, müssen gleiche `sourceRevision` innerhalb
+eines Blocks zulassen und vor der Bridge aktualisiert sein
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+`0.5.0` brachte zuvor vor allem den geschützten Zugang und die Trennung von
+Wettkämpfen:
 
 - **Zugang:** Eine Bridge schreibt erst nach einmaliger Freigabe am Live Server;
   der frühere, öffentlich bekannte Standardschlüssel wird nicht mehr angenommen
@@ -30,9 +74,8 @@ und die Trennung von Wettkämpfen:
   PowerShell-Installer (#13). Hinweise nennen das Kommando der eigenen
   Plattform (#87).
 
-Bei getrennten Rechnern gilt beim Upgrade: zuerst Live Server, dann Bridge,
-danach die Kennung der Bridge am Live Server freigeben
-([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+Beim Upgrade auf 0.5.0 gilt bei getrennten Rechnern zusätzlich: danach die
+Kennung der Bridge am Live Server freigeben.
 
 `0.4.5` vereinheitlichte zuvor unter Linux Upgrade und
 Statusabfrage nach ADR-002 der übergreifenden Produktionsarchitektur. Ein
@@ -86,7 +129,7 @@ Web Viewer — sowie die ersten fertigen Releasepakete für Linux amd64 und
 Windows x64.
 
 Die Grenzen aus [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) gelten für
-`0.5.0`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
+`0.5.1`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
 Bridge-Ingest verwendete ein bekanntes Default-Secret; beides ist mit `0.5.0`
 abgelöst (#56, #14, #34).
 
@@ -98,9 +141,7 @@ vollständige Abnahme der aktuellen Version.
 
 ## Geplant, noch nicht vorhanden
 
-- **Aktualisierung aus dem Startmenü** unter Windows (#13). Die Setup-EXE gibt
-  es ab `0.5.0`; ein `.msi` und eine Installation über `winget` sind nicht
-  vorgesehen.
+Ein `.msi` und eine Installation über `winget` sind nicht vorgesehen.
 
 ### Noch offen
 
