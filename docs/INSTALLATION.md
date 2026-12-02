@@ -471,11 +471,31 @@ mit kurzer Zeitgrenze und nie bei jedem Statusabruf. Ohne Internet steht dort
 bleibt unberührt. Die Abfrage kommt mit `java.base` aus, also mit der
 reduzierten Laufzeit der Pakete.
 
-Die Bridge lädt und installiert nichts. Der Dialog nennt den vorhandenen Weg:
-unter Windows den Startmenü-Eintrag „Sprecher-Web – aktualisieren“, unter Linux
-`sudo winlaufen-web --upgrade` zum Kopieren. Von einem anderen Gerät im Netzwerk
-aus nennt er nur, dass am Rechner mit Sprecher-Web aktualisiert wird. Liefert
-WinLaufen gerade Daten, rät er, nach dem Wettkampf zu aktualisieren.
+Die Bridge lädt und installiert nichts. Unter Linux nennt der Dialog
+`sudo winlaufen-web --upgrade` mit einem Satz davor und zum Kopieren. Von einem
+anderen Gerät im Netzwerk aus nennt er nur, dass am Rechner mit Sprecher-Web
+aktualisiert wird. Liefert WinLaufen gerade Daten, rät er, nach dem Wettkampf zu
+aktualisieren.
+
+Unter Windows startet der Dialog am Rechner selbst das vorhandene Kommando
+(Weg B):
+
+1. Nach **Aktualisierung starten** legt Bridge Control einen Auftrag an
+   ([`POST /api/v1/update/request`](API.md#post-apiv1updaterequest)). Er
+   verlangt eine Anmeldung, kommt nur über Loopback, trägt keinen Inhalt und gilt
+   60 Sekunden.
+2. Danach öffnet die Seite die vom Installer eingerichtete Adresse
+   `winlaufen-web-upgrade:`, und der Browser fragt, ob er sie öffnen darf.
+3. Das Kommando läuft im Konto des angemeldeten Benutzers. Liegt ein Auftrag
+   vor, fragt es nicht noch einmal nach. Es startet das Setup mit
+   Windows-Abfrage und Fortschrittsanzeige; liefert WinLaufen gerade Daten,
+   fragt das Setup selbst nach.
+
+Die Adresse trägt keine Werte. Öffnet eine fremde Seite sie, findet das Kommando
+keinen Auftrag und fragt wie aus dem Startmenü. Während der Aktualisierung zeigt
+die Statusleiste „Aktualisierung läuft …“. Mit der neuen Version lädt die Seite
+sich neu; sonst meldet sie „Nicht aktualisiert, Hinweis im Fenster am Rechner“.
+Der Startmenü-Eintrag „Sprecher-Web – aktualisieren“ bleibt als zweiter Weg.
 
 ## 4. Rollen (Installationsprofile)
 

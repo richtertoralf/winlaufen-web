@@ -187,6 +187,8 @@ public final class BridgeControlServer implements AutoCloseable {
                 importStartList(exchange);
             } else if ("POST".equals(exchange.getRequestMethod()) && "/api/v1/password".equals(path)) {
                 changePassword(exchange);
+            } else if ("POST".equals(exchange.getRequestMethod()) && "/api/v1/update/request".equals(path)) {
+                requestUpdate(exchange);
             } else {
                 text(exchange, 405, "Methode nicht erlaubt");
             }
@@ -314,6 +316,29 @@ public final class BridgeControlServer implements AutoCloseable {
         notes.addAll(BridgeControlAccounts.setPassword(accounts.file(), user, next, rules));
         accounts.reloadNow();
         json(exchange, 200, BridgeControlJson.passwordChanged(user, notes));
+    }
+
+    /**
+     * #13, Weg B under Windows: the signed-in operator confirmed the update in the dialog. Only at
+     * this computer and from this page; the request carries nothing. It marks for a minute that
+     * the confirmation was given here, and the command the page opens next reads that from the
+     * status. The command installs the newest release exactly as from the Start menu, with the
+     * Windows question and the competition check of the setup; nothing is executed here.
+     */
+    private void requestUpdate(HttpExchange exchange) throws IOException {
+        if (!updateCheck.acceptsRequests()) {
+            text(exchange, 404, "Nicht gefunden");
+            return;
+        }
+        if (!exchange.getRemoteAddress().getAddress().isLoopbackAddress()) {
+            json(exchange, 403, BridgeControlJson.error("Aktualisieren nur am Rechner mit Sprecher-Web"));
+            return;
+        }
+        if (pageForm(exchange) == null) {
+            return;
+        }
+        updateCheck.request();
+        json(exchange, 200, BridgeControlJson.update(updateCheck.view()));
     }
 
     /** Serializes read, merge, persist and apply so simultaneous saves cannot lose other sections. */

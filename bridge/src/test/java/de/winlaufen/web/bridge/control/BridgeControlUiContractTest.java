@@ -309,6 +309,33 @@ class BridgeControlUiContractTest {
     }
 
     @Test
+    void underWindowsTheDialogStartsTheExistingCommandAfterARequestOnThisComputer() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String script = resource("/bridge-control/control.js");
+
+        assertTrue(between(html, "<dialog id=\"update-dialog\"", "</dialog>")
+                .contains(">Aktualisierung starten</button>"), "the confirmation in the dialog");
+        assertTrue(script.contains("const UPGRADE_LINK = 'winlaufen-web-upgrade:';")
+                        && script.contains("location.href = UPGRADE_LINK;"),
+                "#13, Weg B: a fixed address; nothing from the page is appended to it");
+        String start = between(script, "async function startUpdate()", "\n}\n");
+        assertTrue(start.indexOf("'/api/v1/update/request'") < start.indexOf("location.href = UPGRADE_LINK"),
+                "first the request at the bridge, then the command");
+        assertTrue(start.contains("updateMessage(`Nicht gestartet: ${error.message}`);\n    start.disabled = false;\n"
+                + "    return;"), "a refused request opens nothing");
+        String how = between(script, "function showUpdateHow()", "\n}\n");
+        assertTrue(how.indexOf("start.hidden = true;") < how.indexOf("!onThisComputer()")
+                        && how.indexOf("!onThisComputer()") < how.indexOf("currentPlatform === 'windows'")
+                        && how.indexOf("currentPlatform === 'windows'") < how.indexOf("start.hidden = false;")
+                        && how.indexOf("start.hidden = false;") < how.indexOf("currentPlatform === 'linux'"),
+                "the start button only under Windows and only at this computer; Linux keeps the command");
+        assertTrue(how.contains("wählen Sie „Öffnen“"), "the dialog says beforehand what the browser will ask");
+        assertTrue(script.contains("followUpdateRun(status.update);") && script.contains("followUpdateRun(null);")
+                        && script.contains("'Nicht aktualisiert, Hinweis im Fenster am Rechner'"),
+                "the result comes from the status alone: gone, back with a new version, or not updated");
+    }
+
+    @Test
     void keepsTheStoredTargetOrderAcrossTheTwoSections() throws Exception {
         String script = resource("/bridge-control/control.js");
 

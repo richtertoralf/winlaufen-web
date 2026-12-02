@@ -170,6 +170,11 @@ public final class BridgeControlJson {
         return ContractJson.write(new PasswordChangedView(user, List.copyOf(notes)));
     }
 
+    /** #13: the answer to an update request, the same object as {@code update} in the status. */
+    public static String update(UpdateCheck.View update) {
+        return ContractJson.write(update);
+    }
+
     public static String error(String message) {
         return ContractJson.write(new ErrorView(message == null ? "Unbekannter Fehler" : message));
     }
