@@ -104,6 +104,8 @@ class BridgeControlUiContractTest {
                 "the help text names the exact WinLaufen menu path");
         assertTrue(html.contains("Abwicklungsfenster öffnen"),
                 "without the Abwicklung window WinLaufen sends no clock");
+        assertTrue(html.contains("„PC-Zeit einblenden“"),
+                "without PC time and without a timing device clock WinLaufen sends no clock (#115)");
         assertTrue(script.contains("status.sourceHealth !== 'DISCONNECTED' && status.sourceHealth !== 'STALE'"),
                 "the help text appears while the source is disconnected or stale, not while data is current");
     }

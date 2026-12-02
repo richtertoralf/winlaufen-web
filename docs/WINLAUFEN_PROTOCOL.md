@@ -145,8 +145,25 @@ Gleiche Werte, rückwärtslaufende Werte, große Sprünge und `Uhr23:59:59` gefo
 von `Uhr00:00:00` werden alle unverändert akzeptiert. Es gibt keine Regel für
 Dauer, Überlauf, Mitternacht oder Fortschritt. Jedes erkannte Telegramm
 erneuert die technische Liveness. Mehr als vier Sekunden ohne ein solches
-Telegramm — auch vor der ersten Uhr auf einem frischen Stream — setzt die
-Verbindung auf stale und löst einen Reconnect aus.
+Telegramm setzen eine Verbindung, die schon eine Uhr geliefert hat, auf stale
+und lösen einen Reconnect aus.
+
+**Ohne Uhrtelegramme (#115).** Beobachtet mit WinLaufen 21.0 am 02.12.2026:
+Steht unter Optionen → Setup, Registerkarte Abwicklung, „Uhrzeit vom
+Zeitmessgerät einblenden“ und liefert kein Zeitmessgerät eine Uhr, sendet
+WinLaufen über die Sprecher-PC-Schnittstelle nur Ergebnisblöcke. Mit „PC-Zeit
+einblenden“ kam auf derselben Installation wieder jede Sekunde ein
+Uhrtelegramm. Ob ein Zeitmessgerät mit Uhr die Telegramme ebenfalls auslöst,
+ist nicht geprüft. Ab 0.5.1 baut die Bridge eine Verbindung, die noch keine Uhr
+geliefert hat, nicht wegen der fehlenden Uhr neu auf (`Heartbeat`): Bis zum
+ersten Ergebnisblock ist sie stale, danach `CONNECTED`, auch ohne Uhr. Die
+Wettkampfzeit bleibt dann leer; erfunden wird keine. Kommt später eine Uhr,
+gilt für diese Verbindung wieder die Vier-Sekunden-Regel. Einen ausgefallenen
+WinLaufen-PC erkennt die Bridge ohne Uhr über TCP-Keepalive nach etwa
+15 Sekunden (`WinLaufenClient.keepAlive`); bis dahin bleibt der Zustand
+stehen. Bis 0.5.0 baute die Bridge auch eine Verbindung ohne jede Uhr nach vier
+Sekunden neu auf und meldete „Keine Verbindung“, obwohl Ergebnisse ankamen.
+Bridge Control nennt in seiner Hilfe „PC-Zeit einblenden“.
 
 ### Die Wettkampfzeit auf dem gesamten Weg bis zum Browser
 

@@ -4,6 +4,7 @@ import de.winlaufen.web.bridge.state.CanonicalStateStore;
 import de.winlaufen.web.contract.SourceHealth;
 
 import java.io.EOFException;
+import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.net.ConnectException;
 import java.net.InetSocketAddress;
@@ -180,6 +181,7 @@ public final class WinLaufenClient implements AutoCloseable {
         connection.connect(new InetSocketAddress(targetHost, port), 5_000);
         connections.incrementAndGet();
         connection.setSoTimeout(500);
+        keepAlive(connection);
         ObjectInputStream objects = new ObjectInputStream(connection.getInputStream());
         Heartbeat heartbeat = new Heartbeat(System.nanoTime());
         WinLaufenProtocolReader reader = new WinLaufenProtocolReader(objects, value -> {
@@ -187,8 +189,10 @@ public final class WinLaufenClient implements AutoCloseable {
             dataArrived();
             store.clock(value.wireValue());
         }, block -> {
+            heartbeat.result();
             dataArrived();
             store.result(block);
+            if (heartbeat.resultWithoutClock()) store.health(SourceHealth.CONNECTED);
         }, text -> {
             dataArrived();
             store.message(text);
@@ -203,9 +207,29 @@ public final class WinLaufenClient implements AutoCloseable {
             catch (SocketTimeoutException ignored) { }
             catch (EOFException ex) { throw ex; }
             if (heartbeat.isStale(System.nanoTime())) {
-                store.health(SourceHealth.STALE);
-                throw new SocketTimeoutException(STALE_MESSAGE);
+                if (heartbeat.reconnectsWhenStale()) {
+                    store.health(SourceHealth.STALE);
+                    throw new SocketTimeoutException(STALE_MESSAGE);
+                }
+                // #115: WinLaufen sends no clock at all; the connection stays and results flow.
+                if (!heartbeat.resultWithoutClock()) store.health(SourceHealth.STALE);
             }
+        }
+    }
+
+    /**
+     * #115: without clock telegrams nothing shows that WinLaufen is still there. TCP keepalive
+     * notices a peer that is gone after about 15 s (5 s idle, then 3 probes 3 s apart). Where the
+     * runtime cannot set these values, the operating system defaults stay.
+     */
+    static void keepAlive(Socket connection) {
+        try {
+            connection.setKeepAlive(true);
+            connection.setOption(jdk.net.ExtendedSocketOptions.TCP_KEEPIDLE, 5);
+            connection.setOption(jdk.net.ExtendedSocketOptions.TCP_KEEPINTERVAL, 3);
+            connection.setOption(jdk.net.ExtendedSocketOptions.TCP_KEEPCOUNT, 3);
+        } catch (IOException | UnsupportedOperationException | LinkageError ignored) {
+            // Keepalive with the system defaults, or none; reading continues either way.
         }
     }
 

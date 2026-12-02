@@ -399,7 +399,7 @@ Jede Antwort enthält ein `connection`-Objekt:
 | `status` | Bedeutung |
 |---|---|
 | `CONNECTED` | WinLaufen ist mit der Bridge verbunden **und** die Bridge veröffentlicht an diesen Live Server. Nur dieser Wert bedeutet, dass die Kette gerade gesund ist. |
-| `STALE` | Die Bridge ist verbunden und meldet, dass ihre WinLaufen-Quelle verstummt ist — kein Uhrtelegramm länger als das Stale-Fenster des Protokolls. |
+| `STALE` | Die Bridge ist verbunden und meldet, dass ihre WinLaufen-Quelle verstummt ist — kein Uhrtelegramm länger als das Stale-Fenster des Protokolls, oder eine Verbindung ohne Uhr hat noch kein Ergebnis geliefert ([Uhr- und Heartbeat-Semantik](WINLAUFEN_PROTOCOL.md#gemeinsame-uhr--und-heartbeat-semantik)). |
 | `WINLAUFEN_DISCONNECTED` | Bridge und Live Server arbeiten, die Bridge hat aber aktuell keine Verbindung zu WinLaufen. |
 | `BRIDGE_DISCONNECTED` | Dieser Live Server hat aktuell keine Bridge-Ingest-Verbindung. Was WinLaufen tut, ist von hier aus nicht beobachtbar. |
 | `NO_STATE` | Seit dem Start dieses Live Servers ist noch kein einziger Snapshot eingetroffen. |

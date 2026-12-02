@@ -213,29 +213,95 @@ class WinLaufenClientTest {
         }
     }
 
-    @Test @Timeout(10)
-    void reconnectsWhenAValidSerializationStreamNeverSendsItsFirstClock() throws Exception {
+    /**
+     * #115: a valid stream that never sends a clock is kept instead of reconnected every four
+     * seconds. It is stale, not current, and the client still sends nothing.
+     */
+    @Test @Timeout(15)
+    void aValidSerializationStreamWithoutAnyClockIsKeptAndStale() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
-            server.setSoTimeout(8_000);
-            CountDownLatch secondConnection = new CountDownLatch(1);
-            Thread fake = Thread.ofPlatform().start(() -> {
-                try (var first = server.accept()) {
-                    first.setSoTimeout(7_000);
-                    new ObjectOutputStream(first.getOutputStream()).flush();
-                    assertEquals(-1, first.getInputStream().read(), "Client must close without sending application bytes");
-                } catch (Exception ex) { throw new RuntimeException(ex); }
-                try (var ignored = server.accept()) { secondConnection.countDown(); }
-                catch (Exception ex) { throw new RuntimeException(ex); }
-            });
+            server.setSoTimeout(5_000);
             CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
-            try (WinLaufenClient client = new WinLaufenClient("localhost", server.getLocalPort(), store)) {
-                client.start();
-                assertTrue(secondConnection.await(7, TimeUnit.SECONDS));
-                assertNotEquals(SourceHealth.CONNECTED, store.get().state().sourceHealth());
+            try (WinLaufenClient client = new WinLaufenClient("localhost", server.getLocalPort(), store);
+                 var connection = acceptAfterStart(client, server)) {
+                new ObjectOutputStream(connection.getOutputStream()).flush();
+                Thread.sleep(Heartbeat.STALE_NANOS / 1_000_000 + 1_500);
+                assertEquals(SourceHealth.STALE, store.get().state().sourceHealth());
                 assertNull(store.get().state().clock());
+                connection.setSoTimeout(200);
+                assertThrows(SocketTimeoutException.class, () -> connection.getInputStream().read(),
+                        "Connection must remain open and read-only");
+                server.setSoTimeout(200);
+                assertThrows(SocketTimeoutException.class, server::accept, "No reconnect");
             }
-            fake.join();
         }
+    }
+
+    /**
+     * #115: WinLaufen without „PC-Zeit einblenden“ and without a timing device clock sends only
+     * result blocks. The connection stays; it is stale until the first result and current from
+     * then on, also longer than the stale window without any clock.
+     */
+    @Test @Timeout(20)
+    void aConnectionWithoutClockStaysAndTheFirstResultMakesItCurrent() throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            server.setSoTimeout(5_000);
+            CountDownLatch stale = new CountDownLatch(1);
+            CountDownLatch current = new CountDownLatch(1);
+            CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+            store.addListener(event -> {
+                if (event.state().sourceHealth() == SourceHealth.STALE) stale.countDown();
+                if (event.state().sourceHealth() == SourceHealth.CONNECTED) current.countDown();
+            });
+            try (WinLaufenClient client = new WinLaufenClient("localhost", server.getLocalPort(), store);
+                 var connection = acceptAfterStart(client, server)) {
+                var output = new ObjectOutputStream(connection.getOutputStream());
+                output.flush();
+                assertTrue(stale.await(7, TimeUnit.SECONDS), "without any data the source is stale");
+                assertEquals(1, current.getCount(), "not current before a result");
+
+                writeBlock(output);
+                assertTrue(current.await(3, TimeUnit.SECONDS), "the first result without clock counts as current");
+                Thread.sleep(Heartbeat.STALE_NANOS / 1_000_000 + 1_500);
+                assertEquals(SourceHealth.CONNECTED, store.get().state().sourceHealth(),
+                        "a missing clock does not make the source stale again");
+                assertNull(store.get().state().clock(), "no competition time is made up");
+                assertEquals(1, store.get().state().competition().classes().size());
+
+                server.setSoTimeout(200);
+                assertThrows(SocketTimeoutException.class, server::accept, "the client did not reconnect");
+            }
+        }
+    }
+
+    @Test
+    void keepAliveIsSetSoThatAMissingPeerIsNoticedWithoutAClock() throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
+             var socket = new java.net.Socket(InetAddress.getLoopbackAddress(), server.getLocalPort())) {
+            WinLaufenClient.keepAlive(socket);
+            assertTrue(socket.getKeepAlive());
+            if (socket.supportedOptions().contains(jdk.net.ExtendedSocketOptions.TCP_KEEPIDLE)) {
+                assertEquals(5, socket.getOption(jdk.net.ExtendedSocketOptions.TCP_KEEPIDLE));
+                assertEquals(3, socket.getOption(jdk.net.ExtendedSocketOptions.TCP_KEEPINTERVAL));
+                assertEquals(3, socket.getOption(jdk.net.ExtendedSocketOptions.TCP_KEEPCOUNT));
+            }
+        }
+    }
+
+    private static java.net.Socket acceptAfterStart(WinLaufenClient client, ServerSocket server) throws Exception {
+        client.start();
+        return server.accept();
+    }
+
+    private static void writeBlock(ObjectOutputStream out) throws Exception {
+        out.writeObject("Standardwettkampf"); out.writeObject(1); out.writeObject(1);
+        out.writeObject(new String[]{"Herren"}); out.writeObject(new int[]{0});
+        out.writeObject(0); out.writeObject(0); out.writeObject(0); out.writeObject(0);
+        out.writeObject(new Object[]{"1", "7", "Muster, Max", "0:12:34.5"});
+        out.writeObject("tabelle");
+        out.writeObject(new String[]{"Rang", "StNr", "Name, Vorname", "Laufzeit"});
+        out.writeObject("ende");
+        out.flush();
     }
 
     @Test @Timeout(10)
