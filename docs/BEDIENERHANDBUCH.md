@@ -357,10 +357,6 @@ Erkennt Sprecher-Web ein Problem, steht es direkt unter den Adressen:
   sichtbar. Verbinden Sie den Rechner mit dem Netzwerk.
 - **Ergebnisanzeige nicht verbunden:** Die Adressen zeigen gerade keine
   aktuellen Ergebnisse.
-- **Windows stuft das Netzwerk als öffentlich ein:** Dann lässt die Firewall
-  andere Geräte nicht zu den Ergebnissen; die Adresse ist als gesperrt
-  gekennzeichnet. Der Hinweis nennt den Handgriff in den Windows-Einstellungen. Stellen Sie nur ein Netzwerk auf „Privat“, dem Sie
-  vertrauen, etwa das Veranstaltungsnetz.
 
 Nicht erkennen kann Sprecher-Web ein WLAN, das die Geräte voneinander trennt,
 wie es manche Gäste-WLANs tun. Dann erreichen Smartphones die Ergebnisse nicht,
@@ -383,7 +379,10 @@ Wo Sie Sprecher-Web betreiben und welche Daten Sie damit veröffentlichen,
 entscheiden Sie als Veranstalter. Dafür ist wichtig:
 
 * **Die Ergebnisanzeige ist für alle im Netzwerk ohne Anmeldung lesbar**, auch
-  die vollständige importierte Startliste mit Namen, Jahrgang und Verein.
+  die vollständige importierte Startliste mit Namen, Jahrgang und Verein. Das
+  gilt in jedem Netzwerk, mit dem der Rechner verbunden ist, auch in einem
+  fremden WLAN; während des Wettkampfs gehört der Rechner deshalb nur ins Netz
+  der Veranstaltung.
   Ausgeblendete Spalten sind nur in der Anzeige verborgen; abrufbar bleiben
   die Daten trotzdem. Importieren Sie deshalb nur Daten, die veröffentlicht
   werden dürfen.
@@ -513,8 +512,8 @@ Statusleiste **Neue Version verfügbar** mit der Nummer und **Jetzt
 aktualisieren**. Der Dialog dazu nennt, was die Aktualisierung bedeutet, und den
 Weg auf diesem Rechner; liefert WinLaufen gerade Daten, rät er, nach dem
 Wettkampf zu aktualisieren. Unter Windows wählen Sie dort **Aktualisierung
-starten**. Der Browser fragt, ob er die Aktualisierung öffnen darf: **Öffnen**
-wählen. Danach fragt Windows nach der Berechtigung, und ein Fenster zeigt
+starten**. Der Browser fragt: „Diese Website versucht, Sprecher-Web zu
+öffnen.“ Wählen Sie **Öffnen**. Danach fragt Windows nach der Berechtigung, und ein Fenster zeigt
 Fortschritt und Ergebnis. Die Statusleiste zeigt „Aktualisierung läuft …“, und
 mit der neuen Version lädt Bridge Control sich selbst neu. Unter Linux nennt der
 Dialog den Befehl zum Kopieren. Ohne Internet steht dort „Ohne Internet keine Prüfung

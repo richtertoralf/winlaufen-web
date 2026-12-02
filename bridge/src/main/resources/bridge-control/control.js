@@ -724,10 +724,10 @@ function showUpdateHow() {
   if (!onThisComputer()) {
     line.textContent = 'Aktualisieren Sie am Rechner mit Sprecher-Web.';
   } else if (currentPlatform === 'windows') {
-    line.textContent = 'So aktualisieren Sie: Wählen Sie „Aktualisierung starten“. Der Browser fragt '
-      + 'dann, ob er die Aktualisierung öffnen darf; wählen Sie „Öffnen“. Danach fragt Windows nach der '
-      + 'Berechtigung, und ein Fenster zeigt den Fortschritt und am Ende das Ergebnis. Geht das nicht, '
-      + 'öffnen Sie im Startmenü „Sprecher-Web – aktualisieren“.';
+    line.textContent = 'So aktualisieren Sie: Wählen Sie „Aktualisierung starten“. Der Browser fragt: '
+      + '„Diese Website versucht, Sprecher-Web zu öffnen.“ Wählen Sie „Öffnen“. Danach fragt Windows nach '
+      + 'der Berechtigung, und das Setup zeigt den Fortschritt; das Fenster nennt am Ende das Ergebnis. '
+      + 'Geht das nicht, öffnen Sie im Startmenü „Sprecher-Web – aktualisieren“.';
     start.hidden = false;
     start.textContent = updateRun ? 'Erneut öffnen' : 'Aktualisierung starten';
   } else if (currentPlatform === 'linux') {

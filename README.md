@@ -94,6 +94,11 @@ Passwort kennt. Was öffentlich wird, entscheidet der Veranstalter; worauf er
 achten muss, steht im
 [Bedienerhandbuch](docs/BEDIENERHANDBUCH.md#was-öffentlich-lesbar-ist).
 
+Unter Windows gibt das Setup die Ergebnisanzeige für Geräte im selben Netzwerk
+frei, auch wenn Windows das Netzwerk als öffentlich einstuft. Bridge Control
+bleibt dort für andere Geräte gesperrt
+([Einzelheiten](docs/INSTALLATION.md#73-windows-defender-firewall)).
+
 Um eine neuere Version anzuzeigen, fragt Sprecher-Web bei GitHub nach dem
 neuesten Release dieses Projekts, beim ersten Öffnen von Bridge Control und
 danach alle sechs Stunden. Dabei geht nur die übliche Anfrage an GitHub hinaus,

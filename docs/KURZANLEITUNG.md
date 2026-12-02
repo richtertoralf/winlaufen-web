@@ -148,8 +148,8 @@ Wettkampfvorbereitung ein. Einzelheiten:
 
 - **Aktualisieren:** Gibt es eine neue Version, steht das in Bridge Control
   unten in der Statusleiste. **Jetzt aktualisieren** → **Aktualisierung
-  starten**. Fragt der Browser, ob er die Aktualisierung öffnen darf,
-  **Öffnen** wählen und die Windows-Abfrage bestätigen; ein Fenster zeigt den
+  starten**. Fragt der Browser „Diese Website versucht, Sprecher-Web zu
+  öffnen.“, **Öffnen** wählen und die Windows-Abfrage bestätigen; ein Fenster zeigt den
   Fortschritt. Ebenso geht es über Startmenü → **Sprecher-Web –
   aktualisieren**.
   Einstellungen, Passwort und Startliste bleiben erhalten. Nicht während eines
@@ -172,7 +172,7 @@ Mehr dazu, auch für Linux: [Installationsanleitung](INSTALLATION.md).
 |---|---|
 | Bridge Control: **Keine Verbindung** | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** gewählt? In Fall B: Adresse des WinLaufen-PCs richtig? |
 | **Verbunden**, Wettkampfzeit `--:--:--` | Kein Fehler: Die Ergebnisse kommen an. Zur Wettkampfzeit siehe oben. |
-| Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Steht in Bridge Control unter den Adressen ein Hinweis, etwa zum Netzwerkprofil, folgen Sie ihm. |
+| Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Steht in Bridge Control unter den Adressen ein Hinweis, folgen Sie ihm. |
 | Speichern verlangt ein Passwort, das fehlt | Startmenü → **Sprecher-Web – Passwort ändern** |
 
 Weitere Hilfe: [Hilfe bei Störungen](BEDIENERHANDBUCH.md#hilfe-bei-störungen).
