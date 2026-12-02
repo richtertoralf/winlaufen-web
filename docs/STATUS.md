@@ -36,8 +36,12 @@ einfacher und verliert keinen Einlauf mehr:
   Browser ändern (#98). Bridge Control nennt bei „Keine Verbindung“ die Schritte
   in WinLaufen (#100). Unter Linux hat die Kontendatei `0600` und gehört dem
   Dienstkonto.
-- **Anwenderdokumentation** aus Sicht der Vereine mit Kurzanleitung (#106);
-  Linux-Installer und Kommando zeigen „Sprecher-Web“.
+- **Anwenderdokumentation** nach Lesergruppen (#106): README als
+  Produktvorstellung, Kurzanleitung für Zeitnehmer und Vereinshelfer (auf dem
+  WinLaufen-PC oder einem eigenen Rechner, einmalige Installation getrennt von
+  der Inbetriebnahme bei jedem Wettkampf), Bedienerhandbuch nach Aufgaben mit
+  dem Wettkampftag in vier Phasen. Linux-Installer und Kommando zeigen
+  „Sprecher-Web“.
 
 Bei getrennten Rechnern gilt beim Upgrade: zuerst Live Server, dann Bridge.
 Ein Live Server 0.5.0 lehnt die Daten einer Bridge 0.5.1 ab. Leser der Read
