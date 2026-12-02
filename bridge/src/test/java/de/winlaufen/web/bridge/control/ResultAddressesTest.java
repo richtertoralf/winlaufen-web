@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,7 +25,7 @@ class ResultAddressesTest {
     @Test
     void offersTheNetworkAddressFirstAndThisComputerLast() {
         ResultAddresses.View view = ResultAddresses.view(List.of(LOCAL), List.of(connected("local")),
-                List.of(WLAN), Map.of());
+                List.of(WLAN));
 
         assertEquals(List.of(
                 new ResultAddresses.Address(ResultAddresses.Scope.NETWORK, "http://192.168.1.30:44440/", "WLAN",
@@ -64,7 +63,7 @@ class ResultAddressesTest {
     @Test
     void withoutNetworkTheResultsAreOnlyOnThisComputer() {
         ResultAddresses.View view = ResultAddresses.view(List.of(LOCAL), List.of(connected("local")),
-                List.of(), Map.of());
+                List.of());
 
         assertEquals(List.of(new ResultAddresses.Address(ResultAddresses.Scope.THIS_COMPUTER,
                 "http://localhost:44440/", null, true, null)), view.addresses());
@@ -75,7 +74,7 @@ class ResultAddressesTest {
     @Test
     void anAddressCountsAsUsableOnlyWhileTheResultDisplayIsConnected() {
         ResultAddresses.View view = ResultAddresses.view(List.of(LOCAL),
-                List.of(runtime("local", OutputConnectionState.RETRY_WAIT)), List.of(WLAN), Map.of());
+                List.of(runtime("local", OutputConnectionState.RETRY_WAIT)), List.of(WLAN));
 
         assertTrue(view.addresses().stream().noneMatch(ResultAddresses.Address::usable));
         assertTrue(view.addresses().stream().allMatch(address -> "Ergebnisanzeige nicht verbunden".equals(address.note())),
@@ -84,32 +83,12 @@ class ResultAddressesTest {
     }
 
     @Test
-    void aPublicWindowsNetworkIsExplainedWithTheStepInTheSettings() {
-        ResultAddresses.View view = ResultAddresses.view(List.of(LOCAL), List.of(connected("local")),
-                List.of(WLAN), Map.of("192.168.1.30", new NetworkAdapters.WindowsProfile("WLAN", true)));
-
-        assertEquals(1, view.hints().size());
-        String hint = view.hints().get(0);
-        assertTrue(hint.startsWith("Windows stuft das Netzwerk „WLAN“ als öffentlich ein."), hint);
-        assertTrue(hint.contains("Einstellungen → Netzwerk und Internet → „WLAN“ → "
-                + "Netzwerkprofiltyp „Privates Netzwerk“"), hint);
-        assertFalse(view.addresses().get(0).usable(), "other devices cannot reach an address in a public network");
-        assertEquals("Windows-Netzwerk „Öffentlich“: für andere Geräte gesperrt", view.addresses().get(0).note(),
-                "the address itself is marked, not only the hint below the list");
-        assertTrue(view.addresses().get(1).usable(), "on this computer it still works");
-
-        assertEquals(List.of(), ResultAddresses.view(List.of(LOCAL), List.of(connected("local")),
-                List.of(WLAN), Map.of("192.168.1.30", new NetworkAdapters.WindowsProfile("WLAN", false))).hints(),
-                "a private or domain network needs no hint");
-    }
-
-    @Test
     void anUnusualLiveServerPortYieldsNoInventedAddress() {
         OutputTargetConfig local = target("local", OutputTargetType.LOCAL, true,
                 "ws://127.0.0.1:9000/bridge/v1/channels/local");
 
         ResultAddresses.View view = ResultAddresses.view(List.of(local), List.of(connected("local")),
-                List.of(WLAN), Map.of());
+                List.of(WLAN));
 
         assertEquals(List.of(), view.addresses());
         assertEquals(List.of("Die Adresse der Ergebnisanzeige hängt von der Konfiguration des Live Servers ab."),
@@ -128,7 +107,7 @@ class ResultAddressesTest {
         ResultAddresses.View view = ResultAddresses.view(List.of(LOCAL, internet, lan, off),
                 List.of(connected("local"), connected("selfhost-ergebnisse"),
                         runtime("selfhost-lan", OutputConnectionState.AWAITING_APPROVAL)),
-                List.of(WLAN), Map.of());
+                List.of(WLAN));
 
         assertEquals(List.of("http://192.168.1.30:44440/", "https://lauf1.ergebnisse.example.org/",
                         "http://192.168.1.50:44440/", "http://localhost:44440/"),
@@ -145,7 +124,7 @@ class ResultAddressesTest {
                 "wss://ergebnisse.example.org/bridge/v1/channels/local");
 
         ResultAddresses.View view = ResultAddresses.view(List.of(internet), List.of(connected("selfhost-ergebnisse")),
-                List.of(WLAN), Map.of());
+                List.of(WLAN));
 
         assertEquals(List.of(new ResultAddresses.Address(ResultAddresses.Scope.LIVE_SERVER,
                 "https://ergebnisse.example.org/", null, true, null)), view.addresses());

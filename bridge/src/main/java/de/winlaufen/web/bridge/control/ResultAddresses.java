@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -21,8 +20,7 @@ import java.util.function.Supplier;
  * page itself was opened. In order: the addresses of this computer for other devices in the
  * network, the address of every further live server, and the address on this computer. An address
  * counts as usable only while the live server behind it is connected. The hints name what this
- * computer can recognise itself: no network, a live server that is not connected, and a Windows
- * network profile in which the firewall rules of Sprecher-Web do not apply.
+ * computer can recognise itself: no network and a live server that is not connected.
  *
  * <p>Read only, no secret: the addresses of this computer are none (ADR-005).
  */
@@ -35,7 +33,6 @@ public final class ResultAddresses {
     public enum Scope { NETWORK, LIVE_SERVER, THIS_COMPUTER }
 
     private static final String NOT_CONNECTED = "Ergebnisanzeige nicht verbunden";
-    private static final String PUBLIC_NETWORK = "Windows-Netzwerk „Öffentlich“: für andere Geräte gesperrt";
 
     /**
      * {@code adapter}: the adapter of a network address, otherwise {@code null}. {@code note}: why
@@ -53,30 +50,22 @@ public final class ResultAddresses {
     }
 
     private final Supplier<List<NetworkAdapters.Adapter>> adapters;
-    private final Supplier<Map<String, NetworkAdapters.WindowsProfile>> profiles;
 
     public ResultAddresses() {
-        this(new NetworkAdapters());
+        this(new NetworkAdapters()::adapters);
     }
 
-    private ResultAddresses(NetworkAdapters adapters) {
-        this(adapters::adapters, adapters::profiles);
-    }
-
-    /** For tests: fixed adapters and profiles instead of this computer's. */
-    ResultAddresses(Supplier<List<NetworkAdapters.Adapter>> adapters,
-                    Supplier<Map<String, NetworkAdapters.WindowsProfile>> profiles) {
+    /** For tests: fixed adapters instead of this computer's. */
+    ResultAddresses(Supplier<List<NetworkAdapters.Adapter>> adapters) {
         this.adapters = adapters;
-        this.profiles = profiles;
     }
 
     public View view(List<OutputTargetConfig> targets, List<OutputTargetRuntime> runtimes) {
-        return view(targets, runtimes, adapters.get(), profiles.get());
+        return view(targets, runtimes, adapters.get());
     }
 
     static View view(List<OutputTargetConfig> targets, List<OutputTargetRuntime> runtimes,
-                     List<NetworkAdapters.Adapter> adapters,
-                     Map<String, NetworkAdapters.WindowsProfile> profiles) {
+                     List<NetworkAdapters.Adapter> adapters) {
         List<Address> network = new ArrayList<>();
         List<Address> liveServers = new ArrayList<>();
         Address thisComputer = null;
@@ -90,10 +79,8 @@ public final class ResultAddresses {
             String localNote = usable ? null : NOT_CONNECTED;
             List<NetworkAdapters.Adapter> forOthers = forOtherDevices(adapters);
             for (NetworkAdapters.Adapter adapter : forOthers) {
-                NetworkAdapters.WindowsProfile profile = profiles.get(adapter.address());
-                boolean blocked = profile != null && profile.isPublic();
                 network.add(new Address(Scope.NETWORK, "http://" + adapter.address() + ":" + LIVE_HTTP_PORT + "/",
-                        adapter.label(), usable && !blocked, blocked ? PUBLIC_NETWORK : localNote));
+                        adapter.label(), usable, localNote));
             }
             thisComputer = new Address(Scope.THIS_COMPUTER, "http://localhost:" + LIVE_HTTP_PORT + "/", null,
                     usable, localNote);
@@ -102,20 +89,6 @@ public final class ResultAddresses {
             }
             if (forOthers.isEmpty()) {
                 hints.add("Keine Netzwerkverbindung: Die Ergebnisse sind nur auf diesem Computer sichtbar.");
-            }
-            Set<String> publicNetworks = new LinkedHashSet<>();
-            for (NetworkAdapters.Adapter adapter : forOthers) {
-                NetworkAdapters.WindowsProfile profile = profiles.get(adapter.address());
-                if (profile != null && profile.isPublic()) {
-                    publicNetworks.add(profile.alias().isBlank() ? adapter.label() : profile.alias());
-                }
-            }
-            for (String name : publicNetworks) {
-                hints.add("Windows stuft das Netzwerk „" + name + "“ als öffentlich ein. Dort lässt die "
-                        + "Firewall andere Geräte nicht zu den Ergebnissen. Wenn Sie diesem Netzwerk "
-                        + "vertrauen: Einstellungen → Netzwerk und Internet → „" + name + "“ → "
-                        + "Netzwerkprofiltyp „Privates Netzwerk“ wählen (bei WLAN in den Eigenschaften "
-                        + "des Netzwerks).");
             }
         } else if (local != null) {
             hints.add("Die Adresse der Ergebnisanzeige hängt von der Konfiguration des Live Servers ab.");
