@@ -146,7 +146,9 @@ Wettkampfvorbereitung ein. Einzelheiten:
 
 ## Aktualisieren, Passwort, Deinstallieren
 
-- **Aktualisieren:** Startmenü → **Sprecher-Web – aktualisieren**. Nach einer
+- **Aktualisieren:** Gibt es eine neue Version, steht das in Bridge Control
+  unten in der Statusleiste. Aktualisiert wird über Startmenü → **Sprecher-Web –
+  aktualisieren**. Nach einer
   Rückfrage lädt es die neue Version und startet den Setup-Assistenten.
   Einstellungen, Passwort und Startliste bleiben erhalten. Nicht während eines
   Wettkampfs: Die Live-Anzeige ist dabei etwa eine Minute unterbrochen. Vorher

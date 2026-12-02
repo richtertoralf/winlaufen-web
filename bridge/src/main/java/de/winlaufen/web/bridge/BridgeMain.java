@@ -4,6 +4,8 @@ import de.winlaufen.web.bridge.config.BridgeConfig;
 import de.winlaufen.web.bridge.config.BridgeConfigStore;
 import de.winlaufen.web.bridge.control.BridgeControlAccounts;
 import de.winlaufen.web.bridge.control.BridgeControlServer;
+import de.winlaufen.web.bridge.control.ResultAddresses;
+import de.winlaufen.web.bridge.control.UpdateCheck;
 import de.winlaufen.web.bridge.output.OutputTargetManager;
 import de.winlaufen.web.bridge.source.winlaufen.WinLaufenClient;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
@@ -87,7 +89,8 @@ public final class BridgeMain {
                         apply(config, next, source, state, outputs);
                         notices.set(noticesAfterSave(configStore, notices.get()));
                     },
-                    notices::get, source::protocolVariant, accounts, source::diagnostics);
+                    notices::get, source::protocolVariant, accounts, source::diagnostics,
+                    new ResultAddresses(), new UpdateCheck());
             control[0].start();
             outputs.start();
             source.start();

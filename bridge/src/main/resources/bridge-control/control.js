@@ -636,7 +636,86 @@ function showMaintenance(platform) {
   node.hidden = false;
 }
 
+/**
+ * #13: die Statusleiste unten. Ob es eine neuere Version gibt, weiß nur die Bridge; eine Prüfung,
+ * die nicht möglich war, heißt nie „aktuell“. Neu gezeichnet wird nur bei einer Änderung.
+ */
+const updateDialog = document.querySelector('#update-dialog');
+let updateShown = '';
+let currentUpdate = null;
+let currentSourceHealth = '';
+let currentPlatform = '';
+
+function showUpdate(update, platform) {
+  currentUpdate = update || null;
+  currentPlatform = platform || '';
+  const key = JSON.stringify(currentUpdate);
+  if (key === updateShown) return;
+  updateShown = key;
+  const status = document.querySelector('#update-status');
+  const open = document.querySelector('#update-open');
+  const state = currentUpdate ? currentUpdate.state : 'UNKNOWN';
+  status.className = state === 'AVAILABLE' ? 'available' : 'muted';
+  status.textContent = state === 'AVAILABLE' ? `Neue Version verfügbar: ${currentUpdate.latest}`
+    : state === 'CURRENT' ? 'aktuell'
+    : state === 'FAILED' ? 'Ohne Internet keine Prüfung auf neue Versionen'
+    : '';
+  open.hidden = state !== 'AVAILABLE';
+}
+
+/** Nur am Rechner selbst: von einem anderen Gerät aus lässt sich nichts aktualisieren. */
+function onThisComputer() {
+  return isLocalSourceHost(location.hostname);
+}
+
+/**
+ * Wie die Aktualisierung hier ausgelöst wird. Den Auslöser unter Windows (Weg B, mit
+ * Windows-Abfrage) und unter Linux richtet der Installer ein; bis dahin nennt der Dialog den
+ * vorhandenen Weg.
+ */
+function showUpdateHow() {
+  const how = document.querySelector('#update-how');
+  how.replaceChildren();
+  const line = document.createElement('p');
+  if (!onThisComputer()) {
+    line.textContent = 'Aktualisieren Sie am Rechner mit Sprecher-Web.';
+  } else if (currentPlatform === 'windows') {
+    line.textContent = 'So aktualisieren Sie: Öffnen Sie im Startmenü „Sprecher-Web – aktualisieren“ '
+      + 'und folgen Sie den Fragen.';
+  } else if (currentPlatform === 'linux') {
+    const code = document.createElement('code');
+    code.textContent = 'sudo winlaufen-web --upgrade';
+    line.append('So aktualisieren Sie: Öffnen Sie auf diesem Rechner ein Terminal und führen Sie '
+      + 'diesen Befehl aus; er fragt nach Ihrem Passwort und vor der Installation noch einmal nach. ',
+      code, ' ');
+    line.append(actionButton('Kopieren', async () => {
+      updateMessage(await copyText('sudo winlaufen-web --upgrade') ? 'Befehl kopiert.' : 'Kopieren nicht möglich.');
+    }));
+  }
+  how.append(line);
+}
+
+function updateMessage(text) {
+  document.querySelector('#update-message').textContent = text;
+}
+
+function openUpdateDialog() {
+  if (!currentUpdate) return;
+  document.querySelector('#update-versions').textContent =
+    `Installiert: ${currentUpdate.installed || 'unbekannt'} · Neu: ${currentUpdate.latest}`;
+  document.querySelector('#update-competition').hidden = currentSourceHealth !== 'CONNECTED';
+  showUpdateHow();
+  updateMessage('');
+  if (typeof updateDialog.showModal === 'function') updateDialog.showModal();
+  else updateDialog.setAttribute('open', '');
+}
+
+document.querySelector('#update-open').onclick = openUpdateDialog;
+document.querySelector('#update-close').onclick = () => updateDialog.close();
+
 function showStatus(status) {
+  currentSourceHealth = status.sourceHealth;
+  showUpdate(status.update, status.platform);
   const health = document.querySelector('#health');
   health.textContent = sourceHealthText(status.sourceHealth, status.clock);
   health.title = status.sourceHealth;

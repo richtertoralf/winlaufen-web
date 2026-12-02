@@ -48,6 +48,7 @@ public final class BridgeControlServer implements AutoCloseable {
     private final BridgeControlAccounts accounts;
     private final Supplier<SourceDiagnostics> sourceDiagnostics;
     private final ResultAddresses resultAddresses;
+    private final UpdateCheck updateCheck;
     private final HttpServer server;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final CanonicalStateStore state;
@@ -131,7 +132,24 @@ public final class BridgeControlServer implements AutoCloseable {
                                BridgeControlAccounts accounts,
                                Supplier<SourceDiagnostics> sourceDiagnostics,
                                ResultAddresses resultAddresses) throws IOException {
+        this(bind, port, state, store, startLists, config, runtimes, changed, configNotices, protocolVariant,
+                accounts, sourceDiagnostics, resultAddresses, UpdateCheck.disabled());
+    }
+
+    /** @param updateCheck whether a newer release exists (#13); only the bridge itself asks the internet */
+    public BridgeControlServer(String bind, int port, CanonicalStateStore state,
+                               BridgeConfigStore store, StartListStore startLists,
+                               Supplier<BridgeConfig> config,
+                               Supplier<List<OutputTargetRuntime>> runtimes,
+                               Consumer<BridgeConfig> changed,
+                               Supplier<List<String>> configNotices,
+                               Supplier<ProtocolVariant> protocolVariant,
+                               BridgeControlAccounts accounts,
+                               Supplier<SourceDiagnostics> sourceDiagnostics,
+                               ResultAddresses resultAddresses,
+                               UpdateCheck updateCheck) throws IOException {
         this.resultAddresses = resultAddresses;
+        this.updateCheck = updateCheck;
         this.sourceDiagnostics = sourceDiagnostics;
         this.accounts = accounts;
         this.protocolVariant = protocolVariant;
@@ -217,7 +235,7 @@ public final class BridgeControlServer implements AutoCloseable {
                     BridgeControlJson.status(state.get(), runtimes.get(), startLists.current(),
                             state.competitionTimeZone(), state.competitionTimeZoneSource(),
                             configNotices.get(), protocolVariant.get(), sourceDiagnostics.get(),
-                            currentResultAddresses()));
+                            currentResultAddresses(), updateCheck.view()));
             case "/api/v1/qr" -> qrCode(exchange);
             default -> text(exchange, 404, "Nicht gefunden");
         }
