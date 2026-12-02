@@ -51,9 +51,9 @@ Am WinLaufen-PC:
    <img src="images/winlaufen-zeitenprotokolle.png" alt="WinLaufen: Abwicklungsfenster mit Zwischenstand und den Protokollen Start, Ziel und Schießen" width="600">
 
 Ein bereits verbundener Sprecher-PC kann verbunden bleiben; WinLaufen beliefert
-mehrere Empfänger gleichzeitig. Nachlesen im WinLaufen-Handbuch (Version 20.0,
-Dezember 2025): Kapitel 3.7.6 „Wie funktioniert der Sprecher-PC?“, Seite 40–42,
-und Kapitel 4.3.4, Seite 58.
+mehrere Empfänger gleichzeitig. Nachlesen im [WinLaufen-Handbuch](referenz/Handbuch%20WinLaufen%2021.0.pdf) (Version 21.0,
+Dezember 2026): Kapitel 3.7.6 „Wie funktioniert der Sprecher-PC?“, Seite 42–44,
+und Kapitel 4.3.4, Seite 60.
 
 *Bildschirmfotos: WinLaufen 20.0, © Hersteller ([www.winlaufen.de](http://www.winlaufen.de)); Testdatei mit erfundenen Namen.*
 

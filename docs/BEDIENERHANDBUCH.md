@@ -70,7 +70,7 @@ Sie bedienen zwei Oberflächen:
 ### Für den Normalfall (Windows)
 
 * Windows 11
-* WinLaufen (getestet mit Version 16 und 19)
+* WinLaufen (geprüft mit mehreren Versionen, zuletzt WinLaufen 20)
 * ein Netzwerk (LAN oder WLAN), in dem die Zuschauergeräte den Windows-PC
   erreichen
 
@@ -162,8 +162,8 @@ Läuft Sprecher-Web auf einem anderen Rechner als WinLaufen, tragen Sie in
 Bridge Control die Adresse des WinLaufen-PCs ein ([Kapitel 7](#abschnitt-winlaufen)).
 Das ist die Adresse des WinLaufen-PCs, nicht die der Ergebnisanzeige.
 
-Nachlesen im Handbuch von WinLaufen: Kapitel 3.7.6 „Wie funktioniert der
-Sprecher-PC?“ und Kapitel 4.3.4.
+Nachlesen im [Handbuch von WinLaufen](referenz/Handbuch%20WinLaufen%2021.0.pdf) (Version 21.0):
+Kapitel 3.7.6 „Wie funktioniert der Sprecher-PC?“, Seite 42–44, und Kapitel 4.3.4, Seite 60.
 
 *Bildschirmfoto: WinLaufen, © Hersteller ([www.winlaufen.de](http://www.winlaufen.de)); Testdatei mit erfundenen Namen.*
 
