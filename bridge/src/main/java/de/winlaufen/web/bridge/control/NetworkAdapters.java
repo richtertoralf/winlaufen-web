@@ -51,12 +51,15 @@ final class NetworkAdapters {
     /**
      * One line per IPv4 address of a connected network: address, profile and adapter name,
      * separated by tabs. Output in UTF-8, so an adapter name with umlauts arrives intact.
+     *
+     * <p>Without double quotes: under Windows {@link ProcessBuilder} wraps the argument in quotes
+     * but does not escape inner ones, so PowerShell would lose them and stop with a syntax error.
      */
     static final String PROFILE_SCRIPT = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; "
             + "Get-NetConnectionProfile | ForEach-Object { $p = $_; "
             + "Get-NetIPAddress -InterfaceIndex $p.InterfaceIndex -AddressFamily IPv4 "
             + "-ErrorAction SilentlyContinue | ForEach-Object { "
-            + "\"$($_.IPAddress)`t$($p.NetworkCategory)`t$($p.InterfaceAlias)\" } }";
+            + "($_.IPAddress, $p.NetworkCategory, $p.InterfaceAlias) -join [char]9 } }";
 
     private final boolean windows;
     private volatile List<Adapter> adapters = List.of();

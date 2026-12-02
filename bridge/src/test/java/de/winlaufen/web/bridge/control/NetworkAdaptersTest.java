@@ -35,6 +35,8 @@ class NetworkAdaptersTest {
         assertTrue(NetworkAdapters.PROFILE_SCRIPT.contains("Get-NetConnectionProfile"));
         assertTrue(NetworkAdapters.PROFILE_SCRIPT.contains("-AddressFamily IPv4"));
         assertFalse(NetworkAdapters.PROFILE_SCRIPT.contains("%s"), "nothing is inserted into the script");
+        assertFalse(NetworkAdapters.PROFILE_SCRIPT.contains("\""),
+                "ProcessBuilder does not escape inner double quotes under Windows; PowerShell would lose them");
     }
 
     @Test
