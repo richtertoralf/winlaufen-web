@@ -233,6 +233,48 @@ class ReferenceRecordingTest {
         ContractJson.validateState(store.get().state(), PresentationConfig.defaults());
     }
 
+    /**
+     * #118: with the clock source „Uhrzeit vom Zeitmessgerät einblenden“ and a timing device that
+     * sends time-of-day lines, WinLaufen sends short clock telegrams (`Uhr15:41:1`). In
+     * `device-clock-before-block` every result block follows one within 18–49 ms. Each short clock is
+     * rejected on its own and every block arrives; before #119 two of the five were lost.
+     */
+    @Test
+    void shortDeviceClocksAreRejectedOnTheirOwnAndEveryResultBlockArrives() throws Exception {
+        List<String> rejected = new ArrayList<>();
+        assertEquals(List.of(), read("/protocol/device-clock-short/connection-1.bin", rejected),
+                "short clocks alone are no result blocks");
+        assertEquals(13, rejected.size());
+        assertTrue(rejected.stream().allMatch(reason -> reason.startsWith("Unrecognized clock telegram")), rejected.toString());
+
+        rejected.clear();
+        List<ClockValue> clocks = new ArrayList<>();
+        List<ResultBlock> blocks = new ArrayList<>();
+        try (InputStream source = ReferenceRecordingTest.class.getResourceAsStream("/protocol/device-clock-before-block/connection-1.bin");
+             ObjectInputStream input = new ObjectInputStream(source)) {
+            WinLaufenProtocolReader reader = new WinLaufenProtocolReader(input, clocks::add, blocks::add);
+            while (true) {
+                try {
+                    reader.readNext();
+                } catch (WinLaufenProtocolReader.ProtocolException skipped) {
+                    rejected.add(skipped.getMessage());
+                } catch (EOFException done) {
+                    break;
+                }
+            }
+        }
+        assertEquals(List.of("12", "13", "14", "15", "16"), blocks.stream()
+                .map(block -> block.rows().get(block.currentFinishIndex()).get(1)).toList(), "every block arrives");
+        assertEquals(43, rejected.size(), "each short clock is rejected on its own");
+        assertTrue(rejected.stream().allMatch(reason -> reason.startsWith("Unrecognized clock telegram")), rejected.toString());
+        assertEquals(List.of(), clocks, "the short form is not shown as competition time");
+
+        CanonicalStateStore store = replay(blocks);
+        assertEquals(5, store.get().state().finishHistory().hints().size());
+        assertNull(store.get().state().clock());
+        ContractJson.validateState(store.get().state(), PresentationConfig.defaults());
+    }
+
     private static String startNumber(FinishHint hint) {
         return hint.row().get(hint.headers().indexOf("StNr"));
     }
