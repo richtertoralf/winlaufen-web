@@ -547,7 +547,7 @@ ob das für Ihre Veranstaltung passt, entscheiden Sie als Betreiber.
 - [ ] Sprecher-Web installiert und Bridge Control erreichbar
 - [ ] WinLaufen probeweise verbunden, Ergebnisse im Browser sichtbar
 - [ ] Öffentliche Darstellung eingestellt (welche Spalten sollen erscheinen)
-- [ ] Zuschaueradresse `http://<IP>:44440/` notiert, QR-Code vorbereitet
+- [ ] Zuschaueradresse `http://<IP>:44440/` notiert; bei Bedarf daraus selbst einen QR-Code erstellt (Sprecher-Web erzeugt keinen)
 - [ ] WLAN geprüft: Erreichen Tablets und Smartphones den Rechner?
 - [ ] In WinLaufen **Optionen → Setup → Abwicklung** „PC-Zeit einblenden“ gewählt
 
