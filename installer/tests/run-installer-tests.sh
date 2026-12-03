@@ -2438,6 +2438,8 @@ assert_contains "$setup_windows" 'ValueType: none; Flags: deletekey; Check: not 
     "Rolle ohne Bridge entfernt die Adresse"
 assert_contains "$setup_windows" "WinLaufen und die Zeitnahme laufen ungestört weiter; in WinLaufen muss nichts bestätigt werden." \
     "Rückfrage im Wettkampf sagt, was unterbrochen wird und was nicht"
+assert_contains "$setup_windows" "Die Ergebnisliste erscheint danach erst wieder mit der nächsten Zeitnahme." \
+    "Rückfrage im Wettkampf sagt, dass die Ergebnisliste bis zur nächsten Zeitnahme leer bleibt"
 assert_contains "$command_windows" "'--from-browser' { \$FromBrowser = \$true; \$StartMenu = \$true }" \
     "Kommando kennt den Aufruf aus dem Browser"
 assert_contains "$command_windows" 'return ($status.update.requestPending -eq $true)' \

@@ -394,7 +394,8 @@ begin
     if SuppressibleMsgBox('WinLaufen liefert gerade Daten an Sprecher-Web, vermutlich läuft ein Wettkampf.' + #13#10#13#10 +
       'Während der Einrichtung (etwa eine Minute) sind die Live-Ergebnisse von Sprecher-Web nicht erreichbar. ' +
       'WinLaufen und die Zeitnahme laufen ungestört weiter; in WinLaufen muss nichts bestätigt werden. ' +
-      'Sprecher-Web verbindet sich danach von selbst wieder.' + #13#10#13#10 +
+      'Sprecher-Web verbindet sich danach von selbst wieder. ' +
+      'Die Ergebnisliste erscheint danach erst wieder mit der nächsten Zeitnahme.' + #13#10#13#10 +
       'Trotzdem fortfahren?',
       mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then
     begin

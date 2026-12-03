@@ -144,6 +144,8 @@ Eine Installation über `winget` oder ein `.msi` gibt es nicht.
    Fortfahren: Während der Einrichtung (etwa eine Minute) sind die
    Live-Ergebnisse von Sprecher-Web nicht erreichbar; WinLaufen und die
    Zeitnahme laufen ungestört weiter, in WinLaufen muss nichts bestätigt werden.
+   Die Ergebnisliste erscheint danach erst wieder mit der nächsten Zeitnahme,
+   weil WinLaufen beim Verbinden keinen Stand sendet.
    Ohne ausdrückliches **Ja** bricht er ab.
 4. Der Assistent ruft den PowerShell-Installer auf. Legt dieser ein neues Konto
    für Bridge Control an, zeigt eine eigene Seite Benutzer und Passwort; weiter
