@@ -340,6 +340,8 @@ und Zuschauer:
 - **Im Internet**, wenn zusätzlich ein Server im Internet beliefert wird.
 - **Nur auf diesem Computer**: `http://localhost:44440/`.
 
+<img src="images/bridge-control-ergebnisadressen.png" alt="Bridge Control: Live-Ergebnisse im Browser mit der Adresse für andere Geräte im Netzwerk (unkenntlich gemacht), den Schaltflächen Kopieren und QR-Code und darunter http://localhost:44440/" width="600">
+
 Je Adresse für andere Geräte gibt es zwei Schaltflächen:
 
 - **Kopieren** übernimmt die Adresse, etwa für eine Nachricht an die Trainer.
