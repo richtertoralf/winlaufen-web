@@ -249,7 +249,7 @@ begin
     Info := 'Vorhandene Installation: Version ' + InstalledVersion;
     if DetectedRole >= 0 then Info := Info + ', Rolle ' + RoleLabel(DetectedRole);
     Info := Info + '.' + #13#10 + 'Neue Version: {#AppVersion}.' + #13#10 +
-      'Konfiguration, Startliste und Veranstaltungsdaten bleiben erhalten.';
+      'Einstellungen, Zugangsdaten und die importierte Startliste bleiben erhalten.';
   end else
     Info := 'Erstinstallation, Version {#AppVersion}.';
 
@@ -370,7 +370,7 @@ begin
     'Version:' + NewLine + Space + '{#AppVersion}';
   if ExistingInstallation then
     Result := Result + NewLine + NewLine + 'Vorhandene Installation:' + NewLine + Space +
-      InstalledVersion + NewLine + Space + 'Konfiguration und Daten bleiben erhalten.';
+      InstalledVersion + NewLine + Space + 'Einstellungen, Zugangsdaten und die importierte Startliste bleiben erhalten.';
 end;
 
 function LastLines(Lines: TStringList; Count: Integer): String;

@@ -162,7 +162,7 @@ function Invoke-Upgrade {
     if (-not $Yes) {
         Write-Host ""
         Write-Host "Die Aktualisierung unterbricht die Live-Anzeige für etwa eine Minute."
-        Write-Host "Konfiguration, Startliste und Veranstaltungsdaten bleiben erhalten."
+        Write-Host "Einstellungen, Zugangsdaten und die importierte Startliste bleiben erhalten."
         $answer = Read-Host "Jetzt aktualisieren? [j/N]"
         if ($answer -notmatch '^\s*(j|ja)\s*$') {
             Write-Host "Nichts geändert."
