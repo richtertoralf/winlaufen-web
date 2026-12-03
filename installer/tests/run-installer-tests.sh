@@ -2410,8 +2410,16 @@ echo "=== Windows: Verwaltungskommando und Startmenü (#13, #56) ==="
 command_windows="$repository_root/installer/windows/winlaufen-web.ps1"
 assert_file "$command_windows" "Windows-Verwaltungskommando vorhanden"
 assert_file "$repository_root/installer/windows/winlaufen-web.cmd" "Aufruf winlaufen-web für cmd und PowerShell vorhanden"
-assert_contains "$repository_root/installer/windows/winlaufen-web.cmd" '-File "%~dp0winlaufen-web.ps1" %*' \
+assert_contains "$repository_root/installer/windows/winlaufen-web.cmd" '-File "%~dp0command\winlaufen-web.ps1" %*' \
     "winlaufen-web.cmd reicht alle Argumente an das Skript weiter"
+# Das Setup ersetzt winlaufen-web.cmd, während cmd.exe sie für --upgrade ausführt; cmd liest
+# danach an der alten Byteposition weiter. Deshalb endet der Aufruf in derselben Zeile, und die
+# Datei bleibt kürzer als die ersten drei Zeilen der Fassung bis 0.5.1 (175 Byte).
+assert_contains "$repository_root/installer/windows/winlaufen-web.cmd" '%* & call exit /b %%^ERRORLEVEL%%' \
+    "winlaufen-web.cmd beendet sich in der Zeile des Aufrufs und gibt dessen Rückgabecode weiter"
+cmd_size=$(wc -c < "$repository_root/installer/windows/winlaufen-web.cmd")
+[[ "$cmd_size" -lt 175 ]] && ok "winlaufen-web.cmd ist kürzer als 175 Byte ($cmd_size)" \
+    || bad "winlaufen-web.cmd ist kürzer als 175 Byte" "$cmd_size Byte"
 assert_contains "$command_windows" "'--help', '--version', '--upgrade', '--reset-admin-password'" \
     "Windows-Kommando kennt --help, --version, --upgrade und --reset-admin-password"
 assert_contains "$command_windows" "releases/latest" "--upgrade fragt das neueste Release ab"
@@ -2421,14 +2429,19 @@ assert_contains "$command_windows" "'/VERYSILENT', '/SUPPRESSMSGBOXES', '/NOREST
     "--upgrade im Terminal führt die Setup-EXE ohne Oberfläche aus und zeigt deren Bericht"
 assert_absent "$command_windows" "Install-WinLaufenWeb.ps1 -" "Windows-Kommando enthält keine eigene Installationslogik"
 assert_contains "$command_windows" "'--reset-admin-password')" "Passwort setzen ruft die Bridge auf"
-assert_contains "$setup_windows" 'Source: "{#DistDir}\installer\windows\winlaufen-web.ps1"' \
-    "Setup-EXE installiert das Verwaltungskommando"
+assert_contains "$setup_windows" 'Source: "{#DistDir}\installer\windows\winlaufen-web.ps1"; DestDir: "{app}\command"' \
+    "Setup-EXE installiert das Skript des Kommandos außerhalb des PATH"
+# Läge winlaufen-web.ps1 im PATH, nähme die PowerShell es statt winlaufen-web.cmd und
+# scheiterte an der Ausführungsrichtlinie von Windows.
+assert_absent "$setup_windows" '""{app}\winlaufen-web.ps1""' "Kein Aufruf nutzt das Skript im PATH-Ordner"
+assert_contains "$setup_windows" 'Type: files; Name: "{app}\winlaufen-web.ps1"' \
+    "Aktualisierung entfernt das Skript früherer Versionen aus dem PATH-Ordner"
 assert_contains "$setup_windows" "AddToPath(ExpandConstant('{app}'))" "Setup-EXE nimmt das Kommando in den PATH auf"
 assert_contains "$setup_windows" "RemoveFromPath(ExpandConstant('{app}'))" "Deinstallation entfernt den PATH-Eintrag wieder"
 assert_contains "$setup_windows" '--upgrade --start-menu' "Startmenü: aktualisieren"
 assert_contains "$setup_windows" '--reset-admin-password --start-menu' "Startmenü: Passwort für Bridge Control ändern"
 # Weg B (#13): feste Adresse ohne Werte, Name in der Rückfrage des Browsers, nur mit Bridge.
-assert_contains "$setup_windows" 'Subkey: "Software\Classes\winlaufen-web-upgrade\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{sys}\WindowsPowerShell\v1.0\powershell.exe"" -NoProfile -ExecutionPolicy Bypass -File ""{app}\winlaufen-web.ps1"" --upgrade --from-browser"; Check: HasBridge' \
+assert_contains "$setup_windows" 'Subkey: "Software\Classes\winlaufen-web-upgrade\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{sys}\WindowsPowerShell\v1.0\powershell.exe"" -NoProfile -ExecutionPolicy Bypass -File ""{app}\command\winlaufen-web.ps1"" --upgrade --from-browser"; Check: HasBridge' \
     "Setup-EXE registriert winlaufen-web-upgrade: mit festem Befehl"
 assert_absent "$setup_windows" '%1' "Die Adresse reicht keinen Wert an das Kommando durch"
 assert_contains "$setup_windows" 'ValueName: "FriendlyAppName"; ValueData: "Sprecher-Web"' \
