@@ -567,6 +567,7 @@ PC per Kabel, ein Smartphone und ein zweiter PC im WLAN. Zeiten in UTC.
 | Aktualisierung 0.5.1 → 0.5.2 (`/SILENT`), WinLaufen verbunden, ab 01:05 | Exit 0, `CONNECTED`; fünf Firewallregeln wie oben, Adresse registriert, „Nation anzeigen“ weiter eingeschaltet. Die beiden Regeln für „Öffentlich“ standen schon vorher: Das Setup von 0.5.1 entfernt nur seine eigenen drei Regeln |
 | `POST /api/v1/update/request` mit richtigem Passwort | über die Netzwerkadresse des Rechners (keine Loopback-Verbindung) `403`; über `127.0.0.1` `200` mit `requestPending: true` |
 | Bildschirmfotos | `docs/images/bridge-control-ergebnisadressen.png` und `bridge-control-qr-code.png`; Netzwerkadresse und QR-Code unkenntlich gemacht |
+| Nachtrag nach dem Lauf, mit 0.5.2: QR-Code | mit einem Gerät gescannt: funktioniert. Im QR-Dialog funktionieren „Als Bild speichern“, „Drucken“ und „Adresse kopieren“; der QR-Code ließ sich auch kopieren. Der Quelltext von Bridge Control ist seit `d6ff279` unverändert |
 
 **Grenzen:**
 - Ganz durchlaufen kann der Klickweg erst mit dem nächsten Release, denn erst dann meldet auch das Ziel `update`. Bis dahin sieht man das Ergebnis im Fenster am Rechner und in Bridge Control nach dem Neuladen.
@@ -575,10 +576,7 @@ PC per Kabel, ein Smartphone und ein zweiter PC im WLAN. Zeiten in UTC.
   - die Anfrage von einem anderen Gerät; geprüft ist sie vom selben Rechner über seine Netzwerkadresse;
   - der Betrieb ohne Internet und ohne Netzwerkverbindung;
   - eine `https://`-Adresse eines Live Servers im Internet;
-  - die Startliste, denn es war keine importiert;
-  - der QR-Code mit einem Gerät gescannt, und Kopieren, Speichern und Drucken
-    im QR-Dialog; geprüft ist nur, dass der Dialog einen Code anzeigt
-    (Bildschirmfoto).
+  - die Startliste, denn es war keine importiert.
 - Der Adaptername neben der Netzwerkadresse ist der Treibername („Intel(R) Ethernet Connection …“), nicht „Ethernet“.
 
 ---

@@ -129,6 +129,8 @@ läuft die Wettkampfzeit.
    oder drucken Sie sie als Aushang; mit **Kopieren** übernehmen Sie sie, etwa
    für eine Nachricht.
 
+   <img src="images/bridge-control-ergebnisadressen.png" alt="Bridge Control: Live-Ergebnisse im Browser mit der Adresse für andere Geräte im Netzwerk (unkenntlich gemacht), den Schaltflächen Kopieren und QR-Code und darunter http://localhost:44440/" width="600">
+
 Startliste importieren, Anzeige anpassen und den ganzen Wettkampftag
 beschreibt das [Bedienerhandbuch](BEDIENERHANDBUCH.md).
 
