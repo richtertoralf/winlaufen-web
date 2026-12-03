@@ -575,7 +575,10 @@ PC per Kabel, ein Smartphone und ein zweiter PC im WLAN. Zeiten in UTC.
   - die Anfrage von einem anderen Gerät; geprüft ist sie vom selben Rechner über seine Netzwerkadresse;
   - der Betrieb ohne Internet und ohne Netzwerkverbindung;
   - eine `https://`-Adresse eines Live Servers im Internet;
-  - die Startliste, denn es war keine importiert.
+  - die Startliste, denn es war keine importiert;
+  - der QR-Code mit einem Gerät gescannt, und Kopieren, Speichern und Drucken
+    im QR-Dialog; geprüft ist nur, dass der Dialog einen Code anzeigt
+    (Bildschirmfoto).
 - Der Adaptername neben der Netzwerkadresse ist der Treibername („Intel(R) Ethernet Connection …“), nicht „Ethernet“.
 
 ---
