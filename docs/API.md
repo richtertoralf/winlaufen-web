@@ -36,6 +36,45 @@ Die Read API ist bewusst **generisch**. Sie enthält keine Felder, Namen oder
 Begriffe eines bestimmten Zielsystems, und die fachliche Auswertung findet im
 jeweiligen Consumer statt.
 
+### Einstieg: Daten für eigene Grafiken und Overlays
+
+Sprecher-Web bringt zweierlei mit: die fertige **Ergebnisanzeige im Browser**
+für Sprecher und Zuschauer und die **Read API** als Datenschnittstelle für
+eigene Systeme. Die Read API liefert die Wettkampfdaten aus WinLaufen als JSON.
+Wie sie im Bild erscheinen, entscheidet das jeweilige Produktionssystem, etwa
+eine Grafiksoftware für Livestream oder TV; Sprecher-Web erzeugt selbst keine
+Einblendungen.
+
+Für den Anfang genügen drei Endpunkte auf Port 44440, nur lesend und ohne
+Anmeldung:
+
+| Endpunkt | Liefert |
+|---|---|
+| `GET /api/v1/state` | laufender Stand: Wettkampfzeit, Ergebnistabellen je Klasse und Runde, Einlaufhinweise, Zustand der Verbindung ([§7](#7-get-apiv1state)) |
+| `GET /api/v1/startlist` | importierte Startliste ([§8](#8-get-apiv1startlist)) |
+| `GET /api/v1/events` | Ereignisstrom (SSE): meldet, wann `state` oder `startlist` neu zu lesen sind ([§10](#10-get-apiv1events)) |
+
+Ausprobieren mit `curl` gegen eine Installation im Vereinsnetz:
+
+```sh
+curl http://192.168.1.30:44440/api/v1/state
+curl http://192.168.1.30:44440/api/v1/startlist
+curl -N http://192.168.1.30:44440/api/v1/events
+```
+
+Der übliche Ablauf: den Ereignisstrom offen halten und nach jeder Meldung
+`state` oder `startlist` per REST lesen. Regelmäßiges Abfragen ohne
+Ereignisstrom bleibt möglich; `/api/v1/state` verträgt mehrere Abrufe pro
+Sekunde ([§4](#4-zwei-zusagen-der-read-api)).
+
+Dieselbe Schnittstelle bietet jeder Live Server, ob im Netz der Veranstaltung
+oder als Server im Internet ([Cloud-Kurzanleitung](QUICKSTART_CLOUD.md)),
+dort auch über `https` hinter einem
+[Reverse Proxy](INSTALLATION.md#https-über-einen-reverse-proxy). Eine
+Produktion kann also vor Ort im selben Netz arbeiten oder ganz entfernt: Die
+Bridge am WinLaufen-PC schickt die Daten zum Server im Internet, und das
+Grafiksystem im Studio liest sie dort.
+
 ## 2. Ports und Endpunkte
 
 | Port | Komponente | Richtung | Zweck | Erreichbarkeit |
