@@ -155,7 +155,9 @@ Eine Installation über `winget` oder ein `.msi` gibt es nicht.
    Berichts und trägt sich nicht unter „Apps“ ein.
 
 Ein Update ist derselbe Ablauf mit der Setup-Datei der neuen Version;
-Konfiguration, Startliste und Veranstaltungsdaten bleiben erhalten. Eine
+Einstellungen, Zugangsdaten und die importierte Startliste bleiben erhalten.
+Die laufenden Live-Ergebnisse speichert Sprecher-Web nicht dauerhaft, siehe
+[3.6](#36-was-das-upgrade-erhält-und-was-es-ersetzt). Eine
 Installation aus dem ZIP-Paket erkennt der Assistent und übernimmt sie, ohne
 deren Version zu kennen.
 
@@ -297,7 +299,10 @@ Die folgenden Betriebsdetails gelten auch für solche Installationen.
 Der Installer erkennt eine bestehende Installation automatisch. Bei einer
 Erstinstallation richtet er Programmdateien, Konfiguration und Dienste ein;
 bei einem Upgrade aktualisiert er die Programmdateien und Dienste und erhält
-die Veranstaltungsdaten. Die WinLaufen-Installation wird nicht verändert.
+Einstellungen, Zugangsdaten und die importierte Startliste. Die laufenden
+Live-Ergebnisse sind nicht dauerhaft gespeichert, siehe
+[3.6](#36-was-das-upgrade-erhält-und-was-es-ersetzt). Die
+WinLaufen-Installation wird nicht verändert.
 
 ### 3.1 Wie der Installer den Fall erkennt
 
@@ -411,7 +416,9 @@ beiden Richtungen kombinierbar. 0.5.0 erweitert ihn erneut (Runden je Klasse,
 Mannschaften in der Startliste) und verlangt zusätzlich die einmalige Freigabe
 der Bridge am Live Server, siehe [Upgrade-Reihenfolge](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern).
 0.5.1 erweitert ihn wieder (Herkunft der Einlaufhinweise); ein Live Server 0.5.0
-lehnt die Daten einer Bridge 0.5.1 ab.
+lehnt die Daten einer Bridge 0.5.1 ab. 0.5.2 ändert ihn nicht: Bridge und Live
+Server 0.5.1 und 0.5.2 sind in beiden Richtungen kombinierbar, von 0.5.1 aus ist
+die Reihenfolge frei.
 Daraus folgt keine allgemeine Kompatibilitätszusage für beliebige künftige
 Versionen.
 
@@ -1083,6 +1090,31 @@ Der Installer legt seine Regeln bei jeder Einrichtung neu an. Nach einer
 Aktualisierung sind die beiden Regeln deshalb wieder aktiv und müssen erneut
 abgeschaltet werden.
 
+### 7.4 Bridge Control über einen SSH-Tunnel
+
+Unter Linux, vor allem ohne Bildschirm, wird Bridge Control im Browser eines
+Administrationsrechners bedient: `http://<bridge-ip>:44442/`. Bridge Control
+bindet im Standard auf `0.0.0.0` (`bridge.control.bind`), und der Installer
+ändert keine Firewallregeln ([7.2](#72-firewall-unter-linux)). Ob TCP 44442
+erreichbar ist, entscheiden deshalb Netzwerk und Firewall.
+
+Ist der Linux-Rechner per SSH erreichbar, geht es auch über einen Tunnel; TCP
+44442 muss dann im Netz nicht erreichbar sein. Am Administrationsrechner:
+
+```bash
+ssh -L 44442:127.0.0.1:44442 benutzer@bridge-ip
+```
+
+Solange die Verbindung steht, öffnet `http://localhost:44442/` im Browser des
+Administrationsrechners Bridge Control. Ansehen und Speichern mit Anmeldung
+funktionieren wie direkt. Ist Port 44442 am Administrationsrechner belegt,
+einen anderen lokalen Port wählen, etwa `-L 54442:127.0.0.1:44442` und
+`http://localhost:54442/`.
+
+Bridge Control nicht ins öffentliche Internet freigeben, siehe
+[Einsatzgrenzen](#bridge-control-auf-tcp-44442). Die Ergebnisanzeige ist davon
+unabhängig.
+
 ## 8. Prüfung nach der Installation
 
 Nach dem Start validiert der Installer die installierten Dienste, ihre
@@ -1706,7 +1738,8 @@ Einrichtung jeder, der den Port erreicht; Target-Schlüssel gibt die Control-API
 nicht aus. Die Anmeldung läuft über HTTP Basic und damit über `http`
 unverschlüsselt: Wer mitliest, kann Benutzer und Passwort übernehmen. Port 44442
 sollte deshalb nur dort erreichbar sein, wo der Betreiber das zulässt; nicht
-über eine Portweiterleitung ins Internet.
+über eine Portweiterleitung ins Internet. Aus der Ferne geht es über einen
+[SSH-Tunnel](#74-bridge-control-über-einen-ssh-tunnel).
 
 ### Web View und Read API sind ohne Anmeldung lesbar
 

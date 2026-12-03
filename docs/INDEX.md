@@ -35,7 +35,7 @@ eigenes Dokument.
 | [Technischer Projektstatus](STATUS.md) | Versionshistorie, offene Punkte und Grenzen des Abnahmestands |
 | [Release](RELEASE.md) | Paketerzeugung und Veröffentlichung für Maintainer |
 | [Installerentwicklung](../installer/README.md) | Aufbau und Tests der Installerskripte |
-| [Installer-UX-Befund](INSTALLER_UX.md) | verbleibende Bedienhürden und Vorschläge für einen separaten Auftrag |
+| [Installer-UX-Befund](INSTALLER_UX.md) | historischer Befund vom 13.09.2026 zu Bedienhürden des Installers, seither nicht nachgeführt |
 
 Beim Ergänzen der Dokumentation ausführliche Inhalte an diesem primären Ort
 pflegen und von anderen Seiten verlinken. Nutzeranleitungen enthalten keine

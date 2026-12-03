@@ -262,10 +262,24 @@ Sobald Sprecher-Web wieder antwortet, verschwindet der Hinweis von selbst.
 
 ### Bridge Control öffnen und anmelden
 
-Am Rechner mit Sprecher-Web: Startmenü → **Sprecher-Web – Bridge Control
-öffnen**. Von einem anderen Gerät im Netzwerk: dieselbe Adresse wie oben in
-Bridge Control unter „Für andere Geräte im Netzwerk“, aber mit `:44442` statt
-`:44440`, zum Beispiel `http://192.168.1.30:44442/`.
+**Windows:** Bridge Control ist für die Bedienung am Rechner mit Sprecher-Web
+gedacht: Startmenü → **Sprecher-Web – Bridge Control öffnen**, oder im Browser
+`http://localhost:44442/`. Mehr braucht es im Normalfall nicht. Von einem
+anderen Gerät im Netzwerk geht es auch: dieselbe Adresse wie oben in Bridge
+Control unter „Für andere Geräte im Netzwerk“, aber mit `:44442` statt
+`:44440`, zum Beispiel `http://192.168.1.30:44442/`. Die Firewall-Regeln des
+Setups lassen das in den Netzwerkprofilen „Privat“ und „Domäne“ zu, nicht in
+„Öffentlich“ ([Windows-Firewall](INSTALLATION.md#73-windows-defender-firewall)).
+
+**Linux, auch ohne Bildschirm:** Bedient wird im Browser eines anderen
+Rechners, mit `http://<Adresse des Linux-Rechners>:44442/`, sofern Netzwerk und
+Firewall TCP 44442 zulassen. Die Adresse nennen die Abschlussmeldung des
+Installers und `winlaufen-web --status`. Mit SSH-Zugang zum Linux-Rechner geht
+es auch über einen Tunnel: [Bridge Control über SSH](INSTALLATION.md#74-bridge-control-über-einen-ssh-tunnel).
+
+Bridge Control gehört nicht ins öffentliche Internet: Es läuft über `http`, und
+ansehen kann es jeder, der den Port erreicht. Die Ergebnisanzeige ist davon
+unabhängig.
 
 Ansehen können Sie Bridge Control ohne Anmeldung. **Zum Speichern fragt der
 Browser einmal nach Benutzer und Passwort:** Benutzer `admin` und das Passwort,
@@ -474,7 +488,7 @@ hält und dass Sie nichts von Hand nachstarten müssen.
 | Was ausfällt | Was Sie sehen | Was passiert |
 |---|---|---|
 | **Die Ergebnisanzeige (Live-Server) hält an oder startet neu** | roter Hinweis, Daten abgeblendet, Wettkampfzeit steht | Der Browser verbindet automatisch neu und zeigt danach die aktuelle Wettkampfzeit. Kein Neuladen nötig. |
-| **Der Rechner mit Sprecher-Web startet neu** | nach wenigen Sekunden roter Hinweis | Sobald der Rechner zurück ist, verbindet der Browser von selbst. Kein Neuladen nötig. |
+| **Der Rechner mit Sprecher-Web startet neu**, oder Sprecher-Web wird aktualisiert | nach wenigen Sekunden roter Hinweis; danach fehlen die bisherigen Ergebnisse | Sobald der Rechner zurück ist, verbindet der Browser von selbst. Kein Neuladen nötig. Die Ergebnisse speichert Sprecher-Web nicht dauerhaft: Eine Klasse erscheint wieder, sobald WinLaufen ihren nächsten Ergebnisstand liefert, etwa mit der nächsten Zeitnahme in dieser Klasse. Startliste und Einstellungen bleiben erhalten. |
 | **WinLaufen wird getrennt** | kein roter Hinweis, Status „Keine Verbindung“, Wettkampfzeit `--:--:--` | Ergebnisse bleiben sichtbar. Nach **Verbinden** in WinLaufen läuft alles von selbst weiter. |
 | **Die Verbindung zu WinLaufen (Bridge) hält an oder startet neu** | Status „Keine Verbindung“, Wettkampfzeit steht, Ergebnisse bleiben sichtbar | Danach läuft die Wettkampfzeit wieder, sofern WinLaufen sie liefert. Die bisherigen Ergebnisse bleiben stehen, bis WinLaufen den nächsten Ergebnisstand liefert, denn WinLaufen sendet Ergebnisse nur, wenn sich etwas ändert. |
 | **Der Browser wird geschlossen** | — | Nichts. Andere Browser und WinLaufen laufen unverändert weiter. |

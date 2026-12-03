@@ -34,13 +34,14 @@ In dieser Reihenfolge. Die beiden Zeilen zu #129 sind der Rest des Vorrangs nach
 | [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Aktualisierung aus Bridge Control: Statusleiste mit installierter Version, Hinweis auf eine neuere Version, Dialog | erschienen mit 0.5.2; Statusleiste, Versionsprüfung und Dialog ([#136](https://github.com/richtertoralf/winlaufen-web/pull/136)); unter Windows Weg B (Entscheidung vom 02.12.2026, mit Windows-Abfrage): Adresse `winlaufen-web-upgrade:` und Kommando `--from-browser` ([#142](https://github.com/richtertoralf/winlaufen-web/pull/142)), Auftrag aus Bridge Control ([#140](https://github.com/richtertoralf/winlaufen-web/pull/140)); unter Windows geprüft am 03.12.2026: Klickweg mit einer Testfassung bis zum Release 0.5.1, Einstellung und Passwort erhalten, Aktualisierung von 0.5.1 auf 0.5.2, Auftrag über die Netzwerkadresse abgewiesen (`403`) ([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-052-mit-winlaufen-210-03122026)); ganz durchlaufen, mit Erkennung des Ergebnisses auf der Seite, erst mit dem nächsten Release; unter Linux der Befehl mit einem Satz davor und „Kopieren“, ohne Auslösung aus der Weboberfläche (Entscheidung vom 02.12.2026, [#13](https://github.com/richtertoralf/winlaufen-web/issues/13#issuecomment-7361222075)) |
 | [#129](https://github.com/richtertoralf/winlaufen-web/issues/129) | Ergebnisanzeige auf Smartphones aus Sicht der Zuschauer prüfen und bei Bedarf verbessern | Zuschauer bedienen sie ohne jede Anleitung |
 | [#129](https://github.com/richtertoralf/winlaufen-web/issues/129) | Tatsächliche Installationsdauer messen und gezielt verkürzen | Ziel etwa 60 Sekunden im lokalen Standardbetrieb |
-| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | umgesetzt: ein Schreiber je Instanz ([#76](https://github.com/richtertoralf/winlaufen-web/pull/76)), Instanzen mit `--add-instance`/`--remove-instance` ([#79](https://github.com/richtertoralf/winlaufen-web/pull/79)); offen: Abnahme auf einem Linux-Server mit systemd und Reverse Proxy |
 
 ## P2 – danach
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
 | [#13](https://github.com/richtertoralf/winlaufen-web/issues/13) | Windows-Installer | Technik entschieden: Inno Setup; Setup-EXE mit Rollenwahl, Versionsanzeige, Wettkampfwarnung und Deinstallation über „Apps“ umgesetzt (#92) und unter Windows mit Oberfläche geprüft; Kommando `winlaufen-web` (`--upgrade`, `--reset-admin-password`) und Startmenü-Einträge ([#99](https://github.com/richtertoralf/winlaufen-web/pull/99)), Hinweise zum ersten Start ([#100](https://github.com/richtertoralf/winlaufen-web/pull/100)), Anzeigename und letzte Setup-Seite ([#112](https://github.com/richtertoralf/winlaufen-web/pull/112)); Kommando auch in der PowerShell ohne Änderung der Ausführungsrichtlinie, mit der Setup-EXE unter Windows geprüft ([#147](https://github.com/richtertoralf/winlaufen-web/pull/147)); Windows-Lauf vor 0.5.1 am 02.12.2026 ([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-051-mit-winlaufen-210-02122026)) |
+
+| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Design, Softwareergonomie und Usability untersuchen und bewerten | unverbindlicher Prüf- und Konzeptauftrag nach 0.5.2; möglicher Umsetzungshorizont 0.5.3, über eine Umsetzung ist nicht entschieden |
 
 ## P3 – später und Wartung
 
@@ -50,7 +51,7 @@ Derzeit keine offenen Punkte.
 
 | Issue | Ziel | Stand |
 |---|---|---|
-| – | derzeit keine | |
+| [#15](https://github.com/richtertoralf/winlaufen-web/issues/15) | Getrennte Wettkämpfe: ein Live-Server-Prozess je Wettkampf | umgesetzt und geschlossen: ein Schreiber je Instanz ([#76](https://github.com/richtertoralf/winlaufen-web/pull/76)), Instanzen mit `--add-instance`/`--remove-instance` ([#79](https://github.com/richtertoralf/winlaufen-web/pull/79)); offen: praktische Abnahme mehrerer Instanzen auf einem Linux-Server mit systemd und Reverse Proxy |
 
 ## Zurückgestellt
 
