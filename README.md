@@ -37,6 +37,12 @@ Demo-Daten aus WinLaufen geprüft.
   QR-Code weitergeben und die Verbindung im Blick behalten. Vor Ort ist kein
   Internet nötig; die Ergebnisse können zusätzlich über einen Server im
   Internet erscheinen.
+- **Livestreamer und TV-Produzenten:** Wettkampfzeit, Ergebnisse,
+  Zieleinläufe und Startliste aus WinLaufen stehen über eine Datenschnittstelle
+  bereit, im lokalen Netzwerk ebenso wie über einen Server im Internet. Eigene
+  Grafik- und Overlay-Systeme machen daraus automatisch Einblendungen für den
+  Stream. Sprecher-Web liefert die Daten, die Gestaltung übernimmt das
+  Produktionssystem. Einstieg: [Daten für eigene Grafiken](docs/API.md#einstieg-daten-für-eigene-grafiken-und-overlays).
 
 ## Was braucht der Verein?
 
