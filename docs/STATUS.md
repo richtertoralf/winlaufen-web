@@ -31,6 +31,9 @@ Sprechern und Zuschauern und zeigt neue Versionen in Bridge Control an:
   den Fortschritt. Die Rückfrage, solange WinLaufen Daten liefert, nennt auch die
   leere Ergebnisliste bis zur nächsten Zeitnahme. Unter Linux nennt der Dialog
   `sudo winlaufen-web --upgrade` zum Kopieren.
+- **Kommando in der PowerShell** (#13): `winlaufen-web` läuft unter Windows
+  auch in der PowerShell mit der Standard-Ausführungsrichtlinie. In 0.5.1 lag
+  das Skript des Kommandos im Suchpfad, und die PowerShell lehnte es ab.
 
 Der Vertrag zwischen Bridge und Live Server ist gegenüber 0.5.1 unverändert;
 von 0.5.1 aus ist die Reihenfolge beim Upgrade getrennter Rechner frei, von

@@ -217,7 +217,11 @@ Unter Windows ändert die Aktualisierung die Firewallregeln bestehender
 Installationen: Die Ergebnisanzeige wird zusätzlich im Profil „Öffentlich“ für
 das lokale Subnetz freigegeben (#134,
 [Windows Defender Firewall](INSTALLATION.md#73-windows-defender-firewall)); das
-gehört mit Begründung in die Versionshinweise.
+gehört mit Begründung in die Versionshinweise. Unter 0.5.1 scheitert
+`winlaufen-web --upgrade` in der PowerShell mit der Standard-Ausführungsrichtlinie
+von Windows (behoben in 0.5.2); von 0.5.1 aus aktualisiert man über das
+Startmenü, in der Eingabeaufforderung oder mit der Setup-EXE. Auch das gehört in
+die Versionshinweise.
 
 **Herkunft der Einlaufhinweise (#104).** Version `0.5.1` trägt an jedem
 Einlaufhinweis das Feld `origin`, und die Hinweise eines Blocks teilen dieselbe
