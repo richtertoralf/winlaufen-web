@@ -2412,6 +2412,14 @@ assert_file "$command_windows" "Windows-Verwaltungskommando vorhanden"
 assert_file "$repository_root/installer/windows/winlaufen-web.cmd" "Aufruf winlaufen-web für cmd und PowerShell vorhanden"
 assert_contains "$repository_root/installer/windows/winlaufen-web.cmd" '-File "%~dp0command\winlaufen-web.ps1" %*' \
     "winlaufen-web.cmd reicht alle Argumente an das Skript weiter"
+# Das Setup ersetzt winlaufen-web.cmd, während cmd.exe sie für --upgrade ausführt; cmd liest
+# danach an der alten Byteposition weiter. Deshalb endet der Aufruf in derselben Zeile, und die
+# Datei bleibt kürzer als die ersten drei Zeilen der Fassung bis 0.5.1 (175 Byte).
+assert_contains "$repository_root/installer/windows/winlaufen-web.cmd" '%* & call exit /b %%^ERRORLEVEL%%' \
+    "winlaufen-web.cmd beendet sich in der Zeile des Aufrufs und gibt dessen Rückgabecode weiter"
+cmd_size=$(wc -c < "$repository_root/installer/windows/winlaufen-web.cmd")
+[[ "$cmd_size" -lt 175 ]] && ok "winlaufen-web.cmd ist kürzer als 175 Byte ($cmd_size)" \
+    || bad "winlaufen-web.cmd ist kürzer als 175 Byte" "$cmd_size Byte"
 assert_contains "$command_windows" "'--help', '--version', '--upgrade', '--reset-admin-password'" \
     "Windows-Kommando kennt --help, --version, --upgrade und --reset-admin-password"
 assert_contains "$command_windows" "releases/latest" "--upgrade fragt das neueste Release ab"
