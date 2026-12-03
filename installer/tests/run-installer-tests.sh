@@ -2562,6 +2562,8 @@ assert_contains "$repository_root/README.md" \
     "README-Download des Setup-Assistenten nennt die POM-Version"
 assert_contains "$repository_root/docs/RELEASE.md" "Aktuelle Version: \`$pom_version\`." \
     "RELEASE.md nennt die POM-Version"
+assert_contains "$repository_root/docs/QUICKSTART_CLOUD.md" "VERSION=$pom_version" \
+    "Cloud-Kurzanleitung lädt die POM-Version"
 
 echo
 echo "----------------------------------------"

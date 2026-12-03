@@ -1,7 +1,8 @@
 # Kurzanleitung: Live-Ergebnisse über einen Cloud-Server
 
-Zielgruppe: Administratoren und technisch versierte Anwender mit Erfahrung
-in SSH und Firewallkonfiguration. [Dokumentationsübersicht](INDEX.md).
+Zielgruppe: IT-interessierte Vereinshelfer mit Grundkenntnissen in SSH und
+Serveradministration. Eine Cloud- oder Linux-Schulung ersetzt diese Anleitung
+nicht. [Dokumentationsübersicht](INDEX.md).
 
 Diese Anleitung beschreibt einen bewusst einfachen Fall: Ein Verein mietet für
 einige Stunden einen kleinen Server im Internet und zeigt darüber die
@@ -30,24 +31,43 @@ Vereinsnetz bleibt, wie sie ist, und schickt die Ergebnisse von sich aus dorthin
 
 ## Schritt für Schritt
 
-**1. Cloud-Server erstellen**
+**1. Cloud-Server auswählen und erstellen**
 
-Beim Anbieter Ihrer Wahl eine kleine VM mit **Ubuntu 24.04** und öffentlicher
-IPv4-Adresse anlegen. Wählen Sie eine amd64-/x86-64-VM passend zum Releasepaket und prüfen Sie
-Ihren Aufbau vor der Veranstaltung; eine allgemeine Kapazitätszusage gibt es nicht. Notieren Sie die IP-Adresse,
-zum Beispiel `203.0.113.7`.
+- **Betriebssystem:** ein aktuelles Debian oder Ubuntu LTS auf Intel/AMD
+  (amd64, x86-64), passend zum Releasepaket, mit öffentlicher IPv4-Adresse.
+- **Anbieter und Standort:** am besten ein Anbieter mit Rechenzentrum in der
+  Region des Veranstalters, für Deutschland etwa Hetzner Cloud in Falkenstein
+  oder Nürnberg. Sprecher-Web setzt keinen bestimmten Anbieter voraus.
+- **Größe:** Die Werte sind ein Ausgangspunkt, keine Kapazitätszusage.
+  Realistische Lasttests stehen noch aus, vor allem für größere
+  Veranstaltungen. Neben dem monatlichen Datenvolumen zählt die momentane
+  Bandbreite, siehe [Datenverkehr](#datenverkehr).
+
+| Veranstaltung | Ausgangspunkt |
+|---|---|
+| kleinere Vereinswettkämpfe | 2 vCPU, 4 GB RAM, 20–40 GB SSD, etwa 20 TB Datenvolumen im Monat inklusive, zum Beispiel Hetzner CX23 oder vergleichbar |
+| einige Hundert gleichzeitige Zuschauer | 4 vCPU, 8 GB RAM |
+| ab etwa 1.000 gleichzeitigen Zuschauern | einzeln prüfen, siehe [Größere Veranstaltungen](#größere-veranstaltungen) |
+
+Notieren Sie die IP-Adresse, zum Beispiel `203.0.113.7`.
 
 **2. Auf dem Cloud-Server anmelden und das Releasepaket holen**
 
+Anmelden per SSH, zum Beispiel `ssh root@203.0.113.7`; unter Windows genügt
+dafür das normale Terminal. Sind Sie als `root` angemeldet, lassen Sie in den
+folgenden Befehlen `sudo` weg.
+
 Das Releasepaket ist eine fertig gebaute Version mit eigener Java-Umgebung.
-Eine zusätzliche Java-Installation ist nicht erforderlich. Den Dateinamen der
-gewünschten Version finden Sie auf der
+Eine zusätzliche Java-Installation ist nicht erforderlich. Die Befehle holen
+Version 0.5.2; für eine neuere Version ändern Sie nur die erste Zeile. Die
+aktuelle Version steht auf der
 [Releases-Seite](https://github.com/richtertoralf/winlaufen-web/releases).
 
 ```sh
-curl -LO https://github.com/richtertoralf/winlaufen-web/releases/download/v<version>/winlaufen-web-<version>-linux-amd64.tar.gz
-tar -xzf winlaufen-web-<version>-linux-amd64.tar.gz
-cd winlaufen-web-<version>-linux-amd64
+VERSION=0.5.2
+curl -LO https://github.com/richtertoralf/winlaufen-web/releases/download/v$VERSION/winlaufen-web-$VERSION-linux-amd64.tar.gz
+tar -xzf winlaufen-web-$VERSION-linux-amd64.tar.gz
+cd winlaufen-web-$VERSION-linux-amd64
 ```
 
 **3. Installieren**
@@ -64,13 +84,13 @@ wählen. Es wird nach keiner Adresse gefragt.
 In der Firewall Ihres Cloud-Anbieters und einer gegebenenfalls aktiven lokalen
 Firewall eingehend freigeben. Der Linux-Installer ändert keine Firewallregeln:
 
-| Port | Wofür |
-|---|---|
-| TCP 44440 | Live-Ergebnisse im Browser |
-| TCP 44441 | Verbindung Ihrer Bridge zum Server |
-| TCP 22 | nur, soweit Sie SSH zur Administration brauchen |
+| Port | Wofür | Von wo |
+|---|---|---|
+| TCP 22 | SSH zur Administration | nur von den vorgesehenen Admin-Geräten |
+| TCP 44440 | Live-Ergebnisse im Browser | alle Zuschauer |
+| TCP 44441 | WebSocket: Live-Ergebnisse im Browser und Verbindung Ihrer Bridge zum Server | alle Zuschauer und Ihre Bridge |
 
-**TCP 44442 wird nicht freigegeben.** Das ist Bridge Control; es läuft auf
+UDP ist nicht nötig. **TCP 44442 wird nicht freigegeben.** Das ist Bridge Control; es läuft auf
 Ihrem eigenen Rechner im Vereinsnetz, nicht auf dem Cloud-Server.
 
 **5. Bridge im Vereinsnetz mit dem Cloud-Server verbinden**
@@ -120,8 +140,43 @@ QR-Code am Zielbereich.
 
 **8. Nach der Veranstaltung**
 
-Den gemieteten Server **abschalten oder löschen**, wenn er nur für diesen Tag
-gebraucht wurde. Das beendet die Kosten und den offenen Zugang zugleich.
+Den gemieteten Server **löschen**, wenn er nicht mehr gebraucht wird. Das beendet
+die Kosten und den offenen Zugang zugleich. Abschalten allein genügt nicht: Bei
+Hetzner zum Beispiel wird ein Server berechnet, solange er besteht, ob
+eingeschaltet oder nicht
+([Abrechnungs-FAQ](https://docs.hetzner.com/cloud/billing/faq/)).
+
+## Datenverkehr
+
+Die Ergebnisanzeige im Browser hält eine WebSocket-Verbindung und fragt nicht
+regelmäßig ab. Derzeit schickt der Server bei jeder neuen Veröffentlichung den
+vollständigen bekannten Ergebnisstand an jeden verbundenen Browser, auch bei
+jeder neuen Wettkampfzeit, also typisch etwa einmal pro Sekunde
+([API](API.md#12-websocket-livev1--browser)). Die Startliste geht getrennt
+beim Verbinden und nach jedem Import.
+
+Eine Beispielrechnung, **nicht gemessen**, mit angenommen 50 kB je Nachricht
+und einer Nachricht pro Sekunde und Zuschauer. Wie groß eine Nachricht
+tatsächlich ist, hängt vom Wettkampfstand ab.
+
+| Gleichzeitige Zuschauer | Bandbreite | Datenmenge in 6 Stunden |
+|---|---|---|
+| 100 | etwa 40 Mbit/s | etwa 108 GB |
+| 1.000 | etwa 400 Mbit/s | etwa 1,08 TB |
+
+Die momentane Bandbreite ist dabei ebenso wichtig wie das Volumen. Hetzner nennt
+typisch etwa 300–500 Mbit/s je Cloud-Server, ohne Garantie
+([technische FAQ](https://docs.hetzner.com/cloud/technical-details/faq/)).
+
+## Größere Veranstaltungen
+
+Ab etwa 1.000 gleichzeitigen Zuschauern die Kapazität einzeln prüfen. Eine
+Möglichkeit sind zwei Live-Server an verschiedenen Standorten hinter einem Load
+Balancer: Die Bridge kann mehrere Live-Server direkt beliefern
+([Weitere Übertragung](INSTALLATION.md#weitere-übertragung-in-bridge-control)).
+Redundanz, Weiterleitung der WebSocket-Verbindungen und das Verhalten bei einem
+Ausfall sind für diesen Aufbau nicht geprüft; eine Anleitung dafür gibt es
+nicht.
 
 ## Was Sie wissen sollten
 
