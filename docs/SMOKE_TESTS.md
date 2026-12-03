@@ -564,16 +564,21 @@ PC per Kabel, ein Smartphone und ein zweiter PC im WLAN. Zeiten in UTC.
 | Testfassung 0.5.0 über 0.5.2 (`/SILENT`), WinLaufen verbunden | Rückfrage des Setups mit dem neuen Text, „Ja“, Exit 0; Statusleiste „Neue Version verfügbar: 0.5.1“ |
 | Klickweg in Edge (InPrivate), ab 00:43 | „Nation anzeigen“ umgestellt und gespeichert, mit Anmeldedialog. **Jetzt aktualisieren**: Dialog „Installiert: 0.5.0 · Neu: 0.5.1“ mit Warnung „WinLaufen liefert gerade Daten …“. **Aktualisierung starten**: Edge fragt „Diese Website versucht, Sprecher-Web zu öffnen.“; **Öffnen** startet das Kommando im Konto des Benutzers ohne eigene Rückfrage (Auftrag erkannt), dann Benutzerkontensteuerung und die Rückfrage des Setups von 0.5.1, beantwortet mit „Ja“. Um 00:46 ist 0.5.1 installiert, die Bridge `CONNECTED` |
 | Nach der Aktualisierung | „Nation anzeigen“ weiter eingeschaltet; das Passwort aus der Installation gilt (`401` mit falschem, `400` mit richtigem Passwort bei absichtlich ungültiger Anfrage). Die Seite blieb beim Hinweis „Folgen Sie jetzt den Fragen am Rechner“: 0.5.1 meldet im Status noch kein `update`, daran erkennt die Seite das Ergebnis |
+| Aktualisierung 0.5.1 → 0.5.2 (`/SILENT`), WinLaufen verbunden, ab 01:05 | Exit 0, `CONNECTED`; fünf Firewallregeln wie oben, Adresse registriert, „Nation anzeigen“ weiter eingeschaltet. Die beiden Regeln für „Öffentlich“ standen schon vorher: Das Setup von 0.5.1 entfernt nur seine eigenen drei Regeln |
+| `POST /api/v1/update/request` mit richtigem Passwort | über die Netzwerkadresse des Rechners (keine Loopback-Verbindung) `403`; über `127.0.0.1` `200` mit `requestPending: true` |
+| Bildschirmfotos | `docs/images/bridge-control-ergebnisadressen.png` und `bridge-control-qr-code.png`; Netzwerkadresse und QR-Code unkenntlich gemacht |
 
 **Grenzen:**
 - Ganz durchlaufen kann der Klickweg erst mit dem nächsten Release, denn erst dann meldet auch das Ziel `update`. Bis dahin sieht man das Ergebnis im Fenster am Rechner und in Bridge Control nach dem Neuladen.
-- Nicht in diesem Lauf geprüft, weil am Ende 0.5.1 installiert war:
+- Nicht geprüft:
   - der Abbruch durch „Nein“ im Klickweg (Code 7 und „Abgebrochen, weil WinLaufen gerade Daten liefert“ am 02.12. direkt mit dem Setup gesehen);
-  - `403` für `POST /api/v1/update/request` von einem anderen Gerät;
+  - die Anfrage von einem anderen Gerät; geprüft ist sie vom selben Rechner über seine Netzwerkadresse;
   - der Betrieb ohne Internet und ohne Netzwerkverbindung;
   - eine `https://`-Adresse eines Live Servers im Internet;
   - die Startliste, denn es war keine importiert;
-  - eine Aktualisierung von 0.5.1 auf 0.5.2. Die neuen Firewallregeln entstanden am 02.12. bei einer Aktualisierung von einem Stand ohne sie.
+  - der QR-Code mit einem Gerät gescannt, und Kopieren, Speichern und Drucken
+    im QR-Dialog; geprüft ist nur, dass der Dialog einen Code anzeigt
+    (Bildschirmfoto).
 - Der Adaptername neben der Netzwerkadresse ist der Treibername („Intel(R) Ethernet Connection …“), nicht „Ethernet“.
 
 ---
