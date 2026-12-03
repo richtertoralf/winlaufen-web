@@ -584,7 +584,7 @@ Write-Note "Konfiguration: $(Get-StagedPath $ConfigDir)"
 Write-Host ""
 if ($installMode -eq 'Upgrade') {
     Write-Host "Programmdateien werden aktualisiert."
-    Write-Host "Bestehende Konfiguration und Veranstaltungsdaten bleiben erhalten."
+    Write-Host "Einstellungen, Zugangsdaten und die importierte Startliste bleiben erhalten."
 } else {
     Write-Host "$ProductName wird neu eingerichtet."
 }

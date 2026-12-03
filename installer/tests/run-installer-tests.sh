@@ -2442,6 +2442,14 @@ assert_contains "$setup_windows" 'Source: "{#DistDir}\installer\windows\winlaufe
 assert_absent "$setup_windows" '""{app}\winlaufen-web.ps1""' "Kein Aufruf nutzt das Skript im PATH-Ordner"
 assert_contains "$setup_windows" 'Type: files; Name: "{app}\winlaufen-web.ps1"' \
     "Aktualisierung entfernt das Skript früherer Versionen aus dem PATH-Ordner"
+# Was ein Update erhält, mit derselben Formulierung wie docs/INSTALLATION.md (#149).
+# Live-Ergebnisse speichert Sprecher-Web nicht dauerhaft.
+for kept_file in "$setup_windows" "$command_windows" "$installer_windows"; do
+  assert_contains "$kept_file" 'Einstellungen, Zugangsdaten und die importierte Startliste bleiben erhalten.' \
+      "Update-Hinweis nennt, was erhalten bleibt: ${kept_file##*/}"
+  assert_absent "$kept_file" 'Daten bleiben erhalten' \
+      "Update-Hinweis verspricht keine Wettkampfdaten: ${kept_file##*/}"
+done
 assert_contains "$setup_windows" "AddToPath(ExpandConstant('{app}'))" "Setup-EXE nimmt das Kommando in den PATH auf"
 assert_contains "$setup_windows" "RemoveFromPath(ExpandConstant('{app}'))" "Deinstallation entfernt den PATH-Eintrag wieder"
 assert_contains "$setup_windows" '--upgrade --start-menu' "Startmenü: aktualisieren"
