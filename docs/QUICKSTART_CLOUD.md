@@ -157,7 +157,11 @@ beim Verbinden und nach jedem Import.
 
 Eine Beispielrechnung, **nicht gemessen**, mit angenommen 50 kB je Nachricht
 und einer Nachricht pro Sekunde und Zuschauer. Wie groß eine Nachricht
-tatsächlich ist, hängt vom Wettkampfstand ab.
+tatsächlich ist, hängt vom Wettkampfstand ab. Für 300 Teilnahmen in 10 Klassen
+mit 256 Einlaufhinweisen wurden etwa 136 000 Zeichen bei einer Zeitnahme je
+Läufer und etwa 197 000 bei drei gemessen
+([API](API.md#state--der-wettkampfstand)). Dann liegen Bandbreite und
+Datenmenge knapp drei- bis viermal so hoch wie in der Tabelle.
 
 | Gleichzeitige Zuschauer | Bandbreite | Datenmenge in 6 Stunden |
 |---|---|---|
