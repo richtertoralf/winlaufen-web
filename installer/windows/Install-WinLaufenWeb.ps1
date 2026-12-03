@@ -82,10 +82,15 @@ $LiveConfigProperty   = 'winlaufen.live.config'
 $BridgeTaskName = 'WinLaufen Web Bridge'
 $LiveTaskName   = 'WinLaufen Web Live Server'
 $FirewallGroup  = 'WinLaufen Web'
+# Die Ergebnisanzeige (44440, 44441) gilt auch im Profil Public, dort nur für das
+# lokale Subnetz: Windows stuft ein neu verbundenes Veranstaltungsnetz zunächst als
+# Public ein (#134). Bridge Control (44442) bleibt bei Private und Domain.
 $FirewallRules  = @(
-    [pscustomobject]@{ Name = 'WinLaufenWeb-HTTP-44440'; Port = 44440; Role = 'Live'; Display = 'WinLaufen Web - Web View / HTTP (TCP 44440)' },
-    [pscustomobject]@{ Name = 'WinLaufenWeb-WebSocket-44441'; Port = 44441; Role = 'Live'; Display = 'WinLaufen Web - Live WebSocket / Bridge Ingest (TCP 44441)' },
-    [pscustomobject]@{ Name = 'WinLaufenWeb-BridgeControl-44442'; Port = 44442; Role = 'Bridge'; Display = 'WinLaufen Web - Bridge Control (TCP 44442)' }
+    [pscustomobject]@{ Name = 'WinLaufenWeb-HTTP-44440'; Port = 44440; Role = 'Live'; Profiles = 'Private,Domain'; Remote = 'Any'; Display = 'WinLaufen Web - Web View / HTTP (TCP 44440)' },
+    [pscustomobject]@{ Name = 'WinLaufenWeb-WebSocket-44441'; Port = 44441; Role = 'Live'; Profiles = 'Private,Domain'; Remote = 'Any'; Display = 'WinLaufen Web - Live WebSocket / Bridge Ingest (TCP 44441)' },
+    [pscustomobject]@{ Name = 'WinLaufenWeb-BridgeControl-44442'; Port = 44442; Role = 'Bridge'; Profiles = 'Private,Domain'; Remote = 'Any'; Display = 'WinLaufen Web - Bridge Control (TCP 44442)' },
+    [pscustomobject]@{ Name = 'WinLaufenWeb-HTTP-44440-Public'; Port = 44440; Role = 'Live'; Profiles = 'Public'; Remote = 'LocalSubnet'; Display = 'WinLaufen Web - Web View / HTTP, lokales Subnetz (TCP 44440)' },
+    [pscustomobject]@{ Name = 'WinLaufenWeb-WebSocket-44441-Public'; Port = 44441; Role = 'Live'; Profiles = 'Public'; Remote = 'LocalSubnet'; Display = 'WinLaufen Web - Live WebSocket, lokales Subnetz (TCP 44441)' }
 )
 
 function Write-Note { param([string]$Text) Write-Host "  $Text" }
@@ -497,8 +502,9 @@ function Sync-WindowsFirewallRules {
         if (-not $needed) { continue }
         New-NetFirewallRule -Name $rule.Name -DisplayName $rule.Display `
             -Group $FirewallGroup -Enabled True -Direction Inbound -Action Allow `
-            -Protocol TCP -LocalPort $rule.Port -Profile Private,Domain | Out-Null
-        Write-Note "Windows-Firewallregel eingerichtet: $($rule.Display) (Private, Domain)"
+            -Protocol TCP -LocalPort $rule.Port -Profile ($rule.Profiles -split ',') `
+            -RemoteAddress $rule.Remote | Out-Null
+        Write-Note "Windows-Firewallregel eingerichtet: $($rule.Display) ($($rule.Profiles))"
     }
 }
 
@@ -1287,8 +1293,9 @@ Write-InstallationReport
 
 Write-Host ""
 Write-Host "Windows Defender Firewall: erforderliche eingehende TCP-Regeln wurden"
-Write-Host "für die Netzwerkprofile Private und Domain eingerichtet. Es wurde keine"
-Write-Host "Freigabe für das Netzwerkprofil Public angelegt."
+Write-Host "für die Netzwerkprofile Private und Domain eingerichtet. Die Ergebnisanzeige"
+Write-Host "(TCP 44440 und 44441) ist im Profil Public nur aus dem lokalen Subnetz"
+Write-Host "erreichbar; Bridge Control (TCP 44442) dort nicht."
 
 if ($installLive) {
     Write-Host @"

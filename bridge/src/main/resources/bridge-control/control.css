@@ -23,8 +23,13 @@ header strong span{font-size:12px;font-weight:600;color:var(--muted)}
 .muted{color:var(--muted)}
 main{max-width:900px;margin:0 auto;padding:16px var(--pad) 32px}
 /* Die Version steht bewusst nur hier unten und nimmt dem Header keinen Platz weg. */
-footer.version{padding:0 var(--pad) 24px;color:var(--muted);font-size:11px;text-align:center}
-.maintenance{margin-top:-16px;padding:0 var(--pad) 24px;color:var(--muted);font-size:11px;text-align:center}
+/* #13: Statusleiste, immer sichtbar am unteren Rand; die Ergebnisadressen oben bleiben das Wichtigste. */
+footer.version{position:sticky;bottom:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;padding:6px var(--pad);background:var(--surface);border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+footer.version button{min-height:28px;padding:2px 10px;font-size:12px}
+#update-status.available{color:var(--ink);font-weight:700}
+.update-facts{margin:8px 0;padding-left:18px;text-align:left;font-size:14px}
+#update-dialog{max-width:min(460px,92vw);padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius)}
+.maintenance{padding:8px var(--pad) 24px;color:var(--muted);font-size:11px;text-align:center}
 .maintenance p{margin:2px 0}
 section{margin-bottom:14px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 h1,h2{margin:0 0 10px;font-size:16px}
@@ -60,3 +65,26 @@ code{font-family:var(--rp-mono);font-size:.92em}
 /* Die Zustandsfarbe kommt aus der vom Skript gesetzten Klasse. */
 #source-status{margin:8px 0 0;font-size:14px}
 #message{margin-left:10px;font-size:14px;color:var(--muted)}
+/* #126: Adressen zum Weitergeben, ganz oben. Die Adresse selbst ist das Wichtigste. */
+.result-addresses{list-style:none;margin:10px 0 0;padding:0}
+.result-addresses li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.result-addresses li:first-child{border-top:0}
+.result-addresses .scope{flex:1 0 100%;color:var(--muted);font-size:13px}
+.result-addresses a{color:var(--accent);font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.result-addresses .actions{display:flex;gap:6px;margin-left:auto}
+.result-addresses button,.qr-actions button{min-height:32px;padding:4px 10px;background:var(--surface);border-color:var(--line-strong);color:var(--ink);font-size:13px}
+#result-hints p{margin:8px 0 0;font-size:14px}
+#qr-dialog{max-width:min(420px,92vw);padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);text-align:center}
+#qr-image{display:block;width:280px;max-width:100%;height:auto;margin:8px auto}
+.qr-url{margin:4px 0;font-weight:700;overflow-wrap:anywhere}
+.qr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+/* Hilfsfeld für das Kopieren ohne sicheren Kontext; nie sichtbar. */
+.copy-buffer{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
+#print-sheet{display:none}
+@media print{
+  body>*{display:none!important}
+  #print-sheet{display:block!important;padding-top:20mm;text-align:center}
+  #print-sheet h1{font-size:28pt}
+  #print-sheet img{width:120mm;height:120mm}
+  #print-sheet p{font-size:20pt;font-weight:700;overflow-wrap:anywhere}
+}

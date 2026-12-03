@@ -42,9 +42,9 @@ class BridgeControlUiContractTest {
         String buildId = System.getProperty("git.commit.id.describe", "unbekannt");
 
         assertNotNull(version, "the build passes the Maven project version to this test");
-        assertTrue(html.contains("<footer class=\"version\">Sprecher-Web · Version " + version
-                        + " · Build " + buildId + "</footer>"),
-                "the footer shows exactly the built version and commit, never a hand-written copy");
+        assertTrue(html.contains("<footer class=\"version\"><span id=\"installed-version\" title=\"Build "
+                        + buildId + "\">Sprecher-Web · Version " + version + "</span>"),
+                "the status bar shows exactly the built version, the commit stays as diagnosis in the title");
         assertTrue(buildId.matches("unbekannt|[0-9a-f]{7,40}(-dirty)?"),
                 "the build id stays an abbreviated commit id and never becomes a release tag");
         assertFalse(html.contains("${"), "no unresolved build placeholder reaches the browser");
@@ -217,31 +217,125 @@ class BridgeControlUiContractTest {
     }
 
     @Test
-    void showsHowToReachTheLocalViewInABrowser() throws Exception {
-        String script = resource("/bridge-control/control.js");
+    void putsTheResultAddressesAtTheTopForEveryoneToPassOn() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String section = between(html, "<section id=\"browser-view\"", "</section>");
 
-        assertTrue(script.contains("const LIVE_HTTP_PORT = 44440"), "the fixed HTTP port is used");
-        assertTrue(script.contains("addAddress('Auf diesem Computer:', `http://localhost:${port}/`)"),
-                "the local address is always shown");
-        assertTrue(script.contains("addAddress('Im lokalen Netzwerk:', `http://${host}:${port}/`)"),
-                "the LAN address is shown when a usable host is known");
-        assertTrue(script.contains("link.href = url"), "the addresses are clickable");
-        // Lieber ein Hinweis als eine womöglich falsche Adresse.
-        assertTrue(script.contains("Number(new URL(endpoint).port) === LIVE_WEBSOCKET_PORT ? LIVE_HTTP_PORT : 0"),
-                "an unusual live server port yields no invented address");
-        assertTrue(script.contains("addNote("), "an unknown address is explained instead of guessed");
+        assertTrue(html.indexOf("<section id=\"browser-view\"") < html.indexOf("<h1>WinLaufen</h1>"),
+                "#126: the addresses to pass on come before everything else on the page");
+        assertTrue(section.contains("Sprecher, Trainer, Sportler und Zuschauer"),
+                "one sentence says that the same address serves everyone");
+        assertTrue(section.contains("<ul id=\"result-addresses\""), "the addresses are a list");
+        assertTrue(section.contains("<div id=\"local-targets\"></div>"),
+                "the built-in target stays in the form, so the request keeps it");
     }
 
     @Test
-    void usesOnlyAUsableLanHostForTheNetworkAddress() throws Exception {
+    void takesTheAddressesFromTheBridgeInsteadOfTheAddressBar() throws Exception {
         String script = resource("/bridge-control/control.js");
-        String detection = collapse(between(script, "function lanHost", "\n}\n"));
 
-        assertTrue(detection.contains("location.hostname"),
-                "the host Bridge Control was opened with is demonstrably reachable");
-        assertTrue(detection.contains("isLocalSourceHost(host)"), "loopback is not a LAN address");
-        assertTrue(detection.contains("host === '0.0.0.0'"), "the unspecified address is rejected");
-        assertTrue(detection.contains("/^169\\.254\\./"), "link-local is rejected");
+        assertTrue(script.contains("showResultAddresses(status.resultAddresses);"),
+                "the bridge determines the addresses, however the page was opened");
+        assertFalse(script.contains("function lanHost") || between(script, "function resultAddressItem", "\n}\n")
+                        .contains("location"),
+                "the address bar of this page no longer decides which address is shown");
+        assertTrue(script.contains("if (key === resultAddressesShown) return;"),
+                "an unchanged list is not rebuilt every second");
+        assertTrue(script.contains("link.target = '_blank'") && script.contains("link.rel = 'noopener'"),
+                "an address opens in a new tab and Bridge Control stays open");
+        assertTrue(script.contains("state.textContent = address.note;"),
+                "an address that does not work right now says why, in the bridge's words");
+        assertTrue(script.contains("if (address.scope === 'THIS_COMPUTER') return item;"),
+                "no copy and no QR code for localhost: a notice with it would lead nowhere");
+    }
+
+    @Test
+    void copiesShowsSavesAndPrintsTheQrCodeWithoutAnOnlineService() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String script = resource("/bridge-control/control.js");
+        String css = resource("/bridge-control/control.css");
+
+        assertTrue(script.contains("return `/api/v1/qr?url=${encodeURIComponent(url)}`;"),
+                "the QR code comes from the bridge itself, the one implementation");
+        assertFalse(html.contains("https://") || script.contains("https://api") || script.contains("cdn"),
+                "no external resource and no online service");
+        assertTrue(script.contains("navigator.clipboard && window.isSecureContext")
+                        && script.contains("document.execCommand('copy')"),
+                "copying works over localhost and from the network over plain http");
+        assertTrue(script.contains("canvas.toBlob(resolve, 'image/png')") && script.contains("link.download"),
+                "the QR code is saved as a picture file");
+        assertTrue(script.contains("window.print()") && html.contains("<div id=\"print-sheet\">"),
+                "a plain print sheet with address and QR code");
+        assertTrue(collapse(css).contains("body>*{display:none!important}")
+                        && collapse(css).contains("#print-sheet{display:block!important"),
+                "the print shows only the sheet");
+        assertTrue(html.contains("<dialog id=\"qr-dialog\""), "the QR code opens in a dialog");
+    }
+
+    @Test
+    void theStatusBarOffersANewVersionButNeverCallsAnUnknownCheckCurrent() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String script = resource("/bridge-control/control.js");
+
+        assertTrue(script.contains("showUpdate(status.update, status.platform);"),
+                "#13: only the bridge asks for a newer version; the page shows its answer");
+        assertTrue(script.contains("`Neue Version verfügbar: ${currentUpdate.latest}`"),
+                "a newer version is named in the status bar");
+        assertTrue(script.contains("state === 'FAILED' ? 'Ohne Internet keine Prüfung auf neue Versionen'"),
+                "a check that was not possible names its cause instead of reading like a fault");
+        assertTrue(script.contains(": state === 'CURRENT' ? 'aktuell'"),
+                "only a successful check says up to date");
+        assertFalse(script.contains("api.github.com"), "the browser asks nothing on the internet");
+        assertTrue(html.contains(">Jetzt aktualisieren</button></footer>"), "the button sits in the status bar");
+    }
+
+    @Test
+    void theUpdateDialogExplainsTheInterruptionAndWorksOnlyOnThisComputer() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String script = resource("/bridge-control/control.js");
+        String dialog = between(html, "<dialog id=\"update-dialog\"", "</dialog>");
+
+        assertTrue(dialog.contains("etwa eine Minute unterbrochen"));
+        assertTrue(dialog.contains("Einstellungen, Passwort und Startliste bleiben erhalten"));
+        assertTrue(dialog.contains("zuerst den Live Server aktualisieren"));
+        assertTrue(dialog.contains("WinLaufen liefert gerade Daten"));
+        assertTrue(collapse(dialog).contains("Die Ergebnisliste erscheint danach erst wieder mit der nächsten Zeitnahme."),
+                "the same consequence as in the competition question of the setup");
+        assertTrue(script.contains("currentSourceHealth !== 'CONNECTED'"),
+                "the competition warning shows while WinLaufen delivers data");
+        assertTrue(script.contains("Terminal und führen Sie '") && script.contains("'diesen Befehl aus;"),
+                "the command comes with a whole sentence saying what to do and where");
+        assertTrue(script.contains("return isLocalSourceHost(location.hostname);")
+                        && script.contains("'Aktualisieren Sie am Rechner mit Sprecher-Web.'"),
+                "from another device nothing is updated");
+    }
+
+    @Test
+    void underWindowsTheDialogStartsTheExistingCommandAfterARequestOnThisComputer() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String script = resource("/bridge-control/control.js");
+
+        assertTrue(between(html, "<dialog id=\"update-dialog\"", "</dialog>")
+                .contains(">Aktualisierung starten</button>"), "the confirmation in the dialog");
+        assertTrue(script.contains("const UPGRADE_LINK = 'winlaufen-web-upgrade:';")
+                        && script.contains("location.href = UPGRADE_LINK;"),
+                "#13, Weg B: a fixed address; nothing from the page is appended to it");
+        String start = between(script, "async function startUpdate()", "\n}\n");
+        assertTrue(start.indexOf("'/api/v1/update/request'") < start.indexOf("location.href = UPGRADE_LINK"),
+                "first the request at the bridge, then the command");
+        assertTrue(start.contains("updateMessage(`Nicht gestartet: ${error.message}`);\n    start.disabled = false;\n"
+                + "    return;"), "a refused request opens nothing");
+        String how = between(script, "function showUpdateHow()", "\n}\n");
+        assertTrue(how.indexOf("start.hidden = true;") < how.indexOf("!onThisComputer()")
+                        && how.indexOf("!onThisComputer()") < how.indexOf("currentPlatform === 'windows'")
+                        && how.indexOf("currentPlatform === 'windows'") < how.indexOf("start.hidden = false;")
+                        && how.indexOf("start.hidden = false;") < how.indexOf("currentPlatform === 'linux'"),
+                "the start button only under Windows and only at this computer; Linux keeps the command");
+        assertTrue(how.contains("„Diese Website versucht, Sprecher-Web zu öffnen.“ Wählen Sie „Öffnen“."),
+                "the dialog says beforehand what the browser will ask, in its own words");
+        assertTrue(script.contains("followUpdateRun(status.update);") && script.contains("followUpdateRun(null);")
+                        && script.contains("'Nicht aktualisiert, Hinweis im Fenster am Rechner'"),
+                "the result comes from the status alone: gone, back with a new version, or not updated");
     }
 
     @Test

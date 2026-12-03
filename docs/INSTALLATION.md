@@ -19,6 +19,7 @@ Installationsordner heißen technisch `winlaufen-web` bzw. „WinLaufen Web“
 - [Netzwerk und Firewall](#7-ports-netzwerkvertrag-und-firewall)
 - [Prüfung und Fehlerdiagnose](#8-prüfung-nach-der-installation)
 - [Deinstallation](#9-deinstallation)
+- [Ergebnisadressen in Bridge Control](#ergebnisadressen-in-bridge-control)
 - [Weitere Übertragung in Bridge Control](#weitere-übertragung-in-bridge-control)
 - [Bridge am Live Server freigeben](#bridge-am-live-server-freigeben)
 - [Bridge Control: Anmeldung](#bridge-control-anmeldung)
@@ -140,8 +141,12 @@ Eine Installation über `winget` oder ein `.msi` gibt es nicht.
    vorhandenen Installation die bisherige Rolle. Die Seite nennt dann auch die
    installierte und die neue Version.
 3. Liefert WinLaufen gerade Daten an Sprecher-Web, warnt der Assistent vor dem
-   Fortfahren, weil die Einrichtung die Live-Anzeige für etwa eine Minute
-   unterbricht. Ohne ausdrückliches **Ja** bricht er ab.
+   Fortfahren: Während der Einrichtung (etwa eine Minute) sind die
+   Live-Ergebnisse von Sprecher-Web nicht erreichbar; WinLaufen und die
+   Zeitnahme laufen ungestört weiter, in WinLaufen muss nichts bestätigt werden.
+   Die Ergebnisliste erscheint danach erst wieder mit der nächsten Zeitnahme,
+   weil WinLaufen beim Verbinden keinen Stand sendet.
+   Ohne ausdrückliches **Ja** bricht er ab.
 4. Der Assistent ruft den PowerShell-Installer auf. Legt dieser ein neues Konto
    für Bridge Control an, zeigt eine eigene Seite Benutzer und Passwort; weiter
    geht es erst nach dem Häkchen „Ich habe Benutzer und Passwort notiert“. Das
@@ -172,7 +177,8 @@ nimmt das Kommando `winlaufen-web` in den Suchpfad auf:
   [Bridge Control: Anmeldung](#bridge-control-anmeldung). Nach einem Tippfehler
   fragt das Fenster, ob es noch einmal versuchen soll.
 
-Im Terminal (ein neues Fenster nach der Installation):
+Im Terminal (ein neues Fenster nach der Installation), in der Eingabeaufforderung
+wie in der PowerShell, ohne die Ausführungsrichtlinie für Skripte zu ändern:
 
 ```text
 winlaufen-web --help
@@ -186,6 +192,17 @@ Installers im Terminal, auch einen neuen Passwortblock. Liefert WinLaufen
 gerade Daten, bricht es ab. Rückgabecodes: 0 Erfolg oder nichts zu tun,
 1 Fehler, 2 ungültiger Aufruf. Nach einer Installation aus dem ZIP-Paket gibt es
 Startmenü und Kommando nicht; aktualisiert wird dann mit dem neuen Paket.
+
+Für die Aktualisierung aus Bridge Control registriert die Setup-Datei in Rollen
+mit Bridge die Adresse `winlaufen-web-upgrade:`
+(`HKLM\Software\Classes\winlaufen-web-upgrade`). Sie ruft fest
+`winlaufen-web --upgrade --from-browser` auf, ohne einen Wert aus dem Link. Der
+Browser nennt in seiner Rückfrage „Sprecher-Web“. Mit `--from-browser` fragt das
+Kommando nur nach, wenn Bridge Control keinen frischen Auftrag meldet
+(`update.requestPending`, [API](API.md)). Es führt das Setup mit
+Fortschrittsanzeige ohne die Seiten des Assistenten aus; die Rückfrage, solange
+WinLaufen Daten liefert, bleibt. Das Fenster nennt am Ende das Ergebnis. Die
+Deinstallation und eine Rolle ohne Bridge entfernen die Adresse.
 
 Für automatisierte Installationen versteht die Setup-Datei die üblichen
 Parameter von Inno Setup (`/VERYSILENT /SUPPRESSMSGBOXES`) und zusätzlich
@@ -456,6 +473,47 @@ Ein Wechsel des Installationsweges — etwa von einer Entwicklerinstallation auf
 das Releasepaket — ist möglich: Beide schreiben in dieselben Pfade und
 ersetzen Programmdateien und Units. Konfiguration und Startliste bleiben dabei
 ebenfalls erhalten.
+
+### 3.7 Hinweis auf neue Versionen in Bridge Control
+
+Die Statusleiste am unteren Rand von Bridge Control zeigt die installierte
+Version und, wenn es eine gibt, „Neue Version verfügbar: X.Y.Z“ mit „Jetzt
+aktualisieren“ (#13). Dafür fragt die Bridge
+`https://api.github.com/repos/richtertoralf/winlaufen-web/releases/latest` ab,
+also nur veröffentlichte Releases ohne Vorabversionen: beim ersten Abruf von
+Bridge Control, danach alle sechs Stunden, nach einem Fehlschlag nach 30 Minuten,
+mit kurzer Zeitgrenze und nie bei jedem Statusabruf. Ohne Internet steht dort
+„Ohne Internet keine Prüfung auf neue Versionen“, nie „aktuell“; der Betrieb
+bleibt unberührt. Die Abfrage kommt mit `java.base` aus, also mit der
+reduzierten Laufzeit der Pakete.
+
+Die Bridge lädt und installiert nichts. Unter Linux nennt der Dialog
+`sudo winlaufen-web --upgrade` mit einem Satz davor und zum Kopieren. Von einem
+anderen Gerät im Netzwerk aus nennt er nur, dass am Rechner mit Sprecher-Web
+aktualisiert wird. Liefert WinLaufen gerade Daten, rät er, nach dem Wettkampf zu
+aktualisieren.
+
+Unter Windows startet der Dialog am Rechner selbst das vorhandene Kommando
+(Weg B):
+
+1. Nach **Aktualisierung starten** legt Bridge Control einen Auftrag an
+   ([`POST /api/v1/update/request`](API.md#post-apiv1updaterequest)). Er
+   verlangt eine Anmeldung, kommt nur über Loopback, trägt keinen Inhalt und gilt
+   60 Sekunden.
+2. Danach öffnet die Seite die vom Installer eingerichtete Adresse
+   `winlaufen-web-upgrade:`. Der Browser fragt: „Diese Website versucht,
+   Sprecher-Web zu öffnen.“
+3. Das [Kommando](#aktualisieren-und-verwalten-startmenü-und-terminal-ab-051)
+   läuft im Konto des angemeldeten Benutzers. Liegt ein Auftrag vor, fragt es
+   nicht noch einmal nach. Es startet das Setup mit
+   Windows-Abfrage und Fortschrittsanzeige; liefert WinLaufen gerade Daten,
+   fragt das Setup selbst nach.
+
+Die Adresse trägt keine Werte. Öffnet eine fremde Seite sie, findet das Kommando
+keinen Auftrag und fragt wie aus dem Startmenü. Während der Aktualisierung zeigt
+die Statusleiste „Aktualisierung läuft …“. Mit der neuen Version lädt die Seite
+sich neu; sonst meldet sie „Nicht aktualisiert, Hinweis im Fenster am Rechner“.
+Der Startmenü-Eintrag „Sprecher-Web – aktualisieren“ bleibt als zweiter Weg.
 
 ## 4. Rollen (Installationsprofile)
 
@@ -981,13 +1039,49 @@ läuft auf der Bridge, nicht auf dem Node.
 
 ### 7.3 Windows Defender Firewall
 
-Der Installer legt nur die für die Rolle erforderlichen eingehenden TCP-Regeln
-an. Sie sind auf die Netzwerkprofile `Private` und `Domain` beschränkt; für
-`Public` wird keine Freigabe erzeugt. Bridge only erhält nur TCP 44442,
-Presentation Node TCP 44440 und 44441, All-in-One TCP 44440, 44441 und 44442.
-Bei einem Rollenwechsel entfernt er die Regeln und die Aufgabe, die nicht mehr
-zur Rolle gehören. Der Uninstaller entfernt ausschließlich
-die von diesem Projekt selbst benannten Regeln.
+**Netzwerkprofile.** Windows ordnet jedes verbundene Netz einem Profil zu:
+„Privat“, „Öffentlich“, in Firmennetzen „Domäne“. Je Profil gelten andere
+Firewallregeln. Ein neu verbundenes Netz gilt zunächst als öffentlich. Ob
+Windows es später umstellt, hängt vom Netz ab: Am 02.12.2026 stellte Windows 11
+das Netz eines Routers nach etwa einer Minute von selbst auf „Privat“ um
+(beobachtet an einem Router, #134).
+
+**Was der Installer einrichtet.** Nur die eingehenden TCP-Regeln, die zur Rolle
+gehören:
+
+| Port | Zweck | Profile | Zugelassene Gegenstelle |
+|---|---|---|---|
+| 44440 | Ergebnisanzeige (Web View) | Privat, Domäne | alle |
+| 44440 | Ergebnisanzeige (Web View) | Öffentlich | nur lokales Subnetz |
+| 44441 | Live-Verbindung der Ergebnisanzeige, Eingang der Bridge | Privat, Domäne | alle |
+| 44441 | Live-Verbindung der Ergebnisanzeige, Eingang der Bridge | Öffentlich | nur lokales Subnetz |
+| 44442 | Bridge Control | Privat, Domäne | alle |
+
+Bridge only erhält nur TCP 44442, Presentation Node TCP 44440 und 44441,
+All-in-One alle drei Ports. Bei einem Rollenwechsel entfernt der Installer die
+Regeln und die Aufgabe, die nicht mehr zur Rolle gehören. Der Uninstaller
+entfernt ausschließlich die von diesem Projekt selbst benannten Regeln.
+
+**Warum auch „Öffentlich“.** Die Ergebnisanzeige soll im Netz des Veranstalters
+erreichbar sein, ohne dass jemand Windows umstellt. Sie ist nur lesend und
+ohnehin für alle im Netzwerk gedacht.
+
+**Was geschützt bleibt.** Bridge Control ist im Profil „Öffentlich“ von anderen
+Geräten nicht erreichbar. Die Freigabe der Ergebnisanzeige gilt dort nur für
+Geräte im selben Subnetz; in einem fremden öffentlichen WLAN sind die
+Ergebnisse für diese Geräte lesbar. Der Eingang der Bridge auf TCP 44441 nimmt
+weiter nur Bridges an, die am Live Server freigegeben sind.
+
+**Wer es enger will**, schaltet die beiden Regeln für „Öffentlich“ als
+Administrator ab:
+
+```powershell
+Disable-NetFirewallRule -Name 'WinLaufenWeb-HTTP-44440-Public', 'WinLaufenWeb-WebSocket-44441-Public'
+```
+
+Der Installer legt seine Regeln bei jeder Einrichtung neu an. Nach einer
+Aktualisierung sind die beiden Regeln deshalb wieder aktiv und müssen erneut
+abgeschaltet werden.
 
 ## 8. Prüfung nach der Installation
 
@@ -1031,7 +1125,7 @@ mit `curl.exe` statt `curl` und ohne `>/dev/null && echo …` ausführen.
 
 Die Fußzeile von Bridge Control (`http://localhost:44442/`) und der
 Live-Ergebnisse (`http://localhost:44440/`) nennt die installierte Version,
-etwa `Sprecher-Web · Version 0.5.1 · Build <commit>`. Nach einem Upgrade die
+etwa `Sprecher-Web · Version 0.5.2 · Build <commit>`. Nach einem Upgrade die
 Seite neu laden. Unter Linux geht es auch im Terminal:
 
 ```sh
@@ -1139,7 +1233,7 @@ Verbraucher erhalten sie nicht.
 | Fehlende Administratorrechte | Windows PowerShell ausdrücklich über „Als Administrator ausführen“ starten. |
 | Ein Port ist belegt | Genannten Prozess/Dienst prüfen; keinen fremden Dienst ungeprüft beenden. Sprecher-Web wechselt nicht selbst auf andere Ports. |
 | Dienste starten nicht | Unter Linux `journalctl -u winlaufen-bridge -u winlaufen-live-server` prüfen; unter Windows Aufgabenstatus aus Abschnitt 6.2 und Installerfehlermeldung prüfen. |
-| Lokal erreichbar, aus dem WLAN nicht | Adressen, Routing und Firewall prüfen. Unter Windows gelten Freigaben nur für Privat/Domäne; nur ein tatsächlich vertrauenswürdiges Veranstaltungsnetz als Privat einstufen. |
+| Lokal erreichbar, aus dem WLAN nicht | Adressen, Routing und Firewall prüfen. Unter Windows ist die Ergebnisanzeige in jedem Netzwerkprofil aus dem lokalen Subnetz erreichbar, aus anderen Subnetzen nur bei Privat/Domäne ([Windows Defender Firewall](#73-windows-defender-firewall)). |
 | Installation erfolgreich, Quelle oder Ziel nicht verbunden | Adresse in Bridge Control, WinLaufen-Sprecher-PC-Funktion und Netzwerkfreigaben prüfen; Bedienablauf im Handbuch. |
 
 ## 9. Deinstallation
@@ -1220,6 +1314,45 @@ Stelle: im entpackten Releasepaket unter `installer/` und im Checkout ebenso.
 Der aktuelle Abnahmestand steht im [technischen Projektstatus](STATUS.md);
 die manuellen Abnahmetests und ihre protokollierten Nachweise in
 [SMOKE_TESTS.md](SMOKE_TESTS.md).
+
+## Ergebnisadressen in Bridge Control
+
+Oben in Bridge Control stehen unter „Live-Ergebnisse im Browser“ die Adressen, die
+der Veranstalter an Sprecher und Zuschauer weitergibt (#126). Die Bridge ermittelt
+sie selbst, unabhängig davon, wie Bridge Control geöffnet wurde:
+
+1. **Für andere Geräte im Netzwerk:** `http://<IPv4>:44440/` für jede IPv4-Adresse
+   eines aktiven Netzwerkadapters dieses Rechners, ohne Loopback und Link-Local.
+   Erkennbar virtuelle Adapter fallen weg: unter Linux jeder Adapter ohne Gerät
+   dahinter (wie bei `winlaufen-web --status`), unter Windows Adapter, deren Name
+   etwa Hyper-V, VMware, VirtualBox, Docker oder WSL nennt. Bleibt so keine Adresse
+   übrig, gelten alle übrigen. Bei mehreren Adaptern steht ihr Name dabei.
+2. **Weiterer Live Server:** aus jedem aktivierten Ziel unter „Weitere
+   Übertragung“. Ein Ziel mit `wss://<Host>/…` ergibt `https://<Host>/`; ein Ziel
+   mit `ws://<IP>:44441/…` ergibt `http://<IP>:44440/`; bei einem anderen Port gibt
+   es keine Adresse.
+3. **Nur auf diesem Computer:** `http://localhost:44440/`.
+
+Adressen dieses Rechners gibt es nur mit der lokalen Ergebnisanzeige (All-in-One)
+und nur, wenn deren Ziel den vereinbarten Port 44441 verwendet. Eine Adresse gilt
+als nutzbar, solange der Live Server dahinter verbunden ist.
+
+Je Adresse für andere Geräte lassen sich die Adresse kopieren und der QR-Code
+anzeigen, als Bild speichern und drucken; für `localhost` nicht, weil sie nur auf
+diesem Rechner gilt. Den QR-Code erzeugt die Bridge selbst
+([`GET /api/v1/qr`](API.md#get-apiv1qr)), mit dem eingebetteten
+QR-Code-Generator von Project Nayuki (MIT-Lizenz, Vermerk in
+`META-INF/LICENSE-qrcodegen.txt` der Bridge).
+
+Bridge Control zeigt außerdem Hinweise zur Erreichbarkeit:
+
+- keine Adresse für andere Geräte: Die Ergebnisse sind nur auf diesem Computer
+  sichtbar;
+- die lokale Ergebnisanzeige ist nicht verbunden.
+
+Bridge Control ändert keine Firewallregeln. Was der Rechner nicht erkennen kann,
+etwa ein WLAN, das Geräte voneinander trennt, nennt das
+[Bedienerhandbuch](BEDIENERHANDBUCH.md#ergebnisse-bereitstellen).
 
 ## Weitere Übertragung in Bridge Control
 

@@ -64,7 +64,8 @@ public final class BridgeControlJson {
                              List<OutputView> outputs, StartListView startList,
                              TimeZoneView competitionTimeZone, List<String> notices,
                              ProtocolVariant protocolVariant, String protocolWarning,
-                             SourceDiagnosticsView sourceDiagnostics, String platform) { }
+                             SourceDiagnosticsView sourceDiagnostics, String platform,
+                             ResultAddresses.View resultAddresses, UpdateCheck.View update) { }
 
     /**
      * The zone the bridge actually reads the competition time in, and where it came from.
@@ -111,6 +112,17 @@ public final class BridgeControlJson {
                                 CompetitionTimeZoneSource competitionTimeZoneSource,
                                 List<String> notices, ProtocolVariant protocolVariant,
                                 SourceDiagnostics diagnostics) {
+        return status(snapshot, runtimes, startList, competitionTimeZone, competitionTimeZoneSource, notices,
+                protocolVariant, diagnostics, ResultAddresses.View.NONE, null);
+    }
+
+    /** @param resultAddresses the addresses to pass on to speakers and spectators (#126) */
+    public static String status(CanonicalSnapshot snapshot, List<OutputTargetRuntime> runtimes,
+                                CanonicalStartList startList, String competitionTimeZone,
+                                CompetitionTimeZoneSource competitionTimeZoneSource,
+                                List<String> notices, ProtocolVariant protocolVariant,
+                                SourceDiagnostics diagnostics, ResultAddresses.View resultAddresses,
+                                UpdateCheck.View update) {
         List<OutputView> outputs = runtimes.stream()
                 .map(runtime -> new OutputView(runtime.targetId(), runtime.state().name(),
                         runtime.lastAckedSourceRevision(), runtime.retryAttempt(), runtime.lastError(),
@@ -125,7 +137,7 @@ public final class BridgeControlJson {
                 new TimeZoneView(competitionTimeZone, competitionTimeZoneSource.name()),
                 List.copyOf(notices), protocolVariant, protocolVariant == ProtocolVariant.LEGACY
                         ? "Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen." : null, source,
-                HostPlatform.current()));
+                HostPlatform.current(), resultAddresses, update));
     }
 
     /** The result of one accepted import, shown to the operator right after the upload. */
@@ -156,6 +168,11 @@ public final class BridgeControlJson {
 
     public static String passwordChanged(String user, List<String> notes) {
         return ContractJson.write(new PasswordChangedView(user, List.copyOf(notes)));
+    }
+
+    /** #13: the answer to an update request, the same object as {@code update} in the status. */
+    public static String update(UpdateCheck.View update) {
+        return ContractJson.write(update);
     }
 
     public static String error(String message) {

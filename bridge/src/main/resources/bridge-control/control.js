@@ -2,7 +2,6 @@ const form = document.querySelector('#config');
 const targets = document.querySelector('#targets');
 const localTargets = document.querySelector('#local-targets');
 const browserView = document.querySelector('#browser-view');
-const browserAddresses = document.querySelector('#browser-addresses');
 const template = document.querySelector('#target-template');
 const localTemplate = document.querySelector('#local-target-template');
 const message = document.querySelector('#message');
@@ -120,7 +119,6 @@ for (const radio of form.elements.sourceLocation) radio.onchange = sourceLocatio
 hostInput.oninput = sourceHostTyped;
 
 /** Fester Portblock des Produkts; siehe installer/common/dist-manifest.env. */
-const LIVE_HTTP_PORT = 44440;
 const LIVE_WEBSOCKET_PORT = 44441;
 
 /** Vertragswerte des Bridge-Ingest; siehe docs/MODULAR_ARCHITECTURE.md. */
@@ -356,69 +354,195 @@ function setManualTarget(node) {
   advanced(node).open = true;
 }
 
-/**
- * Bridge Control kennt den HTTP-Port des Live Servers nicht aus der API. Adressen werden
- * deshalb nur gezeigt, wenn das lokale Ziel den vereinbarten WebSocket-Port verwendet;
- * andernfalls ist ein Hinweis ehrlicher als eine womöglich falsche Adresse.
- */
-function localViewPort(node) {
-  const endpoint = node.querySelector('[data-name=endpoint]').value;
-  try {
-    return Number(new URL(endpoint).port) === LIVE_WEBSOCKET_PORT ? LIVE_HTTP_PORT : 0;
-  } catch (error) {
-    return 0;
-  }
+const resultAddressList = document.querySelector('#result-addresses');
+const resultHints = document.querySelector('#result-hints');
+const qrDialog = document.querySelector('#qr-dialog');
+let resultAddressesShown = '';
+let resultAddressCount = 0;
+let qrUrl = '';
+
+/** Der Abschnitt steht, sobald es eine lokale Ergebnisanzeige oder eine Adresse gibt. */
+function updateBrowserView() {
+  browserView.hidden = !localTargets.firstElementChild && resultAddressCount === 0;
 }
 
-/** Loopback, unspezifische und Link-Local-Adressen taugen nicht als LAN-Adresse. */
-function lanHost() {
-  const host = location.hostname;
-  if (!host || isLocalSourceHost(host) || host === '0.0.0.0'
-      || /^169\.254\./.test(host)) {
-    return '';
+/** Wofür eine Adresse gilt, in den Worten des Veranstalters. */
+function addressLabel(address, networkCount) {
+  if (address.scope === 'NETWORK') {
+    return networkCount > 1 && address.adapter
+      ? `Für andere Geräte im Netzwerk · ${address.adapter}` : 'Für andere Geräte im Netzwerk';
   }
-  return host;
+  if (address.scope === 'LIVE_SERVER') {
+    return address.url.startsWith('https://') ? 'Im Internet' : 'Über den weiteren Live-Server';
+  }
+  return 'Nur auf diesem Computer';
 }
 
-function addAddress(label, url) {
-  const term = document.createElement('dt');
-  term.textContent = label;
-  const value = document.createElement('dd');
+function actionButton(text, onclick) {
+  const node = document.createElement('button');
+  node.type = 'button';
+  node.textContent = text;
+  node.onclick = onclick;
+  return node;
+}
+
+function resultAddressItem(address, networkCount) {
+  const item = document.createElement('li');
+  const scope = document.createElement('span');
+  scope.className = 'scope';
+  scope.textContent = addressLabel(address, networkCount);
   const link = document.createElement('a');
-  link.href = url;
-  link.textContent = url;
-  value.append(link);
-  browserAddresses.append(term, value);
+  link.href = address.url;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = address.url;
+  item.append(scope, link);
+  if (address.note) {
+    // Warum die Adresse gerade nicht taugt, in den Worten der Bridge.
+    const state = document.createElement('span');
+    state.className = 'warn';
+    state.textContent = address.note;
+    item.append(state);
+  }
+  // localhost taugt nur auf diesem Rechner; ein Aushang damit führte ins Leere.
+  if (address.scope === 'THIS_COMPUTER') return item;
+  const actions = document.createElement('span');
+  actions.className = 'actions';
+  const copy = actionButton('Kopieren', async () => {
+    copy.textContent = await copyText(address.url) ? 'Kopiert' : 'Nicht kopiert';
+    setTimeout(() => { copy.textContent = 'Kopieren'; }, 2000);
+  });
+  actions.append(copy, actionButton('QR-Code', () => showQrCode(address.url)));
+  item.append(actions);
+  return item;
 }
 
-function addNote(text) {
-  const note = document.createElement('dd');
-  note.className = 'hint';
-  note.textContent = text;
-  browserAddresses.append(note);
+/**
+ * #126: die Adressen zum Weitergeben, wie die Bridge sie ermittelt. Die Liste wird nur neu
+ * aufgebaut, wenn sie sich ändert; sonst gingen Fokus und Rückmeldung jede Sekunde verloren.
+ */
+function showResultAddresses(view) {
+  const value = view || {};
+  const key = JSON.stringify(value);
+  if (key === resultAddressesShown) return;
+  resultAddressesShown = key;
+  const addresses = Array.isArray(value.addresses) ? value.addresses : [];
+  const networkCount = addresses.filter(address => address.scope === 'NETWORK').length;
+  resultAddressCount = addresses.length;
+  resultAddressList.replaceChildren(...addresses.map(address => resultAddressItem(address, networkCount)));
+  const hints = Array.isArray(value.hints) ? value.hints : [];
+  resultHints.replaceChildren(...hints.map(text => {
+    const line = document.createElement('p');
+    line.textContent = text;
+    return line;
+  }));
+  resultHints.hidden = hints.length === 0;
+  updateBrowserView();
 }
 
-function showBrowserAddresses() {
-  const node = localTargets.firstElementChild;
-  browserView.hidden = !node;
-  browserAddresses.replaceChildren();
-  if (!node) {
-    return;
+/**
+ * In die Zwischenablage. navigator.clipboard gibt es nur in einem sicheren Kontext, also über
+ * localhost; aus dem Netzwerk über http hilft der ältere Weg über ein markiertes Textfeld. Bei
+ * offenem QR-Dialog liegt es im Dialog, weil der Rest der Seite dann nicht bedienbar ist.
+ */
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (error) {
+      // weiter mit dem älteren Weg
+    }
   }
-  const port = localViewPort(node);
-  if (!port) {
-    addNote('Die Adresse hängt von der Konfiguration des Live Servers ab.');
-    return;
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.readOnly = true;
+  field.className = 'copy-buffer';
+  (qrDialog.open ? qrDialog : document.body).append(field);
+  field.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch (error) {
+    copied = false;
   }
-  addAddress('Auf diesem Computer:', `http://localhost:${port}/`);
-  const host = lanHost();
-  if (host) {
-    addAddress('Im lokalen Netzwerk:', `http://${host}:${port}/`);
-  } else {
-    addNote(`Im lokalen Netzwerk über die Adresse dieses Computers auf Port ${port}. `
-      + 'Rufen Sie Bridge Control über diese Adresse auf, um sie hier zu sehen.');
-  }
+  field.remove();
+  return copied;
 }
+
+/** Den QR-Code erzeugt die Bridge; die Seite holt ihn von dort und nirgends sonst. */
+function qrSource(url) {
+  return `/api/v1/qr?url=${encodeURIComponent(url)}`;
+}
+
+function qrMessage(text) {
+  document.querySelector('#qr-message').textContent = text;
+}
+
+function showQrCode(url) {
+  qrUrl = url;
+  document.querySelector('#qr-image').src = qrSource(url);
+  document.querySelector('#qr-url').textContent = url;
+  qrMessage('');
+  if (typeof qrDialog.showModal === 'function') qrDialog.showModal();
+  else qrDialog.setAttribute('open', '');
+}
+
+function pictureName(url) {
+  let host = 'adresse';
+  try {
+    host = new URL(url).host;
+  } catch (error) {
+    // Dateiname ohne Adresse
+  }
+  return `live-ergebnisse-${host.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '')}.png`;
+}
+
+/** Als PNG-Datei: das Bild der Bridge auf einer Zeichenfläche, ohne fremden Dienst. */
+async function saveQrPicture(url) {
+  const image = new Image();
+  image.src = qrSource(url);
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = 1000;
+  canvas.height = 1000;
+  const context = canvas.getContext('2d');
+  context.imageSmoothingEnabled = false;
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('Das Bild ließ sich nicht erzeugen');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = pictureName(url);
+  qrDialog.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
+/** Druckt nur den Aushang mit Überschrift, QR-Code und Adresse (siehe @media print). */
+async function printQrCode(url) {
+  document.querySelector('#print-url').textContent = url;
+  const image = document.querySelector('#print-image');
+  image.src = qrSource(url);
+  try {
+    await image.decode();
+  } catch (error) {
+    // Auch ohne geladenes Bild bleibt die Adresse auf dem Aushang.
+  }
+  window.print();
+}
+
+document.querySelector('#qr-close').onclick = () => qrDialog.close();
+document.querySelector('#qr-copy').onclick = async () => {
+  qrMessage(await copyText(qrUrl) ? 'Adresse kopiert.'
+    : 'Kopieren nicht möglich. Bitte die Adresse markieren und kopieren.');
+};
+document.querySelector('#qr-save').onclick = () => {
+  saveQrPicture(qrUrl).then(() => qrMessage('Bild gespeichert.'),
+    error => qrMessage(`Nicht gespeichert: ${error.message}`));
+};
+document.querySelector('#qr-print').onclick = () => printQrCode(qrUrl);
 
 /**
  * Die lokale Webansicht und die weiteren Live Server stehen in getrennten Abschnitten,
@@ -476,7 +600,7 @@ function showConfig(config, includeSourceAndPresentation = true) {
   localTargets.replaceChildren();
   nextTargetOrder = 0;
   config.targets.forEach(value => addTarget(value, true));
-  showBrowserAddresses();
+  updateBrowserView();
 }
 
 /**
@@ -512,7 +636,165 @@ function showMaintenance(platform) {
   node.hidden = false;
 }
 
+/**
+ * #13: die Statusleiste unten. Ob es eine neuere Version gibt, weiß nur die Bridge; eine Prüfung,
+ * die nicht möglich war, heißt nie „aktuell“. Neu gezeichnet wird nur bei einer Änderung.
+ */
+const updateDialog = document.querySelector('#update-dialog');
+let updateShown = '';
+let currentUpdate = null;
+let currentSourceHealth = '';
+let currentPlatform = '';
+
+/**
+ * #13, Weg B unter Windows: die feste Adresse, die der Installer für das Kommando einrichtet. Sie
+ * trägt nichts; was installiert wird, bestimmt allein das Kommando.
+ */
+const UPGRADE_LINK = 'winlaufen-web-upgrade:';
+/** So lange wartet die Seite auf das Setup, solange die Bridge nicht neu startet. */
+const UPDATE_WAIT_MS = 5 * 60 * 1000;
+/** Eine gestartete Aktualisierung: Version vorher, Startzeit, ob die Bridge inzwischen weg war. */
+let updateRun = null;
+let updateRunText = '';
+
+function showUpdate(update, platform) {
+  currentUpdate = update || null;
+  currentPlatform = platform || '';
+  const key = JSON.stringify(currentUpdate) + updateRunText;
+  if (key === updateShown) return;
+  updateShown = key;
+  const status = document.querySelector('#update-status');
+  const open = document.querySelector('#update-open');
+  const state = currentUpdate ? currentUpdate.state : 'UNKNOWN';
+  status.className = state === 'AVAILABLE' || updateRunText ? 'available' : 'muted';
+  status.textContent = updateRunText ? updateRunText
+    : state === 'AVAILABLE' ? `Neue Version verfügbar: ${currentUpdate.latest}`
+    : state === 'CURRENT' ? 'aktuell'
+    : state === 'FAILED' ? 'Ohne Internet keine Prüfung auf neue Versionen'
+    : '';
+  open.hidden = state !== 'AVAILABLE';
+}
+
+function setUpdateRunText(text) {
+  updateRunText = text;
+  updateShown = '';
+  showUpdate(currentUpdate, currentPlatform);
+}
+
+/**
+ * Das Ergebnis einer gestarteten Aktualisierung, allein aus dem Status: Ist die Bridge weg, läuft
+ * das Setup. Kommt sie mit einer anderen Version zurück, lädt die Seite die neue Oberfläche. Kommt
+ * sie mit derselben zurück oder war sie nach der Wartezeit nie weg, steht der Grund im Fenster am
+ * Rechner (abgebrochen, Windows-Abfrage abgelehnt, Wettkampf läuft).
+ */
+function followUpdateRun(update) {
+  if (!updateRun) return;
+  if (!update) {
+    updateRun.bridgeGone = true;
+    setUpdateRunText('Aktualisierung läuft …');
+    return;
+  }
+  if (update.installed && update.installed !== updateRun.from) {
+    updateRun = null;
+    location.reload();
+    return;
+  }
+  if (updateRun.bridgeGone || Date.now() - updateRun.startedAt > UPDATE_WAIT_MS) {
+    updateRun = null;
+    setUpdateRunText('Nicht aktualisiert, Hinweis im Fenster am Rechner');
+  }
+}
+
+/** Nur am Rechner selbst: von einem anderen Gerät aus lässt sich nichts aktualisieren. */
+function onThisComputer() {
+  return isLocalSourceHost(location.hostname);
+}
+
+/**
+ * Wie die Aktualisierung hier ausgelöst wird. Unter Windows startet die Seite das vorhandene
+ * Kommando über die vom Installer eingerichtete Adresse (Weg B, mit Windows-Abfrage); unter Linux
+ * nennt sie den Befehl. Von einem anderen Gerät aus nur der Hinweis auf den Rechner.
+ */
+function showUpdateHow() {
+  const how = document.querySelector('#update-how');
+  const start = document.querySelector('#update-start');
+  how.replaceChildren();
+  start.hidden = true;
+  const line = document.createElement('p');
+  if (!onThisComputer()) {
+    line.textContent = 'Aktualisieren Sie am Rechner mit Sprecher-Web.';
+  } else if (currentPlatform === 'windows') {
+    line.textContent = 'So aktualisieren Sie: Wählen Sie „Aktualisierung starten“. Der Browser fragt: '
+      + '„Diese Website versucht, Sprecher-Web zu öffnen.“ Wählen Sie „Öffnen“. Danach fragt Windows nach '
+      + 'der Berechtigung, und das Setup zeigt den Fortschritt; das Fenster nennt am Ende das Ergebnis. '
+      + 'Geht das nicht, öffnen Sie im Startmenü „Sprecher-Web – aktualisieren“.';
+    start.hidden = false;
+    start.textContent = updateRun ? 'Erneut öffnen' : 'Aktualisierung starten';
+  } else if (currentPlatform === 'linux') {
+    const code = document.createElement('code');
+    code.textContent = 'sudo winlaufen-web --upgrade';
+    line.append('So aktualisieren Sie: Öffnen Sie auf diesem Rechner ein Terminal und führen Sie '
+      + 'diesen Befehl aus; er fragt nach Ihrem Passwort und vor der Installation noch einmal nach. ',
+      code, ' ');
+    line.append(actionButton('Kopieren', async () => {
+      updateMessage(await copyText('sudo winlaufen-web --upgrade') ? 'Befehl kopiert.' : 'Kopieren nicht möglich.');
+    }));
+  }
+  how.append(line);
+}
+
+function updateMessage(text) {
+  document.querySelector('#update-message').textContent = text;
+}
+
+/**
+ * Nach der Bestätigung im Dialog: erst der Auftrag an die Bridge (angemeldet, nur an diesem
+ * Rechner, eine Minute gültig), dann die feste Adresse des Kommandos. Das Kommando liest den
+ * Auftrag aus dem Status und fragt deshalb nicht noch einmal; ohne Auftrag fragt es wie aus dem
+ * Startmenü. „Erneut öffnen“ wiederholt beides, falls der Browser nicht gefragt hat.
+ */
+async function startUpdate() {
+  const start = document.querySelector('#update-start');
+  start.disabled = true;
+  updateMessage('Starte …');
+  try {
+    await fetch('/api/v1/update/request', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: ''
+    }).then(json);
+  } catch (error) {
+    updateMessage(`Nicht gestartet: ${error.message}`);
+    start.disabled = false;
+    return;
+  }
+  if (!updateRun) updateRun = {from: currentUpdate.installed, startedAt: Date.now(), bridgeGone: false};
+  start.textContent = 'Erneut öffnen';
+  start.disabled = false;
+  updateMessage('Folgen Sie jetzt den Fragen am Rechner. Fragt der Browser nicht, wählen Sie „Erneut öffnen“.');
+  setUpdateRunText('Aktualisierung gestartet …');
+  location.href = UPGRADE_LINK;
+}
+
+function openUpdateDialog() {
+  if (!currentUpdate) return;
+  if (!updateRun && updateRunText) setUpdateRunText('');
+  document.querySelector('#update-versions').textContent =
+    `Installiert: ${currentUpdate.installed || 'unbekannt'} · Neu: ${currentUpdate.latest}`;
+  document.querySelector('#update-competition').hidden = currentSourceHealth !== 'CONNECTED';
+  showUpdateHow();
+  updateMessage('');
+  if (typeof updateDialog.showModal === 'function') updateDialog.showModal();
+  else updateDialog.setAttribute('open', '');
+}
+
+document.querySelector('#update-open').onclick = openUpdateDialog;
+document.querySelector('#update-start').onclick = startUpdate;
+document.querySelector('#update-close').onclick = () => updateDialog.close();
+
 function showStatus(status) {
+  currentSourceHealth = status.sourceHealth;
+  showUpdate(status.update, status.platform);
   const health = document.querySelector('#health');
   health.textContent = sourceHealthText(status.sourceHealth, status.clock);
   health.title = status.sourceHealth;
@@ -536,6 +818,7 @@ function showStatus(status) {
   showMaintenance(status.platform);
   showSourceDiagnostics(status.sourceDiagnostics, status.sourceHealth);
 
+  showResultAddresses(status.resultAddresses);
   showCompetitionTimeZone(status.competitionTimeZone);
   showConfigNotices(status.notices);
   showStartList(status.startList);
@@ -812,9 +1095,13 @@ async function pollStatus() {
     const status = await fetch('/api/v1/status', {signal: abort.signal}).then(json);
     showBridgeReachable();
     showStatus(status);
+    followUpdateRun(status.update);
   } catch (error) {
     statusFailures += 1;
-    if (statusFailures >= STATUS_FAILURES_BEFORE_NOTICE) showBridgeUnreachable();
+    if (statusFailures >= STATUS_FAILURES_BEFORE_NOTICE) {
+      showBridgeUnreachable();
+      followUpdateRun(null);
+    }
   } finally {
     clearTimeout(timer);
     setTimeout(pollStatus, STATUS_INTERVAL_MS);

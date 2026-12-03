@@ -1,12 +1,50 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 02.12.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 03.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
 
-**Version `0.5.1`.** Dieses Release macht die Einrichtung für Vereine
-einfacher und verliert keinen Einlauf mehr:
+**Version `0.5.2`.** Dieses Release bringt die Ergebnisse ohne Umwege zu
+Sprechern und Zuschauern und zeigt neue Versionen in Bridge Control an:
+
+- **Ergebnisadressen ganz oben in Bridge Control** (#126): Die Bridge ermittelt
+  die Adressen für andere Geräte im Netzwerk, für jeden weiteren Live Server und
+  für diesen Rechner. Je Adresse gibt es Kopieren und einen QR-Code zum Speichern
+  und Drucken, erzeugt von der Bridge selbst ohne Online-Dienst
+  (`GET /api/v1/qr`). Hinweise erscheinen bei fehlendem Netzwerk und nicht
+  verbundener Ergebnisanzeige.
+- **Windows-Firewall** (#134): Das Setup gibt die Ergebnisanzeige (TCP 44440 und
+  44441) auch im Profil „Öffentlich“ frei, beschränkt auf das lokale Subnetz;
+  Bridge Control (TCP 44442) bleibt bei „Privat“ und „Domäne“. Im Netz eines
+  einfachen Routers erreichen Smartphones die Ergebnisse damit ohne Umstellung in
+  Windows.
+- **Statusleiste mit Version** (#13): Unten in Bridge Control stehen die
+  installierte Version und, wenn es eine gibt, „Neue Version verfügbar: X.Y.Z“
+  mit „Jetzt aktualisieren“. Die Bridge fragt dafür das neueste Release bei
+  GitHub ab; ohne Internet steht dort „Ohne Internet keine Prüfung auf neue
+  Versionen“.
+- **Aktualisierung aus Bridge Control unter Windows** (#13): „Aktualisierung
+  starten“ öffnet am Rechner das vorhandene Kommando über die Adresse
+  `winlaufen-web-upgrade:`. Der Browser fragt „Diese Website versucht,
+  Sprecher-Web zu öffnen.“, Windows fragt nach der Berechtigung, das Setup zeigt
+  den Fortschritt. Die Rückfrage, solange WinLaufen Daten liefert, nennt auch die
+  leere Ergebnisliste bis zur nächsten Zeitnahme. Unter Linux nennt der Dialog
+  `sudo winlaufen-web --upgrade` zum Kopieren.
+- **Kommando in der PowerShell** (#13): `winlaufen-web` läuft unter Windows
+  auch in der PowerShell mit der Standard-Ausführungsrichtlinie. In 0.5.1 lag
+  das Skript des Kommandos im Suchpfad, und die PowerShell lehnte es ab.
+
+Der Vertrag zwischen Bridge und Live Server ist gegenüber 0.5.1 unverändert;
+von 0.5.1 aus ist die Reihenfolge beim Upgrade getrennter Rechner frei, von
+0.5.0 aus gilt weiter: zuerst der Live Server
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)). Die
+Aktualisierung per Klick läuft erst mit dem nächsten Release ganz durch: 0.5.1
+hat die Statusleiste noch nicht, und erst von einer installierten 0.5.2 aus gibt
+es eine neuere Version, auf die sie aktualisieren kann.
+
+`0.5.1` machte zuvor die Einrichtung für Vereine einfacher und verlor keinen
+Einlauf mehr:
 
 - **Kein Einlauf geht verloren:** Kommen zwei Zeiten in einem Block oder fehlt
   ein Block, erscheint jede neue Startnummer trotzdem als Einlaufhinweis,
@@ -129,7 +167,7 @@ Web Viewer — sowie die ersten fertigen Releasepakete für Linux amd64 und
 Windows x64.
 
 Die Grenzen aus [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) gelten für
-`0.5.1`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
+`0.5.2`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
 Bridge-Ingest verwendete ein bekanntes Default-Secret; beides ist mit `0.5.0`
 abgelöst (#56, #14, #34).
 

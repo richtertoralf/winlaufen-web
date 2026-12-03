@@ -123,10 +123,11 @@ läuft die Wettkampfzeit.
 
    <img src="images/ergebnisanzeige.png" alt="Ergebnisanzeige: LIVE-Tabelle einer Biathlon-Klasse mit Schießen, Gesamtzeit und Rückstand" width="600">
 
-3. Für andere Geräte im Netzwerk: die IPv4-Adresse des Rechners mit
-   Sprecher-Web mit `:44440` weitergeben, zum Beispiel `http://192.168.1.30:44440/`.
-   Die IPv4-Adresse finden Sie wie in Schritt 2, hier am Rechner mit
-   Sprecher-Web.
+3. Für andere Geräte im Netzwerk: In Bridge Control steht ganz oben unter
+   **Live-Ergebnisse im Browser** die Adresse **Für andere Geräte im Netzwerk**,
+   zum Beispiel `http://192.168.1.30:44440/`. Mit **QR-Code** zeigen, speichern
+   oder drucken Sie sie als Aushang; mit **Kopieren** übernehmen Sie sie, etwa
+   für eine Nachricht.
 
 Startliste importieren, Anzeige anpassen und den ganzen Wettkampftag
 beschreibt das [Bedienerhandbuch](BEDIENERHANDBUCH.md).
@@ -145,8 +146,12 @@ Wettkampfvorbereitung ein. Einzelheiten:
 
 ## Aktualisieren, Passwort, Deinstallieren
 
-- **Aktualisieren:** Startmenü → **Sprecher-Web – aktualisieren**. Nach einer
-  Rückfrage lädt es die neue Version und startet den Setup-Assistenten.
+- **Aktualisieren:** Gibt es eine neue Version, steht das in Bridge Control
+  unten in der Statusleiste. **Jetzt aktualisieren** → **Aktualisierung
+  starten**. Fragt der Browser „Diese Website versucht, Sprecher-Web zu
+  öffnen.“, **Öffnen** wählen und die Windows-Abfrage bestätigen; ein Fenster zeigt den
+  Fortschritt. Ebenso geht es über Startmenü → **Sprecher-Web –
+  aktualisieren**.
   Einstellungen, Passwort und Startliste bleiben erhalten. Nicht während eines
   Wettkampfs: Die Live-Anzeige ist dabei etwa eine Minute unterbrochen. Vorher
   in WinLaufen **Abwicklung → Sprecher-PC… → Trennen**, danach wieder
@@ -167,7 +172,7 @@ Mehr dazu, auch für Linux: [Installationsanleitung](INSTALLATION.md).
 |---|---|
 | Bridge Control: **Keine Verbindung** | In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** gewählt? In Fall B: Adresse des WinLaufen-PCs richtig? |
 | **Verbunden**, Wettkampfzeit `--:--:--` | Kein Fehler: Die Ergebnisse kommen an. Zur Wettkampfzeit siehe oben. |
-| Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Windows-Netzwerk als **Privat** eingestellt? |
+| Andere Geräte erreichen die Ergebnisse nicht | Gleiches Netzwerk? Steht in Bridge Control unter den Adressen ein Hinweis, folgen Sie ihm. |
 | Speichern verlangt ein Passwort, das fehlt | Startmenü → **Sprecher-Web – Passwort ändern** |
 
 Weitere Hilfe: [Hilfe bei Störungen](BEDIENERHANDBUCH.md#hilfe-bei-störungen).

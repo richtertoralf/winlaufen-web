@@ -3,7 +3,7 @@
 Zielgruppe: Entwickler und Integratoren sowie Maintainer.
 [Dokumentationsübersicht](INDEX.md) · [Schnittstellenreferenz](API.md).
 
-Aktuelle Version: `0.5.1`.
+Aktuelle Version: `0.5.2`.
 
 Ein Release wird ausschließlich aus einem Git-Tag im Format `vX.Y.Z` gebaut.
 Die Version im Root-POM und die Parent-Versionen aller dort aufgeführten Module
@@ -207,6 +207,21 @@ wird mit `UnrecognizedPropertyException: Unrecognized field "teamName"`
 abgelehnt; die Meldung „keine Startliste“ (Generation 0, ohne Einträge) liest
 der alte Live Server weiter. Eine Startliste der Bridge `v0.4.5` liest der neue
 Live Server mit `teamName: null` und `members: null`.
+
+**Version `0.5.2`** ändert den Vertrag zwischen Bridge und Live Server nicht:
+`contract/` und `live-server/` sind seit `v0.5.1` unverändert, die Bridge
+ändert nur Bridge Control. Eine Bridge 0.5.2 arbeitet deshalb mit einem Live
+Server 0.5.1 und umgekehrt; von 0.5.1 aus ist die Reihenfolge bei getrennten
+Rechnern frei. Von 0.5.0 aus gilt weiter: zuerst der Live Server (unten).
+Unter Windows ändert die Aktualisierung die Firewallregeln bestehender
+Installationen: Die Ergebnisanzeige wird zusätzlich im Profil „Öffentlich“ für
+das lokale Subnetz freigegeben (#134,
+[Windows Defender Firewall](INSTALLATION.md#73-windows-defender-firewall)); das
+gehört mit Begründung in die Versionshinweise. Unter 0.5.1 scheitert
+`winlaufen-web --upgrade` in der PowerShell mit der Standard-Ausführungsrichtlinie
+von Windows (behoben in 0.5.2); von 0.5.1 aus aktualisiert man über das
+Startmenü, in der Eingabeaufforderung oder mit der Setup-EXE. Auch das gehört in
+die Versionshinweise.
 
 **Herkunft der Einlaufhinweise (#104).** Version `0.5.1` trägt an jedem
 Einlaufhinweis das Feld `origin`, und die Hinweise eines Blocks teilen dieselbe

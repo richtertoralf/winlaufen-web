@@ -1,6 +1,6 @@
 # Sprecher-Web
 
-[![Version](https://img.shields.io/badge/version-0.5.1-blue)](pom.xml)
+[![Version](https://img.shields.io/badge/version-0.5.2-blue)](pom.xml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
 
 **Live-Ergebnisse aus WinLaufen auf Notebook, Tablet und Smartphone –
@@ -25,15 +25,16 @@ Demo-Daten aus WinLaufen geprüft.
   Ergebnistabellen auf dem eigenen Notebook oder Tablet, unabhängig vom
   Zeitnahme-PC.
 - **Zuschauer, Trainer und Sportler:** Ergebnisse und Startlisten nach Klassen
-  im Browser des Smartphones. Sie brauchen nur die Adresse, keine App und keine
-  Anmeldung. Bei Biathlon erscheint die Spalte „Schießen“ mit dem Zieleinlauf,
+  im Browser des Smartphones. Sie brauchen nur die Adresse oder den QR-Code des
+  Aushangs, keine App und keine Anmeldung. Bei Biathlon erscheint die Spalte „Schießen“ mit dem Zieleinlauf,
   so wie WinLaufen sie überträgt.
 - **Zeitnehmer:** WinLaufen bleibt, wie es ist. Sprecher-Web liest nur mit und
   wird in WinLaufen mit einem Menüpunkt freigegeben. Ein vorhandener
   Sprecher-PC kann gleichzeitig verbunden bleiben.
 - **Veranstalter:** Startliste aus WinLaufen importieren, festlegen, welche
   Angaben die Zuschauer sehen (Verein, Verband, Nation, Schießen,
-  WinLaufen-Nachrichten), und die Verbindung im Blick behalten. Vor Ort ist kein
+  WinLaufen-Nachrichten), die Ergebnisadresse als Link oder ausgedruckten
+  QR-Code weitergeben und die Verbindung im Blick behalten. Vor Ort ist kein
   Internet nötig; die Ergebnisse können zusätzlich über einen Server im
   Internet erscheinen.
 
@@ -73,10 +74,10 @@ Schritt mit Bildern, auch zu Aktualisierung, Passwort und Deinstallation:
 
 ## Download
 
-- **Windows 11:** [Setup-Assistent herunterladen](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.5.1/winlaufen-web-0.5.1-windows-x64-setup.exe),
+- **Windows 11:** [Setup-Assistent herunterladen](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.5.2/winlaufen-web-0.5.2-windows-x64-setup.exe),
   Installation nach der [Kurzanleitung](docs/KURZANLEITUNG.md).
 - **Linux** (64-Bit-PC mit Intel- oder AMD-Prozessor):
-  [Paket herunterladen](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.5.1/winlaufen-web-0.5.1-linux-amd64.tar.gz),
+  [Paket herunterladen](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.5.2/winlaufen-web-0.5.2-linux-amd64.tar.gz),
   Installation nach der [Installationsanleitung](docs/INSTALLATION.md#11-linux).
 
 Die nötige Java-Umgebung ist enthalten. Alle Versionen und Prüfsummen stehen auf
@@ -92,6 +93,16 @@ importierte Startliste mit Namen und Vereinen. Einstellungen ändert nur, wer da
 Passwort kennt. Was öffentlich wird, entscheidet der Veranstalter; worauf er
 achten muss, steht im
 [Bedienerhandbuch](docs/BEDIENERHANDBUCH.md#was-öffentlich-lesbar-ist).
+
+Unter Windows gibt das Setup die Ergebnisanzeige für Geräte im selben Netzwerk
+frei, auch wenn Windows das Netzwerk als öffentlich einstuft. Bridge Control
+bleibt dort für andere Geräte gesperrt
+([Einzelheiten](docs/INSTALLATION.md#73-windows-defender-firewall)).
+
+Um eine neuere Version anzuzeigen, fragt Sprecher-Web bei GitHub nach dem
+neuesten Release dieses Projekts, beim ersten Öffnen von Bridge Control und
+danach alle sechs Stunden. Dabei geht nur die übliche Anfrage an GitHub hinaus,
+keine Wettkampf- oder Teilnehmerdaten. Ohne Internet unterbleibt die Anzeige.
 
 ## Anleitungen
 
@@ -114,7 +125,7 @@ geplant, **noch nicht verfügbar**.
 
 ## Projektstatus und Lizenz
 
-**Version 0.5.1 — Entwicklungsversion für kontrollierte Vereins- und
+**Version 0.5.2 — Entwicklungsversion für kontrollierte Vereins- und
 Veranstaltungsnetze.** Testen Sie Ihren Aufbau vor dem ersten Einsatz.
 
 Sprecher-Web ist Open Source unter der [GNU AGPL-3.0](LICENSE) und kostenlos

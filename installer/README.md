@@ -72,8 +72,9 @@ Installer-Netzwerkdefaults beschreibt [INSTALLATION.md](../docs/INSTALLATION.md#
 Vor dem Service-Start werden nur die profilabhängigen lokalen Listener 44440,
 44441 und/oder 44442 geprüft. TCP 4444 ist das ausgehende Ziel der Bridge und
 kein lokaler Preflight-Port. Linux verändert keine Firewall. Windows erfordert
-Administratorrechte und legt nur eigene Private-/Domain-Regeln an; der
-Uninstaller entfernt nur diese Regeln.
+Administratorrechte und legt nur eigene Regeln an: alle Ports für
+Private/Domain, die Ergebnisanzeige (44440, 44441) zusätzlich für Public aus
+dem lokalen Subnetz; der Uninstaller entfernt nur diese Regeln.
 
 ## Tests
 

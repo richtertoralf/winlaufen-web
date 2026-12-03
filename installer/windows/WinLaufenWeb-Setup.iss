@@ -14,6 +14,8 @@
 ;
 ; Die Setup-EXE legt das Verwaltungskommando winlaufen-web (PATH) und zwei
 ; Startmenü-Einträge an, die es aufrufen: aktualisieren und Passwort ändern.
+; Mit Bridge registriert sie dazu die Adresse winlaufen-web-upgrade: für die
+; Aktualisierung aus Bridge Control (Abschnitt [Registry]).
 ;
 ; Diese Datei ist UTF-8 mit BOM gespeichert; Inno Setup liest sie sonst nicht
 ; als UTF-8.
@@ -63,8 +65,10 @@ Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Source: "{#DistDir}\*"; DestDir: "{tmp}\dist"; Excludes: "\installer\linux\*,\installer\common\*.sh"; Flags: dontcopy recursesubdirs
 ; Für die Deinstallation über „Apps“.
 Source: "{#DistDir}\installer\windows\Uninstall-WinLaufenWeb.ps1"; DestDir: "{app}"; Flags: ignoreversion
-; Verwaltungskommando winlaufen-web (--upgrade, --reset-admin-password), über PATH erreichbar.
-Source: "{#DistDir}\installer\windows\winlaufen-web.ps1"; DestDir: "{app}"; Flags: ignoreversion
+; Verwaltungskommando winlaufen-web (--upgrade, --reset-admin-password). Im PATH liegt nur
+; winlaufen-web.cmd; läge das Skript daneben, nähme die PowerShell das Skript und scheiterte
+; an der Ausführungsrichtlinie von Windows.
+Source: "{#DistDir}\installer\windows\winlaufen-web.ps1"; DestDir: "{app}\command"; Flags: ignoreversion
 Source: "{#DistDir}\installer\windows\winlaufen-web.cmd"; DestDir: "{app}"; Flags: ignoreversion
 
 [InstallDelete]
@@ -72,14 +76,26 @@ Source: "{#DistDir}\installer\windows\winlaufen-web.cmd"; DestDir: "{app}"; Flag
 ; Früherer Name des Startmenü-Ordners (vor 0.5.1).
 Type: filesandordirs; Name: "{autoprograms}\WinLaufen Web"
 Type: filesandordirs; Name: "{autoprograms}\Sprecher-Web"
+; Frühere Versionen legten das Skript des Kommandos in den PATH (siehe [Files]).
+Type: files; Name: "{app}\winlaufen-web.ps1"
 
 [Icons]
 ; Alle Einträge beginnen mit dem Anzeigenamen „Sprecher-Web“ (PRODUCT_SPEC §1), damit die
 ; Suche im Startmenü sie findet. Ordner, Aufgaben und Kommando behalten ihre technischen Namen.
 Name: "{autoprograms}\Sprecher-Web\Sprecher-Web – Bridge Control öffnen"; Filename: "http://127.0.0.1:44442/"; Comment: "Veranstalter-Oberfläche im Browser öffnen"; Check: HasBridge
 Name: "{autoprograms}\Sprecher-Web\Sprecher-Web – Ergebnisanzeige öffnen"; Filename: "http://127.0.0.1:44440/"; Comment: "Web View im Browser öffnen"; Check: HasLiveServer
-Name: "{autoprograms}\Sprecher-Web\Sprecher-Web – aktualisieren"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\winlaufen-web.ps1"" --upgrade --start-menu"; WorkingDir: "{app}"; Comment: "Neuestes Release von Sprecher-Web installieren"
-Name: "{autoprograms}\Sprecher-Web\Sprecher-Web – Passwort ändern"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\winlaufen-web.ps1"" --reset-admin-password --start-menu"; WorkingDir: "{app}"; Comment: "Passwort für die Anmeldung an Bridge Control setzen"; Check: HasBridge
+Name: "{autoprograms}\Sprecher-Web\Sprecher-Web – aktualisieren"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\command\winlaufen-web.ps1"" --upgrade --start-menu"; WorkingDir: "{app}"; Comment: "Neuestes Release von Sprecher-Web installieren"
+Name: "{autoprograms}\Sprecher-Web\Sprecher-Web – Passwort ändern"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\command\winlaufen-web.ps1"" --reset-admin-password --start-menu"; WorkingDir: "{app}"; Comment: "Passwort für die Anmeldung an Bridge Control setzen"; Check: HasBridge
+
+[Registry]
+; Adresse winlaufen-web-upgrade: für die Aktualisierung aus Bridge Control (#13, Weg B).
+; Der Befehl enthält keinen Platzhalter für den Link: Dessen Inhalt erreicht das Kommando nicht. FriendlyAppName ist der Name,
+; den der Browser in seiner Rückfrage nennt („… versucht, Sprecher-Web zu öffnen“).
+Root: HKLM; Subkey: "Software\Classes\winlaufen-web-upgrade"; ValueType: none; Flags: deletekey; Check: not HasBridge
+Root: HKLM; Subkey: "Software\Classes\winlaufen-web-upgrade"; ValueType: string; ValueName: ""; ValueData: "URL:Sprecher-Web aktualisieren"; Flags: uninsdeletekey; Check: HasBridge
+Root: HKLM; Subkey: "Software\Classes\winlaufen-web-upgrade"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Check: HasBridge
+Root: HKLM; Subkey: "Software\Classes\winlaufen-web-upgrade\shell\open"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Sprecher-Web"; Check: HasBridge
+Root: HKLM; Subkey: "Software\Classes\winlaufen-web-upgrade\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{sys}\WindowsPowerShell\v1.0\powershell.exe"" -NoProfile -ExecutionPolicy Bypass -File ""{app}\command\winlaufen-web.ps1"" --upgrade --from-browser"; Check: HasBridge
 
 [Run]
 Filename: "http://127.0.0.1:44442/"; Description: "Bridge Control im Browser öffnen"; Flags: postinstall shellexec nowait skipifsilent; Check: HasBridge
@@ -380,7 +396,11 @@ begin
   ReportFile := ExpandConstant('{param:REPORT|}');
   if SourceDeliversData then
     if SuppressibleMsgBox('WinLaufen liefert gerade Daten an Sprecher-Web, vermutlich läuft ein Wettkampf.' + #13#10#13#10 +
-      'Die Einrichtung unterbricht die Live-Anzeige für etwa eine Minute. Trotzdem fortfahren?',
+      'Während der Einrichtung (etwa eine Minute) sind die Live-Ergebnisse von Sprecher-Web nicht erreichbar. ' +
+      'WinLaufen und die Zeitnahme laufen ungestört weiter; in WinLaufen muss nichts bestätigt werden. ' +
+      'Sprecher-Web verbindet sich danach von selbst wieder. ' +
+      'Die Ergebnisliste erscheint danach erst wieder mit der nächsten Zeitnahme.' + #13#10#13#10 +
+      'Trotzdem fortfahren?',
       mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then
     begin
       Result := 'Abgebrochen, weil WinLaufen gerade Daten liefert. Bitte nach dem Wettkampf erneut starten.';

@@ -5,7 +5,7 @@
   <parent>
     <groupId>de.winlaufen</groupId>
     <artifactId>winlaufen-web-parent</artifactId>
-    <version>0.5.1</version>
+    <version>0.5.2</version>
   </parent>
 
   <artifactId>winlaufen-web-bridge</artifactId>
@@ -35,7 +35,7 @@
   </dependencies>
 
   <build>
-    <!-- Only the surface HTML is filtered: it carries ${project.version} in its footer.
+    <!-- Only the surface HTML and the version file are filtered: they carry ${project.version}.
          The JavaScript files use template literals with ${...} and must stay unfiltered. -->
     <resources>
       <resource>
@@ -43,6 +43,7 @@
         <filtering>false</filtering>
         <excludes>
           <exclude>bridge-control/index.html</exclude>
+          <exclude>bridge-version.properties</exclude>
         </excludes>
       </resource>
       <resource>
@@ -50,6 +51,7 @@
         <filtering>true</filtering>
         <includes>
           <include>bridge-control/index.html</include>
+          <include>bridge-version.properties</include>
         </includes>
       </resource>
     </resources>
