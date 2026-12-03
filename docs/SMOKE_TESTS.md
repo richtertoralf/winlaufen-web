@@ -542,6 +542,40 @@ eine Zeit, die unmittelbar vor dem Beenden eingegeben war; Sprecher-Web zeigte
 WinLaufens Stand. Die Ursache ist offen; in der Referenzumgebung zeigte WinLaufen 21.0 nach Beenden und Neustart die zuletzt eingegebenen Zeiten dreimal nicht mehr, auch nach Speichern.
 Bridge Control ohne Uhr („Verbunden“) ist nicht fotografiert.
 
+### Protokoll: Abnahme 0.5.2 mit WinLaufen 21.0, 03.12.2026
+
+Windows 11 Pro x64, `release/0.5.2` `d6ff279`, Setup-EXE gebaut als 0.5.2. Für
+den Klickweg der Aktualisierung zusätzlich eine Testfassung desselben Stands, die
+sich als 0.5.0 ausgibt (Setup-Version 0.5.0, `bridge-version.properties` auf
+0.5.0 gesetzt). So bietet Bridge Control das Release 0.5.1 als neue Version an.
+WinLaufen 21.0 mit einer Testdatei mit erfundenen Namen und der Uhrquelle
+„PC-Zeit einblenden“ hat ein zweiter Bediener bedient. Netz: Router mit WLAN, der
+PC per Kabel, ein Smartphone und ein zweiter PC im WLAN. Zeiten in UTC.
+
+| Schritt | Ergebnis |
+|---|---|
+| Deinstallation eines Stands mit allen fünf Firewallregeln und der Adresse `winlaufen-web-upgrade:`, `/PURGE=yes` | nach 7 s keine Regel der Gruppe „WinLaufen Web“, Adresse, Programm- und Konfigurationsordner entfernt |
+| Link `winlaufen-web-upgrade:` in Edge ohne registrierte Adresse (wie nach einer ZIP-Installation) | keine Rückfrage, keine Meldung, nichts geschieht |
+| Fall „Schnittstelle schon verbunden“: Neuinstallation im Assistenten, Rolle All-in-One unverändert, WinLaufen verbunden | Exit 0. Ohne jede Einstellung sofort `CONNECTED`. Firewall: drei Regeln Privat/Domäne (Gegenstelle alle), 44440 und 44441 zusätzlich Öffentlich mit `LocalSubnet`. Adresse registriert mit festem Befehl `… --upgrade --from-browser`. Oben in Bridge Control die Adresse für andere Geräte und `localhost` |
+| Zwei Zeitnahmen, Enter 00:18:59,5 und 00:20:18,6 | beide als Einlauf in der Read API, 00:19:00 und 00:20:19 |
+| Netzwerkprofil auf „Öffentlich“, 00:20:37 bis 00:24:11 | Smartphone und zweiter PC laden die Ergebnisanzeige, Live-Verbindung auf 44441 steht. Bridge Control (44442) ist von beiden nicht erreichbar. Zeitnahme Enter 00:22:34,8: um 00:22:35 im Live Server und auf dem Smartphone |
+| Fall „Schnittstelle noch nicht aktiviert“: Neuinstallation (`/SILENT`), WinLaufen läuft, Sprecher-PC nicht verbunden | Exit 0; `DISCONNECTED` mit „Verbindung abgelehnt – ist in WinLaufen die Sprecher-PC-Verbindung aktiviert?“. Verbinden in WinLaufen 00:34:56: 00:34:59 `CONNECTED` ohne Eingriff in Sprecher-Web, Wettkampfzeit läuft |
+| Zwei Zeitnahmen danach, Enter 00:35:11,6 und 00:35:44,1 | kein Ergebnisblock. WinLaufen zeigte nach seinem Neustart vor diesem Fall einen leeren Zwischenstand; auch der Original-Sprecher-PC bekam nichts. Sprecher-Web zeigte WinLaufens Stand |
+| Testfassung 0.5.0 über 0.5.2 (`/SILENT`), WinLaufen verbunden | Rückfrage des Setups mit dem neuen Text, „Ja“, Exit 0; Statusleiste „Neue Version verfügbar: 0.5.1“ |
+| Klickweg in Edge (InPrivate), ab 00:43 | „Nation anzeigen“ umgestellt und gespeichert, mit Anmeldedialog. **Jetzt aktualisieren**: Dialog „Installiert: 0.5.0 · Neu: 0.5.1“ mit Warnung „WinLaufen liefert gerade Daten …“. **Aktualisierung starten**: Edge fragt „Diese Website versucht, Sprecher-Web zu öffnen.“; **Öffnen** startet das Kommando im Konto des Benutzers ohne eigene Rückfrage (Auftrag erkannt), dann Benutzerkontensteuerung und die Rückfrage des Setups von 0.5.1, beantwortet mit „Ja“. Um 00:46 ist 0.5.1 installiert, die Bridge `CONNECTED` |
+| Nach der Aktualisierung | „Nation anzeigen“ weiter eingeschaltet; das Passwort aus der Installation gilt (`401` mit falschem, `400` mit richtigem Passwort bei absichtlich ungültiger Anfrage). Die Seite blieb beim Hinweis „Folgen Sie jetzt den Fragen am Rechner“: 0.5.1 meldet im Status noch kein `update`, daran erkennt die Seite das Ergebnis |
+
+**Grenzen:**
+- Ganz durchlaufen kann der Klickweg erst mit dem nächsten Release, denn erst dann meldet auch das Ziel `update`. Bis dahin sieht man das Ergebnis im Fenster am Rechner und in Bridge Control nach dem Neuladen.
+- Nicht in diesem Lauf geprüft, weil am Ende 0.5.1 installiert war:
+  - der Abbruch durch „Nein“ im Klickweg (Code 7 und „Abgebrochen, weil WinLaufen gerade Daten liefert“ am 02.12. direkt mit dem Setup gesehen);
+  - `403` für `POST /api/v1/update/request` von einem anderen Gerät;
+  - der Betrieb ohne Internet und ohne Netzwerkverbindung;
+  - eine `https://`-Adresse eines Live Servers im Internet;
+  - die Startliste, denn es war keine importiert;
+  - eine Aktualisierung von 0.5.1 auf 0.5.2. Die neuen Firewallregeln entstanden am 02.12. bei einer Aktualisierung von einem Stand ohne sie.
+- Der Adaptername neben der Netzwerkadresse ist der Treibername („Intel(R) Ethernet Connection …“), nicht „Ethernet“.
+
 ---
 
 ## E — Fan-out
