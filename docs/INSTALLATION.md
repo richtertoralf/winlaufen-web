@@ -335,7 +335,7 @@ Bestehende Sprecher-Web-Installation gefunden.
   Konfiguration: /etc/winlaufen-web
 
 Programmdateien werden aktualisiert.
-Bestehende Konfiguration und Veranstaltungsdaten bleiben erhalten.
+Einstellungen, Zugangsdaten und die importierte Startliste bleiben erhalten.
 Die vorhandene WinLaufen-Installation wird nicht verändert.
 ```
 

@@ -616,6 +616,12 @@ if run_install all-in-one "$root"; then
         "Upgrade nennt die erhaltene Live-Server-Konfiguration"
     assert_absent "$install_log" "Erstinstallation" \
         "Upgrade behauptet nicht, eine Erstinstallation zu sein"
+    # Wortlaut wie docs/INSTALLATION.md (#149); Live-Ergebnisse speichert
+    # Sprecher-Web nicht dauerhaft.
+    assert_contains "$install_log" "Einstellungen, Zugangsdaten und die importierte Startliste bleiben erhalten." \
+        "Upgrade nennt, was erhalten bleibt"
+    assert_absent "$install_log" "Veranstaltungsdaten bleiben erhalten" \
+        "Upgrade verspricht keine Wettkampfdaten"
 
     # Eine importierte Startliste gehört dem Veranstalter und überlebt.
     printf 'startlist.version=1\n' > "$root/etc/winlaufen-web/startlist.properties"
