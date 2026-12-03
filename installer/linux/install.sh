@@ -493,7 +493,7 @@ note "Konfiguration: $(staged "$CONFIG_DIR")"
 echo
 if [[ "$INSTALL_MODE" == "Upgrade" ]]; then
     echo "Programmdateien werden aktualisiert."
-    echo "Bestehende Konfiguration und Veranstaltungsdaten bleiben erhalten."
+    echo "Einstellungen, Zugangsdaten und die importierte Startliste bleiben erhalten."
 else
     echo "$WINLAUFEN_PRODUCT_NAME wird neu eingerichtet."
 fi
