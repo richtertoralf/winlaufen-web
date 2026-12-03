@@ -177,7 +177,8 @@ nimmt das Kommando `winlaufen-web` in den Suchpfad auf:
   [Bridge Control: Anmeldung](#bridge-control-anmeldung). Nach einem Tippfehler
   fragt das Fenster, ob es noch einmal versuchen soll.
 
-Im Terminal (ein neues Fenster nach der Installation):
+Im Terminal (ein neues Fenster nach der Installation), in der Eingabeaufforderung
+wie in der PowerShell, ohne die Ausführungsrichtlinie für Skripte zu ändern:
 
 ```text
 winlaufen-web --help
