@@ -5,7 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import de.winlaufen.web.bridge.TestBlocks;
 import de.winlaufen.web.bridge.source.winlaufen.ResultBlock;
 import de.winlaufen.web.contract.ClassSnapshot;
+import de.winlaufen.web.contract.ContractJson;
+import de.winlaufen.web.contract.FinishHint;
 import de.winlaufen.web.contract.PresentationConfig;
+import de.winlaufen.web.contract.SnapshotEnvelope;
 import de.winlaufen.web.contract.SourceHealth;
 import org.junit.jupiter.api.Test;
 import java.nio.file.Path;
@@ -119,6 +122,39 @@ class CanonicalStateStoreTest {
         assertEquals(1, classes.get(1).rounds().size());
     }
 
+    /**
+     * #160: a competition change seen at the structure takes the hints of the replaced competition
+     * along with its tables. The sequence keeps counting, so the new hint follows the last one a
+     * reader saw without a gap and without a counter that went backwards.
+     */
+    @Test void aChangedCompetitionStructureStartsTheFinishHistoryAfreshAndKeepsCounting() throws Exception {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        store.result(classBlock(new String[]{"Männer", "Frauen"}, 0, "1"));
+        store.result(classBlock(new String[]{"Männer", "Frauen"}, 1, "6"));
+        assertEquals(2, store.get().state().finishHistory().hints().size());
+
+        store.result(classBlock(new String[]{"Junioren", "Männer"}, 0, "6"));
+
+        var history = store.get().state().finishHistory();
+        assertEquals(3, history.lastSequence());
+        assertEquals(List.of(3L), history.hints().stream().map(FinishHint::sequence).toList());
+        assertEquals("Junioren", history.hints().getFirst().className());
+        var envelope = new SnapshotEnvelope("local", "stream", store.get().sourceRevision(),
+                store.get().state(), store.get().presentation());
+        assertEquals(history, ContractJson.readSnapshot(ContractJson.snapshot(envelope)).state().finishHistory());
+    }
+
+    /** With the same structure a competition change is not visible, and nothing is discarded. */
+    @Test void anUnchangedCompetitionStructureKeepsTheFinishHistory() {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        store.result(classBlock(new String[]{"Männer", "Frauen"}, 0, "1"));
+        store.result(classBlock(new String[]{"Männer", "Frauen"}, 1, "6"));
+        store.result(classBlock(new String[]{"Männer", "Frauen"}, 0, "2"));
+
+        var history = store.get().state().finishHistory();
+        assertEquals(List.of(1L, 2L, 3L), history.hints().stream().map(FinishHint::sequence).toList());
+    }
+
     /** The block order of the recorded running competition, replayed with its original values. */
     @Test void recordedRunningCaptureKeepsItsDeliveredRoundOnEveryTable() throws Exception {
         JsonNode capture = new ObjectMapper().readTree(
@@ -152,6 +188,11 @@ class CanonicalStateStoreTest {
     private static ResultBlock rows(int classIndex, int roundOrHeat, List<List<String>> rows) {
         return new ResultBlock("Standardwettkampf", 1, new String[]{"U13 m", "U13 w"},
                 new int[]{1, 1}, 0, classIndex, roundOrHeat, 0, rows, HEADERS);
+    }
+
+    private static ResultBlock classBlock(String[] classNames, int classIndex, String bib) {
+        return new ResultBlock("Standardwettkampf", 1, classNames, new int[classNames.length], 0,
+                classIndex, 0, 0, List.of(List.of("1", bib)), HEADERS);
     }
 
     private static ResultBlock roundBlock(int classIndex, int roundOrHeat) {
