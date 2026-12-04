@@ -967,6 +967,54 @@ document.querySelector('#startlist-import').onclick = async () => {
   }
 };
 
+// #166: Neuer Wettkampf. Ohne Datei ein leerer Body ohne Namen; mit Datei wie beim Import der Name
+// in der Query und der Inhalt roh im Body. Die Bridge prüft die Datei, bevor sie etwas löscht.
+const competitionDialog = document.querySelector('#competition-dialog');
+const competitionFile = document.querySelector('#competition-file');
+const competitionMessage = document.querySelector('#competition-message');
+const competitionResult = document.querySelector('#competition-result');
+
+document.querySelector('#competition-open').onclick = () => {
+  competitionFile.value = '';
+  competitionMessage.textContent = '';
+  competitionMessage.className = 'hint';
+  if (typeof competitionDialog.showModal === 'function') competitionDialog.showModal();
+};
+document.querySelector('#competition-close').onclick = () => competitionDialog.close();
+
+function classesText(count) {
+  return count === 1 ? '1 Klasse' : `${count} Klassen`;
+}
+
+document.querySelector('#competition-start').onclick = async () => {
+  const button = document.querySelector('#competition-start');
+  const file = competitionFile.files[0];
+  button.disabled = true;
+  competitionMessage.textContent = 'Beginne neuen Wettkampf …';
+  competitionMessage.className = 'hint';
+  try {
+    const query = file ? `?name=${encodeURIComponent(file.name)}` : '';
+    const result = await fetch(`/api/v1/competition/new${query}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/octet-stream'},
+      body: file || new Blob([])
+    }).then(json);
+    competitionResult.textContent = result.generation
+      ? `Neuer Wettkampf begonnen. Startliste importiert: ${result.entryCount} Teilnehmer, `
+        + `${classesText(result.classCount)}.`
+      : 'Neuer Wettkampf begonnen. Ergebnisse und Startliste sind gelöscht.';
+    competitionResult.className = 'ok';
+    showStartList(result);
+    competitionDialog.close();
+  } catch (error) {
+    competitionMessage.textContent = `Nicht ausgeführt: ${error.message}. Der bisherige Wettkampf `
+      + 'und die Startliste bleiben unverändert.';
+    competitionMessage.className = 'warn';
+  } finally {
+    button.disabled = false;
+  }
+};
+
 const passwordFields = ['#password-old', '#password-new', '#password-repeat']
   .map(selector => document.querySelector(selector));
 const passwordMessage = document.querySelector('#password-message');

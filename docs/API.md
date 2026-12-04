@@ -286,7 +286,7 @@ Zeitstempel sind ISO 8601 in UTC; die Zahl der Nachkommastellen schwankt.
 | `apiVersion` | Version des Antwortformats, `1` |
 | `type` | `"snapshot"`; bei `/api/v1/startlist` `"startlist"` |
 | `channelId` | Kanal dieses Live Servers, meist `"local"`, bei mehreren Wettkämpfen auf einem Server der Name des Wettkampfs |
-| `streamId` | Lauf der Bridge, aus dem der Stand stammt; nach einem Neustart der Bridge ein anderer Wert. `null`, solange keine Bridge verbunden ist oder noch nie ein Stand ankam |
+| `streamId` | Lauf der Bridge, aus dem der Stand stammt; nach einem Neustart der Bridge und nach „Neuer Wettkampf“ ein anderer Wert. `null`, solange keine Bridge verbunden ist oder noch nie ein Stand ankam |
 | `sourceRevision` | Revision der Bridge zu diesem Stand, nur innerhalb derselben `streamId` vergleichbar; `-1`, solange nie ein Stand ankam |
 | `publicationRevision` | zählt die Veröffentlichungen dieses Live Servers; beginnt nach dessen Neustart wieder bei 0 |
 
@@ -358,7 +358,7 @@ deshalb das Alter von `lastUpdateAt`.
 |---|---|
 | `health` | Zustand der Quelle für die Ergebnisanzeige: `CONNECTED` oder `DISCONNECTED`, auch ohne Bridge `DISCONNECTED`. Für die Diagnose gilt `connection` |
 | `clock` | dieselbe Wettkampfzeit wie `time.competitionTime` |
-| `competition` | Wettkampf und Ergebnistabellen; `null`, solange WinLaufen noch keinen Ergebnisblock gesendet hat |
+| `competition` | Wettkampf und Ergebnistabellen; `null`, solange WinLaufen noch keinen Ergebnisblock gesendet hat, auch nach „Neuer Wettkampf“ |
 | `currentFinish` | Zeiger auf den aktuellen Einlauf: `classIndex`, `rowIndex`, `snapshotRevision`; kein Rang und keine Zeit. `null`, solange keiner gemeldet wurde |
 | `finishHistory` | Verlauf der Einlaufhinweise, [siehe unten](#einlaufhinweise-finishhistory) |
 | `message` | Text einer WinLaufen-Nachricht oder `null`; an echten Wettkampfdaten bisher nicht belegt |
@@ -387,6 +387,14 @@ Einlaufhinweise. Einen Wechsel zu einem Wettkampf mit gleicher Wettkampfart,
 Auswertungsart und Klassenliste erkennt Sprecher-Web nicht, weil WinLaufen dafür
 kein Signal sendet; dann bleibt die Tabelle jeder Klasse, bis WinLaufen für sie
 neu liefert.
+
+**Neuer Wettkampf.** Den Wechsel kann der Bediener in Bridge Control ansagen.
+Danach gilt: neuer `streamId`; `competition`, `currentFinish` und `message`
+sind `null`, `connection.stateAvailable` ist `true`; der Verlauf der
+Einlaufhinweise beginnt leer bei `lastSequence` 0; die Startliste ist leer
+(`present: false`) oder die mitgegebene neue mit `generation` 1. Für eine
+Anwendung sieht das aus wie ein Neustart der Bridge mit leerem Stand: Der
+erste Abruf danach ist ein Ausgangsstand.
 
 `name` ist der Bereich der gewählten Auswertungsart. Nach Kategorien oder
 klassenunabhängig stimmt er nicht mit `className` der Startliste überein, die

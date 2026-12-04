@@ -20,6 +20,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -115,6 +116,74 @@ class OutputTargetManagerTest {
         return new OutputTargetConfig(id, OutputTargetType.LOCAL, true,
                 URI.create("ws://127.0.0.1:" + port + "/bridge/v1/channels/local"),
                 "local", "12345678");
+    }
+
+    /** #166: a new stream replaces every adapter; the change runs while none of them publishes. */
+    @Test
+    void aNewStreamGivesEveryTargetAFreshAdapterAfterTheChange() throws Exception {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        StreamFactory factory = new StreamFactory();
+        try (OutputTargetManager manager = new OutputTargetManager(
+                List.of(target("alpha", 9001), target("beta", 9002)), "stream-1", store, startLists(), factory)) {
+            manager.start();
+            FakeAdapter previous = factory.byId("alpha");
+
+            manager.newStream("stream-2", () -> {
+                assertTrue(previous.closed, "the previous adapter is gone before anything changes");
+                store.clock("10:00:00");
+            });
+
+            assertTrue(previous.published.isEmpty(), "nothing of the change went out in the old stream");
+            assertEquals("stream-2", manager.streamId());
+            for (String id : List.of("alpha", "beta")) {
+                FakeAdapter fresh = factory.byId(id);
+                assertEquals("stream-2", factory.streams.get(fresh));
+                assertTrue(fresh.started);
+                assertEquals("10:00:00", fresh.published.getLast().state().clock());
+                assertEquals(1, fresh.publishedStartLists.size());
+            }
+        }
+    }
+
+    /** #166: if the change fails, the targets continue in the previous stream. */
+    @Test
+    void aFailedChangeKeepsThePreviousStream() {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        StreamFactory factory = new StreamFactory();
+        try (OutputTargetManager manager = new OutputTargetManager(
+                List.of(target("alpha", 9001)), "stream-1", store, startLists(), factory)) {
+            manager.start();
+
+            assertThrows(IOException.class, () -> manager.newStream("stream-2", () -> {
+                throw new IOException("Datenträger voll");
+            }));
+
+            assertEquals("stream-1", manager.streamId());
+            FakeAdapter current = factory.byId("alpha");
+            assertEquals("stream-1", factory.streams.get(current));
+            assertTrue(current.started);
+        }
+    }
+
+    private static final class StreamFactory implements OutputTargetManager.AdapterFactory {
+
+        private final List<FakeAdapter> adapters = new CopyOnWriteArrayList<>();
+        private final java.util.Map<FakeAdapter, String> streams = new java.util.concurrent.ConcurrentHashMap<>();
+
+        @Override
+        public LiveOutputAdapter create(OutputTargetConfig config, String streamId, CanonicalSnapshot initial) {
+            FakeAdapter adapter = new FakeAdapter(config);
+            adapters.add(adapter);
+            streams.put(adapter, streamId);
+            return adapter;
+        }
+
+        FakeAdapter byId(String id) {
+            return adapters.stream()
+                    .filter(adapter -> adapter.config.id().equals(id))
+                    .reduce((first, second) -> second)
+                    .orElseThrow(() -> new AssertionError("no adapter for " + id));
+        }
     }
 
     private static final class Factory

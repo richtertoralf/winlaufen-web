@@ -103,6 +103,14 @@
   <button type="submit" id="save-outputs" formnovalidate>Übertragungsziele speichern</button>
   <span id="message" role="status"></span>
 </form>
+<!-- #166: Eine eigene Aktion wie der Import. WinLaufen meldet einen neuen Wettkampf nicht; nur der
+     Bediener kann sagen, dass Ergebnisse und Startliste des bisherigen vorbei sind. -->
+<section id="competition">
+  <h2>Neuer Wettkampf</h2>
+  <p class="hint">Vor dem nächsten Wettkampf: löscht Ergebnisse und Startliste auf allen Live-Servern.</p>
+  <button type="button" id="competition-open">Neuer Wettkampf …</button>
+  <p id="competition-result" role="status"></p>
+</section>
 <!-- Bewusst außerhalb von #config: der Import ist eine eigene Aktion und darf nie
      Teil des Konfigurations-POST werden. -->
 <section id="startlist">
@@ -176,6 +184,25 @@
     <button type="button" id="update-close">Abbrechen</button>
   </div>
   <p id="update-message" class="hint" role="status"></p>
+</dialog>
+<!-- #166: Rückfrage vor dem neuen Wettkampf. Die Startliste ist optional; mit Datei wird erst
+     gelöscht, dann importiert. Eine ungültige Datei ändert nichts. -->
+<dialog id="competition-dialog" aria-labelledby="competition-title">
+  <h2 id="competition-title">Neuen Wettkampf beginnen</h2>
+  <ul class="update-facts">
+    <li>Ergebnisse, aktueller Einlauf, WinLaufen-Nachricht und Startliste des bisherigen Wettkampfs
+    werden auf allen Live-Servern gelöscht.</li>
+    <li>Einstellungen, Passwort und Verbindungen bleiben erhalten.</li>
+    <li>Ergebnisse erscheinen wieder mit der ersten Zeitnahme in WinLaufen.</li>
+  </ul>
+  <p class="warn">Erst auslösen, wenn in WinLaufen der neue Wettkampf geöffnet ist. Sonst bringt die
+  nächste Zeitnahme wieder Ergebnisse des bisherigen Wettkampfs.</p>
+  <label>Startliste des neuen Wettkampfs (optional)<input type="file" id="competition-file" accept=".csv,.txt,.xlsx"></label>
+  <div class="qr-actions">
+    <button type="button" id="competition-start">Neuen Wettkampf beginnen</button>
+    <button type="button" id="competition-close">Abbrechen</button>
+  </div>
+  <p id="competition-message" class="hint" role="status"></p>
 </dialog>
 <template id="local-target-template">
   <fieldset class="local-target">

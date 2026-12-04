@@ -310,6 +310,28 @@ class BridgeControlUiContractTest {
                 "from another device nothing is updated");
     }
 
+    /** #166: the new competition says what it deletes and when to start it; a file is optional. */
+    @Test
+    void theNewCompetitionDialogNamesWhatIsDeletedAndWhenToStartIt() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String script = resource("/bridge-control/control.js");
+        String section = between(html, "<section id=\"competition\">", "</section>");
+        String dialog = collapse(between(html, "<dialog id=\"competition-dialog\"", "</dialog>"));
+
+        assertTrue(section.contains("Neuer Wettkampf …"));
+        assertTrue(dialog.contains("Ergebnisse, aktueller Einlauf, WinLaufen-Nachricht und Startliste des bisherigen "
+                + "Wettkampfs werden auf allen Live-Servern gelöscht."));
+        assertTrue(dialog.contains("Einstellungen, Passwort und Verbindungen bleiben erhalten."));
+        assertTrue(dialog.contains("Erst auslösen, wenn in WinLaufen der neue Wettkampf geöffnet ist."));
+        assertTrue(dialog.contains("Startliste des neuen Wettkampfs (optional)"));
+        assertTrue(dialog.contains("accept=\".csv,.txt,.xlsx\""), "the same formats as the import");
+        assertTrue(script.contains("fetch(`/api/v1/competition/new${query}`"));
+        assertTrue(script.contains("'Content-Type': 'application/octet-stream'"));
+        assertTrue(script.contains("count === 1 ? '1 Klasse' : `${count} Klassen`"), "singular and plural");
+        assertTrue(script.contains("Der bisherige Wettkampf `")
+                && script.contains("'und die Startliste bleiben unverändert.'"));
+    }
+
     @Test
     void underWindowsTheDialogStartsTheExistingCommandAfterARequestOnThisComputer() throws Exception {
         String html = resource("/bridge-control/index.html");
