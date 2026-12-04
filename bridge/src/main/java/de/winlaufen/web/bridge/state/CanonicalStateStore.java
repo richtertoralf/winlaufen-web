@@ -113,7 +113,8 @@ public final class CanonicalStateStore {
         }
         publish(old.sourceRevision() + 1,
                 new CanonicalState(value, old.state().clock(), old.state().competition(),
-                        old.state().currentFinish(), old.state().message(), old.state().clockSample(), old.state().finishHistory()),
+                        old.state().currentFinish(), old.state().message(), old.state().clockSample(),
+                        old.state().finishHistory(), old.state().competitionCleared()),
                 old.presentation());
     }
 
@@ -139,7 +140,8 @@ public final class CanonicalStateStore {
                 reference.status(), reference.source());
         publish(old.sourceRevision() + 1,
                 new CanonicalState(SourceHealth.CONNECTED, value, old.state().competition(),
-                        old.state().currentFinish(), old.state().message(), sample, old.state().finishHistory()),
+                        old.state().currentFinish(), old.state().message(), sample, old.state().finishHistory(),
+                        old.state().competitionCleared()),
                 old.presentation());
     }
 
@@ -156,7 +158,7 @@ public final class CanonicalStateStore {
         publish(old.sourceRevision() + 1,
                 new CanonicalState(old.state().sourceHealth(), null, old.state().competition(),
                         old.state().currentFinish(), old.state().message(), null,
-                        old.state().finishHistory()),
+                        old.state().finishHistory(), old.state().competitionCleared()),
                 old.presentation());
     }
 
@@ -165,7 +167,23 @@ public final class CanonicalStateStore {
         publish(old.sourceRevision() + 1,
                 new CanonicalState(old.state().sourceHealth(), old.state().clock(),
                         old.state().competition(), old.state().currentFinish(), value,
-                        old.state().clockSample(), old.state().finishHistory()),
+                        old.state().clockSample(), old.state().finishHistory(),
+                        old.state().competitionCleared()),
+                old.presentation());
+    }
+
+    /**
+     * #166: the operator starts a new competition in Bridge Control. The competition, the pointer
+     * into it, the finish hints and the server message of the previous one are discarded; the
+     * connection to WinLaufen, its clock and the presentation stay. {@code competitionCleared}
+     * tells every live server that the empty competition is meant, until WinLaufen sends the first
+     * result block. The new history starts at zero: the caller begins a new stream with it.
+     */
+    public synchronized void newCompetition() {
+        CanonicalSnapshot old = current.get();
+        publish(old.sourceRevision() + 1,
+                new CanonicalState(old.state().sourceHealth(), old.state().clock(), null, null, null,
+                        old.state().clockSample(), FinishHistory.empty(), true),
                 old.presentation());
     }
 

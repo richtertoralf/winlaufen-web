@@ -224,6 +224,17 @@ von Windows (behoben in 0.5.2); von 0.5.1 aus aktualisiert man über das
 Startmenü, in der Eingabeaufforderung oder mit der Setup-EXE. Auch das gehört in
 die Versionshinweise.
 
+**Neuer Wettkampf (#166).** Der Stand nach 0.5.2 ergänzt im Snapshot das Feld
+`competitionCleared`. Die Bridge sendet es nur nach „Neuer Wettkampf“ in Bridge
+Control, bis zum ersten Ergebnisblock; ohne diese Bedienung ist der Vertrag
+unverändert, und die Reihenfolge bleibt frei. Gegen den Contract des Tags
+`v0.5.2` gemessen (05.12.2026): Ein Snapshot ohne das Feld wird gelesen, einer
+mit dem Feld mit `UnrecognizedPropertyException: Unrecognized field
+"competitionCleared"` abgelehnt. Ein Live Server 0.5.2 zeigt dann bis zum ersten
+Ergebnisblock des neuen Wettkampfs weiter den bisherigen und die Bridge als
+getrennt. **Wer „Neuer Wettkampf“ bei getrennten Rechnern nutzt, aktualisiert
+deshalb zuerst den Live Server**; das gehört in die Versionshinweise.
+
 **Herkunft der Einlaufhinweise (#104).** Version `0.5.1` trägt an jedem
 Einlaufhinweis das Feld `origin`, und die Hinweise eines Blocks teilen dieselbe
 `sourceRevision`. Gegen den Contract des Tags `v0.5.0` gemessen (30.11.2026):

@@ -9,6 +9,7 @@ import de.winlaufen.web.bridge.control.UpdateCheck;
 import de.winlaufen.web.bridge.output.OutputTargetManager;
 import de.winlaufen.web.bridge.source.winlaufen.WinLaufenClient;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
+import de.winlaufen.web.bridge.startlist.StartListImport;
 import de.winlaufen.web.bridge.startlist.StartListStore;
 import de.winlaufen.web.bridge.state.CanonicalStateStore;
 
@@ -90,7 +91,8 @@ public final class BridgeMain {
                         notices.set(noticesAfterSave(configStore, notices.get()));
                     },
                     notices::get, source::protocolVariant, accounts, source::diagnostics,
-                    new ResultAddresses(), new UpdateCheck());
+                    new ResultAddresses(), new UpdateCheck(),
+                    parsed -> newCompetition(outputs, startLists, state, parsed));
             control[0].start();
             outputs.start();
             source.start();
@@ -105,6 +107,24 @@ public final class BridgeMain {
             shutdown.run();
             throw ex;
         }
+    }
+
+    /**
+     * #166: the operator's new competition. The start list is persisted first; if that fails,
+     * nothing else changes. Then the competition is cleared, and every target continues in a new
+     * stream, so no receiver mistakes the new competition for a continuation of the previous one.
+     */
+    static CanonicalStartList newCompetition(OutputTargetManager outputs, StartListStore startLists,
+                                             CanonicalStateStore state, StartListImport parsed)
+            throws IOException {
+        CanonicalStartList[] adopted = new CanonicalStartList[1];
+        String streamId = UUID.randomUUID().toString();
+        outputs.newStream(streamId, () -> {
+            adopted[0] = startLists.restart(parsed);
+            state.newCompetition();
+        });
+        System.out.printf("Neuer Wettkampf: Stream %s%n", streamId);
+        return adopted[0];
     }
 
     /**

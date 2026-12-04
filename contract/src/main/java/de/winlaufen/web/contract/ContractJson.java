@@ -145,6 +145,10 @@ public final class ContractJson {
         validateCompetition(state.competition());
         validateCurrentFinish(state.currentFinish(), state.competition());
         validateFinishHistory(state.finishHistory());
+        // #166: the marker says why the competition is empty; it cannot accompany one.
+        if (state.competitionCleared() && (state.competition() != null || state.currentFinish() != null)) {
+            throw new ContractViolationException("Cleared competition carries a competition");
+        }
     }
 
     private static void validateFinishHistory(FinishHistory history) {

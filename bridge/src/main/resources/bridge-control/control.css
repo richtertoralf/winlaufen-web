@@ -28,7 +28,7 @@ footer.version{position:sticky;bottom:0;z-index:1;display:flex;flex-wrap:wrap;al
 footer.version button{min-height:28px;padding:2px 10px;font-size:12px}
 #update-status.available{color:var(--ink);font-weight:700}
 .update-facts{margin:8px 0;padding-left:18px;text-align:left;font-size:14px}
-#update-dialog{max-width:min(460px,92vw);padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius)}
+#update-dialog,#competition-dialog{max-width:min(460px,92vw);padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius)}
 .maintenance{padding:8px var(--pad) 24px;color:var(--muted);font-size:11px;text-align:center}
 .maintenance p{margin:2px 0}
 section{margin-bottom:14px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}

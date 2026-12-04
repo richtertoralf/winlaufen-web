@@ -144,6 +144,52 @@ class StartListStoreTest {
         assertEquals(1, StartListStore.open(store.path()).current().generation());
     }
 
+    /** #166: a new competition without a file leaves no start list, also after a restart. */
+    @Test
+    void aNewCompetitionWithoutAFileEmptiesTheStore() throws Exception {
+        StartListStore store = store();
+        store.replace(parse(PROLOGUE));
+        store.replace(parse(HEAT));
+
+        CanonicalStartList adopted = store.restart(null);
+
+        assertEquals(0, adopted.generation());
+        assertFalse(store.current().isPresent());
+        assertFalse(Files.exists(store.path()));
+        assertFalse(store().current().isPresent(), "nothing comes back after a restart");
+    }
+
+    /** #166: with a file, the new competition's start list is the first of a new count. */
+    @Test
+    void aNewCompetitionWithAFileStartsCountingAgain() throws Exception {
+        StartListStore store = store();
+        store.replace(parse(PROLOGUE));
+        store.replace(parse(PROLOGUE));
+
+        CanonicalStartList adopted = store.restart(parse(HEAT));
+
+        assertEquals(1, adopted.generation());
+        assertEquals("Tereza", store.current().find("U18", "12").firstName());
+        assertNull(store.current().find("U16", "13"));
+        assertEquals(adopted, store().current(), "persisted as adopted");
+    }
+
+    /** #166: a start list that cannot be persisted leaves the previous one in force. */
+    @Test
+    void aNewCompetitionThatCannotBePersistedChangesNothing() throws Exception {
+        StartListStore store = store();
+        store.replace(parse(PROLOGUE));
+        CanonicalStartList before = store.current();
+        Files.delete(store.path());
+        Files.createDirectory(store.path());
+        Files.writeString(store.path().resolve("occupied"), "x");
+
+        assertThrows(IOException.class, () -> store.restart(parse(HEAT)));
+        assertThrows(IOException.class, () -> store.restart(null));
+
+        assertEquals(before, store.current());
+    }
+
     @Test
     void aFailedWriteLeavesTheStockInForce() throws Exception {
         StartListStore store = store();

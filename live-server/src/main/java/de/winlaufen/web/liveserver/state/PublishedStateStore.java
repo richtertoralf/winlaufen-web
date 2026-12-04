@@ -85,7 +85,7 @@ public final class PublishedStateStore {
         // was delivering a second ago look as if it had never sent a telegram at all.
         CanonicalState degraded = new CanonicalState(SourceHealth.DISCONNECTED, old.state().clock(),
                 old.state().competition(), old.state().currentFinish(), old.state().message(),
-                old.state().clockSample(), old.state().finishHistory());
+                old.state().clockSample(), old.state().finishHistory(), old.state().competitionCleared());
         if (old.streamId() == null && old.state().sourceHealth() == SourceHealth.DISCONNECTED) {
             // Nothing changes for a browser, but the link flag still has to become false: a
             // consumer must not be told the bridge is attached when it is not.
@@ -138,9 +138,13 @@ public final class PublishedStateStore {
      * standing is a real {@code Competition} whose classes carry no rows, and that one replaces
      * the stored copy like any other. The current-finish marker travels with the competition it
      * points into, so the retained pair stays consistent.
+     *
+     * <p>#166: a competition the operator cleared in Bridge Control ({@code competitionCleared}) is
+     * meant to be empty. It replaces the stored copy, so no result of the previous competition
+     * stays visible.
      */
     private static CanonicalState merged(CanonicalState old, CanonicalState value) {
-        if (value.competition() != null || old.competition() == null) {
+        if (value.competition() != null || old.competition() == null || value.competitionCleared()) {
             return value;
         }
         return new CanonicalState(value.sourceHealth(), value.clock(), old.competition(),

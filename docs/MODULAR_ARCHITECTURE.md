@@ -202,8 +202,8 @@ Die Startliste ist ein eigener, von A–D getrennter Bestand in der Bridge.
 | Herkunft | manueller Import in Bridge Control; CSV, TXT oder XLSX aus WinLaufen |
 | Autorität | der Veranstalter, nicht WinLaufen. Ein verifiziertes Startlisten-Wireformat existiert nicht und wird nicht erfunden. |
 | Ablage | `startlist.properties` neben der Organisationskonfiguration, geschrieben über Temporärdatei und atomares Ersetzen |
-| Version | eigene `generation`, steigt genau einmal je angenommenem Import |
-| Ersetzung | ein erfolgreicher Import ersetzt den **vollständigen** Bestand; kein Merge, kein Patch. Alte Startnummern-, Klassen- und Startzeitzuordnungen sind danach weg. |
+| Version | eigene `generation`, steigt genau einmal je angenommenem Import; „Neuer Wettkampf“ beginnt mit dem neuen Datenstrom bei 0 oder, mit Datei, bei 1 (#166) |
+| Ersetzung | ein erfolgreicher Import ersetzt den **vollständigen** Bestand; kein Merge, kein Patch. Alte Startnummern-, Klassen- und Startzeitzuordnungen sind danach weg. „Neuer Wettkampf“ löscht den Bestand oder ersetzt ihn durch die mitgegebene Datei (#166). |
 | Fehlerfall | Parsen, Validieren, Persistieren, Umschalten in dieser Reihenfolge. Jeder Fehler lässt den bisherigen Bestand und die `generation` unverändert. |
 | Unlesbare Datei | die Bridge startet ohne Startliste und meldet es. Liveergebnisse hängen nicht von einer Startliste ab. |
 | Verteilung | eigene Nachricht an jedes aktivierte Output Target, **nicht** Teil des Competition-Snapshots |
@@ -213,7 +213,8 @@ Die Startliste ist ein eigener, von A–D getrennter Bestand in der Bridge.
 `generation` versioniert ausschließlich den Startlistenbestand. Sie ist keine
 Wettkampf-, Lauf- oder Teilnehmerkennung: Ein neuer Import kann eine
 Korrektur, eine Nachmeldung oder ein anderer Wettkampf sein, und die Bridge
-entscheidet diese fachliche Frage nicht.
+entscheidet diese fachliche Frage nicht. Einen neuen Wettkampf sagt nur der
+Bediener an, mit „Neuer Wettkampf“ in Bridge Control (#166).
 
 Die Startliste wird **nicht** mit dem Competition State übertragen. Der
 Snapshot begleitet jedes Uhrtelegramm, also etwa sekündlich; ein realer
@@ -324,6 +325,13 @@ Normative Form (Feldnamen verbindlich, Beispielwerte illustrativ):
 - Header, Zellen, Reihenfolge, Indizes, Clock, Nachrichten: ohne fachliche
   Korrektur übertragen.
 - Strukturelle Größenlimits gelten auch hier.
+- `competitionCleared: true` (#166) steht im `state`, wenn der Bediener in
+  Bridge Control einen neuen Wettkampf begonnen hat: `competition` und
+  `currentFinish` sind dann `null`, weil sie gelöscht wurden, nicht weil noch
+  nichts angekommen ist. Die Bridge sendet das Feld in jedem Snapshot vom
+  Reset bis zum ersten Ergebnisblock, damit auch ein später verbundener Live
+  Server es erhält. Ohne Reset fehlt es, und das Format ist das bisherige.
+  Neben einem `competition` ist es ungültig.
 
 ### Startliste
 
@@ -598,6 +606,7 @@ Vier unabhängige Zustandsmaschinen sind verbindlich:
 | Browser verschwindet | nur dessen WS-Verbindung endet; Live Server und Bridge bleiben unverändert |
 | Output kommt zurück | Authentifizierung, dann aktueller Vollsnapshot, ACK, danach neueste Revisionen |
 | Bridge kommt zurück | neue `streamId`; jedes Ziel erhält vollständigen State, sobald verfügbar. Die frisch gestartete Bridge kennt Uhr und Health vor den Klassendaten; der Live Server behält deshalb seinen letzten bekannten Wettkampfstand, bis WinLaufen wieder einen Klassensnapshot liefert |
+| „Neuer Wettkampf“ in Bridge Control (#166) | die Bridge schließt alle Ausgänge, löscht Wettkampfstand, Einlaufhinweise, Nachricht und Startliste und verbindet jedes Ziel in einem neuen `streamId` neu. Der Snapshot trägt `competitionCleared`; der Live Server übernimmt den leeren Stand, statt den letzten Wettkampf zu behalten |
 | Live Server startet neu | Published State zunächst leer; die weiter retryende Bridge liefert Vollsnapshot |
 
 ## 11. Security Boundary
@@ -742,10 +751,11 @@ und Bridge Control.
 | Bridge Control | HTTP 44442 | POST | `/api/v1/startlist?name=<datei>` | Startliste importieren | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/password` | eigenes Passwort ändern (angemeldet) | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/update/request` | Aktualisierung anfordern, nur unter Windows und am Rechner selbst (#13) | Veranstalter |
+| Bridge Control | HTTP 44442 | POST | `/api/v1/competition/new?name=<datei>` | neuen Wettkampf beginnen, optional mit Startliste (#166) | Veranstalter |
 
-Gezählt sind das **18 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
+Gezählt sind das **19 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
 `/api/v1/config` kommen in beiden Komponenten oder mit beiden Methoden vor),
-**19 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
+**20 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
 und `POST` — und **2 WebSocket-Endpunkte**. Weitere öffentliche Routen gibt es
 nicht; alles andere antwortet mit `404`.
 
@@ -1018,6 +1028,31 @@ Passwort; andere Konten bleiben, wie sie sind. Ein vergessenes Passwort lässt
 sich nur am Rechner der Bridge zurücksetzen, im Browser gibt es kein Zurücksetzen
 ohne Anmeldung. Nach der Änderung fragt der Browser beim nächsten Speichern nach
 dem neuen Passwort.
+
+#### POST /api/v1/competition/new
+
+Beginnt einen neuen Wettkampf (#166). WinLaufen meldet einen Wechsel nicht;
+nur diese Bedienaussage sagt, dass Ergebnisse und Startliste des bisherigen
+Wettkampfs vorbei sind. Ein Import allein bleibt ein Update.
+
+- Die Startliste des neuen Wettkampfs ist optional. Mit Datei gelten die
+  Regeln des Imports: roher Body, Dateiname im Query-Parameter `name`,
+  höchstens 16 MiB, CSV, TXT oder XLSX. Ohne Datei bleibt der Body leer; ein
+  Body ohne `name` ergibt `400`.
+- `Content-Type: application/octet-stream`, sonst `415`
+- `Origin` muss passen, sonst `403`
+- Unlesbare Datei: `400` mit der Meldung des Imports; nichts wird geändert
+- Startliste nicht speicherbar: `500`; nichts wird geändert
+- Erfolg: `200` mit `generation`, `source`, `sourceLabel`, `entryCount`,
+  `classCount` und `encoding` der neuen Startliste; ohne Datei
+  `generation: 0` und `encoding: null`
+
+Ablauf in der Bridge: Die Datei wird geprüft, bevor sich etwas ändert. Dann
+schließt die Bridge alle Ausgänge, speichert die neue Startliste oder löscht
+die bisherige, löscht Wettkampfstand, aktuellen Einlauf, Einlaufhinweise und
+Nachricht und verbindet jedes Ziel in einem neuen `streamId` neu. Uhr,
+Verbindung zu WinLaufen, Zeitzone, Darstellung und Ziele bleiben. Schlägt das
+Speichern fehl, verbinden die Ziele im bisherigen Strom neu.
 
 #### POST /api/v1/update/request
 

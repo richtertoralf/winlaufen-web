@@ -1,5 +1,7 @@
 package de.winlaufen.web.contract;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 /**
  * Output-neutral competition state. Wire values are carried through without correction.
  *
@@ -16,10 +18,24 @@ package de.winlaufen.web.contract;
  * <p>A {@code null} {@code competition} means "not yet received from the source", not "the source
  * reports nothing". An authoritative empty standing is a real {@link Competition} whose classes
  * carry no rows. Consumers that keep a last known copy rely on this difference.
+ *
+ * <p>{@code competitionCleared} (#166) is the operator's statement "a new competition starts": the
+ * competition is {@code null} because it was cleared in Bridge Control, not because nothing has
+ * arrived yet. A receiver that otherwise keeps its last known competition adopts the empty one.
+ * The bridge carries it in every snapshot from the reset until the first result block, so a live
+ * server that connects later still learns it. It is written only when set: without it the wire
+ * format is the one older live servers read.
  */
 public record CanonicalState(SourceHealth sourceHealth, String clock, Competition competition,
                              CurrentFinish currentFinish, String message, ClockSample clockSample,
-                             FinishHistory finishHistory) {
+                             FinishHistory finishHistory,
+                             @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean competitionCleared) {
+
+    public CanonicalState(SourceHealth health, String clock, Competition competition,
+                          CurrentFinish finish, String message, ClockSample sample,
+                          FinishHistory finishHistory) {
+        this(health, clock, competition, finish, message, sample, finishHistory, false);
+    }
 
     public CanonicalState(SourceHealth health, String clock, Competition competition,
                           CurrentFinish finish, String message, ClockSample sample) {

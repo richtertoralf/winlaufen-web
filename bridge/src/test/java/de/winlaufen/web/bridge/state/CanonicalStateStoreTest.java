@@ -155,6 +155,49 @@ class CanonicalStateStoreTest {
         assertEquals(List.of(1L, 2L, 3L), history.hints().stream().map(FinishHint::sequence).toList());
     }
 
+    /**
+     * #166: the operator's new competition discards what belongs to the previous one and keeps
+     * the source. Every copy of the state carries the statement until WinLaufen sends a result.
+     */
+    @Test void aNewCompetitionClearsTheCompetitionUntilTheFirstResultBlock() {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        store.health(SourceHealth.CONNECTED);
+        store.clock("10:00:00");
+        store.message("Start verschiebt sich");
+        store.result(classBlock(new String[]{"Männer", "Frauen"}, 0, "1"));
+        store.result(classBlock(new String[]{"Männer", "Frauen"}, 1, "6"));
+
+        store.newCompetition();
+
+        var state = store.get().state();
+        assertNull(state.competition());
+        assertNull(state.currentFinish());
+        assertNull(state.message());
+        assertEquals(0, state.finishHistory().lastSequence());
+        assertTrue(state.finishHistory().hints().isEmpty());
+        assertEquals("10:00:00", state.clock());
+        assertNotNull(state.clockSample());
+        assertEquals(SourceHealth.CONNECTED, state.sourceHealth());
+        assertTrue(state.competitionCleared());
+
+        store.clock("10:00:01");
+        store.message("Neuer Wettkampf");
+        store.health(SourceHealth.DISCONNECTED);
+        store.clockUnavailable();
+        store.health(SourceHealth.CONNECTED);
+        assertTrue(store.get().state().competitionCleared(), "every copy carries the statement");
+        ContractJson.validateState(store.get().state(), store.get().presentation());
+
+        store.result(classBlock(new String[]{"Männer", "Frauen"}, 0, "2"));
+
+        var competition = store.get().state().competition();
+        assertFalse(store.get().state().competitionCleared());
+        assertEquals("2", competition.classes().get(0).snapshot().rows().get(0).get(1));
+        assertNull(competition.classes().get(1).snapshot(), "nothing of the previous competition");
+        assertEquals(List.of(1L), store.get().state().finishHistory().hints().stream()
+                .map(FinishHint::sequence).toList());
+    }
+
     /** The block order of the recorded running competition, replayed with its original values. */
     @Test void recordedRunningCaptureKeepsItsDeliveredRoundOnEveryTable() throws Exception {
         JsonNode capture = new ObjectMapper().readTree(

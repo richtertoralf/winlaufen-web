@@ -5,6 +5,7 @@ import de.winlaufen.web.contract.ClassSnapshot;
 import de.winlaufen.web.contract.Competition;
 import de.winlaufen.web.contract.CompetitionClass;
 import de.winlaufen.web.contract.CurrentFinish;
+import de.winlaufen.web.contract.FinishHistory;
 import de.winlaufen.web.contract.PresentationConfig;
 import de.winlaufen.web.contract.SnapshotEnvelope;
 import de.winlaufen.web.contract.SourceHealth;
@@ -16,6 +17,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -198,6 +200,28 @@ public class PublishedStateStoreTest {
             assertTrue(current >= previous, "publicationRevision must never decrease");
             previous = current;
         }
+    }
+
+    /**
+     * #166: a restarted bridge without classes keeps the last competition visible, but one the
+     * operator cleared in Bridge Control replaces it.
+     */
+    @Test
+    void aClearedCompetitionReplacesTheLastKnownOne() {
+        PublishedStateStore store = new PublishedStateStore("local");
+        store.accept(results("A", 3, "10:00:00", "Standardwettkampf", List.of("ALT, Anton")));
+        store.accept(snapshot("B", 0, "10:00:01"));
+        assertEquals(1, rowsOf(store), "a restart alone does not erase what a speaker reads");
+
+        store.accept(new SnapshotEnvelope("local", "C", 0,
+                new CanonicalState(SourceHealth.CONNECTED, "10:00:02", null, null, null, null,
+                        FinishHistory.empty(), true),
+                PresentationConfig.defaults()));
+
+        assertNull(store.get().state().competition());
+        assertNull(store.get().state().currentFinish());
+        assertTrue(store.get().state().competitionCleared());
+        assertEquals("C", store.get().streamId());
     }
 
     private static int rowsOf(PublishedStateStore store) {

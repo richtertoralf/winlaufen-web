@@ -49,6 +49,8 @@ public final class BridgeControlServer implements AutoCloseable {
     private final Supplier<SourceDiagnostics> sourceDiagnostics;
     private final ResultAddresses resultAddresses;
     private final UpdateCheck updateCheck;
+    /** #166: begins a new competition; {@code null} where a test runs the surface without it. */
+    private final NewCompetition newCompetition;
     private final HttpServer server;
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final CanonicalStateStore state;
@@ -148,6 +150,24 @@ public final class BridgeControlServer implements AutoCloseable {
                                Supplier<SourceDiagnostics> sourceDiagnostics,
                                ResultAddresses resultAddresses,
                                UpdateCheck updateCheck) throws IOException {
+        this(bind, port, state, store, startLists, config, runtimes, changed, configNotices, protocolVariant,
+                accounts, sourceDiagnostics, resultAddresses, updateCheck, null);
+    }
+
+    /** @param newCompetition the operator's new competition (#166): new stream, nothing of the old */
+    public BridgeControlServer(String bind, int port, CanonicalStateStore state,
+                               BridgeConfigStore store, StartListStore startLists,
+                               Supplier<BridgeConfig> config,
+                               Supplier<List<OutputTargetRuntime>> runtimes,
+                               Consumer<BridgeConfig> changed,
+                               Supplier<List<String>> configNotices,
+                               Supplier<ProtocolVariant> protocolVariant,
+                               BridgeControlAccounts accounts,
+                               Supplier<SourceDiagnostics> sourceDiagnostics,
+                               ResultAddresses resultAddresses,
+                               UpdateCheck updateCheck,
+                               NewCompetition newCompetition) throws IOException {
+        this.newCompetition = newCompetition;
         this.resultAddresses = resultAddresses;
         this.updateCheck = updateCheck;
         this.sourceDiagnostics = sourceDiagnostics;
@@ -189,6 +209,9 @@ public final class BridgeControlServer implements AutoCloseable {
                 changePassword(exchange);
             } else if ("POST".equals(exchange.getRequestMethod()) && "/api/v1/update/request".equals(path)) {
                 requestUpdate(exchange);
+            } else if ("POST".equals(exchange.getRequestMethod()) && "/api/v1/competition/new".equals(path)
+                    && newCompetition != null) {
+                startNewCompetition(exchange);
             } else {
                 text(exchange, 405, "Methode nicht erlaubt");
             }
@@ -430,6 +453,69 @@ public final class BridgeControlServer implements AutoCloseable {
         System.out.printf("Startliste übernommen: %s, %d Teilnehmer, Generation %d, gelesen als %s%n",
                 adopted.sourceLabel(), adopted.entries().size(), adopted.generation(), parsed.encoding());
         json(exchange, 200, BridgeControlJson.startListResult(adopted, parsed.encoding()));
+    }
+
+    /** #166: what the bridge does for the operator's new competition. */
+    @FunctionalInterface
+    public interface NewCompetition {
+        /**
+         * @param startList the start list of the new competition, or {@code null} for none
+         * @return the start list now in force
+         * @throws IOException if the start list could not be persisted; nothing has changed then
+         */
+        CanonicalStartList start(StartListImport startList) throws IOException;
+    }
+
+    /**
+     * #166: the operator starts a new competition. WinLaufen sends no signal for it, so only this
+     * statement can say that the results and the start list shown so far are over.
+     *
+     * <p>The same transport rules as the import: the optional start list is the raw body, its name
+     * in the query, {@code application/octet-stream} together with the Origin check. Without a
+     * name the body must be empty and no start list follows. A start list is parsed before
+     * anything changes, so an unusable file leaves the previous competition and start list in
+     * force; only then the bridge clears, begins a new stream and adopts the new list.
+     */
+    private void startNewCompetition(HttpExchange exchange) throws IOException {
+        String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
+        if (contentType == null
+                || !contentType.toLowerCase(Locale.ROOT).startsWith("application/octet-stream")) {
+            text(exchange, 415, "Anfrage als application/octet-stream erforderlich");
+            return;
+        }
+        if (!sameOrigin(exchange.getRequestHeaders().getFirst("Origin"),
+                exchange.getRequestHeaders().getFirst("Host"))) {
+            text(exchange, 403, "Origin abgelehnt");
+            return;
+        }
+        String name = form(exchange.getRequestURI().getRawQuery()).get("name");
+        byte[] data = exchange.getRequestBody().readNBytes(StartListParser.MAX_INPUT_BYTES + 1);
+        if (data.length > StartListParser.MAX_INPUT_BYTES) {
+            text(exchange, 413, "Startlistendatei ist größer als "
+                    + StartListParser.MAX_INPUT_BYTES + " Bytes");
+            return;
+        }
+        StartListImport parsed = null;
+        if (name != null && !name.isBlank()) {
+            // A StartListFormatException becomes a 400 with the parser's own message.
+            parsed = StartListParser.parse(data, name);
+        } else if (data.length > 0) {
+            throw new IllegalArgumentException("Dateiname fehlt");
+        }
+        CanonicalStartList adopted;
+        try {
+            adopted = newCompetition.start(parsed);
+        } catch (IOException ex) {
+            System.out.println("WARNUNG: Neuer Wettkampf nicht begonnen, Startliste konnte nicht "
+                    + "gespeichert werden: " + ex.getMessage());
+            // The surface adds that the previous competition and start list stay in force.
+            json(exchange, 500, BridgeControlJson.error("Startliste konnte nicht gespeichert werden"));
+            return;
+        }
+        System.out.printf("Neuer Wettkampf begonnen; Startliste: %s%n", adopted.generation() == 0
+                ? "keine" : adopted.sourceLabel() + ", " + adopted.entries().size() + " Teilnehmer");
+        json(exchange, 200, BridgeControlJson.startListResult(adopted,
+                parsed == null ? null : parsed.encoding()));
     }
 
     /**

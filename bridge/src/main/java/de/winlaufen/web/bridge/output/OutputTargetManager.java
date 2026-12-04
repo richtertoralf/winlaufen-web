@@ -6,6 +6,7 @@ import de.winlaufen.web.bridge.startlist.StartListStore;
 import de.winlaufen.web.bridge.state.CanonicalSnapshot;
 import de.winlaufen.web.bridge.state.CanonicalStateStore;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,7 +23,7 @@ public final class OutputTargetManager implements AutoCloseable {
 
     private final CanonicalStateStore store;
     private final StartListStore startLists;
-    private final BiFunction<OutputTargetConfig, CanonicalSnapshot, LiveOutputAdapter> factory;
+    private final AdapterFactory factory;
     private final Object lifecycle = new Object();
     private final AutoCloseable subscription;
     private final AutoCloseable startListSubscription;
@@ -32,21 +33,42 @@ public final class OutputTargetManager implements AutoCloseable {
     private Map<String, Entry> entries = new LinkedHashMap<>();
     private boolean started;
     private boolean closed;
+    /** The stream every adapter publishes in; replaced only by {@link #newStream}. */
+    private String streamId;
 
     private record Entry(OutputTargetConfig config, LiveOutputAdapter adapter) { }
 
-    public OutputTargetManager(List<OutputTargetConfig> configs, String streamId,
-                               CanonicalStateStore store, StartListStore startLists) {
-        this(configs, streamId, store, startLists,
-                (config, initial) -> new WebSocketOutputAdapter(config, streamId, initial));
+    /** Creates the adapter of one target for one stream. */
+    @FunctionalInterface
+    interface AdapterFactory {
+        LiveOutputAdapter create(OutputTargetConfig config, String streamId, CanonicalSnapshot initial);
     }
 
+    /** What changes while no target publishes: the canonical state and the start list. */
+    @FunctionalInterface
+    public interface StreamChange {
+        void apply() throws IOException;
+    }
+
+    public OutputTargetManager(List<OutputTargetConfig> configs, String streamId,
+                               CanonicalStateStore store, StartListStore startLists) {
+        this(configs, streamId, store, startLists, (AdapterFactory) WebSocketOutputAdapter::new);
+    }
+
+    /** Test seam for adapters that do not depend on the stream id. */
     OutputTargetManager(List<OutputTargetConfig> configs, String streamId, CanonicalStateStore store,
                         StartListStore startLists,
                         BiFunction<OutputTargetConfig, CanonicalSnapshot, LiveOutputAdapter> factory) {
+        this(configs, streamId, store, startLists,
+                (AdapterFactory) (config, stream, initial) -> factory.apply(config, initial));
+    }
+
+    OutputTargetManager(List<OutputTargetConfig> configs, String streamId, CanonicalStateStore store,
+                        StartListStore startLists, AdapterFactory factory) {
         this.store = store;
         this.startLists = startLists;
         this.factory = factory;
+        this.streamId = streamId;
         reconfigure(configs);
         this.subscription = store.addListener(this::publish);
         this.startListSubscription = startLists.addListener(this::publishStartList);
@@ -85,7 +107,7 @@ public final class OutputTargetManager implements AutoCloseable {
                     next.put(config.id(), existing);
                     continue;
                 }
-                LiveOutputAdapter adapter = factory.apply(config, initial);
+                LiveOutputAdapter adapter = factory.create(config, streamId, initial);
                 // A new target starts out knowing the current start list, so it publishes the
                 // real one on its first connection instead of an absent one.
                 adapter.publishStartList(startLists.current());
@@ -106,6 +128,63 @@ public final class OutputTargetManager implements AutoCloseable {
             fresh.forEach(LiveOutputAdapter::start);
         }
         obsolete.forEach(OutputTargetManager::closeQuietly);
+    }
+
+    /**
+     * #166: begins a new stream for every target, for the operator's new competition.
+     *
+     * <p>The current adapters are detached and closed first, so a live server sees one writer at a
+     * time and nothing of the previous competition goes out in the new stream. {@code change}
+     * runs while no target can publish. Every target then gets a new adapter in the stream
+     * {@code newStreamId}, starting from the state and start list {@code change} left behind,
+     * exactly as on a new connection. If {@code change} fails, the targets continue with fresh
+     * adapters in the previous stream and the failure is passed on.
+     */
+    public void newStream(String newStreamId, StreamChange change) throws IOException {
+        List<LiveOutputAdapter> fresh = new ArrayList<>();
+        IOException failure = null;
+        boolean startFresh;
+        synchronized (lifecycle) {
+            if (closed) {
+                return;
+            }
+            List<LiveOutputAdapter> retired = List.copyOf(active);
+            active = List.of();
+            retired.forEach(OutputTargetManager::closeQuietly);
+            try {
+                change.apply();
+                streamId = newStreamId;
+            } catch (IOException ex) {
+                failure = ex;
+            }
+            CanonicalSnapshot initial = store.get();
+            Map<String, Entry> rebuilt = new LinkedHashMap<>();
+            for (Entry entry : entries.values()) {
+                LiveOutputAdapter adapter = factory.create(entry.config(), streamId, initial);
+                adapter.publishStartList(startLists.current());
+                rebuilt.put(entry.config().id(), new Entry(entry.config(), adapter));
+                fresh.add(adapter);
+            }
+            entries = rebuilt;
+            active = List.copyOf(fresh);
+            startFresh = started;
+        }
+        if (startFresh) {
+            fresh.forEach(LiveOutputAdapter::start);
+        }
+        // A telegram may have changed the state between creating and attaching the adapters.
+        CanonicalSnapshot latest = store.get();
+        fresh.forEach(adapter -> adapter.publish(latest));
+        if (failure != null) {
+            throw failure;
+        }
+    }
+
+    /** The stream the targets currently publish in. */
+    public String streamId() {
+        synchronized (lifecycle) {
+            return streamId;
+        }
     }
 
     public List<OutputTargetRuntime> runtimes() {

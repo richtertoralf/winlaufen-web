@@ -1701,7 +1701,10 @@ die Instanz jede weitere ab
 
 **Neuer Wettkampf:** eine neue Instanz einrichten oder die vorhandene neu
 starten. Der veröffentlichte Stand liegt nur im Speicher; nach einem Neustart
-ist die Instanz leer, bis die Bridge sendet.
+ist die Instanz leer, bis die Bridge sendet. Schreibt dieselbe Bridge weiter,
+sendet sie ihren bisherigen Stand erneut; dann trennt **Neuer Wettkampf …** in
+Bridge Control die Wettkämpfe
+([Bedienerhandbuch](BEDIENERHANDBUCH.md#mehrere-wettkämpfe-nacheinander)).
 
 **Prüfen:** `winlaufen-web --status` nennt je Instanz Dienst, Ports, Bindung
 und Freigaben. `sudo winlaufen-web --check` prüft jede Instanz und meldet einen
@@ -1732,7 +1735,7 @@ Datenschutz ist der Betreiber verantwortlich. Diese Fakten braucht er dafür:
 ### Bridge Control auf TCP 44442
 
 Jede Änderung — WinLaufen-Quelle, Output Targets, öffentliche Darstellung,
-Startlistenimport — verlangt eine Anmeldung
+Startlistenimport, neuer Wettkampf — verlangt eine Anmeldung
 ([Bridge Control: Anmeldung](#bridge-control-anmeldung)). Ansehen kann die
 Einrichtung jeder, der den Port erreicht; Target-Schlüssel gibt die Control-API
 nicht aus. Die Anmeldung läuft über HTTP Basic und damit über `http`

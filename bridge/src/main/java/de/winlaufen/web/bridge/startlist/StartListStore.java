@@ -21,8 +21,9 @@ import java.util.function.Consumer;
 /**
  * Holds the one start list the bridge currently works with and keeps it across restarts.
  *
- * <p>The store offers exactly two operations, {@link #current()} and
- * {@link #replace(StartListImport)}. There is deliberately no merge and no patch: a start list is
+ * <p>The store offers {@link #current()} and {@link #replace(StartListImport)}, and for the
+ * operator's new competition {@link #restart(StartListImport)}. There is deliberately no merge and
+ * no patch: a start list is
  * a whole stock, and a new import replaces it completely. Otherwise a bib that belonged to one
  * participant in an earlier list could survive into a later one and silently resolve to the wrong
  * person.
@@ -38,7 +39,8 @@ import java.util.function.Consumer;
  * pretend to be live data it is not.
  *
  * <p>Adopting a start list says nothing about the competition. It is not a statement that a new
- * competition started, and this class never derives one.
+ * competition started, and this class never derives one; only {@link #restart} follows such a
+ * statement, made by the operator.
  */
 public final class StartListStore {
 
@@ -136,6 +138,34 @@ public final class StartListStore {
         CanonicalStartList next = new CanonicalStartList(current.get().generation() + 1,
                 parsed.source(), parsed.sourceLabel(), parsed.entries());
         write(next);
+        current.set(next);
+        listeners.forEach(listener -> listener.accept(next));
+        return next;
+    }
+
+    /**
+     * #166: the start list of a new competition, the one time the store is emptied on purpose.
+     *
+     * <p>The operator's statement "a new competition starts" discards the previous start list with
+     * the previous results. Without a new file the store is empty again (generation 0) and the
+     * persisted file is removed; with one, the list becomes generation 1. The bridge begins a new
+     * stream with this step, and generations are only comparable within one stream.
+     *
+     * <p>All-or-nothing like {@link #replace}: persisted first, current only after that.
+     *
+     * @param parsed the start list of the new competition, or {@code null} for none
+     * @return the start list now in force
+     * @throws IOException if it could not be persisted; the previous start list stays in force
+     */
+    public synchronized CanonicalStartList restart(StartListImport parsed) throws IOException {
+        CanonicalStartList next;
+        if (parsed == null) {
+            next = CanonicalStartList.empty();
+            Files.deleteIfExists(path);
+        } else {
+            next = new CanonicalStartList(1, parsed.source(), parsed.sourceLabel(), parsed.entries());
+            write(next);
+        }
         current.set(next);
         listeners.forEach(listener -> listener.accept(next));
         return next;

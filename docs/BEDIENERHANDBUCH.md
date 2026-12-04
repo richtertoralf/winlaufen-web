@@ -462,6 +462,20 @@ vorigen Wettkampf, wie der Sprecher-PC von WinLaufen.
 - Ist die Startliste des neuen Wettkampfs anders, importieren Sie sie neu
   ([Startliste importieren](#startliste-importieren)).
 
+Sauber trennen Sie die Wettkämpfe mit **Neuer Wettkampf …** in Bridge Control:
+
+1. In WinLaufen den neuen Wettkampf öffnen.
+2. In Bridge Control **Neuer Wettkampf …** anklicken und anmelden, falls der
+   Browser fragt.
+3. Optional die Startliste des neuen Wettkampfs auswählen.
+4. **Neuen Wettkampf beginnen** anklicken.
+
+Ergebnisse, aktueller Einlauf, WinLaufen-Nachricht und Startliste des
+bisherigen Wettkampfs verschwinden dann auf allen Live-Servern, auch auf einem
+Server im Internet. Einstellungen, Passwort und Verbindungen bleiben. Die
+Ergebnisse erscheinen wieder mit der ersten Zeitnahme. Ist eine ausgewählte
+Datei keine gültige Startliste, ändert sich nichts.
+
 ### Nach dem Wettkampf
 
 - [ ] In WinLaufen **Abwicklung → Sprecher-PC… → Trennen**
