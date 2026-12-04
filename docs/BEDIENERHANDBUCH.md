@@ -448,6 +448,20 @@ Wettkampfzeit ist die Kontrollanzeige; steht sie still, prüfen Sie WinLaufen.
 Anzeigeeinstellungen können Sie jederzeit ändern; sie wirken sofort. Nach
 Störungen im Netzwerk verbindet sich Sprecher-Web von selbst wieder.
 
+### Mehrere Wettkämpfe nacheinander
+
+Öffnen Sie in WinLaufen einen anderen Wettkampf, übernimmt Sprecher-Web ihn mit
+der ersten Zeitnahme von selbst. Bis dahin zeigt die Ergebnisanzeige noch den
+vorigen Wettkampf, wie der Sprecher-PC von WinLaufen.
+
+- **Andere Klassen als im vorigen Wettkampf:** Die erste Zeitnahme ersetzt alle
+  bisherigen Ergebnisse.
+- **Dieselben Klassen**, etwa Prolog und Lauf: WinLaufen meldet den Wechsel
+  nicht. Jede Klasse wird erst mit ihrer ersten Zeitnahme ersetzt; bis dahin
+  zeigt sie noch den vorigen Wettkampf. Der Sprecher-PC zeigt dasselbe.
+- Ist die Startliste des neuen Wettkampfs anders, importieren Sie sie neu
+  ([Startliste importieren](#startliste-importieren)).
+
 ### Nach dem Wettkampf
 
 - [ ] In WinLaufen **Abwicklung → Sprecher-PC… → Trennen**
