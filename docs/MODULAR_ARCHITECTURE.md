@@ -128,8 +128,9 @@ All-in-One:
 - Port 44441 bedient Browser-WebSockets und, über getrennte Pfade/
   Handshake-Regeln, Bridge-Ingestion — kein separater Listener.
 
-HTTP-/WebSocket-Pfade und Handshake-Regeln sind ausschließlich in
-[API.md](API.md#2-ports-und-endpunkte) dokumentiert. Die Schnittstelle liest den
+HTTP-/WebSocket-Pfade und Handshake-Regeln stehen in
+[Abschnitt 13](#13-http--und-websocket-schnittstellen), die Read API für externe
+Anwendungen in [API.md](API.md). Die Schnittstelle liest den
 veröffentlichten Zustand ohne synchrone Rückfrage bei Bridge oder WinLaufen.
 
 - Installer prüft vor Start nur die Listener des gewählten Profils; TCP
@@ -443,8 +444,9 @@ Der aktuelle Vollsnapshot enthält zusätzlich einen begrenzten Verlauf original
 Ergebnisblock-Zeilenhinweise (`finishHistory`). Dadurch gehen Hinweise innerhalb
 der Retention nicht verloren, wenn der Output-Slot Zwischenstände zusammenfasst.
 Der aktuelle Ergebnisbestand bleibt ein Snapshot; der Verlauf klassifiziert
-weder Korrekturen noch neue sportliche Einläufe. Grenzen, Sequenzprüfung,
-Reconnect und Upgrade-Reihenfolge stehen im [API-Vertrag](API.md#originale-einlaufhinweise-und-startlistenherkunft-issue-8).
+weder Korrekturen noch neue sportliche Einläufe. Grenzen, Sequenzprüfung und
+Reconnect stehen im [API-Vertrag](API.md#einlaufhinweise-finishhistory), die
+[Upgrade-Reihenfolge](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern) in RELEASE.md.
 
 Das exklusive `OutputMode` entfällt, ersetzt durch getrennte Config- und
 Runtime-Modelle:
@@ -474,7 +476,7 @@ OutputTargetRuntime (flüchtig, Bridge)
   Produktfähigkeit startet keinen Adapter.
 
 LOCAL ist ein normales, standardmäßig vorkonfiguriertes Target. Der Endpoint
-verwendet den lokalen Ingest aus [API.md](API.md#13-websocket-bridgev1channelschannel--bridge-ingest):
+verwendet den lokalen [Bridge-Ingest](#bridge-ingest):
 
 ```text
 id=local
@@ -710,6 +712,349 @@ contract -X-> Source-/HTTP-/Store-Implementierung
 Ein separates drittes Runtime- oder „core"-Modul ist nicht empfohlen.
 Weitere Module sind erst bei nachgewiesenem Bedarf sinnvoll. Insbesondere
 wird `shared`, `common` oder `util` nicht als Sammelbecken angelegt.
+
+## 13. HTTP- und WebSocket-Schnittstellen
+
+Die Read API für externe Anwendungen (`/api/v1/state`, `/api/v1/startlist`,
+`/api/v1/events`) beschreibt [API.md](API.md). Dieser Abschnitt beschreibt die
+übrigen, internen Schnittstellen: Web Viewer, Browser-WebSocket, Bridge-Ingest
+und Bridge Control.
+
+### Endpunktübersicht
+
+| Komponente | Protokoll | Methode | Endpunkt | Zweck | Zielgruppe |
+|---|---|---|---|---|---|
+| Live Server | HTTP 44440 | GET | `/api/v1/state` | laufender Zustand ([API.md](API.md#get-apiv1state)) | externe Consumer, Viewer-Start |
+| Live Server | HTTP 44440 | GET | `/api/v1/startlist` | vollständiger Startlistenbestand ([API.md](API.md#get-apiv1startlist)) | externe Consumer |
+| Live Server | HTTP 44440 | GET | `/api/v1/events` | Ereignisstrom (SSE) ([API.md](API.md#get-apiv1events)) | externe Consumer |
+| Live Server | HTTP 44440 | GET | `/api/v1/runtime` | Laufzeitkonfiguration des Web Viewers (nennt Port und Pfad des Browser-WebSockets) | Web Viewer |
+| Live Server | HTTP 44440 | GET | `/`, `/viewer` | HTML des Web Viewers | Browser |
+| Live Server | HTTP 44440 | GET | `/renderer` | Weiterleitung auf `/` | alte Lesezeichen |
+| Live Server | HTTP 44440 | GET | `/assets/ui-tokens.css`, `/assets/viewer.css`, `/assets/viewer.js` | Viewer-Ressourcen | Browser |
+| Live Server | WebSocket 44441 | — | `/live/v1` | Live-Nachrichten an Browser | Browser |
+| Live Server | WebSocket 44441 | — | `/bridge/v1/channels/<channel>` | authentifizierter Ingest | ausschließlich die Bridge |
+| Bridge Control | HTTP 44442 | GET | `/` | Oberfläche | Veranstalter |
+| Bridge Control | HTTP 44442 | GET | `/assets/ui-tokens.css`, `/assets/control.css`, `/assets/control.js` | Oberflächen-Ressourcen | Veranstalter |
+| Bridge Control | HTTP 44442 | GET | `/api/v1/config` | aktuelle Konfiguration | Veranstalter |
+| Bridge Control | HTTP 44442 | GET | `/api/v1/status` | Laufzeitzustand von Quelle, Targets, Startliste, Ergebnisadressen | Veranstalter |
+| Bridge Control | HTTP 44442 | GET | `/api/v1/qr?url=…` | QR-Code einer angebotenen Ergebnisadresse (SVG) | Veranstalter |
+| Bridge Control | HTTP 44442 | POST | `/api/v1/config` | Konfiguration speichern | Veranstalter |
+| Bridge Control | HTTP 44442 | POST | `/api/v1/startlist?name=<datei>` | Startliste importieren | Veranstalter |
+| Bridge Control | HTTP 44442 | POST | `/api/v1/password` | eigenes Passwort ändern (angemeldet) | Veranstalter |
+| Bridge Control | HTTP 44442 | POST | `/api/v1/update/request` | Aktualisierung anfordern, nur unter Windows und am Rechner selbst (#13) | Veranstalter |
+
+Gezählt sind das **18 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
+`/api/v1/config` kommen in beiden Komponenten oder mit beiden Methoden vor),
+**19 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
+und `POST` — und **2 WebSocket-Endpunkte**. Weitere öffentliche Routen gibt es
+nicht; alles andere antwortet mit `404`.
+
+### Web Viewer
+
+| Endpunkt | Inhalt |
+|---|---|
+| `GET /` und `GET /viewer` | HTML des Web Viewers |
+| `GET /renderer` | `302` auf `/`; Kompatibilitätsroute der früheren Renderer-URL |
+| `GET /assets/ui-tokens.css` | Farben, Schrift und Raster (gemeinsame Token-Datei) |
+| `GET /assets/viewer.css` | Stylesheet |
+| `GET /assets/viewer.js` | Skript |
+| `GET /api/v1/runtime` | `{"webSocketPort":44441,"webSocketPath":"/live/v1"}`, `Cache-Control: no-store` |
+
+Ausgeliefert mit `Cache-Control: no-cache` und `X-Content-Type-Options: nosniff`.
+Der Viewer ist reines HTML/CSS/JavaScript ohne Framework.
+
+Ablauf im Browser: HTML laden, `GET /api/v1/state` und `GET /api/v1/runtime`
+für den Startzustand, dann WebSocket verbinden und Live-Nachrichten empfangen.
+`/api/v1/runtime` ist selbst kein WebSocket, sondern nennt dem Viewer Port und
+Pfad des Browser-WebSockets, damit dieser sie nicht erraten muss.
+
+### Browser-WebSocket `/live/v1`
+
+Port 44441. **Read-only**: Sendet ein Browser eine Anwendungsnachricht, wird die
+Verbindung geschlossen.
+
+Handshake: Der `Origin` muss vom selben Host stammen wie die Anfrage; geprüft
+wird der Host, nicht der Port. Ein fremder oder fehlender Origin führt zur
+Ablehnung. Nachrichten eines Browsers sind auf 4 096 Byte begrenzt.
+
+Hinter einem Reverse Proxy mit `https` verbindet der Web Viewer seinen
+WebSocket über dieselbe Adresse wie die Seite (`wss://<host>/live/v1`); der
+Proxy leitet den Pfad an 44441 weiter und muss dabei den `Host` erhalten
+([Installation](INSTALLATION.md#https-über-einen-reverse-proxy)).
+
+Der Server sendet drei Nachrichtenarten, jeweils JSON mit einem `type`:
+
+| `type` | Wann | Inhalt |
+|---|---|---|
+| `snapshot` | beim Verbinden und bei jeder neuen Veröffentlichung | `publicationRevision`, `state`, `presentation` |
+| `startlist` | beim Verbinden und nach jedem angenommenen Import | `publicationRevision`, `generation`, `source`, `sourceLabel`, `entries` |
+| `heartbeat` | alle 2 Sekunden | nur `type` |
+
+`state` und `presentation` eines `snapshot` sind inhaltsgleich mit denselben
+Feldern der Antwort von [`/api/v1/state`](API.md#get-apiv1state) zur selben
+`publicationRevision`; beide entstehen aus demselben Code. Nur die Read API
+trägt die Kopffelder außer `type` und `publicationRevision` sowie `time`,
+`connection` und `startList`. Ein `snapshot` geht bei jeder neuen
+Veröffentlichung an jeden Browser, mit jeder neuen Wettkampfzeit also etwa
+einmal je Sekunde; seine Größe entspricht der von `state`
+([Größe](API.md#größe-und-last)).
+
+Der `heartbeat` ist bewusst zustandslos: Ein Browser kann eine tote
+TCP-Verbindung sonst nicht von einem ruhigen Wettkampf unterscheiden, und
+während eines Quellenausfalls veröffentlicht die Bridge gar nichts. Der
+`snapshot` dieser Nachrichten trägt **nicht** den Zeitblock der Read API — dieser
+Weg dient der Anzeige, nicht der Zeitmessung.
+
+Innerhalb einer Verbindung sinkt die ausgelieferte `publicationRevision`
+niemals. Sie gilt nur für die Laufzeit eines Live-Server-Prozesses; ein Browser
+setzt seinen Schutz deshalb bei jeder neuen Verbindung zurück.
+
+### Bridge-Ingest
+
+WebSocket `/bridge/v1/channels/<channel>` auf Port 44441, derselbe Listener wie
+der Browserpfad, getrennt über Pfad und Handshake-Regeln. `<channel>` ist die
+Kanalkennung des Live Servers, üblicherweise `local`.
+
+**Ausschließlich für die Bridge.** Der Handshake verlangt
+`Authorization: Bearer <schlüssel>`; der `Origin` spielt hier keine Rolle.
+Nachrichten sind auf 16 MB begrenzt. Optional nennt `X-Bridge-Name` den Namen
+der Bridge; er erscheint nur beim Betreiber.
+
+Wer schreiben darf (#14):
+
+| Schlüssel | Ergebnis |
+|---|---|
+| freigegeben (Hash in der Freigabedatei) | Verbindung angenommen |
+| ausdrücklich konfiguriert (`winlaufen.live.secret`), Vergleich zeitkonstant | Verbindung angenommen |
+| unbekannt, Freigabedatei konfiguriert | Handshake angenommen, sofort geschlossen mit **4001** „Freigabe ausstehend: <Kennung>“; die Anfrage erscheint in `winlaufen-web --status` |
+| Freigabe entzogen, während verbunden | Verbindung geschlossen mit **4003** „Freigabe entzogen“ |
+| fehlt, früherer Standardschlüssel, oder unbekannt ohne Freigabedatei | Handshake abgelehnt |
+
+**Ein Schreiber je Live Server (#15).** Solange eine Bridge-Verbindung offen
+ist, schließt der Live Server jede weitere angenommene Verbindung sofort mit
+**4009** „Andere Bridge schreibt bereits“. Die abgewiesene Verbindung übernimmt
+nichts, und ihr Schließen ändert den veröffentlichten Zustand nicht; nur das
+Ende der schreibenden Verbindung setzt `bridge` auf `DISCONNECTED`. Eine
+Übergabe geschieht durch Trennen der ersten Verbindung; die abgewiesene Bridge
+versucht es mit ihrer üblichen Wartezeit (bis 10 s) erneut. Eine Verbindung,
+die ohne Abmeldung verschwindet (Netz weg), erkennt der Live Server an
+ausbleibenden WebSocket-Pings und gibt sie nach etwa 10 bis 20 Sekunden frei.
+
+Eine wartende oder abgelehnte Verbindung übernimmt nichts. Web View, Read API
+und Browser-WebSocket sind davon nie betroffen. Wartende Anfragen und Kennungen
+erscheinen in keiner öffentlichen Schnittstelle.
+
+Die Bridge sendet zwei Nachrichtentypen ([Contract](#6-bridge--live-server-contract)):
+
+| `type` | Wann | Antwort des Live Servers |
+|---|---|---|
+| `snapshot` | bei jeder Revision des kanonischen Zustands | `ack` mit `channelId`, `streamId`, `sourceRevision` |
+| `startlist` | nach jedem Import und bei jedem Verbindungsaufbau | keine — siehe unten |
+
+Der Snapshot trägt `channelId`, `streamId`, `sourceRevision`, `state` und
+`presentation`; im `state` steckt zusätzlich das `clockSample`. Eine
+Startliste wird **nicht** quittiert: Der Zustandsstrom belegt bei jeder Revision,
+dass dieser Live Server verarbeitet, was er empfängt, und eine unbrauchbare
+Startliste schließt die Verbindung, was die Bridge mit Reconnect und
+vollständigem Resync beantwortet. Eine zweite ACK-Infrastruktur für eine
+Nachricht, die einige Male am Tag kommt, gibt es bewusst nicht.
+
+Eine ungültige Nachricht führt zum Schließen der Verbindung mit einem Grund, der
+benennt, welche Nachricht fehlerhaft war. Revisionen, Reconnect und Resync:
+[Abschnitt 10](#10-failure-isolation-und-reconnect).
+
+Verliert der Live Server seinen Bridge-Ingest, veröffentlicht er seine letzte
+Kopie mit `streamId: null` (siehe
+[Browser Connection](#browser-connection-live-server--browser)).
+
+### Bridge Control API
+
+Port 44442, **administrativ**. Lesende Aufrufe (`GET`) brauchen keine
+Anmeldung. **Jeder `POST` verlangt eine Anmeldung** mit HTTP Basic (#56):
+
+| Antwort | Bedeutung |
+|---|---|
+| `401` mit `WWW-Authenticate: Basic realm="Bridge Control", charset="UTF-8"` | Anmeldedaten fehlen oder sind falsch |
+| `503` mit Fehlertext | keine gültige Kontendatei; Speichern gesperrt. Der Text nennt die Abhilfe der Plattform der Bridge: unter Linux `sudo winlaufen-web --reset-admin-password`, unter Windows den Startmenü-Eintrag „Sprecher-Web – Passwort ändern“ oder `winlaufen-web --reset-admin-password` als Administrator ([Anmeldung](INSTALLATION.md#bridge-control-anmeldung)) |
+
+Details unter [Security Boundary](#11-security-boundary) und
+[Installation](INSTALLATION.md#bridge-control-anmeldung).
+
+Schreibende Aufrufe sind ausschließlich `POST` und verlangen einen `Origin`, der
+zum `Host` der Anfrage passt. **CORS wird nie aktiviert.**
+
+#### GET /api/v1/config
+
+Die aktuelle Konfiguration:
+
+| Feld | Inhalt |
+|---|---|
+| `sourceType` | immer `"WINLAUFEN"` |
+| `sourceHost` | Adresse des WinLaufen-PCs; `""` bedeutet Remote-Quelle noch nicht konfiguriert, ohne Verbindungsversuch |
+| `sourcePort` | immer `4444` |
+| `targets` | je Ziel: `id`, `type` (`LOCAL`/`SELFHOST`/`RICHTER_PROJECTS`), `enabled`, `endpoint`, `channelId`, `secretConfigured`, `transportWarning`, `keyId` |
+| `presentation` | `showClub`, `showAssociation`, `showNation`, `showShooting`, `showPublicMessages` |
+| `competitionTimeZone` | eingestellte Wettkampf-Zeitzone (IANA-Name) oder `null`; dann gilt `Europe/Berlin` (#23) |
+
+**Verbindungsschlüssel werden nie ausgegeben.** `secretConfigured` sagt nur, ob
+einer hinterlegt ist. `keyId` ist die Kennung des Schlüssels für die
+[Freigabe am Live Server](#bridge-ingest), aus seinem Hash gebildet und kein
+Geheimnis.
+
+#### GET /api/v1/status
+
+Der Laufzeitzustand:
+
+| Feld | Inhalt |
+|---|---|
+| `sourceRevision` | aktuelle Revision des kanonischen Zustands |
+| `sourceHealth` | `CONNECTED` (verbunden, mit oder ohne Uhr) oder `DISCONNECTED`; `STALE` nur bis 0.5.0 |
+| `protocolVariant` | lokale Erkennung: `UNKNOWN`, `CURRENT` oder `LEGACY`; wird bei jedem neuen Verbindungsversuch zurückgesetzt |
+| `protocolWarning` | bei `LEGACY`: „Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen.“; sonst `null` |
+| `clock` | zuletzt gemeldete Wettkampfzeit oder `null` |
+| `outputs` | je Ziel: `targetId`, `state` (`DISABLED`, `CONNECTING`, `CONNECTED`, `STALE`, `RETRY_WAIT`, `AWAITING_APPROVAL`), `lastAckedSourceRevision`, `retryAttempt`, `lastError`, `lastAckAt`. `AWAITING_APPROVAL`: Der Live Server wartet auf die Freigabe dieser Bridge; `lastError` nennt den Befehl mit der Kennung. `lastAckAt`: Zeit der letzten Bestätigung (UTC) oder `null` |
+| `startList` | `generation`, `source`, `sourceLabel`, `entryCount`, `classCount` |
+| `platform` | Plattform der Bridge: `windows`, `linux` oder `other`. Bridge Control nennt danach unter der Versionsangabe die Befehle zum Aktualisieren und für ein vergessenes Passwort; bei `other` keine |
+| `sourceDiagnostics` | lokale Diagnose der WinLaufen-Quelle (#22): `reason` (Grund einer Störung als Text oder `null`), `lastDataAt` (letzte gültige Daten, UTC, oder `null`), `reconnects` (Wiederverbindungen seit dem Start), `rejectedLastMinute` (verworfene Objekte der letzten 60 s, auch übersprungene Datenblöcke nach #108; ändert den Zustand nicht) |
+| `update` | Hinweis auf eine neuere Version (#13): `installed` (Version dieser Bridge), `latest` (neuestes veröffentlichtes Release aus der letzten erfolgreichen Prüfung oder `null`), `state` (`UNKNOWN` vor der ersten Antwort, `CURRENT`, `AVAILABLE` oder `FAILED`, wenn die letzte Prüfung nicht möglich war), `requestPending` (`true`, solange eine Anforderung aus Bridge Control jünger als 60 Sekunden ist, siehe [`POST /api/v1/update/request`](#post-apiv1updaterequest)). Die Bridge fragt `https://api.github.com/repos/richtertoralf/winlaufen-web/releases/latest` beim ersten Abruf und danach alle sechs Stunden, nach einem Fehlschlag nach 30 Minuten; nie bei jedem Statusabruf |
+| `resultAddresses` | Adressen der Live-Ergebnisse zum Weitergeben (#126): `addresses`, je Adresse `scope` (`NETWORK`: dieser Rechner für andere Geräte; `LIVE_SERVER`: ein weiterer Live Server; `THIS_COMPUTER`: nur auf diesem Rechner), `url`, `adapter` (Name des Netzwerkadapters bei `NETWORK`, sonst `null`), `usable` (der Live Server dahinter ist verbunden) und `note` (warum die Adresse gerade nicht taugt, als Text, sonst `null`); `hints`: verständliche Hinweise zur Erreichbarkeit. Ableitung: [INSTALLATION.md](INSTALLATION.md#ergebnisadressen-in-bridge-control) |
+
+Die Protokolldiagnose bleibt in Bridge Control. Sie wird nicht an den Live
+Server oder dessen externe Verbraucher übertragen. Erkennung und Evidenz:
+[WINLAUFEN_PROTOCOL.md](WINLAUFEN_PROTOCOL.md).
+
+#### GET /api/v1/qr
+
+`GET /api/v1/qr?url=<adresse>` liefert den QR-Code einer Ergebnisadresse als SVG
+(`image/svg+xml`), schwarz auf weiß mit Ruhezone, erzeugt in der Bridge ohne
+Online-Dienst (#126). Es gibt ihn nur für eine
+Adresse, die `resultAddresses` gerade anbietet; jede andere ergibt `404`. Bridge
+Control zeigt, speichert und druckt dieses Bild.
+
+#### POST /api/v1/config
+
+Speichert die Konfiguration aus dem Formular der Oberfläche.
+
+- `Content-Type: application/x-www-form-urlencoded`, sonst `415`
+- `Origin` muss passen, sonst `403`
+- Body maximal 32 768 Byte, sonst `413`
+- Optionaler `scope`: `all` (Default) oder `outputs`; andere Werte ergeben `400`.
+  `outputs` validiert und ersetzt nur Targets und übernimmt die gespeicherte
+  Quelle und Darstellung unverändert.
+- Bei `all` ist `sourceHost` erforderlich. `""` speichert den Zustand
+  „Remote-Quelle noch nicht konfiguriert“. Nichtleere Hosts werden weiterhin
+  validiert; fehlende oder ungültige Felder ergeben `400` mit
+  `{"error": "..."}`
+- Optionales `competitionTimeZone` (nur bei `all`): IANA-Name der
+  Wettkampf-Zeitzone; `""` setzt den Standard `Europe/Berlin`. Eine unbekannte
+  Kennung ergibt `400`, und nichts wird gespeichert. Fehlt das Feld, bleibt der
+  gespeicherte Wert erhalten. Die Zone gilt ab dem nächsten Uhrtelegramm.
+- Erfolg: `200` mit derselben Struktur wie `GET /api/v1/config`
+
+Die Konfiguration wird vollständig neu geschrieben. Werte ohne Formularfeld
+bleiben dabei erhalten.
+
+#### POST /api/v1/startlist?name=&lt;datei&gt;
+
+Importiert einen WinLaufen-Startlistenexport und **ersetzt den bisherigen
+Bestand vollständig**.
+
+- Die Datei ist der **rohe Request-Body**; der Dateiname steht im
+  Query-Parameter `name`
+- `Content-Type: application/octet-stream`, sonst `415`
+- `Origin` muss passen, sonst `403`
+- Fehlender `name`: `400`
+- Body größer als **16 MiB**: `413`
+- Unlesbare oder unplausible Datei: `400` mit verständlicher Meldung ohne
+  Java-Stacktrace
+- Erfolg: `200` mit `generation`, `source`, `sourceLabel`, `entryCount`,
+  `classCount` und `encoding` (`UTF-8`, `Windows-1252` oder `XLSX`; nur in dieser
+  Antwort, nicht gespeichert)
+
+Der `name` bestimmt ausschließlich das Format und die Beschriftung; es wird
+niemals ein vom Client gelieferter Pfad verwendet und nichts unter dem
+Originalnamen gespeichert.
+
+Unterstützt sind **CSV**, **TXT** und **XLSX**. Das alte binäre `.xls` wird
+abgelehnt. CSV und TXT: Eine UTF-8-BOM wird entfernt, dann wird UTF-8 strikt
+gelesen, sonst Windows-1252, ebenfalls strikt. Enthält die Datei ein Byte, das
+Windows-1252 nicht belegt (`0x81`, `0x8D`, `0x8F`, `0x90`, `0x9D`), lautet die
+Antwort `400` mit Byte und Zeile; weitere Kodierungen werden nicht erraten.
+Maximal **20 000** Teilnehmer — dieselbe Grenze wie auf dem Transportweg, damit
+ein angenommener Import immer auch veröffentlichbar ist.
+
+Eine Staffel (#74) wird aus den nummerierten Spaltengruppen `Vorname n`,
+`Name n`, `Verein n`, `Laufzeit n`, `Schießen n` gelesen, höchstens 10 Gruppen;
+`Name 11` ist wie jede andere unbekannte Spalte ein Ablehnungsgrund. `Laufzeit n`
+und `Schießen n` werden nicht übernommen; im Startlisten-Export sind sie leer.
+Eine Spalte `Vorname` ohne Nummer neben den Staffel-Spalten lehnt der Import ab:
+Der beobachtete Export hat sie nicht, und welcher Teil des Mannschaftsnamens sie
+wäre, ist nicht belegt. Ein Wert hat wie alle Startlistenwerte höchstens 1 024
+Zeichen. Was daraus in der Read API wird:
+[Staffeln](API.md#staffeln).
+
+**Ein fehlgeschlagener Import ändert nichts.** Erst eine vollständig geprüfte
+Liste ersetzt den Bestand, und nur dann steigt die `generation` — auch bei einem
+inhaltlich identischen Import.
+
+#### POST /api/v1/password
+
+Ändert das Passwort des angemeldeten Benutzers (#98). Angemeldet wird wie bei
+jedem schreibenden Aufruf mit HTTP Basic; das bisherige Passwort wird zusätzlich
+im Formular geprüft, ein offener Browser allein genügt also nicht.
+
+- `Content-Type: application/x-www-form-urlencoded`, sonst `415`
+- `Origin` muss passen, sonst `403`
+- Felder `oldPassword`, `newPassword`, `newPasswordRepeat`
+- Bisheriges Passwort falsch: `403`; Wiederholung weicht ab oder Länge außerhalb
+  der Grenzen: `400` mit verständlicher Meldung
+- Ohne Kontendatei: `503` wie bei jedem schreibenden Aufruf
+- Erfolg: `200` mit `user` und `notes`, etwa dem Hinweis auf ein kurzes Passwort
+
+Es gelten dieselben Regeln wie bei `--reset-admin-password`: die Grenzen
+`auth.password_min_length` und `auth.password_max_length` aus `bridge.properties`,
+ein Hinweis unter 12 Zeichen, Wirkung ohne Neustart. Geändert wird nur das eigene
+Passwort; andere Konten bleiben, wie sie sind. Ein vergessenes Passwort lässt
+sich nur am Rechner der Bridge zurücksetzen, im Browser gibt es kein Zurücksetzen
+ohne Anmeldung. Nach der Änderung fragt der Browser beim nächsten Speichern nach
+dem neuen Passwort.
+
+#### POST /api/v1/update/request
+
+Fordert unter Windows die Aktualisierung an (#13, Weg B). Bridge Control ruft das
+nach der Bestätigung im Dialog auf und öffnet danach die vom Installer
+eingerichtete Adresse `winlaufen-web-upgrade:`. Das dort registrierte Kommando
+liest `update.requestPending` aus `GET /api/v1/status`: Liegt eine Anforderung
+vor, fragt es nicht noch einmal nach, sonst fragt es wie aus dem Startmenü.
+Installiert wird immer das neueste Release, mit der Windows-Abfrage und der
+Rückfrage des Setups, solange WinLaufen Daten liefert. Die Bridge führt nichts
+aus.
+
+- nur unter Windows, sonst `404`; unter Linux nennt der Dialog den Befehl
+- nur über Loopback, also am Rechner selbst, sonst `403`
+- `Content-Type: application/x-www-form-urlencoded`, sonst `415`
+- `Origin` muss passen, sonst `403`
+- ohne Inhalt; ein mitgeschickter wird nicht ausgewertet
+- Erfolg: `200` mit demselben Objekt wie `update` im Status, `requestPending`
+  ist `true`
+
+Die Anforderung gilt 60 Sekunden und verfällt nur durch die Zeit; Lesen ändert
+nichts.
+
+#### Statuscodes von Bridge Control
+
+| Code | Bedeutung |
+|---|---|
+| `200` | Erfolg |
+| `400` | fehlerhafte Eingabe, JSON mit `error` |
+| `401` | Anmeldung fehlt oder ist falsch |
+| `403` | `Origin` passt nicht zum `Host`, bisheriges Passwort falsch oder Aufruf nicht vom Rechner selbst |
+| `404` | unbekannter Pfad |
+| `405` | Methode nicht erlaubt |
+| `413` | Body größer als erlaubt |
+| `415` | falscher `Content-Type` |
+| `500` | interner Fehler, JSON mit `error` |
+| `503` | keine gültige Kontendatei |
 
 ## Architekturentscheidung in Kurzform
 

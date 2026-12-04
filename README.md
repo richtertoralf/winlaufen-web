@@ -42,7 +42,7 @@ Demo-Daten aus WinLaufen geprüft.
   bereit, im lokalen Netzwerk ebenso wie über einen Server im Internet. Eigene
   Grafik- und Overlay-Systeme machen daraus automatisch Einblendungen für den
   Stream. Sprecher-Web liefert die Daten, die Gestaltung übernimmt das
-  Produktionssystem. Einstieg: [Daten für eigene Grafiken](docs/API.md#einstieg-daten-für-eigene-grafiken-und-overlays).
+  Produktionssystem. Einstieg: [Daten für eigene Grafiken](docs/API.md#überblick).
 
 ## Was braucht der Verein?
 

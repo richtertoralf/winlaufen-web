@@ -201,7 +201,7 @@ mit Bridge die Adresse `winlaufen-web-upgrade:`
 `winlaufen-web --upgrade --from-browser` auf, ohne einen Wert aus dem Link. Der
 Browser nennt in seiner Rückfrage „Sprecher-Web“. Mit `--from-browser` fragt das
 Kommando nur nach, wenn Bridge Control keinen frischen Auftrag meldet
-(`update.requestPending`, [API](API.md)). Es führt das Setup mit
+(`update.requestPending`, [Bridge Control API](MODULAR_ARCHITECTURE.md#get-apiv1status)). Es führt das Setup mit
 Fortschrittsanzeige ohne die Seiten des Assistenten aus; die Rückfrage, solange
 WinLaufen Daten liefert, bleibt. Das Fenster nennt am Ende das Ergebnis. Die
 Deinstallation und eine Rolle ohne Bridge entfernen die Adresse.
@@ -504,7 +504,7 @@ Unter Windows startet der Dialog am Rechner selbst das vorhandene Kommando
 (Weg B):
 
 1. Nach **Aktualisierung starten** legt Bridge Control einen Auftrag an
-   ([`POST /api/v1/update/request`](API.md#post-apiv1updaterequest)). Er
+   ([`POST /api/v1/update/request`](MODULAR_ARCHITECTURE.md#post-apiv1updaterequest)). Er
    verlangt eine Anmeldung, kommt nur über Loopback, trägt keinen Inhalt und gilt
    60 Sekunden.
 2. Danach öffnet die Seite die vom Installer eingerichtete Adresse
@@ -808,7 +808,7 @@ gültigen Zone in Bridge Control verschwindet sie. Es wird **nicht**
 auf die Zeitzone des Rechners zurückgefallen.
 
 Sprecher-Web funktioniert auch ohne Internet oder eingerichteten Zeitserver.
-Die Bedeutung für externe Anwendungen beschreibt das [Zeitmodell](API.md#5-zeitmodell).
+Die Bedeutung für externe Anwendungen beschreibt der [Zeitblock der Read API](API.md#zeitblock-time).
 
 ### 4. Prioritäten
 
@@ -983,7 +983,7 @@ Start-ScheduledTask   -TaskName 'WinLaufen Web Bridge'
 | Reverse Proxy | Instanz des Live Servers | 127.0.0.1, TCP 44450/44451, 44460/44461 … | [weitere Wettkämpfe](#mehrere-wettkämpfe-auf-einem-server), nur lokal |
 
 Welche Endpunkte auf welchem Port liegen — HTTP wie WebSocket —, steht
-vollständig in [API.md](API.md#2-ports-und-endpunkte).
+vollständig in der [Endpunktübersicht](MODULAR_ARCHITECTURE.md#endpunktübersicht).
 
 Typische URLs:
 
@@ -1372,7 +1372,7 @@ als nutzbar, solange der Live Server dahinter verbunden ist.
 Je Adresse für andere Geräte lassen sich die Adresse kopieren und der QR-Code
 anzeigen, als Bild speichern und drucken; für `localhost` nicht, weil sie nur auf
 diesem Rechner gilt. Den QR-Code erzeugt die Bridge selbst
-([`GET /api/v1/qr`](API.md#get-apiv1qr)), mit dem eingebetteten
+([`GET /api/v1/qr`](MODULAR_ARCHITECTURE.md#get-apiv1qr)), mit dem eingebetteten
 QR-Code-Generator von Project Nayuki (MIT-Lizenz, Vermerk in
 `META-INF/LICENSE-qrcodegen.txt` der Bridge).
 
@@ -1563,7 +1563,7 @@ Bridge Control (44442) gehört nicht hinter den Proxy.
 - WebSocket-Upgrade weiterleiten und lange Verbindungen zulassen.
 - Den Ereignisstrom `/api/v1/events` weder puffern noch komprimieren, sonst
   kommen Ereignisse verspätet oder gesammelt an
-  ([API](API.md#10-get-apiv1events)). Der Live Server sendet dafür
+  ([API](API.md#get-apiv1events)). Der Live Server sendet dafür
   `X-Accel-Buffering: no`; der eigene `location`-Block unten macht es
   ausdrücklich.
 - Damit die internen Ports nicht am Proxy vorbei erreichbar sind, den Live
@@ -1697,7 +1697,7 @@ sudo winlaufen-web --revoke 2E58-2088 --instance oberhof-2026
 
 **Eine Bridge je Instanz:** Solange eine Bridge an eine Instanz schreibt, weist
 die Instanz jede weitere ab
-([API.md](API.md#13-websocket-bridgev1channelschannel--bridge-ingest)).
+([Bridge-Ingest](MODULAR_ARCHITECTURE.md#bridge-ingest)).
 
 **Neuer Wettkampf:** eine neue Instanz einrichten oder die vorhandene neu
 starten. Der veröffentlichte Stand liegt nur im Speicher; nach einem Neustart

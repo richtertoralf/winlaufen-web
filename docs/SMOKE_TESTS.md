@@ -15,7 +15,7 @@ Ein Szenario mit WinLaufen setzt voraus, dass die Sprecher-PC-Schnittstelle in
 WinLaufen unter **Abwicklung → Sprecher-PC… → Verbinden** aktiviert wurde. Vorher
 ist „Keine Verbindung“ (`DISCONNECTED`) der erwartete Zustand und kein Fehler.
 
-Erwartete HTTP-/WebSocket-Endpunkte: [API.md](API.md#2-ports-und-endpunkte).
+Erwartete HTTP-/WebSocket-Endpunkte: [Endpunktübersicht](MODULAR_ARCHITECTURE.md#endpunktübersicht).
 WinLaufen wird read-only über TCP 4444 angesprochen.
 
 TCP 44440/44441 müssen für die vorgesehenen Viewer im LAN/WLAN erreichbar
@@ -330,7 +330,7 @@ separater Presentation Node
    * WinLaufen-Host auf den WinLaufen-PC setzen,
    * über **Weiteren Live-Server verbinden** die IP-Adresse von Rechner 2
      eintragen. Daraus müssen
-     der [Ingest-Endpunkt](API.md#13-websocket-bridgev1channelschannel--bridge-ingest)
+     der [Ingest-Endpunkt](MODULAR_ARCHITECTURE.md#bridge-ingest)
      auf Rechner 2 mit Channel `local` und
      eine deterministische ID entstehen; die Bridge erzeugt dafür einen
      eigenen Schlüssel.

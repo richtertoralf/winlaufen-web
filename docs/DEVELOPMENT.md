@@ -212,7 +212,7 @@ winlaufen.live.channel         default local
 winlaufen.live.secret          default <live-secret>
 ```
 
-Ein Live Server bedient genau einen Channel. Die Channelbindung des Ingest beschreibt [API.md](API.md).
+Ein Live Server bedient genau einen Channel. Die Channelbindung des Ingest beschreibt der [Bridge-Ingest](MODULAR_ARCHITECTURE.md#bridge-ingest).
 
 ## Transportregel für Output Targets
 

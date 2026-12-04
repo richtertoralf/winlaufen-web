@@ -459,7 +459,7 @@ Umgesetzt: Sprecher-Web gibt `roundOrHeat` je Klassentabelle und je
 Einlaufhinweis weiter, dazu wie bisher je Wettkampf den Wert des letzten
 Blocks. Je Klasse hält es die Tabelle des jüngsten Blocks (`snapshot`) und je
 gelieferter Runde die jüngste Tabelle dieser Runde (`rounds`,
-[API](API.md#state--der-wettkampfstand)). Eine spätere Eingabe in einer
+[API](API.md#wettkampfstand-state)). Eine spätere Eingabe in einer
 früheren Runde ersetzt damit nur deren Tabelle, nicht die der letzten Runde.
 Die Web-Ansicht zeigt `roundOrHeat + 1` als „Runde/Durchgang“, also die
 Position der Zeitnahme.
@@ -491,7 +491,7 @@ gelesen.
 Folge für Leser: Der Klassenname eines Ergebnisses ist der Bereich der
 gewählten Auswertungsart. Nach Kategorien oder klassenunabhängig stimmt er
 nicht mit `className` der Startliste überein, die Altersklassen nennt
-([API](API.md#8-get-apiv1startlist)).
+([API](API.md#get-apiv1startlist)).
 
 Umgesetzt: Ändern sich Wettkampfart, Auswertungsart oder Klassenliste,
 verwirft Sprecher-Web die Tabellen der übrigen Klassen. Bis eine Klasse ihren
@@ -593,7 +593,7 @@ Umgesetzt (#104, Entscheidung vom 30.11.2026, damit kein Einlauf verloren geht):
 Die Bridge bildet je Block den Einlaufhinweis aus dem Zeiger (`origin: "pointer"`)
 und zusätzlich einen Hinweis für jede Startnummer, die in der vorigen Tabelle
 derselben Klasse und Runde fehlte (`origin: "table_new"`); Regeln und Grenzen in
-[`finishHistory`](API.md#originale-einlaufhinweise-und-startlistenherkunft-issue-8)
+[`finishHistory`](API.md#einlaufhinweise-finishhistory)
 (`CanonicalStateStore.result`). Am Mitschnitt geprüft (`ReferenceRecordingTest`):
 54 Blöcke ergeben 55 Hinweise, einen je bestätigter Zeit; der zusätzliche
 Hinweis (`table_new`) gilt der Zeit ohne eigenen Block.
@@ -842,7 +842,7 @@ Logwarnung, ohne Daten zu verwerfen oder einen Reconnect auszulösen.
 
 `BridgeMain` verbindet `source::protocolVariant` direkt mit Bridge Control.
 Die lokale Statusschnittstelle und die Darstellung der Diagnose sind in
-[API.md](API.md#get-apiv1status) und im
+[MODULAR_ARCHITECTURE.md](MODULAR_ARCHITECTURE.md#get-apiv1status) und im
 [Installationsanleitung](INSTALLATION.md#protokollanzeige-in-bridge-control)
 beschrieben.
 
