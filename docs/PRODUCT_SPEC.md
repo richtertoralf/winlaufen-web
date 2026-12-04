@@ -368,7 +368,7 @@ gemäß der öffentlichen Darstellungskonfiguration; Jahrgang und Strecke, sofer
 die Startliste sie enthält. Eine Spalte, zu der kein Eintrag einen Wert
 liefert, erscheint nicht. Bei einer Staffel steht in der Spalte Name der
 Mannschaftsname; die Mitglieder zeigt die Ansicht nicht, sie stehen in der
-[Read API](API.md#8-get-apiv1startlist).
+[Read API](API.md#staffeln).
 
 Ist keine Startliste vorhanden, zeigt die Ansicht einen klaren Hinweis.
 
@@ -581,7 +581,7 @@ Der normale Start läuft so ab:
 3. unmittelbar nach der Verbindung einen vollständigen Snapshot erhalten,
 4. Live-Updates empfangen.
 
-Die [Read API](API.md#7-get-apiv1state) liefert den vollständigen Initial-/Fallback-State. Jeder
+Die [Read API](API.md#get-apiv1state) liefert den vollständigen Initial-/Fallback-State. Jeder
 veröffentlichte State besitzt eine monoton steigende `publicationRevision`;
 Live-WebSocket-Nachrichten sind vollständige autoritative Snapshots.
 
@@ -596,7 +596,7 @@ hierher. Vollständig: [API.md](API.md).
 
 Ein allgemeiner Event-Bus oder ein zusätzliches Delta-Protokoll ist nicht
 erforderlich. Wann sich ein Abruf lohnt, sagt externen Consumern der
-Ereignisstrom [`/api/v1/events`](API.md#10-get-apiv1events) (#93). Er trägt
+Ereignisstrom [`/api/v1/events`](API.md#get-apiv1events) (#93). Er trägt
 keinen Zustand, nur Revisionen; der Zustand bleibt bei der Read API.
 
 Jeder WebSocket-`snapshot`, auch nach einem Reconnect, ist autoritativ und
@@ -608,7 +608,7 @@ bei jeder neuen Verbindung zurück — sonst verwürfe er nach einem Neustart de
 Live Servers jeden neuen Snapshot als veraltet.
 
 Der Live Server sendet Browsern zusätzlich alle 2 s ein zustandsloses
-Lebenszeichen Browser-Heartbeat gemäß [API.md](API.md#12-websocket-livev1--browser). Es ist das einzige Signal, an dem ein
+Lebenszeichen Browser-Heartbeat gemäß [Browser-WebSocket](MODULAR_ARCHITECTURE.md#browser-websocket-livev1). Es ist das einzige Signal, an dem ein
 Browser einen verschwundenen Live Server erkennen kann: eine tote
 TCP-Verbindung meldet sich nicht, WebSocket-Ping/Pong ist für Seitenskripte
 unsichtbar, und der veröffentlichte State taugt nicht als Ersatz, weil die
@@ -625,7 +625,7 @@ selbständig neu (sofort, 2 s, 5 s, dann 10 s).
 | | technisches Lebenszeichen | fachliches Lebenszeichen |
 |---|---|---|
 | Frage | Trägt die Verbindung Browser ↔ Live Server? | Ist WinLaufen verbunden, und kommt eine Wettkampfzeit? |
-| Träger | Browser-Heartbeat gemäß [API.md](API.md#12-websocket-livev1--browser) alle 2 s | `SourceHealth` der Bridge und die WinLaufen-Wettkampfzeit im Snapshot |
+| Träger | Browser-Heartbeat gemäß [Browser-WebSocket](MODULAR_ARCHITECTURE.md#browser-websocket-livev1) alle 2 s | `SourceHealth` der Bridge und die WinLaufen-Wettkampfzeit im Snapshot |
 | Grenzwert | 6 s ohne Nachricht | Verbindung: TCP und Keepalive; Wettkampfzeit: 4 s ohne Uhrentelegramm |
 | Anzeige | roter Verbindungshinweis, Daten abgeblendet | Daten aktuell / Verbunden / Keine Verbindung |
 

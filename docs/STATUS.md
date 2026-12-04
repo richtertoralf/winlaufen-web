@@ -139,7 +139,7 @@ folgender Zieleinlaufhinweise
 Bridge bewahrt die originalen Hinweise jetzt begrenzt in `finishHistory` auf,
 auch wenn mehrere Ergebnisstände zu einem Snapshot zusammengefasst werden.
 Startlisten tragen zusätzlich ihre Herkunft `originStreamId`. Beides sind
-additive Felder der Read API ([API.md](API.md#originale-einlaufhinweise-und-startlistenherkunft-issue-8)).
+additive Felder der Read API ([API.md](API.md#einlaufhinweise-finishhistory)).
 Bei getrennten Rechnern gilt beim Upgrade wieder verbindlich: zuerst Live
 Server, danach Bridge.
 

@@ -152,7 +152,7 @@ Die Ergebnisanzeige im Browser hält eine WebSocket-Verbindung und fragt nicht
 regelmäßig ab. Derzeit schickt der Server bei jeder neuen Veröffentlichung den
 vollständigen bekannten Ergebnisstand an jeden verbundenen Browser, auch bei
 jeder neuen Wettkampfzeit, also typisch etwa einmal pro Sekunde
-([API](API.md#12-websocket-livev1--browser)). Die Startliste geht getrennt
+([Browser-WebSocket](MODULAR_ARCHITECTURE.md#browser-websocket-livev1)). Die Startliste geht getrennt
 beim Verbinden und nach jedem Import.
 
 Eine Beispielrechnung, **nicht gemessen**, mit angenommen 50 kB je Nachricht
@@ -160,7 +160,7 @@ und einer Nachricht pro Sekunde und Zuschauer. Wie groß eine Nachricht
 tatsächlich ist, hängt vom Wettkampfstand ab. Für 300 Teilnahmen in 10 Klassen
 mit 256 Einlaufhinweisen wurden etwa 136 000 Zeichen bei einer Zeitnahme je
 Läufer und etwa 197 000 bei drei gemessen
-([API](API.md#state--der-wettkampfstand)). Dann liegen Bandbreite und
+([API](API.md#größe-und-last)). Dann liegen Bandbreite und
 Datenmenge knapp drei- bis viermal so hoch wie in der Tabelle.
 
 | Gleichzeitige Zuschauer | Bandbreite | Datenmenge in 6 Stunden |
