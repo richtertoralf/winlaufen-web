@@ -152,7 +152,8 @@ synthetische Read-API-Antworten für Consumer-Integrationstests. Geprüft werden
 drei Ergebnisblöcke innerhalb einer Sekunde, angehaltener Live-Ingest,
 HTTP-Verlauf, `roundOrHeat` je Klassentabelle und je Hinweis, eine Tabelle
 je gelieferter Runde,
-Bridge-/Browser-Reconnect und ein originaler Korrekturhinweis.
+Bridge-/Browser-Reconnect, die neuen Startnummern des Blocks während der
+Unterbrechung als `table_new`-Hinweise und ein originaler Korrekturhinweis.
 Die begrenzte Retention wird zusätzlich durch `FinishHistoryTest` geprüft.
 
 Installer-Prüfungen ohne root und ohne systemd:

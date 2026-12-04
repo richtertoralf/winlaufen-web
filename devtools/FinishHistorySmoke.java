@@ -125,15 +125,26 @@ public class FinishHistorySmoke {
             await(() -> published.get().sourceRevision() == store.get().sourceRevision()
                     && published.get().bridgeLinkConnected());
             state = read(http, "/api/v1/state");
-            check(state.at("/state/finishHistory/lastSequence").asLong() == 4, "Reconnect retains original correction hint");
+            // The missed block holds A12 and 0012, which the previous round-0 table lacked: one
+            // table_new hint each (#104), in table order, before the original correction pointer.
+            check(state.at("/state/finishHistory/lastSequence").asLong() == 6, "Reconnect retains the hints of the missed block");
+            hints = state.at("/state/finishHistory/hints");
+            check(hints.size() == 6, "All six hints are held");
+            check(hints.get(3).get("origin").asText().equals("table_new")
+                    && hints.get(3).get("row").get(1).asText().equals("A12"), "New start number A12 observed");
+            check(hints.get(4).get("origin").asText().equals("table_new")
+                    && hints.get(4).get("row").get(1).asText().equals("0012"), "New start number 0012 observed");
+            check(hints.get(5).get("origin").asText().equals("pointer")
+                    && hints.get(5).get("row").get(0).asText().equals("9")
+                    && hints.get(5).get("row").get(1).asText().equals("12"), "Original correction pointer last");
             save(args, "reconnect", state);
             var browser = new Browser(port);
             try {
                 check(browser.connectBlocking(3, TimeUnit.SECONDS), "Browser reconnect");
                 JsonNode snapshot = JSON.readTree(browser.messages.poll(3, TimeUnit.SECONDS));
-                check(snapshot.at("/state/finishHistory/hints").size() == 4, "Browser reconnect gets history");
+                check(snapshot.at("/state/finishHistory/hints").size() == 6, "Browser reconnect gets history");
             } finally { browser.closeBlocking(); }
-            System.out.println("PASS: original burst, slow ingest, HTTP history, round per table and hint, table per round, bridge/browser reconnect, original correction");
+            System.out.println("PASS: original burst, slow ingest, HTTP history, round per table and hint, table per round, bridge/browser reconnect, new start numbers of the missed block, original correction");
         } finally { live.shutdown(); }
     }
 }
