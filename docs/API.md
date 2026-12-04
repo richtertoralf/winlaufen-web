@@ -382,7 +382,11 @@ Eine Klasse ohne `snapshot` ist bekannt, hat aber noch keine Ergebnisse. Ein
 Jeder Abruf liefert den vollständigen aktuellen Stand, kein Protokoll von
 Ereignissen. Eine spätere Tabelle darf vorhandene Zeilen ändern, etwa nach
 einer Korrektur in WinLaufen. Ändern sich Wettkampfart, Auswertungsart oder
-Klassenliste, entfallen die Tabellen der übrigen Klassen.
+Klassenliste, entfallen die Tabellen der übrigen Klassen und die bisherigen
+Einlaufhinweise. Einen Wechsel zu einem Wettkampf mit gleicher Wettkampfart,
+Auswertungsart und Klassenliste erkennt Sprecher-Web nicht, weil WinLaufen dafür
+kein Signal sendet; dann bleibt die Tabelle jeder Klasse, bis WinLaufen für sie
+neu liefert.
 
 `name` ist der Bereich der gewählten Auswertungsart. Nach Kategorien oder
 klassenunabhängig stimmt er nicht mit `className` der Startliste überein, die
@@ -418,6 +422,9 @@ Folge kommen:
 - Ein Hinweis kann eine Korrektur oder eine Zwischenzeit sein. Ob er ein
   Zieleinlauf ist, entscheidet die Anwendung. Aktuelle Ergebnisse kommen aus
   `snapshot`, nicht aus älteren Hinweisen.
+- Ändern sich Wettkampfart, Auswertungsart oder Klassenliste, beginnt der
+  Verlauf leer. `lastSequence` zählt weiter, und `streamId` bleibt: Der nächste
+  Hinweis folgt lückenlos auf den zuletzt gelesenen.
 - Gehalten werden höchstens 256 Hinweise und 262 144 JSON-Zeichen, die
   ältesten entfallen zuerst. `lastSequence` zählt auch einen Hinweis mit, der
   zu groß zum Halten ist. Fehlt der Anschluss an die zuletzt gelesene

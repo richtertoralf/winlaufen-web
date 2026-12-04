@@ -172,7 +172,7 @@ public final class CanonicalStateStore {
     /**
      * Adopts one complete class snapshot. Snapshots of the other classes are retained only while
      * the competition structure is unchanged, exactly as the pre-modular store behaved; the same
-     * holds for the round tables of every class.
+     * holds for the round tables of every class and for the finish hints.
      */
     public synchronized void result(ResultBlock block) {
         CanonicalSnapshot old = current.get();
@@ -205,6 +205,12 @@ public final class CanonicalStateStore {
                 ? roundTable(prior.classes().get(block.classIndex()).rounds(), block.roundOrHeat()) : null;
         String className = block.classNames()[block.classIndex()];
         FinishHistory history = old.state().finishHistory();
+        if (prior != null && !sameCompetition) {
+            // #160: the hints of the replaced competition go with its tables. The sequence keeps
+            // counting within this stream, so a reader holding the last sequence it saw finds the
+            // next hint right after it instead of a counter that went backwards.
+            history = new FinishHistory(history.lastSequence(), List.of());
+        }
         // #104: a confirmed time can stay without a block of its own (observed once, condition
         // unknown), and a block in a connection gap is lost entirely; either way a new row shows
         // up only in a later table. Such rows get

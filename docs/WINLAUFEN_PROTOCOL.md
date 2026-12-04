@@ -494,8 +494,9 @@ nicht mit `className` der Startliste überein, die Altersklassen nennt
 ([API](API.md#get-apiv1startlist)).
 
 Umgesetzt: Ändern sich Wettkampfart, Auswertungsart oder Klassenliste,
-verwirft Sprecher-Web die Tabellen der übrigen Klassen. Bis eine Klasse ihren
-nächsten Block erhält, hat sie keinen `snapshot`.
+verwirft Sprecher-Web die Tabellen der übrigen Klassen und die bisherigen
+Einlaufhinweise (#160). Bis eine Klasse ihren nächsten Block erhält, hat sie
+keinen `snapshot`.
 
 ## Verfolgung
 
