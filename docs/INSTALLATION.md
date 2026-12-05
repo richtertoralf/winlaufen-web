@@ -418,7 +418,9 @@ der Bridge am Live Server, siehe [Upgrade-Reihenfolge](RELEASE.md#upgrade-reihen
 0.5.1 erweitert ihn wieder (Herkunft der Einlaufhinweise); ein Live Server 0.5.0
 lehnt die Daten einer Bridge 0.5.1 ab. 0.5.2 ändert ihn nicht: Bridge und Live
 Server 0.5.1 und 0.5.2 sind in beiden Richtungen kombinierbar, von 0.5.1 aus ist
-die Reihenfolge frei.
+die Reihenfolge frei. 0.5.3 erweitert ihn nur nach „Neuer Wettkampf“ in Bridge
+Control: Bis zum ersten Ergebnisblock des neuen Wettkampfs lehnt ein Live Server
+0.5.2 die Daten der Bridge ab.
 Daraus folgt keine allgemeine Kompatibilitätszusage für beliebige künftige
 Versionen.
 
@@ -1157,7 +1159,7 @@ mit `curl.exe` statt `curl` und ohne `>/dev/null && echo …` ausführen.
 
 Die Fußzeile von Bridge Control (`http://localhost:44442/`) und der
 Live-Ergebnisse (`http://localhost:44440/`) nennt die installierte Version,
-etwa `Sprecher-Web · Version 0.5.2 · Build <commit>`. Nach einem Upgrade die
+etwa `Sprecher-Web · Version 0.5.3 · Build <commit>`. Nach einem Upgrade die
 Seite neu laden. Unter Linux geht es auch im Terminal:
 
 ```sh

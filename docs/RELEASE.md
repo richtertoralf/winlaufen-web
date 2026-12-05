@@ -3,7 +3,7 @@
 Zielgruppe: Entwickler und Integratoren sowie Maintainer.
 [Dokumentationsübersicht](INDEX.md) · [Schnittstellenreferenz](API.md).
 
-Aktuelle Version: `0.5.2`.
+Aktuelle Version: `0.5.3`.
 
 Ein Release wird ausschließlich aus einem Git-Tag im Format `vX.Y.Z` gebaut.
 Die Version im Root-POM und die Parent-Versionen aller dort aufgeführten Module
@@ -224,7 +224,7 @@ von Windows (behoben in 0.5.2); von 0.5.1 aus aktualisiert man über das
 Startmenü, in der Eingabeaufforderung oder mit der Setup-EXE. Auch das gehört in
 die Versionshinweise.
 
-**Neuer Wettkampf (#166).** Der Stand nach 0.5.2 ergänzt im Snapshot das Feld
+**Version `0.5.3`, Neuer Wettkampf (#166).** Version 0.5.3 ergänzt im Snapshot das Feld
 `competitionCleared`. Die Bridge sendet es nur nach „Neuer Wettkampf“ in Bridge
 Control, bis zum ersten Ergebnisblock; ohne diese Bedienung ist der Vertrag
 unverändert, und die Reihenfolge bleibt frei. Gegen den Contract des Tags

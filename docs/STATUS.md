@@ -1,12 +1,44 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 03.12.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 05.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
 
-**Version `0.5.2`.** Dieses Release bringt die Ergebnisse ohne Umwege zu
-Sprechern und Zuschauern und zeigt neue Versionen in Bridge Control an:
+**Version `0.5.3`.** Dieses Release trennt Wettkämpfe, die nacheinander mit
+derselben Installation laufen:
+
+- **Neuer Wettkampf in Bridge Control** (#166): Nach der Anmeldung löscht
+  „Neuer Wettkampf …“ Wettkampfstand, Einlaufhinweise, Nachricht und Startliste
+  auf allen Live Servern; im selben Dialog lässt sich die Startliste des neuen
+  Wettkampfs mitgeben. Die Bridge verbindet jedes Ziel mit einer neuen
+  `streamId`, und bis zum ersten Ergebnisblock trägt der Snapshot
+  `competitionCleared: true`.
+- **Einlaufhinweise beim erkannten Wettkampfwechsel** (#160): Ändern sich
+  Wettkampfart, Auswertungsart oder Klassenliste, beginnen auch die
+  Einlaufhinweise leer; `lastSequence` zählt weiter, `streamId` bleibt. Einen
+  Wechsel bei gleicher Klassenliste erkennt Sprecher-Web nicht, weil WinLaufen
+  dafür kein Signal sendet; dafür gibt es „Neuer Wettkampf“.
+- **Fokusring neutral** (#168): Bridge Control und Live-Ergebnisse verwenden
+  `ui-tokens.css` 1.1. Der Tastaturfokus ist neutral wie die Schrift statt
+  bernsteinfarben wie eine Warnung.
+- **Hinweis beim Upgrade** (#149): Setup-Assistent, Kommando und Installer unter
+  Windows und Linux nennen, was erhalten bleibt: Einstellungen, Zugangsdaten und
+  die importierte Startliste.
+- **Dokumentation:** API.md als kurze Referenz für externe Entwickler (#157),
+  Sprecher-Web als Datenquelle für Livestreams und TV-Grafiken (#151),
+  Cloud-Kurzanleitung (#150), mehrere Wettkämpfe nacheinander im
+  Bedienerhandbuch (#164).
+
+Ohne „Neuer Wettkampf“ ist der Vertrag zwischen Bridge und Live Server
+gegenüber 0.5.2 unverändert. Wer „Neuer Wettkampf“ bei getrennten Rechnern
+nutzt, aktualisiert zuerst den Live Server
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)). Von
+einer installierten 0.5.2 aus ist 0.5.3 die erste neuere Version, auf die
+Bridge Control aktualisieren kann (#13).
+
+`0.5.2` brachte zuvor die Ergebnisse ohne Umwege zu Sprechern und Zuschauern
+und zeigte neue Versionen in Bridge Control an:
 
 - **Ergebnisadressen ganz oben in Bridge Control** (#126): Die Bridge ermittelt
   die Adressen für andere Geräte im Netzwerk, für jeden weiteren Live Server und
@@ -39,7 +71,7 @@ Der Vertrag zwischen Bridge und Live Server ist gegenüber 0.5.1 unverändert;
 von 0.5.1 aus ist die Reihenfolge beim Upgrade getrennter Rechner frei, von
 0.5.0 aus gilt weiter: zuerst der Live Server
 ([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)). Die
-Aktualisierung per Klick läuft erst mit dem nächsten Release ganz durch: 0.5.1
+Aktualisierung per Klick läuft erst von 0.5.2 auf 0.5.3 ganz durch: 0.5.1
 hat die Statusleiste noch nicht, und erst von einer installierten 0.5.2 aus gibt
 es eine neuere Version, auf die sie aktualisieren kann.
 
@@ -167,7 +199,7 @@ Web Viewer — sowie die ersten fertigen Releasepakete für Linux amd64 und
 Windows x64.
 
 Die Grenzen aus [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) gelten für
-`0.5.2`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
+`0.5.3`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
 Bridge-Ingest verwendete ein bekanntes Default-Secret; beides ist mit `0.5.0`
 abgelöst (#56, #14, #34).
 
