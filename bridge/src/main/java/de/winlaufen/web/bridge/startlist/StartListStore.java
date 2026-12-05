@@ -1,6 +1,7 @@
 package de.winlaufen.web.bridge.startlist;
 
 import de.winlaufen.web.bridge.config.BridgeConfigStore;
+import de.winlaufen.web.contract.CompetitionInfo;
 import de.winlaufen.web.contract.ContractJson;
 import de.winlaufen.web.contract.ContractLimits;
 import de.winlaufen.web.contract.StartListMember;
@@ -26,11 +27,12 @@ import java.util.function.Consumer;
  * Holds the one start list the bridge currently works with and keeps it across restarts.
  *
  * <p>The store offers {@link #current()} and {@link #replace(StartListImport)}, and for the
- * operator's new competition {@link #restart(StartListImport)}. A start list is a whole stock,
- * never a patch. Since #158 it is built from up to two files, the last WinLaufen export and the
- * last competition file (WTK): an import replaces the previous file of its kind completely, and
- * the published list is rebuilt from both files ({@link StartListMerge}). Within one kind a bib
- * of an earlier file therefore never survives into a later one.
+ * operator's new competition {@link #restart(StartListImport)}. There is deliberately no merge and
+ * no patch: a start list is a whole stock, and a new import replaces it completely, whether it is
+ * an export or the competition file (#158). Otherwise a bib that belonged to one participant in an
+ * earlier list could survive into a later one and silently resolve to the wrong person, and a
+ * participant removed in WinLaufen could come back from an older file. Only the tender data of
+ * the last competition file survive the import of an export.
  *
  * <p>{@code replace} is all-or-nothing. The new list is built and validated first, then persisted,
  * and only a successful persist makes it current. Every failure — an invalid list, a full disk, a
@@ -49,10 +51,7 @@ import java.util.function.Consumer;
 public final class StartListStore {
 
     /** Format marker of the persisted file, so a future change can be recognised. */
-    static final String FILE_VERSION = "2";
-
-    /** The format before #158: a single export. Still read, then written as version 2. */
-    static final String FILE_VERSION_SINGLE = "1";
+    static final String FILE_VERSION = "1";
 
     private static final String FILE_NAME = "startlist.properties";
 
@@ -137,33 +136,36 @@ public final class StartListStore {
     }
 
     /**
-     * Adopts {@code parsed} as the new file of its kind and gives the rebuilt start list the next
-     * generation.
+     * Replaces the whole start list with {@code parsed} and gives it the next generation.
      *
-     * <p>An export replaces the previous export, a competition file the previous competition file;
-     * the other kind stays. The published entries are rebuilt from both ({@link StartListMerge}).
-     * The generation rises by exactly one per adopted import, whatever its kind.
+     * <p>An export or a competition file alike replaces every entry. The tender data come with a
+     * competition file; after an export the previous ones stay. {@link CanonicalStartList#changes()}
+     * tells the operator what this import changed against the previous start list.
      *
      * <p>Synchronised so that two concurrent imports cannot receive the same generation or
      * interleave their writes.
      *
      * @return the adopted start list
-     * @throws StartListFormatException if the result violates a canonical rule, for example a bib
+     * @throws StartListFormatException if the import violates a canonical rule, for example a bib
      *                                  appearing twice in the same class
      * @throws IOException              if it could not be persisted; the previous start list stays
      *                                  in force
      */
     public synchronized CanonicalStartList replace(StartListImport parsed) throws IOException {
-        StartListFile file = StartListFile.of(parsed, clock.instant());
-        List<StartListFile> files = new ArrayList<>();
-        for (StartListFile kept : current.get().files()) {
-            if (kept.isExport() != file.isExport()) {
-                files.add(kept);
-            }
+        CanonicalStartList previous = current.get();
+        Instant now = clock.instant();
+        CompetitionInfo info = previous.competitionInfo();
+        StartListOrigin infoOrigin = previous.competitionInfoOrigin();
+        if (parsed.source() == StartListSource.IMPORT_WTK) {
+            info = parsed.competitionInfo();
+            infoOrigin = info == null ? null
+                    : new StartListOrigin(parsed.source(), parsed.sourceLabel(), now);
         }
-        files.add(file);
-        CanonicalStartList next = build(current.get().generation() + 1, parsed.source(),
-                parsed.sourceLabel(), files);
+        CanonicalStartList next = new CanonicalStartList(previous.generation() + 1,
+                parsed.source(), parsed.sourceLabel(), parsed.entries(), now, info, infoOrigin,
+                previous.isPresent()
+                        ? StartListChanges.between(previous.entries(), parsed.entries())
+                        : StartListChanges.Result.NONE);
         write(next);
         current.set(next);
         listeners.forEach(listener -> listener.accept(next));
@@ -174,10 +176,10 @@ public final class StartListStore {
      * #166: the start list of a new competition, the one time the store is emptied on purpose.
      *
      * <p>The operator's statement "a new competition starts" discards the previous start list with
-     * the previous results, both files of #158 included. Without a new file the store is empty
-     * again (generation 0) and the persisted file is removed; with one, the list becomes
-     * generation 1. The bridge begins a new stream with this step, and generations are only
-     * comparable within one stream.
+     * the previous results, tender data included. Without a new file the store is empty again
+     * (generation 0) and the persisted file is removed; with one, the list becomes generation 1.
+     * The bridge begins a new stream with this step, and generations are only comparable within
+     * one stream.
      *
      * <p>All-or-nothing like {@link #replace}: persisted first, current only after that.
      *
@@ -191,30 +193,18 @@ public final class StartListStore {
             next = CanonicalStartList.empty();
             Files.deleteIfExists(path);
         } else {
-            next = build(1, parsed.source(), parsed.sourceLabel(),
-                    List.of(StartListFile.of(parsed, clock.instant())));
+            Instant now = clock.instant();
+            CompetitionInfo info = parsed.source() == StartListSource.IMPORT_WTK
+                    ? parsed.competitionInfo() : null;
+            next = new CanonicalStartList(1, parsed.source(), parsed.sourceLabel(),
+                    parsed.entries(), now, info,
+                    info == null ? null : new StartListOrigin(parsed.source(), parsed.sourceLabel(), now),
+                    StartListChanges.Result.NONE);
             write(next);
         }
         current.set(next);
         listeners.forEach(listener -> listener.accept(next));
         return next;
-    }
-
-    /** The start list built from {@code files}, at most one of each kind. */
-    private static CanonicalStartList build(long generation, StartListSource source,
-                                            String sourceLabel, List<StartListFile> files) {
-        StartListFile export = null;
-        StartListFile wtk = null;
-        for (StartListFile file : files) {
-            if (file.isExport()) {
-                export = file;
-            } else {
-                wtk = file;
-            }
-        }
-        StartListMerge.Result merged = StartListMerge.merge(export, wtk);
-        return new CanonicalStartList(generation, source, sourceLabel, merged.entries(), files,
-                wtk == null ? null : wtk.competitionInfo(), merged.deviations());
     }
 
     // --- Persistence ---------------------------------------------------------------------------
@@ -230,19 +220,18 @@ public final class StartListStore {
         values.setProperty("startlist.generation", Long.toString(list.generation()));
         values.setProperty("startlist.source", list.source().name());
         values.setProperty("startlist.sourceLabel", list.sourceLabel());
-        values.setProperty("files.count", Integer.toString(list.files().size()));
-        for (int index = 0; index < list.files().size(); index++) {
-            StartListFile file = list.files().get(index);
-            String prefix = "files." + index + ".";
-            values.setProperty(prefix + "source", file.source().name());
-            values.setProperty(prefix + "sourceLabel", file.sourceLabel());
-            values.setProperty(prefix + "importedAt", file.importedAt().toString());
-            if (file.competitionInfo() != null) {
-                values.setProperty(prefix + "competitionInfo",
-                        ContractJson.write(file.competitionInfo()));
-            }
-            writeEntries(values, prefix, file.entries());
+        if (list.importedAt() != null) {
+            values.setProperty("startlist.importedAt", list.importedAt().toString());
         }
+        if (list.competitionInfo() != null) {
+            // #158: the tender data with their own origin; they survive the import of an export.
+            StartListOrigin origin = list.competitionInfoOrigin();
+            values.setProperty("competitionInfo.json", ContractJson.write(list.competitionInfo()));
+            values.setProperty("competitionInfo.source", origin.source().name());
+            values.setProperty("competitionInfo.sourceLabel", origin.sourceLabel());
+            values.setProperty("competitionInfo.importedAt", origin.importedAt().toString());
+        }
+        writeEntries(values, "", list.entries());
         writeAtomically(values);
     }
 
@@ -329,33 +318,23 @@ public final class StartListStore {
             long generation = Long.parseLong(required(values, "startlist.generation"));
             StartListSource source = StartListSource.valueOf(required(values, "startlist.source"));
             String sourceLabel = values.getProperty("startlist.sourceLabel", "");
-            List<StartListFile> files = new ArrayList<>();
-            if (FILE_VERSION_SINGLE.equals(version)) {
-                // Before #158: one export; its import time is the time the file was written.
-                files.add(new StartListFile(source, sourceLabel,
-                        Files.getLastModifiedTime(path).toInstant(), readEntries(values, ""), null));
-            } else if (FILE_VERSION.equals(version)) {
-                int count = Integer.parseInt(required(values, "files.count"));
-                if (count < 0 || count > 2) {
-                    throw new IllegalArgumentException("Ungültige Dateizahl: " + count);
-                }
-                for (int index = 0; index < count; index++) {
-                    String prefix = "files." + index + ".";
-                    String info = values.getProperty(prefix + "competitionInfo");
-                    files.add(new StartListFile(
-                            StartListSource.valueOf(required(values, prefix + "source")),
-                            values.getProperty(prefix + "sourceLabel", ""),
-                            Instant.parse(required(values, prefix + "importedAt")),
-                            readEntries(values, prefix),
-                            info == null ? null : ContractJson.readCompetitionInfo(info)));
-                }
-            } else {
+            if (!FILE_VERSION.equals(version)) {
                 throw new IllegalArgumentException("Unbekannte Dateiversion: " + version);
             }
-            if (generation == 0 && files.isEmpty()) {
-                return CanonicalStartList.empty();
+            String importedAt = values.getProperty("startlist.importedAt");
+            String json = values.getProperty("competitionInfo.json");
+            CompetitionInfo info = null;
+            StartListOrigin origin = null;
+            if (json != null) {
+                info = ContractJson.readCompetitionInfo(json);
+                origin = new StartListOrigin(
+                        StartListSource.valueOf(required(values, "competitionInfo.source")),
+                        values.getProperty("competitionInfo.sourceLabel", ""),
+                        Instant.parse(required(values, "competitionInfo.importedAt")));
             }
-            return build(generation, source, sourceLabel, files);
+            return new CanonicalStartList(generation, source, sourceLabel,
+                    readEntries(values, ""), importedAt == null ? null : Instant.parse(importedAt),
+                    info, origin, StartListChanges.Result.NONE);
         } catch (IllegalArgumentException | DateTimeParseException
                  | com.fasterxml.jackson.core.JsonProcessingException ex) {
             throw new IOException("Gespeicherte Startliste in " + path + " ist unbrauchbar: "

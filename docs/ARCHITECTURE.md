@@ -128,9 +128,10 @@ Fünf Dinge bleiben dabei getrennt und werden nie ineinander gerechnet:
 ### Startliste
 
 **CanonicalStartList** — gehört der Bridge, persistent neben ihrer
-Konfiguration, eigene `generation`. Sie entsteht aus dem letzten Export und der
-letzten Wettkampfdatei; ein angenommener Import ersetzt die vorige Datei seiner
-Art vollständig (#158, MODULAR_ARCHITECTURE.md §5.1). Es gibt **kein Teilnehmer-ID-Konzept**: die Quelle liefert keins,
+Konfiguration, vollständiger Ersatz bei jedem angenommenen Import, ob Export
+oder Wettkampfdatei, eigene `generation`. Nur die Ausschreibungsdaten der letzten
+Wettkampfdatei überstehen den Import eines Exports (#158, MODULAR_ARCHITECTURE.md
+§5.1). Es gibt **kein Teilnehmer-ID-Konzept**: die Quelle liefert keins,
 also erfindet keine Stufe eins. Kanonisch eindeutig ist `(className, bib)`;
 dieselbe Startnummer in verschiedenen Klassen ist erlaubt. Die `generation`
 versioniert nur diesen Bestand und ist keine Wettkampf-, Lauf- oder

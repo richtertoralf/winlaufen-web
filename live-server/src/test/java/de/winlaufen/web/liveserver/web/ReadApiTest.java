@@ -230,7 +230,7 @@ class ReadApiTest {
         assertTrue(list.get(2).get("members").isNull());
     }
 
-    /** #158: a start list from export and competition file, with sources and tender data. */
+    /** #158: entries from an export, tender data from the earlier competition file. */
     @Test
     void startListCarriesSourcesComputedFieldsAndTenderData() throws Exception {
         states.ingestConnected();
@@ -244,14 +244,15 @@ class ReadApiTest {
         startLists.accept(new StartListEnvelope("local", STREAM, 2, "IMPORT_CSV", "Startliste.csv",
                 List.of(new StartListRow("1", "Herren 21", "11:00:13", "MUSTER", "Max", "", "", "10.0",
                         "2000", "m", "", "", List.of(), List.of("startTime"))),
-                List.of(new StartListSourceInfo("IMPORT_WTK", "Serie.wtk", "2031-11-21T08:00:01Z"),
-                        new StartListSourceInfo("IMPORT_CSV", "Startliste.csv", "2031-11-21T08:00:02Z")),
+                List.of(new StartListSourceInfo("IMPORT_CSV", "Startliste.csv", "2031-11-21T08:00:02Z"),
+                        new StartListSourceInfo("IMPORT_WTK", "Serie.wtk", "2031-11-21T08:00:01Z")),
                 info));
 
         JsonNode body = json("/api/v1/startlist");
         assertEquals(2, body.get("sources").size());
-        assertEquals("IMPORT_WTK", body.get("sources").get(0).get("source").asText());
-        assertEquals("2031-11-21T08:00:01Z", body.get("sources").get(0).get("importedAt").asText());
+        assertEquals("IMPORT_CSV", body.get("sources").get(0).get("source").asText());
+        assertEquals("IMPORT_WTK", body.get("sources").get(1).get("source").asText());
+        assertEquals("2031-11-21T08:00:01Z", body.get("sources").get(1).get("importedAt").asText());
         assertEquals("startTime", body.get("entries").get(0).get("computed").get(0).asText());
         JsonNode tender = body.get("competitionInfo");
         assertEquals("Beispiellauf", tender.get("listHeads").get(0).get("title").asText());

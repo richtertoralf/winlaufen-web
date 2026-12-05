@@ -305,7 +305,7 @@ WinLaufen-PC im Netzwerk am Wettkampfort ist.
 
 ### Startliste importieren
 
-Sie haben zwei Wege, einzeln oder zusammen:
+Sie haben zwei Wege:
 
 - **Die Wettkampfdatei** von WinLaufen (`.wtk`, die Datei, die Sie in
   WinLaufen öffnen und speichern). Sprecher-Web liest daraus die Teilnehmer mit
@@ -333,20 +333,20 @@ So importieren Sie:
    Klassenzahl und Generation; darüber steht der neue Bestand. Solange nichts
    importiert wurde, steht dort **Keine Startliste importiert**.
 
-Drei Dinge sind wichtig:
+Vier Dinge sind wichtig:
 
-- **Ein Import ersetzt die vorige Datei derselben Art vollständig.** Ein neuer
-  Export ersetzt den alten Export, eine neue Wettkampfdatei die alte
-  Wettkampfdatei. Wer in der neuen Datei fehlt, kommt aus ihr nicht mehr. Das
-  ist beabsichtigt: dieselbe Startnummer kann im Prolog und im Lauf zu
-  verschiedenen Personen gehören.
-- **Wettkampfdatei und Export zusammen ergänzen sich.** Das ist für zwei Fälle
-  gedacht: Sie wollen beide gegeneinander prüfen, oder kurz vor oder während
-  der Veranstaltung ändert sich etwas, und Sie lesen schnell nur eine der beiden
-  Dateien neu ein. Was nur eine Datei enthält, wird übernommen. Steht in beiden
-  etwas Verschiedenes, gilt die zuletzt importierte Datei; ein leeres Feld
-  ersetzt nichts. Bridge Control zeigt unter **Abweichungen zwischen Export und
-  Wettkampfdatei**, wo sich beide unterscheiden.
+- **Jeder Import ersetzt die bisherige Startliste vollständig**, ob Export oder
+  Wettkampfdatei. Es wird nichts ergänzt und nichts zusammengeführt. Wer in der
+  neuen Datei fehlt, ist danach nicht mehr vorhanden. Das ist beabsichtigt:
+  Ab-, Nach- und Ummeldungen und Korrekturen in WinLaufen kommen so genau an.
+  Nur die **Ausschreibungsdaten** der zuletzt importierten Wettkampfdatei
+  bleiben erhalten, wenn Sie danach einen Export importieren.
+- **Prüfen Sie nach dem Import die Änderungen.** Bridge Control zeigt unter
+  **Änderungen gegenüber der vorigen Startliste**, wer neu ist, wer entfallen
+  ist und welche Angaben sich geändert haben. Werden Startzeiten leer, die vorher
+  gesetzt waren, warnt Bridge Control. Das passiert beim Jagdstart, wenn der
+  Export vor dem Anzeigen der Startliste gemacht wurde: Startliste in WinLaufen
+  anzeigen und neu exportieren, oder die Wettkampfdatei importieren.
 - **Die Generation zählt nur Ihre Importe.** Sie erhöht sich bei jedem
   erfolgreichen Import um genau eins, auch wenn Sie dieselbe Datei erneut
   importieren. Sie sagt nichts darüber aus, ob ein neuer Wettkampf begonnen

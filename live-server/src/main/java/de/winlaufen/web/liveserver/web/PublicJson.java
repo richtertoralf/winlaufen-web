@@ -91,8 +91,9 @@ public final class PublicJson {
     }
 
     /**
-     * #158: the files the start list is built from. A bridge sends them only when a competition
-     * file is involved; otherwise the one file is the last import, whose time is not known here.
+     * #158: the file of the entries and, if different, the competition file of the tender data. A
+     * bridge sends them only when a competition file is involved; otherwise the one file is the
+     * last import, whose time is not known here.
      */
     private static String startListSources(PublishedStartList startList) {
         if (!startList.present()) {

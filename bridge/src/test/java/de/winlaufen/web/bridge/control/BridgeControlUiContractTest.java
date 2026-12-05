@@ -612,10 +612,10 @@ class BridgeControlUiContractTest {
                 "the file dialog offers the competition file and exactly the supported export formats");
         assertFalse(html.contains(".xls\""), "the old binary format is never offered");
         String hint = collapse(between(html, "<section id=\"startlist\">", "</section>"));
-        assertTrue(hint.contains("Ein Import ersetzt die vorige Datei derselben Art."),
-                "the surface says what an import replaces (#158)");
-        assertTrue(hint.contains("bei verschiedenen Werten gilt die zuletzt importierte Datei"),
-                "the surface names the rule for two files (#158)");
+        assertTrue(hint.contains("Jeder Import ersetzt die bisherige Startliste vollständig."),
+                "the surface says that an import replaces the whole start list");
+        assertTrue(hint.contains("Ausschreibungsdaten der zuletzt importierten Wettkampfdatei bleiben"),
+                "the surface says which data survive the import of an export (#158)");
         assertTrue(hint.contains("Vor einem Export in WinLaufen die Startliste einmal anzeigen"),
                 "the surface names the pursuit pitfall of the export (#158)");
     }

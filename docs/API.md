@@ -551,13 +551,13 @@ genau diese Felder, aus dem WinLaufen-Export oder aus der Wettkampfdatei:
 ### Wettkampfdatei und Ausschreibungsdaten
 
 Seit #158 kann Bridge Control auch die Wettkampfdatei von WinLaufen (`.wtk`)
-importieren. Die Startliste entsteht dann aus bis zu zwei Dateien: dem letzten
-Startlisten-Export und der letzten Wettkampfdatei.
+importieren. Wie ein Export ersetzt sie die Startliste vollständig. Nur ihre
+Ausschreibungsdaten bleiben erhalten, wenn danach ein Export importiert wird.
 
 ```json
 "sources" : [
-  { "source" : "IMPORT_WTK", "sourceLabel" : "Beispiel.wtk", "importedAt" : "2031-11-21T08:10:00Z" },
-  { "source" : "IMPORT_CSV", "sourceLabel" : "Startliste.csv", "importedAt" : "2031-11-21T08:40:00Z" }
+  { "source" : "IMPORT_CSV", "sourceLabel" : "Startliste.csv", "importedAt" : "2031-11-21T08:40:00Z" },
+  { "source" : "IMPORT_WTK", "sourceLabel" : "Beispiel.wtk", "importedAt" : "2031-11-21T08:10:00Z" }
 ],
 "competitionInfo" : {
   "season" : "2032", "sport" : "Langlauf",
@@ -575,9 +575,10 @@ Startlisten-Export und der letzten Wettkampfdatei.
 
 `sources`:
 
-- Je Art höchstens eine Datei, in Importreihenfolge: ein Export (`IMPORT_CSV`,
-  `IMPORT_XLSX`) und eine Wettkampfdatei (`IMPORT_WTK`). `importedAt` ist der
-  Zeitpunkt des Imports in UTC.
+- Zuerst die Datei der Einträge, also der letzte Import (gleich `source` und
+  `sourceLabel`). Stammen die Ausschreibungsdaten aus einer früher importierten
+  Wettkampfdatei, folgt sie als zweiter Eintrag. `importedAt` ist der Zeitpunkt
+  des Imports in UTC.
 - Ohne Wettkampfdatei steht dort nur der letzte Export, mit `importedAt: null`.
   Ohne Startliste ist `sources` leer.
 
@@ -590,12 +591,12 @@ So entstehen die Einträge:
 - Was nicht belegt ist, bleibt leer, statt geschätzt zu werden. Teilnehmer, für
   die WinLaufen keine Klasse zeigt, übernimmt die Bridge nicht; Bridge Control
   nennt ihre Zahl beim Import.
-- Liegen beide Dateien vor, werden die Einträge über die Startnummer zugeordnet.
-  Ist die Startnummer nicht in beiden Dateien eindeutig, über `(className, bib)`.
-- Ein leerer Wert ersetzt nie einen Wert der anderen Datei. Bei zwei
-  verschiedenen Werten gilt die zuletzt importierte Datei. Abweichungen zeigt
-  Bridge Control; die Read API meldet sie nicht.
-- „Neuer Wettkampf“ verwirft beide Dateien.
+- Jeder Import ersetzt alle Einträge; aus einer früheren Datei bleibt keiner.
+  Nach einem Export gelten dessen Werte, `computed` ist dann `[]`. Die
+  berechneten Jagdstartzeiten stehen dort, wenn die Wettkampfdatei zuletzt
+  importiert wurde.
+- Die Ausschreibungsdaten fallen erst mit einer neuen Wettkampfdatei oder mit
+  „Neuer Wettkampf“ weg.
 
 `competitionInfo` enthält die Ausschreibungsdaten aus „Ausschreibungsdaten
 editieren“ der Wettkampfdatei:

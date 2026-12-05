@@ -24,6 +24,13 @@ import java.util.List;
  * <p>{@code generation == 0} with no entries is the authoritative statement <em>this bridge has no
  * start list</em>. A bridge sends it on every fresh connection so that a live server cannot keep
  * showing a start list its current source no longer has.
+ *
+ * <p>Since #158 an import may also be the WinLaufen competition file (WTK); it replaces the entries
+ * like an export. {@code source} and {@code sourceLabel} describe the file of the entries;
+ * {@code sources} names it and, if different, the competition file of {@code competitionInfo},
+ * the tender data, which survive the import of an export. A bridge sends both only when a
+ * competition file is involved, so a start list from an export alone stays readable for a live
+ * server older than #158; {@code null} means not sent.
  */
 public record StartListEnvelope(String type, int schemaVersion, String channelId, String streamId,
                                 long generation, String source, String sourceLabel,

@@ -13,12 +13,14 @@ import de.winlaufen.web.contract.SnapshotEnvelope;
 import de.winlaufen.web.contract.StartListEnvelope;
 import de.winlaufen.web.contract.StartListRow;
 import de.winlaufen.web.contract.StartListSourceInfo;
+import de.winlaufen.web.bridge.startlist.StartListOrigin;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.framing.CloseFrame;
 import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.InetAddress;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -337,10 +339,16 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
             return new StartListEnvelope(config.channelId(), streamId, value.generation(),
                     value.source().name(), value.sourceLabel(), rows);
         }
-        List<StartListSourceInfo> sources = value.files().stream()
-                .map(file -> new StartListSourceInfo(file.source().name(), file.sourceLabel(),
-                        file.importedAt().toString()))
-                .toList();
+        // #158: the file of the entries and, if the tender data come from an earlier competition
+        // file, that one as well.
+        List<StartListSourceInfo> sources = new ArrayList<>();
+        sources.add(new StartListSourceInfo(value.source().name(), value.sourceLabel(),
+                value.importedAt() == null ? "" : value.importedAt().toString()));
+        StartListOrigin origin = value.competitionInfoOrigin();
+        if (origin != null && !origin.importedAt().equals(value.importedAt())) {
+            sources.add(new StartListSourceInfo(origin.source().name(), origin.sourceLabel(),
+                    origin.importedAt().toString()));
+        }
         return new StartListEnvelope(config.channelId(), streamId, value.generation(),
                 value.source().name(), value.sourceLabel(), rows, sources,
                 value.competitionInfo());
