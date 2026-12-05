@@ -461,7 +461,7 @@ class WebViewerContractTest {
     /** #27: tokens copied unchanged, no colour value outside "Fachfarben", one switch for light and dark. */
     @Test
     void followsTheUiStandardOfTheProductFamily() throws Exception {
-        assertEquals("cd7da85f4c01e9d97067f9369d596c3f71a1a677c3f3122589cf2cd8913441b2",
+        assertEquals("3e998edb97ebc0d7e38ebbe663a64c602c4d8eb1eacf2e4c432eb50c68d4159c",
                 java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
                         .digest(resource("/web-viewer/ui-tokens.css").getBytes(StandardCharsets.UTF_8))),
                 "ui-tokens.css is copied unchanged; a new version replaces file and checksum together");

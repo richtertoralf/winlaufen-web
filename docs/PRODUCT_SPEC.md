@@ -221,8 +221,8 @@ unterschiedliche Handshake-Regeln getrennt.
 Bridge Control und Web View folgen dem gemeinsamen UI-Standard der
 technischen Bedienoberflächen von RICHTER.PROJECTS:
 
-- Farben, Schrift und Radius kommen aus `ui-tokens.css` Version 1.0
-  (SHA-256 `cd7da85f4c01e9d97067f9369d596c3f71a1a677c3f3122589cf2cd8913441b2`),
+- Farben, Schrift und Radius kommen aus `ui-tokens.css` Version 1.1
+  (SHA-256 `3e998edb97ebc0d7e38ebbe663a64c602c4d8eb1eacf2e4c432eb50c68d4159c`),
   unverändert in beide Module kopiert. Ein Test vergleicht die Prüfsumme; eine
   neue Version ersetzt Datei und Prüfsumme im selben Pull Request.
 - Außerhalb dieser Datei steht kein Farbwert, ausgenommen der Block
