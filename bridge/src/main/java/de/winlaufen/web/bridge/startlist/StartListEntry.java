@@ -33,11 +33,18 @@ import java.util.regex.Pattern;
  * </ul>
  *
  * <p>Optional values are the empty string when the source did not supply them; no field is null.
+ *
+ * <p>{@code computed} names the fields the bridge calculated from a WinLaufen competition file
+ * (#158) instead of taking them from an export: {@code className}, {@code startTime},
+ * {@code course}. It is empty for imported values.
  */
 public record StartListEntry(String bib, String className, String startTime, String lastName,
                              String firstName, String club, String association, String course,
                              String birthYear, String gender, String nation, String teamName,
-                             List<StartListMember> members) {
+                             List<StartListMember> members, List<String> computed) {
+
+    /** The fields that can be calculated from a competition file. */
+    public static final List<String> COMPUTABLE_FIELDS = List.of("className", "startTime", "course");
 
     /** Longest accepted value of a single field. A defensive bound, not a competition rule. */
     public static final int MAX_VALUE_CHARS = 1_024;
@@ -63,9 +70,22 @@ public record StartListEntry(String bib, String className, String startTime, Str
         nation = optional(nation, "Nation");
         teamName = optional(teamName, "Name");
         members = members(members);
+        computed = computed == null ? List.of() : List.copyOf(computed);
+        if (!COMPUTABLE_FIELDS.containsAll(computed)) {
+            throw new IllegalArgumentException("Unbekanntes berechnetes Feld: " + computed);
+        }
         if (!startTime.isEmpty() && !isValidStartTime(startTime)) {
             throw new StartListFormatException("Ungültige Startzeit: " + startTime);
         }
+    }
+
+    /** An entry with imported values only. */
+    public StartListEntry(String bib, String className, String startTime, String lastName,
+                          String firstName, String club, String association, String course,
+                          String birthYear, String gender, String nation, String teamName,
+                          List<StartListMember> members) {
+        this(bib, className, startTime, lastName, firstName, club, association, course, birthYear,
+                gender, nation, teamName, members, List.of());
     }
 
     /** An individual entry: no team name, no members. */

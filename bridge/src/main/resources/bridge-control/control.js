@@ -904,9 +904,21 @@ function showConfigNotices(notices) {
   node.hidden = lines.length === 0;
 }
 
+const SOURCE_NAMES = {IMPORT_CSV: 'Export (CSV/TXT)', IMPORT_XLSX: 'Export (XLSX)', IMPORT_WTK: 'Wettkampfdatei'};
+const FIELD_NAMES = {className: 'Klasse', startTime: 'Startzeit', course: 'Strecke', lastName: 'Name',
+  firstName: 'Vorname', club: 'Verein', association: 'Verband', birthYear: 'Jahrgang',
+  gender: 'Geschlecht', nation: 'Nation', teamName: 'Mannschaft', members: 'Mitglieder',
+  entry: 'Eintrag'};
+
+function localTime(iso) {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('de-DE');
+}
+
 function showStartList(startList) {
   const status = document.querySelector('#startlist-status');
   status.replaceChildren();
+  showDeviations(startList);
   if (!startList || !startList.generation) {
     const note = document.createElement('dd');
     note.className = 'hint';
@@ -914,13 +926,17 @@ function showStartList(startList) {
     status.append(note);
     return;
   }
-  const rows = [
-    ['Datei:', startList.sourceLabel],
-    ['Quelle:', startList.source],
-    ['Generation:', String(startList.generation)],
+  const files = Array.isArray(startList.files) ? startList.files : [];
+  const rows = files.length > 0
+    ? files.map(file => [`${SOURCE_NAMES[file.source] || file.source}:`,
+        `${file.sourceLabel} (${localTime(file.importedAt)})`])
+    : [['Datei:', startList.sourceLabel], ['Quelle:', SOURCE_NAMES[startList.source] || startList.source]];
+  rows.push(['Generation:', String(startList.generation)],
     ['Teilnehmer:', String(startList.entryCount)],
-    ['Klassen:', String(startList.classCount)]
-  ];
+    ['Klassen:', String(startList.classCount)]);
+  if (startList.competitionInfo) {
+    rows.push(['Ausschreibungsdaten:', 'aus der Wettkampfdatei']);
+  }
   for (const [label, value] of rows) {
     const term = document.createElement('dt');
     term.textContent = label;
@@ -929,6 +945,32 @@ function showStartList(startList) {
     cell.textContent = value;
     status.append(term, cell);
   }
+}
+
+// #158: Abweichungen zwischen Export und Wettkampfdatei, nur für den Bediener.
+function showDeviations(startList) {
+  const node = document.querySelector('#startlist-deviations');
+  if (startList && startList.generation && !Array.isArray(startList.deviations)) {
+    return; // Importergebnis ohne Liste: die nächste Statusabfrage bringt sie.
+  }
+  const count = startList && startList.deviationCount ? startList.deviationCount : 0;
+  const list = startList && Array.isArray(startList.deviations) ? startList.deviations : [];
+  node.hidden = count === 0;
+  node.querySelector('summary').textContent = count === 1
+    ? '1 Abweichung zwischen Export und Wettkampfdatei'
+    : `${count} Abweichungen zwischen Export und Wettkampfdatei`;
+  const items = list.map(deviation => {
+    const item = document.createElement('li');
+    item.textContent = `StNr ${deviation.bib}, ${FIELD_NAMES[deviation.field] || deviation.field}: `
+      + `Export „${deviation.exportValue}“, Wettkampfdatei „${deviation.wtkValue}“`;
+    return item;
+  });
+  if (count > list.length) {
+    const more = document.createElement('li');
+    more.textContent = `… und ${count - list.length} weitere`;
+    items.push(more);
+  }
+  node.querySelector('ul').replaceChildren(...items);
 }
 
 const startListFile = document.querySelector('#startlist-file');
@@ -955,7 +997,9 @@ document.querySelector('#startlist-import').onclick = async () => {
     }).then(json);
     startListMessage.textContent = `Startliste erfolgreich importiert: ${result.entryCount} `
       + `Teilnehmer, ${result.classCount} Klassen, Generation ${result.generation}`
-      + (result.encoding ? `, gelesen als ${result.encoding}` : '');
+      + (result.encoding ? `, gelesen als ${result.encoding}` : '')
+      + (result.deviationCount ? `. Abweichungen zwischen Export und Wettkampfdatei: ${result.deviationCount}` : '')
+      + (Array.isArray(result.notes) && result.notes.length ? `. ${result.notes.join(' ')}` : '');
     startListMessage.className = 'ok';
     startListFile.value = '';
     showStartList(result);
@@ -1002,6 +1046,7 @@ document.querySelector('#competition-start').onclick = async () => {
     competitionResult.textContent = result.generation
       ? `Neuer Wettkampf begonnen. Startliste importiert: ${result.entryCount} Teilnehmer, `
         + `${classesText(result.classCount)}.`
+        + (Array.isArray(result.notes) && result.notes.length ? ` ${result.notes.join(' ')}` : '')
       : 'Neuer Wettkampf begonnen. Ergebnisse und Startliste sind gelöscht.';
     competitionResult.className = 'ok';
     showStartList(result);

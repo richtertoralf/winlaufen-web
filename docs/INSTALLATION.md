@@ -1750,7 +1750,9 @@ Die Read API auf TCP 44440 ist **read-only** — niemand kann darüber etwas
 ändern. Lesen kann sie jeder, der den Port erreicht, ebenso Web View und
 Browser-WebSocket. Sie liefert die importierte Startliste vollständig: Vorname,
 Nachname, Jahrgang, Verein, Verband, Nation, Startnummer, Klasse, Startzeit und
-Strecke, dazu alle Ergebnistabellen. Die Anzeigeeinstellungen in Bridge
+Strecke, dazu alle Ergebnistabellen. Aus einer importierten Wettkampfdatei
+kommen die Ausschreibungsdaten vollständig hinzu, auch die Namen aus Kampfgericht
+und Jury; Logos nur als Dateiname (#158). Die Anzeigeeinstellungen in Bridge
 Control blenden Spalten nur in der Web View aus; sie beschränken nicht, was die
 Schnittstellen ausliefern. Was veröffentlicht werden darf, entscheidet der
 Betreiber, etwa durch die Auswahl der importierten Daten oder durch die

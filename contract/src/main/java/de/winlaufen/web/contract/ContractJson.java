@@ -115,6 +115,16 @@ public final class ContractJson {
         return value;
     }
 
+    /** #158: tender data as the bridge stores them with its start list. */
+    public static CompetitionInfo readCompetitionInfo(String json) throws JsonProcessingException {
+        if (json == null || json.length() > ContractLimits.MAX_JSON_CHARS) {
+            throw new ContractViolationException("Competition info exceeds size limit");
+        }
+        CompetitionInfo value = MAPPER.readValue(json, CompetitionInfo.class);
+        validateCompetitionInfo(value);
+        return value;
+    }
+
     public static String write(Object value) {
         try {
             return MAPPER.writeValueAsString(value);
@@ -241,6 +251,8 @@ public final class ContractJson {
             throw new ContractViolationException(
                     "A start list is absent exactly when it has generation 0 and no entries");
         }
+        validateSources(value.sources());
+        validateCompetitionInfo(value.competitionInfo());
         Set<List<String>> seen = new HashSet<>();
         for (StartListRow row : value.entries()) {
             validateRow(row);
@@ -267,6 +279,13 @@ public final class ContractJson {
         startListValue(row.birthYear());
         startListValue(row.gender());
         startListValue(row.nation());
+        if (row.computed() != null) {
+            if (row.computed().size() > StartListRow.COMPUTABLE_FIELDS.size()
+                    || !StartListRow.COMPUTABLE_FIELDS.containsAll(row.computed())
+                    || new HashSet<>(row.computed()).size() != row.computed().size()) {
+                throw new ContractViolationException("Invalid computed fields");
+            }
+        }
         // Both team fields are absent from an older bridge, so null is valid; a value is bounded.
         if (row.teamName() != null) {
             startListValue(row.teamName());
@@ -290,6 +309,126 @@ public final class ContractJson {
             startListValue(member.club());
         }
     }
+
+    /** #158: at most one export and one competition file. */
+    private static void validateSources(List<StartListSourceInfo> sources) {
+        if (sources == null) {
+            return;
+        }
+        if (sources.size() > 2) {
+            throw new ContractViolationException("Too many start list sources");
+        }
+        for (StartListSourceInfo source : sources) {
+            if (source == null || blank(source.source())
+                    || source.importedAt() == null
+                    || source.importedAt().length() > ContractLimits.MAX_IDENTIFIER_CHARS) {
+                throw new ContractViolationException("Invalid start list source");
+            }
+            startListValue(source.sourceLabel());
+        }
+    }
+
+    /**
+     * #158: the tender data are free text from the competition file. Only their shape and bounds
+     * are checked; {@code null} is valid for every value the reader could not find.
+     */
+    private static void validateCompetitionInfo(CompetitionInfo info) {
+        if (info == null) {
+            return;
+        }
+        optionalValue(info.season());
+        optionalValue(info.sport());
+        optionalValue(info.correctnessName());
+        optionalValue(info.receiptDate());
+        if (info.listHeads() != null) {
+            if (info.listHeads().size() > MAX_LIST_HEADS) {
+                throw new ContractViolationException("Too many list heads");
+            }
+            for (CompetitionInfo.ListHead head : info.listHeads()) {
+                if (head == null) {
+                    throw new ContractViolationException("Invalid list head");
+                }
+                optionalValue(head.list());
+                optionalValue(head.listName());
+                optionalValue(head.organizer());
+                optionalValue(head.association());
+                optionalValue(head.title());
+                optionalValue(head.place());
+                optionalValue(head.date());
+                optionalValue(head.dateLine2());
+            }
+        }
+        card(info.officials());
+        card(info.technical());
+        card(info.competitionData());
+        card(info.other());
+        if (info.logos() != null) {
+            if (info.logos().size() > CompetitionInfo.LOGO_SLOTS.size()) {
+                throw new ContractViolationException("Too many logos");
+            }
+            for (CompetitionInfo.Logo logo : info.logos()) {
+                if (logo == null || !CompetitionInfo.LOGO_SLOTS.contains(logo.slot())) {
+                    throw new ContractViolationException("Invalid logo");
+                }
+                startListValue(logo.fileName());
+            }
+        }
+        CompetitionInfo.XmlHeader xml = info.xmlHeader();
+        if (xml != null) {
+            for (String value : new String[] {xml.sector(), xml.gender(), xml.season(), xml.codex(),
+                    xml.nation(), xml.discipline(), xml.category(), xml.day(), xml.month(),
+                    xml.year(), xml.eventName(), xml.place()}) {
+                optionalValue(value);
+            }
+            optionalValues(xml.extra(), MAX_EXTRA_VALUES);
+        }
+        CompetitionInfo.FisLive fis = info.fisLive();
+        if (fis != null) {
+            for (String value : new String[] {fis.eventName(), fis.competitionName(),
+                    fis.location(), fis.category(), fis.competition(), fis.gender(), fis.course(),
+                    fis.distanceKm(), fis.year(), fis.month(), fis.day(), fis.hour(),
+                    fis.minute(), fis.weather(), fis.temperatureAir(), fis.wind(),
+                    fis.temperatureSnow(), fis.snowCondition(), fis.humidity()}) {
+                optionalValue(value);
+            }
+            optionalValues(fis.free(), MAX_EXTRA_VALUES);
+        }
+    }
+
+    private static void card(List<CompetitionInfo.LabeledValue> lines) {
+        if (lines == null) {
+            return;
+        }
+        if (lines.size() > CompetitionInfo.MAX_CARD_LINES) {
+            throw new ContractViolationException("Too many card lines");
+        }
+        for (CompetitionInfo.LabeledValue line : lines) {
+            if (line == null) {
+                throw new ContractViolationException("Invalid card line");
+            }
+            optionalValue(line.label());
+            optionalValue(line.value());
+        }
+    }
+
+    private static void optionalValues(List<String> values, int max) {
+        if (values == null) {
+            return;
+        }
+        if (values.size() > max) {
+            throw new ContractViolationException("Too many values");
+        }
+        values.forEach(ContractJson::optionalValue);
+    }
+
+    private static void optionalValue(String value) {
+        if (value != null && value.length() > ContractLimits.MAX_START_LIST_VALUE_CHARS) {
+            throw new ContractViolationException("Invalid competition info value");
+        }
+    }
+
+    private static final int MAX_LIST_HEADS = 16;
+    private static final int MAX_EXTRA_VALUES = 12;
 
     private static void startListValue(String value) {
         if (value == null || value.length() > ContractLimits.MAX_START_LIST_VALUE_CHARS) {

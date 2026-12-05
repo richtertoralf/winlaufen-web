@@ -5,3 +5,5 @@
 *.js   text eol=lf
 *.html text eol=lf
 bridge/src/test/resources/protocol/**/*.jsonl -text
+# #158: WinLaufen competition files and their exports, byte for byte as WinLaufen wrote them.
+bridge/src/test/resources/wtk/** -text

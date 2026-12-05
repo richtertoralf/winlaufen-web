@@ -253,6 +253,10 @@ class StartListParserTest {
             if (component.getName().equals("members")) {
                 continue; // the team members of #74, checked below
             }
+            if (component.getName().equals("computed")) {
+                assertEquals(List.class, component.getType(), "#158: names of computed fields");
+                continue;
+            }
             assertEquals(String.class, component.getType(),
                     "a start list entry carries only source text, but " + component.getName()
                             + " is " + component.getType()

@@ -308,7 +308,7 @@ class StartListStoreTest {
         StartListStore store = store();
         store.replace(parse(PROLOGUE));
         String persisted = Files.readString(store.path(), StandardCharsets.ISO_8859_1);
-        Files.writeString(store.path(), persisted.replace("startlist.version=1",
+        Files.writeString(store.path(), persisted.replace("startlist.version=2",
                 "startlist.version=99"), StandardCharsets.ISO_8859_1);
 
         assertThrows(IOException.class, () -> store());

@@ -16,6 +16,8 @@ import de.winlaufen.web.contract.SourceHealth;
 import de.winlaufen.web.contract.StartListEnvelope;
 import de.winlaufen.web.contract.StartListMember;
 import de.winlaufen.web.contract.StartListRow;
+import de.winlaufen.web.contract.StartListSourceInfo;
+import de.winlaufen.web.contract.CompetitionInfo;
 import de.winlaufen.web.contract.TimeReference;
 import de.winlaufen.web.contract.TimeReferenceSource;
 import de.winlaufen.web.contract.TimeReferenceStatus;
@@ -226,6 +228,56 @@ class ReadApiTest {
         // From an older bridge the fields are unknown, not empty.
         assertTrue(list.get(2).get("teamName").isNull());
         assertTrue(list.get(2).get("members").isNull());
+    }
+
+    /** #158: a start list from export and competition file, with sources and tender data. */
+    @Test
+    void startListCarriesSourcesComputedFieldsAndTenderData() throws Exception {
+        states.ingestConnected();
+        publishClockAndResults("10:00:01");
+        CompetitionInfo info = new CompetitionInfo("2032", "Langlauf",
+                List.of(new CompetitionInfo.ListHead("Startliste", "Startliste", "SV Beispiel",
+                        "SVS", "Beispiellauf", "Musterberg", "21.11.2031", "")),
+                "", "", List.of(new CompetitionInfo.LabeledValue("JURY", "Max Muster")),
+                List.of(), List.of(), List.of(),
+                List.of(new CompetitionInfo.Logo("header1", "logo.png")), null, null);
+        startLists.accept(new StartListEnvelope("local", STREAM, 2, "IMPORT_CSV", "Startliste.csv",
+                List.of(new StartListRow("1", "Herren 21", "11:00:13", "MUSTER", "Max", "", "", "10.0",
+                        "2000", "m", "", "", List.of(), List.of("startTime"))),
+                List.of(new StartListSourceInfo("IMPORT_WTK", "Serie.wtk", "2031-11-21T08:00:01Z"),
+                        new StartListSourceInfo("IMPORT_CSV", "Startliste.csv", "2031-11-21T08:00:02Z")),
+                info));
+
+        JsonNode body = json("/api/v1/startlist");
+        assertEquals(2, body.get("sources").size());
+        assertEquals("IMPORT_WTK", body.get("sources").get(0).get("source").asText());
+        assertEquals("2031-11-21T08:00:01Z", body.get("sources").get(0).get("importedAt").asText());
+        assertEquals("startTime", body.get("entries").get(0).get("computed").get(0).asText());
+        JsonNode tender = body.get("competitionInfo");
+        assertEquals("Beispiellauf", tender.get("listHeads").get(0).get("title").asText());
+        assertEquals("Max Muster", tender.get("officials").get(0).get("value").asText());
+        assertEquals("logo.png", tender.get("logos").get(0).get("fileName").asText());
+        assertEquals("", tender.get("correctnessName").asText());
+        assertTrue(tender.get("xmlHeader").isNull(), "not found in the file");
+        // /api/v1/state stays small: metadata only.
+        JsonNode state = json("/api/v1/state").get("startList");
+        assertTrue(state.get("competitionInfo") == null);
+        assertEquals("IMPORT_CSV", state.get("source").asText());
+    }
+
+    /** #158: an export alone, as an older bridge sends it, still reads with one source. */
+    @Test
+    void startListFromAnExportAloneHasOneSourceAndNoTenderData() throws Exception {
+        states.ingestConnected();
+        publishClockAndResults("10:00:01");
+        publishStartList(1, entries(2));
+
+        JsonNode body = json("/api/v1/startlist");
+        assertEquals(1, body.get("sources").size());
+        assertEquals("Startliste.csv", body.get("sources").get(0).get("sourceLabel").asText());
+        assertTrue(body.get("sources").get(0).get("importedAt").isNull());
+        assertTrue(body.get("competitionInfo").isNull());
+        assertEquals(0, body.get("entries").get(0).get("computed").size());
     }
 
     /**
