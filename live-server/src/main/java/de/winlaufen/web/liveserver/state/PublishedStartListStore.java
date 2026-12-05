@@ -66,7 +66,7 @@ public final class PublishedStartListStore {
         }
         PublishedStartList next = new PublishedStartList(old.publicationRevision() + 1,
                 value.streamId(), value.generation(), value.source(), value.sourceLabel(),
-                value.entries());
+                value.entries(), value.sources(), value.competitionInfo());
         state.set(next);
         listeners.forEach(listener -> listener.accept(next));
         return true;

@@ -1,5 +1,7 @@
 package de.winlaufen.web.contract;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.util.List;
 
 /**
@@ -21,14 +23,33 @@ import java.util.List;
  * number — {@code 0012}, {@code 12} and {@code A12} are three different start numbers — and
  * {@code startTime} stays a WinLaufen time of day without date or time zone. There is no
  * participant identifier: the source supplies none, so the contract carries none.
+ *
+ * <p>{@code computed} names the fields the bridge calculated from a WinLaufen competition file
+ * instead of taking them from an export (#158): {@code className}, {@code startTime},
+ * {@code course}. A bridge leaves it out ({@code null}) when nothing was computed, so an entry from an
+ * export alone looks exactly as before #158.
  */
 public record StartListRow(String bib, String className, String startTime, String lastName,
                            String firstName, String club, String association, String course,
                            String birthYear, String gender, String nation, String teamName,
-                           List<StartListMember> members) {
+                           List<StartListMember> members,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) List<String> computed) {
+
+    /** The field names {@code computed} may contain. */
+    public static final List<String> COMPUTABLE_FIELDS = List.of("className", "startTime", "course");
 
     public StartListRow {
         members = members == null ? null : List.copyOf(members);
+        computed = computed == null ? null : List.copyOf(computed);
+    }
+
+    /** An entry without {@code computed}, as a bridge before #158 sends it. */
+    public StartListRow(String bib, String className, String startTime, String lastName,
+                        String firstName, String club, String association, String course,
+                        String birthYear, String gender, String nation, String teamName,
+                        List<StartListMember> members) {
+        this(bib, className, startTime, lastName, firstName, club, association, course, birthYear,
+                gender, nation, teamName, members, null);
     }
 
     /** An entry without the team fields, as an older bridge sends it. */
@@ -36,6 +57,6 @@ public record StartListRow(String bib, String className, String startTime, Strin
                         String firstName, String club, String association, String course,
                         String birthYear, String gender, String nation) {
         this(bib, className, startTime, lastName, firstName, club, association, course, birthYear,
-                gender, nation, null, null);
+                gender, nation, null, null, null);
     }
 }

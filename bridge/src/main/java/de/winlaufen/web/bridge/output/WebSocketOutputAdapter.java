@@ -12,12 +12,15 @@ import de.winlaufen.web.contract.ContractViolationException;
 import de.winlaufen.web.contract.SnapshotEnvelope;
 import de.winlaufen.web.contract.StartListEnvelope;
 import de.winlaufen.web.contract.StartListRow;
+import de.winlaufen.web.contract.StartListSourceInfo;
+import de.winlaufen.web.bridge.startlist.StartListOrigin;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.framing.CloseFrame;
 import org.java_websocket.handshake.ServerHandshake;
 
 import java.net.InetAddress;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -330,8 +333,25 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         List<StartListRow> rows = value.entries().stream()
                 .map(WebSocketOutputAdapter::row)
                 .toList();
+        if (!value.hasCompetitionFile()) {
+            // An export alone keeps the wire form of before #158, so an older live server can
+            // still read it.
+            return new StartListEnvelope(config.channelId(), streamId, value.generation(),
+                    value.source().name(), value.sourceLabel(), rows);
+        }
+        // #158: the file of the entries and, if the tender data come from an earlier competition
+        // file, that one as well.
+        List<StartListSourceInfo> sources = new ArrayList<>();
+        sources.add(new StartListSourceInfo(value.source().name(), value.sourceLabel(),
+                value.importedAt() == null ? "" : value.importedAt().toString()));
+        StartListOrigin origin = value.competitionInfoOrigin();
+        if (origin != null && !origin.importedAt().equals(value.importedAt())) {
+            sources.add(new StartListSourceInfo(origin.source().name(), origin.sourceLabel(),
+                    origin.importedAt().toString()));
+        }
         return new StartListEnvelope(config.channelId(), streamId, value.generation(),
-                value.source().name(), value.sourceLabel(), rows);
+                value.source().name(), value.sourceLabel(), rows, sources,
+                value.competitionInfo());
     }
 
     /** The canonical entry as the wire carries it; every value stays the text the source gave. */
@@ -339,7 +359,8 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         return new StartListRow(entry.bib(), entry.className(), entry.startTime(),
                 entry.lastName(), entry.firstName(), entry.club(), entry.association(),
                 entry.course(), entry.birthYear(), entry.gender(), entry.nation(),
-                entry.teamName(), entry.members());
+                entry.teamName(), entry.members(),
+                entry.computed().isEmpty() ? null : entry.computed());
     }
 
     private void evaluateAckLiveness() {

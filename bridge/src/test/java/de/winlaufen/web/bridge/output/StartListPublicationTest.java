@@ -122,6 +122,54 @@ class StartListPublicationTest {
     }
 
     /**
+     * #158: entries of an export after a competition file, with the tender data of the competition
+     * file and both sources. An export alone carries none of the #158 fields.
+     */
+    @Test
+    void anExportAfterACompetitionFileIsPublishedWithTheTenderDataAndBothSources() throws Exception {
+        StartListStore startLists = startLists();
+        try (var input = StartListPublicationTest.class.getResourceAsStream("/wtk/J0b.wtk")) {
+            startLists.replace(StartListParser.parse(input.readAllBytes(), "Serie.wtk"));
+        }
+        importInto(startLists, PROLOGUE);
+        CanonicalStateStore state = new CanonicalStateStore(PresentationConfig.defaults(), null);
+
+        try (Fake target = new Fake();
+             OutputTargetManager manager = new OutputTargetManager(
+                     List.of(target("one", target.port())), "stream", state, startLists)) {
+            manager.start();
+
+            await(() -> !target.startLists.isEmpty());
+            StartListEnvelope published = target.startLists.getFirst();
+            assertEquals("IMPORT_CSV", published.source());
+            assertEquals(3, published.entries().size(), "the export replaced all entries");
+            assertEquals(List.of("IMPORT_CSV", "IMPORT_WTK"),
+                    published.sources().stream().map(source -> source.source()).toList());
+            assertEquals("Serie.wtk", published.sources().get(1).sourceLabel());
+            assertEquals(7, published.competitionInfo().listHeads().size());
+            assertEquals(null, published.entries().getFirst().computed());
+        }
+    }
+
+    @Test
+    void anExportAloneCarriesNoCompetitionFileFields() throws Exception {
+        StartListStore startLists = startLists();
+        importInto(startLists, PROLOGUE);
+        CanonicalStateStore state = new CanonicalStateStore(PresentationConfig.defaults(), null);
+
+        try (Fake target = new Fake();
+             OutputTargetManager manager = new OutputTargetManager(
+                     List.of(target("one", target.port())), "stream", state, startLists)) {
+            manager.start();
+
+            await(() -> !target.startLists.isEmpty());
+            StartListEnvelope published = target.startLists.getFirst();
+            assertEquals(null, published.sources());
+            assertEquals(null, published.competitionInfo());
+        }
+    }
+
+    /**
      * A bridge without a start list says so. Otherwise a live server that still holds an older
      * list from a previous bridge would keep showing participants its source no longer has.
      */

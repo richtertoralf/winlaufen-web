@@ -2,6 +2,8 @@ package de.winlaufen.web.bridge.startlist;
 
 import de.winlaufen.web.contract.ContractLimits;
 import de.winlaufen.web.contract.StartListMember;
+import de.winlaufen.web.bridge.startlist.wtk.WtkStartList;
+
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
@@ -90,6 +92,7 @@ public final class StartListParser {
             }
             case "xlsx" -> new StartListImport(StartListSource.IMPORT_XLSX, label,
                     entries(XlsxSheetReader.readFirstSheet(data)), "XLSX");
+            case "wtk" -> WtkStartList.parse(data, label);
             case "xls" -> throw new StartListFormatException(
                     "Das alte Format .xls wird nicht unterstützt; bitte als CSV oder XLSX "
                             + "exportieren");

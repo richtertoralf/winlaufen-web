@@ -305,31 +305,59 @@ WinLaufen-PC im Netzwerk am Wettkampfort ist.
 
 ### Startliste importieren
 
-1. **In WinLaufen exportieren**, als **XLSX**, **CSV** oder **TXT**. Am
+Sie haben zwei Wege:
+
+- **Die Wettkampfdatei** von WinLaufen (`.wtk`, die Datei, die Sie in
+  WinLaufen öffnen und speichern). Sprecher-Web liest daraus die Teilnehmer mit
+  Startnummer, berechnet Klasse, Startzeit und Strecke wie WinLaufen, auch die
+  Startzeiten eines Jagdstarts, und übernimmt die Ausschreibungsdaten
+  (Titel, Ort, Datum, Kampfgericht und mehr). Speichern Sie die Datei in
+  WinLaufen, bevor Sie sie importieren.
+- **Den Startlisten-Export** aus WinLaufen, als **XLSX**, **CSV** oder **TXT**.
+
+So importieren Sie:
+
+1. **Die Wettkampfdatei in WinLaufen speichern** oder **die Startliste
+   exportieren**, als **XLSX**, **CSV** oder **TXT**. Am
    sichersten ist **XLSX**. Eine CSV-Datei aus WinLaufen genügt für deutsche und
    westeuropäische Namen wie Søren oder Lefèvre. Für tschechische, polnische und
    andere mitteleuropäische Namen nehmen Sie XLSX. Erscheinen Namen nach dem
    Import falsch, exportieren Sie als XLSX und importieren Sie neu. Das alte
    Format `.xls` wird abgelehnt — exportieren Sie dann neu als XLSX. Der Startlisten-Export einer
    Staffel wird ebenso angenommen; jede Mannschaft zählt als ein Teilnehmer.
+   Beim Jagdstart zeigen Sie vor dem Export in WinLaufen einmal die Startliste
+   an (**Listen → Startliste**); sonst fehlen im Export die Startzeiten.
 2. In Bridge Control zum Abschnitt **Startliste** blättern.
 3. **Datei auswählen** und **Startliste importieren** anklicken.
 4. Bei Erfolg erscheint „Startliste erfolgreich importiert“ mit Teilnehmerzahl,
    Klassenzahl und Generation; darüber steht der neue Bestand. Solange nichts
    importiert wurde, steht dort **Keine Startliste importiert**.
 
-Drei Dinge sind wichtig:
+Vier Dinge sind wichtig:
 
-- **Jeder Import ersetzt die bisherige Startliste vollständig.** Es wird
-  nichts ergänzt und nichts zusammengeführt. Wer in der neuen Datei fehlt,
-  ist danach nicht mehr vorhanden. Das ist beabsichtigt: dieselbe Startnummer
-  kann im Prolog und im Lauf zu verschiedenen Personen gehören.
+- **Jeder Import ersetzt die bisherige Startliste vollständig**, ob Export oder
+  Wettkampfdatei. Es wird nichts ergänzt und nichts zusammengeführt. Wer in der
+  neuen Datei fehlt, ist danach nicht mehr vorhanden. Das ist beabsichtigt:
+  Ab-, Nach- und Ummeldungen und Korrekturen in WinLaufen kommen so genau an.
+  Nur die **Ausschreibungsdaten** der zuletzt importierten Wettkampfdatei
+  bleiben erhalten, wenn Sie danach einen Export importieren.
+- **Prüfen Sie nach dem Import die Änderungen.** Bridge Control zeigt unter
+  **Änderungen gegenüber der vorigen Startliste**, wer neu ist, wer entfallen
+  ist und welche Angaben sich geändert haben. Werden Startzeiten leer, die vorher
+  gesetzt waren, warnt Bridge Control. Das passiert beim Jagdstart, wenn der
+  Export vor dem Anzeigen der Startliste gemacht wurde: Startliste in WinLaufen
+  anzeigen und neu exportieren, oder die Wettkampfdatei importieren.
 - **Die Generation zählt nur Ihre Importe.** Sie erhöht sich bei jedem
   erfolgreichen Import um genau eins, auch wenn Sie dieselbe Datei erneut
   importieren. Sie sagt nichts darüber aus, ob ein neuer Wettkampf begonnen
   hat.
 - **Ein abgelehnter Import ändert nichts.** Meldet Sprecher-Web einen Fehler,
   gilt weiterhin die zuletzt erfolgreich importierte Startliste.
+
+Teilnehmer, für die WinLaufen keine Klasse findet (etwa ohne Geschlecht oder
+mit einem Jahrgang außerhalb aller Klassen), übernimmt Sprecher-Web aus der
+Wettkampfdatei nicht; die Meldung nach dem Import nennt ihre Zahl. Ordnen Sie
+sie in WinLaufen einer Klasse zu und importieren Sie neu.
 
 Die Startliste bleibt gespeichert, auch nach einem Neustart des Rechners, bis
 Sie eine neue importieren. Sie erscheint automatisch in der Ergebnisanzeige,
@@ -395,7 +423,9 @@ Wo Sie Sprecher-Web betreiben und welche Daten Sie damit veröffentlichen,
 entscheiden Sie als Veranstalter. Dafür ist wichtig:
 
 * **Die Ergebnisanzeige ist für alle im Netzwerk ohne Anmeldung lesbar**, auch
-  die vollständige importierte Startliste mit Namen, Jahrgang und Verein. Das
+  die vollständige importierte Startliste mit Namen, Jahrgang und Verein,
+  aus einer Wettkampfdatei auch die Ausschreibungsdaten mit den Namen aus
+  Kampfgericht und Jury. Das
   gilt in jedem Netzwerk, mit dem der Rechner verbunden ist, auch in einem
   fremden WLAN; während des Wettkampfs gehört der Rechner deshalb nur ins Netz
   der Veranstaltung.
@@ -423,7 +453,7 @@ Bei jedem Wettkampf sind es dann nur noch wenige Handgriffe.
 ### Wettkampfvorbereitung
 
 - [ ] Wettkampf in WinLaufen einrichten, Teilnehmer erfassen und Startlisten vorbereiten
-- [ ] Startliste aus WinLaufen exportieren, am besten als XLSX
+- [ ] Wettkampfdatei in WinLaufen speichern, oder die Startliste exportieren, am besten als XLSX
 - [ ] Uhrquelle in WinLaufen festlegen: „PC-Zeit einblenden“ nur, wenn kein
       Zeitmessgerät die Uhrzeit liefert ([Uhrquelle](#uhrquelle-in-winlaufen))
 - [ ] Passwort für Bridge Control bereithalten

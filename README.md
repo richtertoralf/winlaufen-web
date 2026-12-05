@@ -31,7 +31,8 @@ Demo-Daten aus WinLaufen geprüft.
 - **Zeitnehmer:** WinLaufen bleibt, wie es ist. Sprecher-Web liest nur mit und
   wird in WinLaufen mit einem Menüpunkt freigegeben. Ein vorhandener
   Sprecher-PC kann gleichzeitig verbunden bleiben.
-- **Veranstalter:** Startliste aus WinLaufen importieren, festlegen, welche
+- **Veranstalter:** Startliste aus WinLaufen importieren, als Export oder
+  direkt aus der Wettkampfdatei mit Startzeiten und Ausschreibungsdaten, festlegen, welche
   Angaben die Zuschauer sehen (Verein, Verband, Nation, Schießen,
   WinLaufen-Nachrichten), die Ergebnisadresse als Link oder ausgedruckten
   QR-Code weitergeben und die Verbindung im Blick behalten. Vor Ort ist kein

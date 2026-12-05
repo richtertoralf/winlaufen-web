@@ -789,7 +789,120 @@ liefern.
 Für dieses Projekt liegt derzeit kein verifiziertes LAN-Wire-Format für
 Startlisten vor.
 
-Es darf keines erfunden werden.
+Es darf keines erfunden werden. Die Startliste kommt deshalb aus einer Datei,
+die der Bediener importiert: dem Startlisten-Export oder der
+[Wettkampfdatei](#wettkampfdatei-wtk).
+
+## Wettkampfdatei (WTK)
+
+Seit #158 liest die Bridge die Wettkampfdatei von WinLaufen (`.wtk`), die der
+Bediener in Bridge Control importiert. Sie ist keine LAN-Schnittstelle, sondern
+die Datei, in der WinLaufen den ganzen Wettkampf speichert. Was die Read API
+daraus macht, steht in der
+[Schnittstellenreferenz](API.md#wettkampfdatei-und-ausschreibungsdaten).
+
+Belegt durch Versuchsreihen in WinLaufen 21.0 mit fiktiven Kopien: Eine
+Einstellung wurde geändert, die Datei gespeichert, die Startliste exportiert,
+und die Datei wurde mit dem vorigen Stand verglichen. Dateien aus WinLaufen 20
+haben denselben Aufbau. Die Prüfdateien liegen mit dem jeweiligen Export von
+WinLaufen unter `bridge/src/test/resources/wtk/`; `WtkStartListTest` vergleicht
+jede berechnete Startliste Zeile für Zeile mit dem Export.
+
+### Format
+
+- GZIP, darin Java-Serialisierung (`AC ED 00 05`) mit nacheinander
+  geschriebenen Objekten: 27 bei einem Wettkampf, eins mehr je weiterem
+  Wettkampf der Serie.
+- Nur JDK-Typen: `Vector`, `Hashtable`, `String`, `Integer`, `Double`,
+  `Boolean`, `BigDecimal`, `BigInteger` und Felder davon. Es gibt keine
+  Feldnamen; die Bedeutung liegt allein in der Position.
+- Die Bridge liest die Datei nur mit einer Erlaubnisliste genau dieser Typen und
+  mit Grenzen für Größe, Tiefe und Feldlänge (`WtkReader`).
+
+### Positionen
+
+`cur` ist der beim Speichern geöffnete Wettkampf, von 0 an. Gezählt wird ab 0.
+
+| Position | Inhalt |
+|---|---|
+| `[0][1]` | `cur` |
+| `[0][4]`, `[0][5]` | Saison (für die Altersklassen), Sportart |
+| `[0][10][w]` | Bezugswettkampf des Wettkampfs `w` für den Jagdstart („Wettkampf 1. Rennen“) |
+| `[0][20][w]` | Genauigkeit des Wettkampfs `w`: 0 Sekunden - Sekunden, 1 Zehntel - Zehntel, 2 Hundertstel - Zehntel, 3 Hundertstel - Hundertstel; 4 und 5 (Tausendstel) nicht belegt |
+| `[0][11]`, `[0][12]`, `[0][24]`, `[0][25]`, `[0][22]`, `[0][29]` | Logopfade: Kopf- und Fußzeile Block 1, Kopf- und Fußzeile Block 2, Ergebnisliste, Quittungen. Die Häkchen „Logo nur auf 1. Seite“ stehen nicht in der Datei |
+| `[0][21]` | XML-Header: zwölf benannte Felder, zwölf weitere (eine Datei von 2015 hat nur die zwölf) |
+| `[0][23][0]` | Quittungsdatum |
+| `[0][35]` | FIS-Live, 24 Werte in der Reihenfolge des Dialogs |
+| `[3][w]` | Wettkampfart, etwa `Kombination 2. Rennen` |
+| `[4][w][k]` | Listenkopf der Liste `k` (Meldeliste, Startliste, Ergebnisliste, drei Wertungen, Schießfehlerauswertung): `[0]` Veranstalter, Verband; `[1]` Titel, Ort, Datum, zweite Datumszeile; `[2][0]` Listenbezeichnung. Nicht ausgefüllte Angaben fehlen ganz |
+| `[4][w][2][3]`…`[13]` | nur Ergebnisliste: Kampfgericht (Bezeichnungen `[3]`, Werte `[4]`), Technische Daten (`[5]`, `[6]`), „Für die Richtigkeit“ (`[9][0]`), Wettkampfdaten (`[10]`, `[11]`), Sonstige Daten (`[12]`, `[13]`) |
+| `[5][w][0]`, `[6][w][0]` | Start- und Zielprotokoll: `[0]` Startnummern, `[1]` Uhrzeiten (`HH:MM:SS.s`) oder `n`, `a`, `d` |
+| `[10][w][0]` | Startbereich „Alle Klassen“ |
+| `[11][w]` | Klassen, je Zeile: `[0]` Nr., Kategorie-Nr., Alter von, Alter bis; `[1]` Anzahl, von, bis; `[2]` Strafart, Strafsekunden; `[4]` Geschlecht, Name; `[5]` Startmodus, Abstand, erste Startzeit; `[11]` Strecke; `[22]` Faktor Jagdstart |
+| `[12][w]` | Wertungskategorien, gleicher Aufbau |
+| `[13]` | Staffeln: `[0]` Name, `[1]` Verband, `[3]` Klasse, `[5]` Startnummer, `[10]` Mannschafts-Nr. |
+| `[14][w]` | Auslosung: `klassenweise`, `klassenunabhängig`, `klassenübergreifend` (nach Kategorien) |
+| `[24]` | Teilnehmer: `[0]` Name, `[1]` Vorname, `[2]` Verband, `[3]` Verein, `[4]` Geschlecht, `[5]` Jahrgang, `[7]` Id, `[8]` Nation |
+| `[25][w]` | je Teilnehmer-Id die Ergebnisdaten; `[12][0]` Fehler je Schießen |
+| `[26+w][0]` | je Teilnehmer-Id: `[0]` Mannschafts-Nr. (`0` für Einzelstarter), `[1]` Startnummer bzw. Position in der Staffel |
+
+### Klasse, Startzeit und Strecke
+
+Die Datei enthält weder die im Export gezeigte Klasse noch Startzeit oder
+Strecke eines Teilnehmers. WinLaufen leitet sie beim Anzeigen ab; die Bridge
+nach denselben, an WinLaufen belegten Regeln:
+
+- **Klasse:** die erste Klassenzeile mit passendem Geschlecht, deren
+  Altersbereich das Alter in der Saison enthält. Was der Export zeigt, hängt von
+  der Auslosung ab: `klassenweise` die Klasse, `klassenunabhängig`
+  „Alle Klassen“ mit dem Bereich „Alle Klassen“, nach Kategorien der Name der
+  Kategorie der Klasse. Passt keine Zeile, zeigt WinLaufen keine Klasse; die
+  Bridge übernimmt den Teilnehmer dann nicht.
+- **Startzeit:** erste Startzeit des Bereichs + k × Abstand. k ist beim
+  Einzelstart Startnummer − von, beim Doppelstart die Hälfte davon, bei n-er
+  Gruppen ein n-tel davon, jeweils abgerundet, beim Massenstart 0. „Bis“
+  begrenzt nicht. Pausen setzt WinLaufen beim fortlaufenden Setzen bereits als
+  Bereichswerte.
+- **Strecke:** steht am Bereich.
+- **Staffeln:** ein Eintrag je Mannschaft mit Klasse aus der Mannschaft und
+  derselben Startzeitregel mit der Startnummer der Mannschaft; Mitglieder in der
+  Reihenfolge ihrer Position.
+
+### Jagdstart
+
+WinLaufen speichert die Jagdstartzeiten nicht. Es rechnet sie beim Auslosen und
+beim ersten Anzeigen der Startliste neu, aus den Daten der Datei:
+
+- Laufzeit im Bezugswettkampf = Zielzeit − Startzeit. Gilt die erfasste
+  Startzeit aus dem Startprotokoll, sonst die geplante nach der Startzeitregel.
+- Beim Biathlon mit Strafminuten kommen Fehler × Strafsekunden der Klasse dazu.
+  Beim Sprint ist die Strafzeit 0; die Strafrunden stecken in der Laufzeit.
+- Bei der Genauigkeit „Sekunden“ werden die Bruchteile der Laufzeit
+  abgeschnitten.
+- Rückstand = Laufzeit − Laufzeit des Besten im selben Bereich, mal Faktor
+  Jagdstart (WinLaufen nimmt höchstens 1), kaufmännisch auf ganze Sekunden
+  gerundet, ohne Zwischenrundung (12,5 × 0,75 = 9,375 → 9; 120,45 → 120).
+- Startzeit = erste Startzeit des Bereichs + Rückstand. Die Startnummer steht
+  in der Datei (beim Auslosen gesetzt), auch wenn sie nach einer
+  Ergebniskorrektur nicht mehr dem Rang entspricht.
+- Wer im Zielprotokoll `n`, `a` oder `d` hat, bekommt keine Startzeit. Neues
+  Auslosen nimmt ihn heraus.
+
+Nicht belegt und deshalb ohne Startzeit: die Genauigkeitsstufen mit
+Tausendsteln, „Hundertstel - Zehntel“ zusammen mit einem Faktor unter 1,
+andere Strafarten, eine Startnummer mit zwei Zeiten im Protokoll, ein
+Jagdstart in einem Bereich nach Kategorien oder „Alle Klassen“.
+
+Folge für den Export: Nach dem Öffnen der Datei oder dem Umschalten der
+Wettkampfnummer sind die Jagdstartzeiten in beiden Startlisten-Exporten leer,
+bis die Startliste einmal angezeigt wurde. Nach einer Änderung des Faktors
+bleiben sie veraltet bis zum nächsten Auslosen. Die Datei trägt in beiden Fällen
+den aktuellen Stand.
+
+### Ausschreibungsdaten
+
+„Ausschreibungsdaten editieren“ steht vollständig in der Datei (Positionen
+oben); die Bridge reicht es unverändert weiter.
 
 ## Unbekannt / noch belegbedürftig
 

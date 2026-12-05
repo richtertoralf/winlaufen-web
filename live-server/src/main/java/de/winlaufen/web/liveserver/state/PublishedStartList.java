@@ -1,6 +1,8 @@
 package de.winlaufen.web.liveserver.state;
 
+import de.winlaufen.web.contract.CompetitionInfo;
 import de.winlaufen.web.contract.StartListRow;
+import de.winlaufen.web.contract.StartListSourceInfo;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -22,20 +24,29 @@ import java.util.Set;
  */
 public record PublishedStartList(long publicationRevision, String streamId, long generation,
                                  String source, String sourceLabel, List<StartListRow> entries,
-                                 int classCount) {
+                                 int classCount, List<StartListSourceInfo> sources,
+                                 CompetitionInfo competitionInfo) {
 
     public PublishedStartList {
         entries = List.copyOf(entries);
+        sources = sources == null ? null : List.copyOf(sources);
     }
 
     public PublishedStartList(long publicationRevision, String streamId, long generation,
                               String source, String sourceLabel, List<StartListRow> entries) {
+        this(publicationRevision, streamId, generation, source, sourceLabel, entries, null, null);
+    }
+
+    /** #158: with the files the list is built from and the tender data, {@code null} if absent. */
+    public PublishedStartList(long publicationRevision, String streamId, long generation,
+                              String source, String sourceLabel, List<StartListRow> entries,
+                              List<StartListSourceInfo> sources, CompetitionInfo competitionInfo) {
         this(publicationRevision, streamId, generation, source, sourceLabel, entries,
-                countClasses(entries));
+                countClasses(entries), sources, competitionInfo);
     }
 
     public static PublishedStartList empty() {
-        return new PublishedStartList(0, null, 0, "", "", List.of(), 0);
+        return new PublishedStartList(0, null, 0, "", "", List.of(), 0, null, null);
     }
 
     /**
