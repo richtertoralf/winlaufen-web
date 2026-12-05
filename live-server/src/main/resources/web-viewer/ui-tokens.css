@@ -1,4 +1,4 @@
-/* RICHTER.PROJECTS UI-Tokens · Referenzdatei zu docs/standards/ui.md · Version 1.0 (ADR-004, 2026-11-06)
+/* RICHTER.PROJECTS UI-Tokens · Referenzdatei zu docs/standards/ui.md · Version 1.1 (ADR-004, 2026-12-05)
    Verwendung: Datei in das static-Verzeichnis der Anwendung kopieren, Versionskommentar behalten,
    vorhandene Variablen darauf abbilden (z. B. --ok: var(--rp-ok)). Keine externen Schriften, keine Abhängigkeiten.
    Modus:   <html data-mode="dark|light">   Standard ohne Attribut: dark (Betrieb, Monitoring, Diagnose)
@@ -27,7 +27,7 @@
   --rp-tally: #d9363e;     /* LIVE, REC: Vollfläche mit weißem Text */
   --rp-test: #7c3aed;      /* Testbetrieb: Band mit weißem Text */
   --rp-on-tally: #ffffff;
-  --rp-focus: #e0a83a;     /* Fokusring */
+  --rp-focus: #e6ebef;     /* Fokusring: neutral wie die Schrift, keine Zustandsfarbe */
   --rp-shadow: none;
 }
 
@@ -49,7 +49,7 @@
   --rp-tally: #c62828;
   --rp-test: #6d28d9;
   --rp-on-tally: #ffffff;
-  --rp-focus: #b45309;
+  --rp-focus: #16212b;
   --rp-shadow: none;
 }
 

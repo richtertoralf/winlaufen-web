@@ -764,7 +764,7 @@ class BridgeControlUiContractTest {
         assertTrue(html.contains("title=\"Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts\"><small>Wettkampfzeit (WinLaufen)</small><b id=\"clock\">"));
     }
 
-    static final String UI_TOKENS_SHA256 = "cd7da85f4c01e9d97067f9369d596c3f71a1a677c3f3122589cf2cd8913441b2";
+    static final String UI_TOKENS_SHA256 = "3e998edb97ebc0d7e38ebbe663a64c602c4d8eb1eacf2e4c432eb50c68d4159c";
 
     private static String sha256(String text) throws Exception {
         return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
