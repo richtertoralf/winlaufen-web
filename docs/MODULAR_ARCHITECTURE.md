@@ -1007,7 +1007,8 @@ Zeichen. Was daraus in der Read API wird:
 
 Eine Startzeit braucht Stunden, Minuten und Sekunden (`H:MM:SS` oder
 `HH:MM:SS`), optional mit Bruchteil nach Punkt oder Komma; Stunden höchstens 23.
-Ein Bruchteil aus lauter Nullen entfällt (#175). Ohne Sekunden lehnt der Import
+Ein Bruchteil aus lauter Nullen entfällt (#175). Steht statt der Zeit nur `n`,
+`a` oder `d`, bleibt die Startzeit leer (#175). Ohne Sekunden lehnt der Import
 ab (#174): Nach Mitternacht kürzt WinLaufen die Startzeiten im Export, `1:00`
 ist dort 00:01:00 und nicht 01:00, und 00:00:00 bleibt leer
 ([Startlisten-Export](WINLAUFEN_PROTOCOL.md#startlisten-export)). Die Meldung

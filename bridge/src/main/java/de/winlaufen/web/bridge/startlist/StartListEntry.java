@@ -4,6 +4,7 @@ import de.winlaufen.web.contract.ContractLimits;
 import de.winlaufen.web.contract.StartListMember;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -66,6 +67,12 @@ public record StartListEntry(String bib, String className, String startTime, Str
      */
     private static final Pattern ZERO_FRACTION = Pattern.compile("[.,]0+$");
 
+    /**
+     * What the WinLaufen export writes as the start time of a start number that has only a status
+     * in the start protocol (#175). The start list has no status field: the start time is unknown.
+     */
+    private static final Set<String> STATUS_ONLY = Set.of("n", "a", "d");
+
     public StartListEntry {
         bib = required(bib, "StNr");
         className = required(className, "Klasse");
@@ -115,12 +122,13 @@ public record StartListEntry(String bib, String className, String startTime, Str
     }
 
     /**
-     * A checked start time without a fraction of only zeros. A shortened WinLaufen time after
-     * midnight is refused with a hint to the competition file, which carries the full time.
+     * A checked start time without a fraction of only zeros; empty for a status letter. A
+     * shortened WinLaufen time after midnight is refused with a hint to the competition file,
+     * which carries the full time.
      */
     private static String startTime(String value) {
-        if (value.isEmpty()) {
-            return value;
+        if (value.isEmpty() || STATUS_ONLY.contains(value)) {
+            return "";
         }
         if (!isValidStartTime(value)) {
             if (SHORTENED.matcher(value).matches()) {

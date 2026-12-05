@@ -256,6 +256,23 @@ class StartListParserTest {
                 parsed.entries().stream().map(StartListEntry::startTime).toList());
     }
 
+    /**
+     * #175: a start number with only n, a or d in the start protocol has that letter as its start
+     * time in the export. The start time is unknown; any other text is still refused.
+     */
+    @Test
+    void aStatusLetterInTheStartTimeColumnMeansNoStartTime() {
+        StartListImport parsed = parseCsv("StNr;Klasse;Startzeit\r\n1;H21;12:00:45.0\r\n"
+                + "2;H21;n\r\n3;H21;a\r\n4;H21;d\r\n");
+
+        assertEquals(List.of("12:00:45", "", "", ""),
+                parsed.entries().stream().map(StartListEntry::startTime).toList());
+        for (String other : List.of("x", "N", "dns")) {
+            assertThrows(StartListFormatException.class,
+                    () -> parseCsv("StNr;Klasse;Startzeit\r\n1;H21;" + other + "\r\n"), other);
+        }
+    }
+
     /** #175: WinLaufen writes a start time recorded in the start protocol with a tenth. */
     @Test
     void recordedStartTimesFromAWinLaufenExportCarryWholeSeconds() {

@@ -807,6 +807,9 @@ CSV, TXT und XLSX gleich:
 - Eine im Startprotokoll erfasste Startzeit (Gundersen, Wellenstart) ersetzt im
   Export die geplante und steht mit Zehnteln, `12:00:45.0`; geplante stehen
   ohne. Ein Bruchteil aus lauter Nullen entfällt beim Import (#175).
+- Hat eine Startnummer im Startprotokoll nur `n`, `a` oder `d`, steht dieser
+  Buchstabe in der Spalte `Startzeit`. Der Import lässt die Startzeit dann leer,
+  wie beim Import der Wettkampfdatei (#175).
 
 Zwei dieser Exporte liegen unter `bridge/src/test/resources/startlist/`;
 `StartListParserTest` prüft sie.
