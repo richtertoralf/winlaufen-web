@@ -327,6 +327,8 @@ So importieren Sie:
    Staffel wird ebenso angenommen; jede Mannschaft zählt als ein Teilnehmer.
    Beim Jagdstart zeigen Sie vor dem Export in WinLaufen einmal die Startliste
    an (**Listen → Startliste**); sonst fehlen im Export die Startzeiten.
+   Starten Teilnehmer nach Mitternacht, importieren Sie die Wettkampfdatei: Der
+   Export kürzt Startzeiten nach Mitternacht, und Sprecher-Web lehnt ihn dann ab.
 2. In Bridge Control zum Abschnitt **Startliste** blättern.
 3. **Datei auswählen** und **Startliste importieren** anklicken.
 4. Bei Erfolg erscheint „Startliste erfolgreich importiert“ mit Teilnehmerzahl,

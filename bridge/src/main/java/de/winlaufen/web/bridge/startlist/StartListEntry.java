@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
  *       start numbers and must all survive unchanged. Only surrounding whitespace is removed.</li>
  *   <li>{@code startTime} is a WinLaufen <em>time of day</em>, kept as the delivered text. It
  *       carries no date, no time zone and no UTC instant, and this record must not turn it into
- *       one. Only its syntax is checked.</li>
+ *       one. Its syntax is checked, and a fraction of only zeros is dropped (#175).</li>
  * </ul>
  *
  * <p>Optional values are the empty string when the source did not supply them; no field is null.
@@ -50,16 +50,26 @@ public record StartListEntry(String bib, String className, String startTime, Str
     public static final int MAX_VALUE_CHARS = 1_024;
 
     /**
-     * {@code H:MM}, {@code HH:MM}, {@code HH:MM:SS} and {@code HH:MM:SS.s}, with a comma also
-     * accepted as the decimal separator. The observed WinLaufen exports use whole seconds.
+     * {@code H:MM:SS} and {@code HH:MM:SS}, optionally with a fraction after a point or a comma.
+     * The seconds are required (#174): after midnight the WinLaufen export shortens 00:01:00 to
+     * {@code 1:00} and 00:10:30 to {@code 10:30}, which cannot be told from a time of day.
      */
     private static final Pattern START_TIME =
-            Pattern.compile("(\\d{1,2}):([0-5]\\d)(?::([0-5]\\d)(?:[.,](\\d{1,6}))?)?");
+            Pattern.compile("(\\d{1,2}):([0-5]\\d):([0-5]\\d)(?:[.,](\\d{1,6}))?");
+
+    /** {@code SS}, {@code M:SS} and {@code MM:SS}: a start time after midnight in the export. */
+    private static final Pattern SHORTENED = Pattern.compile("\\d{1,2}(?::[0-5]\\d)?");
+
+    /**
+     * A fraction of only zeros. WinLaufen writes a recorded start time as {@code 12:00:45.0}
+     * (#175); a real tenth stays.
+     */
+    private static final Pattern ZERO_FRACTION = Pattern.compile("[.,]0+$");
 
     public StartListEntry {
         bib = required(bib, "StNr");
         className = required(className, "Klasse");
-        startTime = optional(startTime, "Startzeit");
+        startTime = startTime(optional(startTime, "Startzeit"));
         lastName = optional(lastName, "Name");
         firstName = optional(firstName, "Vorname");
         club = optional(club, "Verein");
@@ -73,9 +83,6 @@ public record StartListEntry(String bib, String className, String startTime, Str
         computed = computed == null ? List.of() : List.copyOf(computed);
         if (!COMPUTABLE_FIELDS.containsAll(computed)) {
             throw new IllegalArgumentException("Unbekanntes berechnetes Feld: " + computed);
-        }
-        if (!startTime.isEmpty() && !isValidStartTime(startTime)) {
-            throw new StartListFormatException("Ungültige Startzeit: " + startTime);
         }
     }
 
@@ -105,6 +112,26 @@ public record StartListEntry(String bib, String className, String startTime, Str
             return false;
         }
         return Integer.parseInt(value.substring(0, value.indexOf(':'))) <= 23;
+    }
+
+    /**
+     * A checked start time without a fraction of only zeros. A shortened WinLaufen time after
+     * midnight is refused with a hint to the competition file, which carries the full time.
+     */
+    private static String startTime(String value) {
+        if (value.isEmpty()) {
+            return value;
+        }
+        if (!isValidStartTime(value)) {
+            if (SHORTENED.matcher(value).matches()) {
+                throw new StartListFormatException("Startzeit ohne Stunden oder Sekunden: "
+                        + value + ". Erwartet wird HH:MM:SS. Nach Mitternacht kürzt WinLaufen"
+                        + " die Startzeiten im Export; importieren Sie dann die Wettkampfdatei"
+                        + " (.wtk)");
+            }
+            throw new StartListFormatException("Ungültige Startzeit: " + value);
+        }
+        return ZERO_FRACTION.matcher(value).replaceFirst("");
     }
 
     /** True when this entry carries a start time. */
