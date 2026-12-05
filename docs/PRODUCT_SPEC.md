@@ -373,7 +373,10 @@ Mannschaftsname; die Mitglieder zeigt die Ansicht nicht, sie stehen in der
 Ist keine Startliste vorhanden, zeigt die Ansicht einen klaren Hinweis.
 
 Die Startliste kommt als **Dateiexport** aus WinLaufen (CSV, TXT, XLSX), als
-Einzel- oder als Staffel-Export (eine Zeile je Mannschaft). Ein
+Einzel- oder als Staffel-Export (eine Zeile je Mannschaft), oder aus der
+**Wettkampfdatei** (`.wtk`) mit berechneter Klasse, Startzeit und Strecke und den
+vollständigen Ausschreibungsdaten; beide Wege lassen sich kombinieren (#158,
+[Schnittstellenreferenz](API.md#wettkampfdatei-und-ausschreibungsdaten)). Ein
 Startlisten-Wireprotokoll auf der Sprecher-PC-Schnittstelle existiert nicht und
 darf nicht erfunden werden.
 

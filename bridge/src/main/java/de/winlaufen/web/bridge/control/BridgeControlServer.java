@@ -452,7 +452,8 @@ public final class BridgeControlServer implements AutoCloseable {
         }
         System.out.printf("Startliste übernommen: %s, %d Teilnehmer, Generation %d, gelesen als %s%n",
                 adopted.sourceLabel(), adopted.entries().size(), adopted.generation(), parsed.encoding());
-        json(exchange, 200, BridgeControlJson.startListResult(adopted, parsed.encoding()));
+        json(exchange, 200, BridgeControlJson.startListResult(adopted, parsed.encoding(),
+                parsed.notes()));
     }
 
     /** #166: what the bridge does for the operator's new competition. */
@@ -515,7 +516,8 @@ public final class BridgeControlServer implements AutoCloseable {
         System.out.printf("Neuer Wettkampf begonnen; Startliste: %s%n", adopted.generation() == 0
                 ? "keine" : adopted.sourceLabel() + ", " + adopted.entries().size() + " Teilnehmer");
         json(exchange, 200, BridgeControlJson.startListResult(adopted,
-                parsed == null ? null : parsed.encoding()));
+                parsed == null ? null : parsed.encoding(),
+                parsed == null ? java.util.List.of() : parsed.notes()));
     }
 
     /**

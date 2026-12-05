@@ -199,11 +199,13 @@ Die Startliste ist ein eigener, von A–D getrennter Bestand in der Bridge.
 
 | Eigenschaft | Regel |
 |---|---|
-| Herkunft | manueller Import in Bridge Control; CSV, TXT oder XLSX aus WinLaufen |
+| Herkunft | manueller Import in Bridge Control: Startlisten-Export aus WinLaufen (CSV, TXT, XLSX) und/oder die Wettkampfdatei (`.wtk`, #158) |
 | Autorität | der Veranstalter, nicht WinLaufen. Ein verifiziertes Startlisten-Wireformat existiert nicht und wird nicht erfunden. |
-| Ablage | `startlist.properties` neben der Organisationskonfiguration, geschrieben über Temporärdatei und atomares Ersetzen |
+| Ablage | `startlist.properties` neben der Organisationskonfiguration, geschrieben über Temporärdatei und atomares Ersetzen. Seit #158 (Dateiversion 2) mit beiden Dateien einzeln und je Importzeitpunkt; die veröffentlichte Liste entsteht daraus bei jedem Import und nach jedem Neustart neu. Eine Datei der Version 1 wird als Export gelesen |
 | Version | eigene `generation`, steigt genau einmal je angenommenem Import; „Neuer Wettkampf“ beginnt mit dem neuen Datenstrom bei 0 oder, mit Datei, bei 1 (#166) |
-| Ersetzung | ein erfolgreicher Import ersetzt den **vollständigen** Bestand; kein Merge, kein Patch. Alte Startnummern-, Klassen- und Startzeitzuordnungen sind danach weg. „Neuer Wettkampf“ löscht den Bestand oder ersetzt ihn durch die mitgegebene Datei (#166). |
+| Ersetzung | ein erfolgreicher Import ersetzt die **vollständige** vorige Datei seiner Art: ein Export den Export, eine Wettkampfdatei die Wettkampfdatei; kein Patch. Alte Startnummern-, Klassen- und Startzeitzuordnungen dieser Datei sind danach weg. „Neuer Wettkampf“ löscht beide Dateien oder ersetzt sie durch die mitgegebene (#166). |
+| Zusammenführen (#158) | Liegen Export und Wettkampfdatei vor, werden die Einträge über die Startnummer zugeordnet, solange sie in beiden eindeutig ist, sonst über `(className, bib)`. Ein Wert aus nur einer Datei wird übernommen, ein leerer Wert ersetzt nie einen Wert der anderen, bei zwei verschiedenen gilt die jüngere Datei. Abweichungen zeigt Bridge Control, veröffentlicht werden sie nicht. Danach gilt die Eindeutigkeit von `(className, bib)` wie bei jedem Import |
+| Berechnete Werte (#158) | Klasse, Startzeit und Strecke aus der Wettkampfdatei berechnet die Bridge nach den an WinLaufen belegten Regeln ([Wettkampfdatei](WINLAUFEN_PROTOCOL.md#wettkampfdatei-wtk)), gekennzeichnet in `computed`. Nur belegte Fälle, sonst bleibt der Wert leer. Laufzeiten des Bezugswettkampfs dienen allein der Jagdstartzeit; die Bridge berechnet keine Ergebnisse und Ränge |
 | Fehlerfall | Parsen, Validieren, Persistieren, Umschalten in dieser Reihenfolge. Jeder Fehler lässt den bisherigen Bestand und die `generation` unverändert. |
 | Unlesbare Datei | die Bridge startet ohne Startliste und meldet es. Liveergebnisse hängen nicht von einer Startliste ab. |
 | Verteilung | eigene Nachricht an jedes aktivierte Output Target, **nicht** Teil des Competition-Snapshots |

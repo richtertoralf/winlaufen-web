@@ -7,6 +7,7 @@ import de.winlaufen.web.bridge.config.EndpointPolicy;
 import de.winlaufen.web.bridge.config.OutputTargetConfig;
 import de.winlaufen.web.bridge.output.OutputTargetRuntime;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
+import de.winlaufen.web.bridge.startlist.StartListDeviation;
 import de.winlaufen.web.bridge.startlist.StartListEntry;
 import de.winlaufen.web.bridge.state.CanonicalSnapshot;
 import de.winlaufen.web.contract.CompetitionTimeZoneSource;
@@ -58,7 +59,15 @@ public final class BridgeControlJson {
      * part of the stored model.
      */
     public record StartListView(long generation, String source, String sourceLabel,
-                                int entryCount, int classCount) { }
+                                int entryCount, int classCount, List<FileView> files,
+                                boolean competitionInfo, int deviationCount,
+                                List<StartListDeviation> deviations) { }
+
+    /** #158: one file the start list is built from; {@code importedAt} in ISO-8601 UTC. */
+    public record FileView(String source, String sourceLabel, String importedAt) { }
+
+    /** Deviations listed in the status; the count says how many there are in all. */
+    static final int MAX_DEVIATIONS_SHOWN = 100;
 
     public record StatusView(long sourceRevision, String sourceHealth, String clock,
                              List<OutputView> outputs, StartListView startList,
@@ -143,17 +152,32 @@ public final class BridgeControlJson {
     /** The result of one accepted import, shown to the operator right after the upload. */
     /** The import result: the adopted stock plus how the file was read (#38). */
     public record StartListImportView(long generation, String source, String sourceLabel,
-                                      int entryCount, int classCount, String encoding) { }
+                                      int entryCount, int classCount, String encoding,
+                                      List<String> notes, int deviationCount) { }
 
     public static String startListResult(CanonicalStartList startList, String encoding) {
+        return startListResult(startList, encoding, List.of());
+    }
+
+    /** {@code notes}: remarks of the import, for example participants not taken over (#158). */
+    public static String startListResult(CanonicalStartList startList, String encoding,
+                                         List<String> notes) {
         StartListView view = startList(startList);
         return ContractJson.write(new StartListImportView(view.generation(), view.source(),
-                view.sourceLabel(), view.entryCount(), view.classCount(), encoding));
+                view.sourceLabel(), view.entryCount(), view.classCount(), encoding,
+                List.copyOf(notes), view.deviationCount()));
     }
 
     public static StartListView startList(CanonicalStartList startList) {
+        List<FileView> files = startList.files().stream()
+                .map(file -> new FileView(file.source().name(), file.sourceLabel(),
+                        file.importedAt().toString()))
+                .toList();
+        List<StartListDeviation> deviations = startList.deviations();
         return new StartListView(startList.generation(), startList.source().name(),
-                startList.sourceLabel(), startList.entries().size(), classCount(startList));
+                startList.sourceLabel(), startList.entries().size(), classCount(startList),
+                files, startList.competitionInfo() != null, deviations.size(),
+                deviations.subList(0, Math.min(deviations.size(), MAX_DEVIATIONS_SHOWN)));
     }
 
     private static int classCount(CanonicalStartList startList) {

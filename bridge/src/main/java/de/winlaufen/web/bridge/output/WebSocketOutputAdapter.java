@@ -12,6 +12,7 @@ import de.winlaufen.web.contract.ContractViolationException;
 import de.winlaufen.web.contract.SnapshotEnvelope;
 import de.winlaufen.web.contract.StartListEnvelope;
 import de.winlaufen.web.contract.StartListRow;
+import de.winlaufen.web.contract.StartListSourceInfo;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.framing.CloseFrame;
 import org.java_websocket.handshake.ServerHandshake;
@@ -330,8 +331,19 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         List<StartListRow> rows = value.entries().stream()
                 .map(WebSocketOutputAdapter::row)
                 .toList();
+        if (!value.hasCompetitionFile()) {
+            // An export alone keeps the wire form of before #158, so an older live server can
+            // still read it.
+            return new StartListEnvelope(config.channelId(), streamId, value.generation(),
+                    value.source().name(), value.sourceLabel(), rows);
+        }
+        List<StartListSourceInfo> sources = value.files().stream()
+                .map(file -> new StartListSourceInfo(file.source().name(), file.sourceLabel(),
+                        file.importedAt().toString()))
+                .toList();
         return new StartListEnvelope(config.channelId(), streamId, value.generation(),
-                value.source().name(), value.sourceLabel(), rows);
+                value.source().name(), value.sourceLabel(), rows, sources,
+                value.competitionInfo());
     }
 
     /** The canonical entry as the wire carries it; every value stays the text the source gave. */
@@ -339,7 +351,8 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
         return new StartListRow(entry.bib(), entry.className(), entry.startTime(),
                 entry.lastName(), entry.firstName(), entry.club(), entry.association(),
                 entry.course(), entry.birthYear(), entry.gender(), entry.nation(),
-                entry.teamName(), entry.members());
+                entry.teamName(), entry.members(),
+                entry.computed().isEmpty() ? null : entry.computed());
     }
 
     private void evaluateAckLiveness() {

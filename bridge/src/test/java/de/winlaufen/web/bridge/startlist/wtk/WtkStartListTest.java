@@ -1,0 +1,209 @@
+package de.winlaufen.web.bridge.startlist.wtk;
+
+import de.winlaufen.web.bridge.startlist.StartListEntry;
+import de.winlaufen.web.bridge.startlist.StartListImport;
+import de.winlaufen.web.bridge.startlist.StartListParser;
+import de.winlaufen.web.bridge.startlist.StartListSource;
+import de.winlaufen.web.contract.StartListMember;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * #158: the start list built from a competition file equals WinLaufen's own export, row by row.
+ *
+ * <p>Every case is a fictive competition file saved by WinLaufen 21 (WinLaufen 20 for none of
+ * them; the layout is the same) together with the start list WinLaufen exported from the same
+ * state ("aus Startliste/Startboxenliste", for {@code R10_0} "für Livetiming"). The cases cover
+ * each verified rule; the table in {@code docs/WINLAUFEN_PROTOCOL.md} names what each one shows.
+ * A row the export shows without a class is not taken over (the start list requires a class).
+ */
+class WtkStartListTest {
+
+    private static final Charset EXPORT = Charset.forName("windows-1252");
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            // start times from the start area
+            "R01", "R02", "R03", "R03b", "R03c", "R04", "R05", "R06", "R07", "R08", "R09a",
+            "R09b", "R12", "R13", "R14",
+            // relays
+            "R15_0", "R15a", "R15b",
+            // pursuit
+            "R10", "R10_0", "J0b", "J1", "J2b", "J3", "J3a", "J4", "J5", "J6", "J6c", "J7", "J8",
+            "J10", "J11", "J11b", "J12"})
+    void equalsWinLaufenExport(String name) throws IOException {
+        StartListImport parsed = StartListParser.parse(resource(name + ".wtk"), name + ".wtk");
+        assertEquals(StartListSource.IMPORT_WTK, parsed.source());
+        Map<String, StartListEntry> actual = new LinkedHashMap<>();
+        parsed.entries().forEach(entry -> actual.put(entry.bib(), entry));
+
+        List<Map<String, String>> rows = export(name);
+        TreeSet<String> expectedBibs = new TreeSet<>();
+        for (Map<String, String> row : rows) {
+            String bib = row.get("StNr");
+            if (row.get("Klasse").isEmpty()) {
+                assertTrue(!actual.containsKey(bib), name + ": StNr " + bib + " ohne Klasse");
+                continue;
+            }
+            expectedBibs.add(bib);
+            StartListEntry entry = actual.get(bib);
+            assertNotNull(entry, name + ": StNr " + bib + " fehlt");
+            String where = name + " StNr " + bib;
+            assertEquals(row.get("Klasse"), entry.className(), where + " Klasse");
+            assertEquals(row.get("Startzeit"), entry.startTime(), where + " Startzeit");
+            assertEquals(row.get("Strecke"), entry.course(), where + " Strecke");
+            assertEquals(row.get("Verband"), entry.association(), where + " Verband");
+            if (row.containsKey("Vorname 1")) {
+                assertEquals(row.get("Name"), entry.teamName(), where + " Mannschaft");
+                assertEquals(members(row), entry.members(), where + " Mitglieder");
+            } else {
+                assertEquals(row.get("Name"), entry.lastName(), where + " Name");
+                assertEquals(row.get("Vorname"), entry.firstName(), where + " Vorname");
+                assertEquals(row.get("Verein"), entry.club(), where + " Verein");
+                assertEquals(row.get("Jahrgang"), entry.birthYear(), where + " Jahrgang");
+                assertEquals(row.get("Geschlecht"), entry.gender(), where + " Geschlecht");
+                assertEquals(row.get("Nation"), entry.nation(), where + " Nation");
+            }
+            assertTrue(entry.computed().contains("className"), where);
+            assertEquals(!entry.startTime().isEmpty(), entry.computed().contains("startTime"), where);
+        }
+        assertEquals(expectedBibs, new TreeSet<>(actual.keySet()), name + ": Startnummern");
+    }
+
+    /** Draw by categories without any category: WinLaufen shows no class, nothing is taken over. */
+    @org.junit.jupiter.api.Test
+    void rejectsFileWithoutAnyClass() throws IOException {
+        byte[] data = resource("R09c.wtk");
+        var error = org.junit.jupiter.api.Assertions.assertThrows(
+                de.winlaufen.web.bridge.startlist.StartListFormatException.class,
+                () -> StartListParser.parse(data, "R09c.wtk"));
+        assertTrue(error.getMessage().contains("ohne passende Klasse"), error.getMessage());
+    }
+
+    @org.junit.jupiter.api.Test
+    void rejectsOtherFiles() {
+        var error = org.junit.jupiter.api.Assertions.assertThrows(
+                de.winlaufen.web.bridge.startlist.StartListFormatException.class,
+                () -> StartListParser.parse("StNr;Klasse".getBytes(), "liste.wtk"));
+        assertTrue(error.getMessage().contains(".wtk"), error.getMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"R13"})
+    void reportsParticipantsWithoutClass(String name) throws IOException {
+        StartListImport parsed = StartListParser.parse(resource(name + ".wtk"), name + ".wtk");
+        assertEquals(1, parsed.notes().size());
+        assertTrue(parsed.notes().getFirst().contains("ohne passende Klasse"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Ausschreibung_voll"})
+    void passesTenderDataOnCompletely(String name) throws IOException {
+        var info = StartListParser.parse(resource(name + ".wtk"), name + ".wtk").competitionInfo();
+        assertEquals("2027", info.season());
+        assertEquals(7, info.listHeads().size());
+        var start = info.listHeads().get(1);
+        assertEquals("Startliste", start.list());
+        assertEquals("T-Veranstalter", start.organizer());
+        assertEquals("T-Verband", start.association());
+        assertEquals("T-Wettkampftitel", start.title());
+        assertEquals("T-Veranstaltungsort", start.place());
+        assertEquals("21.11.2031", start.date());
+        assertEquals("T-Datumszeile2 22.11.2031", start.dateLine2());
+        assertEquals("Endergebnisse", info.listHeads().get(2).listName());
+        assertEquals("", info.listHeads().get(0).organizer());
+        assertEquals("T-Richtigkeit", info.correctnessName());
+        assertEquals("23.11.2031", info.receiptDate());
+        assertEquals(12, info.officials().size());
+        assertEquals("JURY", info.officials().getFirst().label());
+        assertEquals("T-KG-W01", info.officials().getFirst().value());
+        assertEquals("T-KG-Bez12", info.officials().get(11).label());
+        assertEquals(12, info.technical().size());
+        assertEquals("T-TD-W12", info.technical().get(11).value());
+        assertEquals(12, info.competitionData().size());
+        assertEquals("Wettkampfbeginn:", info.competitionData().getFirst().label());
+        assertEquals(12, info.other().size());
+        assertEquals("T-SD-W12", info.other().get(11).value());
+        assertEquals(6, info.logos().size());
+        assertEquals("header1", info.logos().getFirst().slot());
+        assertEquals("T-Pfad-1.png", info.logos().getFirst().fileName());
+        assertEquals("T-Pfad-5.png", info.logos().get(4).fileName());
+        assertEquals("T-Pfad-6.png", info.logos().get(5).fileName());
+        assertEquals("T-XML-Sector", info.xmlHeader().sector());
+        assertEquals("2032", info.xmlHeader().season());
+        assertEquals("T-XML-Place", info.xmlHeader().place());
+        assertEquals(12, info.xmlHeader().extra().size());
+        assertEquals("T-FIS-EventName", info.fisLive().eventName());
+        assertEquals(List.of("T-FIS-Frei1", "T-FIS-Frei2", "T-FIS-Frei3", "T-FIS-Frei4",
+                "T-FIS-Frei5"), info.fisLive().free());
+        assertEquals("101.5", info.fisLive().distanceKm());
+        assertEquals("pwd", info.fisLive().snowCondition());
+        assertEquals("105", info.fisLive().humidity());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Ausschreibung_leer"})
+    void emptyTenderDataAreEmptyNotMissing(String name) throws IOException {
+        var info = StartListParser.parse(resource(name + ".wtk"), name + ".wtk").competitionInfo();
+        assertEquals("", info.listHeads().get(1).title());
+        assertEquals("", info.correctnessName());
+        assertEquals("", info.receiptDate());
+        assertEquals(List.of(), info.logos());
+        assertEquals("CC", info.xmlHeader().sector());
+        assertEquals("", info.fisLive().eventName());
+    }
+
+    private static List<StartListMember> members(Map<String, String> row) {
+        List<StartListMember> members = new ArrayList<>();
+        for (int position = 1; row.containsKey("Vorname " + position); position++) {
+            String first = row.get("Vorname " + position);
+            String last = row.get("Name " + position);
+            String club = row.get("Verein " + position);
+            if (!first.isEmpty() || !last.isEmpty() || !club.isEmpty()) {
+                members.add(new StartListMember(position, first, last, club));
+            }
+        }
+        return members;
+    }
+
+    /** The export as rows of column → value; the trailing separator adds no column. */
+    private static List<Map<String, String>> export(String name) throws IOException {
+        String[] lines = new String(resource(name + ".csv"), EXPORT).split("\r?\n");
+        String[] header = lines[0].split(";", -1);
+        List<Map<String, String>> rows = new ArrayList<>();
+        for (int index = 1; index < lines.length; index++) {
+            if (lines[index].isBlank()) {
+                continue;
+            }
+            String[] values = lines[index].split(";", -1);
+            Map<String, String> row = new LinkedHashMap<>();
+            for (int column = 0; column < header.length; column++) {
+                if (!header[column].isEmpty()) {
+                    row.put(header[column], column < values.length ? values[column].strip() : "");
+                }
+            }
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    private static byte[] resource(String name) throws IOException {
+        try (InputStream input = WtkStartListTest.class.getResourceAsStream("/wtk/" + name)) {
+            assertNotNull(input, name);
+            return input.readAllBytes();
+        }
+    }
+}

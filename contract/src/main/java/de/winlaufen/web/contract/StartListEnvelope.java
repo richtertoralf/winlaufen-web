@@ -1,5 +1,7 @@
 package de.winlaufen.web.contract;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.util.List;
 
 /**
@@ -25,18 +27,28 @@ import java.util.List;
  */
 public record StartListEnvelope(String type, int schemaVersion, String channelId, String streamId,
                                 long generation, String source, String sourceLabel,
-                                List<StartListRow> entries) {
+                                List<StartListRow> entries,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) List<StartListSourceInfo> sources,
+                                @JsonInclude(JsonInclude.Include.NON_NULL) CompetitionInfo competitionInfo) {
 
     public static final String TYPE = "startlist";
 
     public StartListEnvelope {
         entries = List.copyOf(entries);
+        sources = sources == null ? null : List.copyOf(sources);
     }
 
     public StartListEnvelope(String channelId, String streamId, long generation, String source,
-                             String sourceLabel, List<StartListRow> entries) {
+                             String sourceLabel, List<StartListRow> entries,
+                             List<StartListSourceInfo> sources, CompetitionInfo competitionInfo) {
         this(TYPE, SnapshotEnvelope.SCHEMA_VERSION, channelId, streamId, generation, source,
-                sourceLabel, entries);
+                sourceLabel, entries, sources, competitionInfo);
+    }
+
+    /** An envelope without the #158 fields. */
+    public StartListEnvelope(String channelId, String streamId, long generation, String source,
+                             String sourceLabel, List<StartListRow> entries) {
+        this(channelId, streamId, generation, source, sourceLabel, entries, null, null);
     }
 
     /** Whether this envelope carries a start list at all. */

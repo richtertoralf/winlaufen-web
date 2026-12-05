@@ -129,8 +129,9 @@ Genauigkeit ist damit nicht zugesagt ([Zeitblock](#zeitblock-time)).
 `club`, `association`, `nation`, `className`, `course` und `startTime`, in der
 Reihenfolge des WinLaufen-Exports. Eine Staffel ist ein Eintrag mit
 `teamName` und `members` ([Staffeln](#staffeln)). Die Startliste wird einmal
-in Bridge Control importiert; eine Anwendung muss die Exportdatei nicht selbst
-einlesen.
+in Bridge Control importiert, als Export oder als Wettkampfdatei; eine
+Anwendung muss keine Datei selbst einlesen. Titel, Ort und Datum stehen in
+`competitionInfo` ([Wettkampfdatei](#wettkampfdatei-und-ausschreibungsdaten)).
 
 ### Zieleinlauf
 
@@ -451,8 +452,8 @@ Folge kommen:
 | `present` | ob eine Startliste vorliegt |
 | `originStreamId` | Lauf der Bridge, aus dem diese Startliste stammt; kann kurz nach einem Neustart der Bridge vom äußeren `streamId` abweichen |
 | `generation` | Importzähler der Bridge, steigt mit jedem Import, auch bei gleichem Inhalt; nur zusammen mit `originStreamId` vergleichbar; `0` ohne Liste |
-| `source` | `IMPORT_CSV` (CSV oder TXT) oder `IMPORT_XLSX`; `null` ohne Liste |
-| `sourceLabel` | Dateiname des Imports; `null` ohne Liste |
+| `source` | Art des letzten Imports: `IMPORT_CSV` (CSV oder TXT), `IMPORT_XLSX` oder `IMPORT_WTK` (Wettkampfdatei); `null` ohne Liste |
+| `sourceLabel` | Dateiname des letzten Imports; `null` ohne Liste |
 | `entryCount`, `classCount` | Anzahl der Einträge und der Klassen |
 
 ### Anzeigeeinstellungen `presentation`
@@ -518,8 +519,9 @@ beiden Blöcke:
 ```
 
 Die Metadaten bedeuten dasselbe wie [`startList`](#startlisten-metadaten-startlist)
-in `/api/v1/state`. Jeder Eintrag hat genau diese Felder, unverändert aus dem
-WinLaufen-Export:
+in `/api/v1/state`. Dazu kommen `sources` und `competitionInfo`
+([Wettkampfdatei](#wettkampfdatei-und-ausschreibungsdaten)). Jeder Eintrag hat
+genau diese Felder, aus dem WinLaufen-Export oder aus der Wettkampfdatei:
 
 | Feld | Inhalt |
 |---|---|
@@ -533,16 +535,93 @@ WinLaufen-Export:
 | `gender` | Geschlecht |
 | `nation` | Nation |
 | `teamName`, `members` | Staffel, sonst `""` und `[]` |
+| `computed` | Felder, die die Bridge aus der Wettkampfdatei berechnet hat: `className`, `startTime`, `course`; `[]` für übernommene Werte |
 
-- Leere Felder sind `""`, nicht `null`. `teamName` und `members` sind nur
+- Leere Felder sind `""`, nicht `null`. Das gilt auch für eine Startzeit, die
+  die Bridge aus der Wettkampfdatei nicht belegt berechnen kann. `teamName` und `members` sind nur
   `null`, wenn eine Bridge vor 0.5.0 sie nicht geliefert hat.
 - `entries` steht in der Reihenfolge des Exports, weder sortiert noch
-  gruppiert.
+  gruppiert. Aus der Wettkampfdatei allein ist sie nach Startnummer geordnet.
 - Es gibt keine Teilnehmer-ID. Eindeutig ist das Paar `(className, bib)`;
   dieselbe Startnummer in verschiedenen Klassen ist erlaubt.
 - Ohne Startliste: `present: false`, `generation: 0`, `entries: []`.
 - Eine neue Startliste übernimmt eine Anwendung erst, wenn `originStreamId`
   und `generation` mit `startList` aus `/api/v1/state` übereinstimmen.
+
+### Wettkampfdatei und Ausschreibungsdaten
+
+Seit #158 kann Bridge Control auch die Wettkampfdatei von WinLaufen (`.wtk`)
+importieren. Die Startliste entsteht dann aus bis zu zwei Dateien: dem letzten
+Startlisten-Export und der letzten Wettkampfdatei.
+
+```json
+"sources" : [
+  { "source" : "IMPORT_WTK", "sourceLabel" : "Beispiel.wtk", "importedAt" : "2031-11-21T08:10:00Z" },
+  { "source" : "IMPORT_CSV", "sourceLabel" : "Startliste.csv", "importedAt" : "2031-11-21T08:40:00Z" }
+],
+"competitionInfo" : {
+  "season" : "2032", "sport" : "Langlauf",
+  "listHeads" : [ { "list" : "Startliste", "listName" : "Startliste", "organizer" : "SV Beispiel",
+                    "association" : "SVS", "title" : "Beispiellauf", "place" : "Musterberg",
+                    "date" : "21.11.2031", "dateLine2" : "" } ],
+  "correctnessName" : "Erika Beispiel", "receiptDate" : "",
+  "officials" : [ { "label" : "JURY", "value" : "Max Muster" } ],
+  "technical" : [ ], "competitionData" : [ ], "other" : [ ],
+  "logos" : [ { "slot" : "header1", "fileName" : "logo.png" } ],
+  "xmlHeader" : { "sector" : "CC", "…" : "…", "extra" : [ ] },
+  "fisLive" : { "eventName" : "", "…" : "…", "free" : [ ] }
+}
+```
+
+`sources`:
+
+- Je Art höchstens eine Datei, in Importreihenfolge: ein Export (`IMPORT_CSV`,
+  `IMPORT_XLSX`) und eine Wettkampfdatei (`IMPORT_WTK`). `importedAt` ist der
+  Zeitpunkt des Imports in UTC.
+- Ohne Wettkampfdatei steht dort nur der letzte Export, mit `importedAt: null`.
+  Ohne Startliste ist `sources` leer.
+
+So entstehen die Einträge:
+
+- Aus der Wettkampfdatei berechnet die Bridge Klasse, Startzeit und Strecke nach
+  den Regeln von WinLaufen, auch die Startzeit eines Jagdstarts
+  ([Regeln](WINLAUFEN_PROTOCOL.md#wettkampfdatei-wtk)). Sie stehen in
+  `computed`.
+- Was nicht belegt ist, bleibt leer, statt geschätzt zu werden. Teilnehmer, für
+  die WinLaufen keine Klasse zeigt, übernimmt die Bridge nicht; Bridge Control
+  nennt ihre Zahl beim Import.
+- Liegen beide Dateien vor, werden die Einträge über die Startnummer zugeordnet.
+  Ist die Startnummer nicht in beiden Dateien eindeutig, über `(className, bib)`.
+- Ein leerer Wert ersetzt nie einen Wert der anderen Datei. Bei zwei
+  verschiedenen Werten gilt die zuletzt importierte Datei. Abweichungen zeigt
+  Bridge Control; die Read API meldet sie nicht.
+- „Neuer Wettkampf“ verwirft beide Dateien.
+
+`competitionInfo` enthält die Ausschreibungsdaten aus „Ausschreibungsdaten
+editieren“ der Wettkampfdatei:
+
+- Die Werte sind unverändert aus WinLaufen, Text wie eingegeben, ohne Prüfung
+  und ohne Gewähr. Die Bridge trifft keine Auswahl; eine Anwendung entscheidet
+  selbst, was sie verwendet.
+- Leer ausgefüllte Werte sind `""`. `null` steht für einen Wert, den die
+  Bridge in der Datei nicht findet: `xmlHeader`, `fisLive` und einzelne Felder
+  darin fehlen in Dateien älterer WinLaufen-Versionen.
+- Ohne Wettkampfdatei ist `competitionInfo` `null`.
+
+| Feld | Inhalt |
+|---|---|
+| `season`, `sport` | Saison und Sportart der Wettkampfdatei |
+| `listHeads` | die Listenköpfe aller sieben Listen des aktuellen Wettkampfs: `list` (Meldeliste, Startliste, Ergebnisliste, Pokal-Wertung, Vereins-Pokal-Wertung, 220-Punkte-Wertung, Schießfehlerauswertung), `listName` (Listenbezeichnung), `organizer`, `association`, `title`, `place`, `date`, `dateLine2`. Die Listen können sich unterscheiden; eine Anwendung wählt die passende |
+| `correctnessName` | „Für die Richtigkeit“ der Ergebnisliste |
+| `receiptDate` | Quittungsdatum |
+| `officials`, `technical`, `competitionData`, `other` | Karten Kampfgericht, Technische Daten, Wettkampfdaten, Sonstige Daten: je bis zu zwölf Paare `label`/`value` in der Reihenfolge des Dialogs; auch die Bezeichnungen sind in WinLaufen editierbar. Ein Paar mit leerer Bezeichnung und leerem Wert entfällt |
+| `logos` | belegte Logoplätze `header1`, `footer1`, `header2`, `footer2`, `resultList`, `receipts`, je nur mit dem Dateinamen, nie mit dem Pfad des Zeitnahmerechners |
+| `xmlHeader` | Karte XML-Header: `sector`, `gender`, `season`, `codex`, `nation`, `discipline`, `category`, `day`, `month`, `year`, `eventName`, `place` und zwölf weitere Felder in `extra` |
+| `fisLive` | Karte FIS-Live: `eventName`, `competitionName`, `location`, `category`, `competition`, `gender`, `course`, fünf unbeschriftete Felder in `free`, `distanceKm`, `year`, `month`, `day`, `hour`, `minute`, `weather`, `temperatureAir`, `wind`, `temperatureSnow`, `snowCondition`, `humidity` |
+
+Die Ausschreibungsdaten enthalten Namen aus Kampfgericht und Jury. Sie sind
+wie die Startliste ohne Anmeldung lesbar
+([Einsatzgrenzen](INSTALLATION.md#web-view-und-read-api-sind-ohne-anmeldung-lesbar)).
 
 ### Staffeln
 
@@ -596,6 +675,7 @@ werden ([HTTPS über einen Reverse Proxy](INSTALLATION.md#https-über-einen-reve
 | `/api/v1/state` ohne Ergebnisse | etwa 1,3 KB, unabhängig von der Größe der Startliste | 0.5.2 |
 | `/api/v1/state` mit Ergebnissen | 300 Teilnahmen in 10 Klassen mit 256 Einlaufhinweisen: etwa 136 000 Zeichen bei einer Zeitnahme je Läufer, etwa 197 000 bei drei | 0.5.0, ohne `origin` |
 | `/api/v1/startlist` | etwa 418 KB bei 1 978 Teilnehmern in 46 Klassen | vor 0.4.1, ohne `teamName` und `members` |
+| `/api/v1/startlist`, Zusatz aus der Wettkampfdatei | `computed` mit allen drei Feldern: 46 Zeichen je Eintrag, bei 20 000 Einträgen etwa 0,9 MB; `competitionInfo` vollständig ausgefüllt: etwa 4,5 KB | #158 |
 
 Ein Abruf liest nur den Stand im Speicher des Live Servers, ohne Rückfrage bei
 Bridge oder WinLaufen und ohne Dateizugriff.
@@ -629,7 +709,8 @@ Felder, die später hinzukamen, sind `null`, wenn eine ältere Bridge den Live
 Server beliefert: `classes[].snapshot.roundOrHeat`, `classes[].rounds` und
 `hints[].roundOrHeat` vor 0.5.0, `finishHistory` vor 0.4.3, `origin` vor 0.5.1,
 `teamName` und `members` vor 0.5.0. `null` heißt dort „nicht geliefert“, nicht
-„leer“. Welche Versionen von Bridge und Live Server zusammen laufen, steht
+„leer“. Von einer Bridge vor #158 ist `computed` `[]`, `sources` nennt nur den
+letzten Import mit `importedAt: null`, und `competitionInfo` ist `null`. Welche Versionen von Bridge und Live Server zusammen laufen, steht
 unter [Upgrade-Reihenfolge](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern).
 
 ## Interne Endpunkte

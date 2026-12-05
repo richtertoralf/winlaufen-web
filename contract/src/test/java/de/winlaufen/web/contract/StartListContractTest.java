@@ -52,6 +52,60 @@ class StartListContractTest {
         assertTrue(back.present());
     }
 
+    /** #158: an export alone keeps the wire form of before, so an older live server reads it. */
+    @Test
+    void anExportAloneHasNoNewFieldsOnTheWire() {
+        String json = ContractJson.startList(envelope(List.of(row("1", "U16"))));
+
+        assertFalse(json.contains("sources"), json);
+        assertFalse(json.contains("competitionInfo"), json);
+        assertFalse(json.contains("computed"), json);
+    }
+
+    /** #158: sources, computed fields and tender data survive the round trip. */
+    @Test
+    void competitionFileFieldsSurviveTheRoundTrip() throws Exception {
+        CompetitionInfo info = new CompetitionInfo("2032", "Langlauf",
+                List.of(new CompetitionInfo.ListHead("Startliste", "Startliste", "", "", "Titel",
+                        "Ort", "21.11.2031", "")),
+                "", null, List.of(new CompetitionInfo.LabeledValue("JURY", "Max Muster")), List.of(),
+                List.of(), List.of(), List.of(new CompetitionInfo.Logo("header1", "logo.png")),
+                new CompetitionInfo.XmlHeader("CC", "", "2032", "", "GER", "", "", "", "", "", "",
+                        "", List.of()),
+                null);
+        StartListRow row = new StartListRow("1", "Herren 21", "11:00:13", "MUSTER", "Max", "", "",
+                "10.0", "2000", "m", "", "", List.of(), List.of("className", "startTime"));
+        StartListEnvelope value = new StartListEnvelope("local", "stream-a", 2, "IMPORT_WTK",
+                "Serie.wtk", List.of(row),
+                List.of(new StartListSourceInfo("IMPORT_WTK", "Serie.wtk", "2031-11-21T08:00:01Z")),
+                info);
+
+        StartListEnvelope back = ContractJson.readStartList(ContractJson.startList(value));
+
+        assertEquals(value, back);
+        assertEquals(null, back.competitionInfo().receiptDate(), "not found stays null");
+        assertEquals("", back.competitionInfo().correctnessName(), "empty stays empty");
+    }
+
+    @Test
+    void anUnknownComputedFieldIsRejected() {
+        StartListRow row = new StartListRow("1", "U16", "", "", "", "", "", "", "", "", "", "",
+                List.of(), List.of("lastName"));
+
+        assertThrows(ContractViolationException.class,
+                () -> ContractJson.startList(envelope(List.of(row))));
+    }
+
+    @Test
+    void aLogoKeepsToTheKnownSlots() {
+        CompetitionInfo info = new CompetitionInfo(null, null, null, null, null, null, null, null,
+                null, List.of(new CompetitionInfo.Logo("C:\\Users", "x.png")), null, null);
+        StartListEnvelope value = new StartListEnvelope("local", "stream-a", 1, "IMPORT_WTK",
+                "Serie.wtk", List.of(row("1", "U16")), null, info);
+
+        assertThrows(ContractViolationException.class, () -> ContractJson.startList(value));
+    }
+
     @Test
     void aBibKeepsItsTextAndIsNeverANumber() throws Exception {
         List<StartListRow> rows = List.of(row("0012", "U16"), row("12", "U18"), row("A12", "U20"));
