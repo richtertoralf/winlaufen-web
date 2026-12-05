@@ -35,9 +35,9 @@
 | Issue | Ziel | Hinweis |
 |---|---|---|
 | [#173](https://github.com/richtertoralf/winlaufen-web/issues/173) | Wettkampfdatei aus einer Serie: Startliste des beim Speichern offenen Wettkampfs, nicht des letzten | übernimmt sonst ohne Hinweis eine falsche Startliste; in Arbeit |
-| [#174](https://github.com/richtertoralf/winlaufen-web/issues/174) | Startzeiten nach Mitternacht aus dem Startlisten-Export nie still falsch | nur Startzeiten mit Sekunden; verkürzte Zeiten lehnt der Import mit Hinweis auf die Wettkampfdatei ab; in Arbeit |
+| [#174](https://github.com/richtertoralf/winlaufen-web/issues/174) | Startzeiten nach Mitternacht aus dem Startlisten-Export nie still falsch | nur Startzeiten mit Sekunden; verkürzte Zeiten lehnt der Import mit Hinweis auf die Wettkampfdatei ab; [#178](https://github.com/richtertoralf/winlaufen-web/pull/178) |
 | [#172](https://github.com/richtertoralf/winlaufen-web/issues/172) | XLSX-Export: Startnummer und Jahrgang ohne `.0`, wie bei CSV | in Arbeit |
-| [#175](https://github.com/richtertoralf/winlaufen-web/issues/175) | Wettkampfdatei: im Startprotokoll erfasste Startzeiten (Gundersen, Wellenstart) statt der geplanten; Zehntel aus lauter Nullen entfallen | Format in Arbeit; Wettkampfdatei in Arbeit |
+| [#175](https://github.com/richtertoralf/winlaufen-web/issues/175) | Wettkampfdatei: im Startprotokoll erfasste Startzeiten (Gundersen, Wellenstart) statt der geplanten; Zehntel aus lauter Nullen entfallen | Format: [#178](https://github.com/richtertoralf/winlaufen-web/pull/178); Wettkampfdatei in Arbeit |
 | [#177](https://github.com/richtertoralf/winlaufen-web/issues/177) | Klassenname in Live-Stand, Einlaufhinweisen, Ereignisstrom und Startliste derselbe Text | Leerzeichen am Rand entfernt; in Arbeit |
 | [#176](https://github.com/richtertoralf/winlaufen-web/issues/176) | Startlisten-Export „aus Startliste für Livetiming“: Handbuch und Fehlermeldung nennen den passenden Export „aus Startliste/Startboxenliste“ | in Arbeit |
 
