@@ -904,9 +904,20 @@ function showConfigNotices(notices) {
   node.hidden = lines.length === 0;
 }
 
+const SOURCE_NAMES = {IMPORT_CSV: 'Export (CSV/TXT)', IMPORT_XLSX: 'Export (XLSX)', IMPORT_WTK: 'Wettkampfdatei'};
+const FIELD_NAMES = {startTime: 'Startzeit', course: 'Strecke', lastName: 'Name',
+  firstName: 'Vorname', club: 'Verein', association: 'Verband', birthYear: 'Jahrgang',
+  gender: 'Geschlecht', nation: 'Nation', teamName: 'Mannschaft', members: 'Mitglieder'};
+
+function localTime(iso) {
+  const date = new Date(iso);
+  return iso && !Number.isNaN(date.getTime()) ? date.toLocaleString('de-DE') : '';
+}
+
 function showStartList(startList) {
   const status = document.querySelector('#startlist-status');
   status.replaceChildren();
+  showChanges(startList);
   if (!startList || !startList.generation) {
     const note = document.createElement('dd');
     note.className = 'hint';
@@ -914,13 +925,18 @@ function showStartList(startList) {
     status.append(note);
     return;
   }
+  const imported = localTime(startList.importedAt);
   const rows = [
-    ['Datei:', startList.sourceLabel],
-    ['Quelle:', startList.source],
+    ['Datei:', startList.sourceLabel + (imported ? ` (${imported})` : '')],
+    ['Quelle:', SOURCE_NAMES[startList.source] || startList.source],
     ['Generation:', String(startList.generation)],
     ['Teilnehmer:', String(startList.entryCount)],
     ['Klassen:', String(startList.classCount)]
   ];
+  if (startList.competitionInfo) {
+    rows.push(['Ausschreibungsdaten:', `${startList.competitionInfo.sourceLabel} `
+      + `(${localTime(startList.competitionInfo.importedAt)})`]);
+  }
   for (const [label, value] of rows) {
     const term = document.createElement('dt');
     term.textContent = label;
@@ -929,6 +945,40 @@ function showStartList(startList) {
     cell.textContent = value;
     status.append(term, cell);
   }
+}
+
+// #158: Was der letzte Import gegenüber der vorigen Startliste geändert hat, nur zur Prüfung.
+function changeText(change) {
+  const where = `StNr ${change.bib} (${change.className})`;
+  if (change.field === 'added') return `${where}: neu, ${change.after}`;
+  if (change.field === 'removed') return `${where}: entfallen, ${change.before}`;
+  return `${where}, ${FIELD_NAMES[change.field] || change.field}: „${change.before}“ → „${change.after}“`;
+}
+
+function showChanges(startList) {
+  const node = document.querySelector('#startlist-changes');
+  if (startList && startList.generation && !Array.isArray(startList.changes)) {
+    return; // Importergebnis ohne Liste: die nächste Statusabfrage bringt sie.
+  }
+  const count = startList && startList.changeCount ? startList.changeCount : 0;
+  const list = startList && Array.isArray(startList.changes) ? startList.changes : [];
+  node.hidden = count === 0;
+  node.querySelector('summary').textContent = (count === 1
+    ? '1 Änderung gegenüber der vorigen Startliste'
+    : `${count} Änderungen gegenüber der vorigen Startliste`)
+    + (startList && startList.emptiedStartTimes
+      ? `, davon ${startList.emptiedStartTimes} Startzeiten jetzt leer` : '');
+  const items = list.map(change => {
+    const item = document.createElement('li');
+    item.textContent = changeText(change);
+    return item;
+  });
+  if (count > list.length) {
+    const more = document.createElement('li');
+    more.textContent = `… und ${count - list.length} weitere`;
+    items.push(more);
+  }
+  node.querySelector('ul').replaceChildren(...items);
 }
 
 const startListFile = document.querySelector('#startlist-file');
@@ -955,8 +1005,15 @@ document.querySelector('#startlist-import').onclick = async () => {
     }).then(json);
     startListMessage.textContent = `Startliste erfolgreich importiert: ${result.entryCount} `
       + `Teilnehmer, ${result.classCount} Klassen, Generation ${result.generation}`
-      + (result.encoding ? `, gelesen als ${result.encoding}` : '');
-    startListMessage.className = 'ok';
+      + (result.encoding ? `, gelesen als ${result.encoding}` : '')
+      + (result.changeCount ? `. Änderungen gegenüber der vorigen Startliste: ${result.changeCount}` : '')
+      + (Array.isArray(result.notes) && result.notes.length ? `. ${result.notes.join(' ')}` : '');
+    startListMessage.className = result.emptiedStartTimes ? 'warn' : 'ok';
+    if (result.emptiedStartTimes) {
+      startListMessage.textContent += `. Achtung: ${result.emptiedStartTimes} Startzeiten sind jetzt `
+        + 'leer, die vorher gesetzt waren. Beim Jagdstart in WinLaufen zuerst die Startliste anzeigen '
+        + 'und dann neu exportieren, oder die Wettkampfdatei importieren.';
+    }
     startListFile.value = '';
     showStartList(result);
   } catch (error) {
@@ -1002,6 +1059,7 @@ document.querySelector('#competition-start').onclick = async () => {
     competitionResult.textContent = result.generation
       ? `Neuer Wettkampf begonnen. Startliste importiert: ${result.entryCount} Teilnehmer, `
         + `${classesText(result.classCount)}.`
+        + (Array.isArray(result.notes) && result.notes.length ? ` ${result.notes.join(' ')}` : '')
       : 'Neuer Wettkampf begonnen. Ergebnisse und Startliste sind gelöscht.';
     competitionResult.className = 'ok';
     showStartList(result);

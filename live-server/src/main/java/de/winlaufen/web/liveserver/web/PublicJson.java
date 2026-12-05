@@ -7,7 +7,9 @@ import de.winlaufen.web.contract.CompetitionClass;
 import de.winlaufen.web.contract.CurrentFinish;
 import de.winlaufen.web.contract.PresentationConfig;
 import de.winlaufen.web.contract.StartListMember;
+import de.winlaufen.web.contract.ContractJson;
 import de.winlaufen.web.contract.StartListRow;
+import de.winlaufen.web.contract.StartListSourceInfo;
 import de.winlaufen.web.contract.ClockSample;
 import de.winlaufen.web.liveserver.state.ChainStatus;
 import de.winlaufen.web.liveserver.state.ClockMeasurement;
@@ -81,8 +83,35 @@ public final class PublicJson {
                 + ",\"time\":" + time(published, generatedAt)
                 + ",\"connection\":" + connection(published)
                 + "," + startListFacts(startList)
+                + ",\"sources\":" + startListSources(startList)
+                + ",\"competitionInfo\":" + (startList.present() && startList.competitionInfo() != null
+                        ? ContractJson.write(startList.competitionInfo()) : "null")
                 + ",\"entries\":" + startListEntries(startList)
                 + "}";
+    }
+
+    /**
+     * #158: the file of the entries and, if different, the competition file of the tender data. A
+     * bridge sends them only when a competition file is involved; otherwise the one file is the
+     * last import, whose time is not known here.
+     */
+    private static String startListSources(PublishedStartList startList) {
+        if (!startList.present()) {
+            return "[]";
+        }
+        List<StartListSourceInfo> sources = startList.sources() != null ? startList.sources()
+                : List.of(new StartListSourceInfo(startList.source(), startList.sourceLabel(), null));
+        StringBuilder out = new StringBuilder("[");
+        for (StartListSourceInfo source : sources) {
+            if (out.length() > 1) {
+                out.append(',');
+            }
+            out.append("{\"source\":").append(quote(source.source()))
+                    .append(",\"sourceLabel\":").append(quote(source.sourceLabel()))
+                    .append(",\"importedAt\":").append(nullable(source.importedAt()))
+                    .append('}');
+        }
+        return out.append(']').toString();
     }
 
     /**
@@ -269,9 +298,22 @@ public final class PublicJson {
                     .append(",\"teamName\":")
                     .append(row.teamName() == null ? "null" : quote(row.teamName()))
                     .append(",\"members\":").append(members(row.members()))
+                    .append(",\"computed\":").append(computed(row.computed()))
                     .append('}');
         }
         return entries.append(']').toString();
+    }
+
+    /** #158: fields calculated from the competition file; a bridge leaves the list out when none. */
+    private static String computed(List<String> computed) {
+        StringBuilder out = new StringBuilder("[");
+        for (String field : computed == null ? List.<String>of() : computed) {
+            if (out.length() > 1) {
+                out.append(',');
+            }
+            out.append(quote(field));
+        }
+        return out.append(']').toString();
     }
 
     /** Team members of one entry; {@code null} when an older bridge did not supply the field. */

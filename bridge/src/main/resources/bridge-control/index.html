@@ -115,10 +115,17 @@
      Teil des Konfigurations-POST werden. -->
 <section id="startlist">
   <h2>Startliste</h2>
-  <p class="hint">Startliste aus WinLaufen exportieren und hier importieren. Jeder Import ersetzt
-  die bisherige Startliste vollständig.</p>
+  <p class="hint">Die Wettkampfdatei von WinLaufen (.wtk) oder einen Startlisten-Export (CSV, TXT,
+  XLSX) importieren. Jeder Import ersetzt die bisherige Startliste vollständig. Die
+  Ausschreibungsdaten der zuletzt importierten Wettkampfdatei bleiben dabei erhalten.</p>
+  <p class="hint">Jagdstart: Vor einem Export in WinLaufen die Startliste einmal anzeigen, sonst
+  fehlen im Export die Startzeiten.</p>
   <dl id="startlist-status" class="addresses"></dl>
-  <label>Startlistendatei<input type="file" id="startlist-file" accept=".csv,.txt,.xlsx"></label>
+  <details id="startlist-changes" hidden>
+    <summary></summary>
+    <ul></ul>
+  </details>
+  <label>Wettkampf- oder Startlistendatei<input type="file" id="startlist-file" accept=".wtk,.csv,.txt,.xlsx"></label>
   <button type="button" id="startlist-import">Startliste importieren</button>
   <p id="startlist-message" role="status"></p>
 </section>
@@ -197,7 +204,7 @@
   </ul>
   <p class="warn">Erst auslösen, wenn in WinLaufen der neue Wettkampf geöffnet ist. Sonst bringt die
   nächste Zeitnahme wieder Ergebnisse des bisherigen Wettkampfs.</p>
-  <label>Startliste des neuen Wettkampfs (optional)<input type="file" id="competition-file" accept=".csv,.txt,.xlsx"></label>
+  <label>Startliste des neuen Wettkampfs (optional)<input type="file" id="competition-file" accept=".wtk,.csv,.txt,.xlsx"></label>
   <div class="qr-actions">
     <button type="button" id="competition-start">Neuen Wettkampf beginnen</button>
     <button type="button" id="competition-close">Abbrechen</button>

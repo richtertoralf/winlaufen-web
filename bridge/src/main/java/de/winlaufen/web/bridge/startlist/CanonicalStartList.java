@@ -1,7 +1,9 @@
 package de.winlaufen.web.bridge.startlist;
 
+import de.winlaufen.web.contract.CompetitionInfo;
 import de.winlaufen.web.contract.ContractLimits;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,9 +29,19 @@ import java.util.Set;
  *
  * <p>Within one start list the pair {@code (className, bib)} is unique. The same bib in different
  * classes is normal and stays allowed; a globally unique bib is not assumed.
+ *
+ * <p>Since #158 an import may also be the WinLaufen competition file. It too replaces all
+ * entries; nothing from an earlier file is merged. Only its tender data ({@code competitionInfo},
+ * from the file named in {@code competitionInfoOrigin}) survive the later import of an export and
+ * go only with a new competition file or a new competition. {@code importedAt} is the time of the
+ * import of the entries; {@code changes} lists what the last import changed against the previous
+ * start list, for the operator and not persisted.
  */
 public record CanonicalStartList(long generation, StartListSource source, String sourceLabel,
-                                 List<StartListEntry> entries) {
+                                 List<StartListEntry> entries, Instant importedAt,
+                                 CompetitionInfo competitionInfo,
+                                 StartListOrigin competitionInfoOrigin,
+                                 StartListChanges.Result changes) {
 
     /**
      * Defensive bound on one start list. The largest observed real export has about 3 100 rows.
@@ -55,6 +67,10 @@ public record CanonicalStartList(long generation, StartListSource source, String
                     + MAX_SOURCE_LABEL_CHARS + " Zeichen");
         }
         entries = List.copyOf(entries);
+        changes = changes == null ? StartListChanges.Result.NONE : changes;
+        if ((competitionInfo == null) != (competitionInfoOrigin == null)) {
+            throw new IllegalArgumentException("Ausschreibungsdaten ohne Herkunft");
+        }
         if (entries.size() > MAX_ENTRIES) {
             throw new StartListFormatException("Startliste hat mehr als " + MAX_ENTRIES
                     + " Teilnehmer");
@@ -68,6 +84,17 @@ public record CanonicalStartList(long generation, StartListSource source, String
                         + " kommt in Klasse \"" + entry.className() + "\" mehrfach vor");
             }
         }
+    }
+
+    /** A start list from a single export, as before #158. */
+    public CanonicalStartList(long generation, StartListSource source, String sourceLabel,
+                              List<StartListEntry> entries) {
+        this(generation, source, sourceLabel, entries, null, null, null, null);
+    }
+
+    /** Whether the stock involves a competition file, so the #158 fields are published. */
+    public boolean hasCompetitionFile() {
+        return source == StartListSource.IMPORT_WTK || competitionInfo != null;
     }
 
     /**

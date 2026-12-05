@@ -324,7 +324,7 @@ class BridgeControlUiContractTest {
         assertTrue(dialog.contains("Einstellungen, Passwort und Verbindungen bleiben erhalten."));
         assertTrue(dialog.contains("Erst auslösen, wenn in WinLaufen der neue Wettkampf geöffnet ist."));
         assertTrue(dialog.contains("Startliste des neuen Wettkampfs (optional)"));
-        assertTrue(dialog.contains("accept=\".csv,.txt,.xlsx\""), "the same formats as the import");
+        assertTrue(dialog.contains("accept=\".wtk,.csv,.txt,.xlsx\""), "the same formats as the import");
         assertTrue(script.contains("fetch(`/api/v1/competition/new${query}`"));
         assertTrue(script.contains("'Content-Type': 'application/octet-stream'"));
         assertTrue(script.contains("count === 1 ? '1 Klasse' : `${count} Klassen`"), "singular and plural");
@@ -608,11 +608,16 @@ class BridgeControlUiContractTest {
         String html = resource("/bridge-control/index.html");
 
         assertTrue(html.contains("<h2>Startliste</h2>"), "the surface has a start list section");
-        assertTrue(html.contains("accept=\".csv,.txt,.xlsx\""),
-                "the file dialog offers exactly the supported export formats");
+        assertTrue(html.contains("accept=\".wtk,.csv,.txt,.xlsx\""),
+                "the file dialog offers the competition file and exactly the supported export formats");
         assertFalse(html.contains(".xls\""), "the old binary format is never offered");
-        assertTrue(html.contains("Jeder Import ersetzt"),
+        String hint = collapse(between(html, "<section id=\"startlist\">", "</section>"));
+        assertTrue(hint.contains("Jeder Import ersetzt die bisherige Startliste vollständig."),
                 "the surface says that an import replaces the whole start list");
+        assertTrue(hint.contains("Ausschreibungsdaten der zuletzt importierten Wettkampfdatei bleiben"),
+                "the surface says which data survive the import of an export (#158)");
+        assertTrue(hint.contains("Vor einem Export in WinLaufen die Startliste einmal anzeigen"),
+                "the surface names the pursuit pitfall of the export (#158)");
     }
 
     /**

@@ -7,6 +7,9 @@ import de.winlaufen.web.bridge.config.EndpointPolicy;
 import de.winlaufen.web.bridge.config.OutputTargetConfig;
 import de.winlaufen.web.bridge.output.OutputTargetRuntime;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
+import de.winlaufen.web.bridge.startlist.StartListChange;
+import de.winlaufen.web.bridge.startlist.StartListChanges;
+import de.winlaufen.web.bridge.startlist.StartListOrigin;
 import de.winlaufen.web.bridge.startlist.StartListEntry;
 import de.winlaufen.web.bridge.state.CanonicalSnapshot;
 import de.winlaufen.web.contract.CompetitionTimeZoneSource;
@@ -58,7 +61,15 @@ public final class BridgeControlJson {
      * part of the stored model.
      */
     public record StartListView(long generation, String source, String sourceLabel,
-                                int entryCount, int classCount) { }
+                                int entryCount, int classCount, String importedAt,
+                                CompetitionInfoView competitionInfo, int changeCount,
+                                int emptiedStartTimes, List<StartListChange> changes) { }
+
+    /** #158: where the tender data come from; {@code importedAt} in ISO-8601 UTC. */
+    public record CompetitionInfoView(String sourceLabel, String importedAt) { }
+
+    /** Changes listed in the status; the count says how many there are in all. */
+    static final int MAX_CHANGES_SHOWN = 100;
 
     public record StatusView(long sourceRevision, String sourceHealth, String clock,
                              List<OutputView> outputs, StartListView startList,
@@ -143,17 +154,33 @@ public final class BridgeControlJson {
     /** The result of one accepted import, shown to the operator right after the upload. */
     /** The import result: the adopted stock plus how the file was read (#38). */
     public record StartListImportView(long generation, String source, String sourceLabel,
-                                      int entryCount, int classCount, String encoding) { }
+                                      int entryCount, int classCount, String encoding,
+                                      List<String> notes, int changeCount,
+                                      int emptiedStartTimes) { }
 
     public static String startListResult(CanonicalStartList startList, String encoding) {
+        return startListResult(startList, encoding, List.of());
+    }
+
+    /** {@code notes}: remarks of the import, for example participants not taken over (#158). */
+    public static String startListResult(CanonicalStartList startList, String encoding,
+                                         List<String> notes) {
         StartListView view = startList(startList);
         return ContractJson.write(new StartListImportView(view.generation(), view.source(),
-                view.sourceLabel(), view.entryCount(), view.classCount(), encoding));
+                view.sourceLabel(), view.entryCount(), view.classCount(), encoding,
+                List.copyOf(notes), view.changeCount(), view.emptiedStartTimes()));
     }
 
     public static StartListView startList(CanonicalStartList startList) {
+        StartListOrigin origin = startList.competitionInfoOrigin();
+        StartListChanges.Result changes = startList.changes();
         return new StartListView(startList.generation(), startList.source().name(),
-                startList.sourceLabel(), startList.entries().size(), classCount(startList));
+                startList.sourceLabel(), startList.entries().size(), classCount(startList),
+                startList.importedAt() == null ? null : startList.importedAt().toString(),
+                origin == null ? null
+                        : new CompetitionInfoView(origin.sourceLabel(), origin.importedAt().toString()),
+                changes.count(), changes.emptiedStartTimes(),
+                changes.changes().subList(0, Math.min(changes.changes().size(), MAX_CHANGES_SHOWN)));
     }
 
     private static int classCount(CanonicalStartList startList) {
