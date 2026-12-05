@@ -800,6 +800,9 @@ Belegt von der Referenzumgebung mit WinLaufen 21.0 und fiktiven Teilnehmern
 CSV, TXT und XLSX gleich:
 
 - Startzeiten bis 23:59:59 stehen als `HH:MM:SS`.
+- Im XLSX stehen `StNr` und `Jahrgang` als Zahlzellen mit Bruchteil
+  (`1.0`, `2018.0`), alle anderen Felder als Text, auch `Strecke` (`2.5`). CSV
+  und TXT schreiben `1` und `2018`. Der Import liest beide gleich (#172).
 - Nach Mitternacht kürzt WinLaufen die Startzeit wie eine Dauer: 00:00:30 als
   `30`, 00:01:00 als `1:00`, 00:10:30 als `10:30`; 00:00:00 bleibt leer. Die
   Wettkampfdatei desselben Wettkampfs ergibt die vollständigen Zeiten. Der
@@ -811,7 +814,7 @@ CSV, TXT und XLSX gleich:
   Buchstabe in der Spalte `Startzeit`. Der Import lässt die Startzeit dann leer,
   wie beim Import der Wettkampfdatei (#175).
 
-Zwei dieser Exporte liegen unter `bridge/src/test/resources/startlist/`;
+Einige dieser Exporte liegen unter `bridge/src/test/resources/startlist/`;
 `StartListParserTest` prüft sie.
 
 ## Wettkampfdatei (WTK)

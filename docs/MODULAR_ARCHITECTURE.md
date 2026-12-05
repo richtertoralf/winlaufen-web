@@ -988,7 +988,9 @@ niemals ein vom Client gelieferter Pfad verwendet und nichts unter dem
 Originalnamen gespeichert.
 
 Unterstützt sind **CSV**, **TXT** und **XLSX**. Das alte binäre `.xls` wird
-abgelehnt. CSV und TXT: Eine UTF-8-BOM wird entfernt, dann wird UTF-8 strikt
+abgelehnt. XLSX: Zellen bleiben Text; eine ganzzahlige Zahlzelle verliert nur
+einen Bruchteil aus lauter Nullen (`1.0` wird `1`), denn so schreibt WinLaufen
+Startnummer und Jahrgang (#172). CSV und TXT: Eine UTF-8-BOM wird entfernt, dann wird UTF-8 strikt
 gelesen, sonst Windows-1252, ebenfalls strikt. Enthält die Datei ein Byte, das
 Windows-1252 nicht belegt (`0x81`, `0x8D`, `0x8F`, `0x90`, `0x9D`), lautet die
 Antwort `400` mit Byte und Zeile; weitere Kodierungen werden nicht erraten.
