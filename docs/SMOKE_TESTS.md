@@ -579,6 +579,40 @@ PC per Kabel, ein Smartphone und ein zweiter PC im WLAN. Zeiten in UTC.
   - die Startliste, denn es war keine importiert.
 - Der Adaptername neben der Netzwerkadresse ist der Treibername („Intel(R) Ethernet Connection …“), nicht „Ethernet“.
 
+### Protokoll: Abnahme 0.5.3 mit WinLaufen 21.0, 05.12.2026
+
+Windows 11 Pro x64. Ausgangsstand ist die veröffentlichte Setup-EXE `v0.5.2`; die
+Prüfsumme stimmt mit `SHA256SUMS` überein. Aktualisiert wurde auf das
+veröffentlichte Release `v0.5.3` (`2deb681`), über den Klickweg aus Bridge
+Control. WinLaufen 21.0 lief mit Testdateien mit erfundenen Namen, Uhrquelle
+„PC-Zeit einblenden“, Biathlon-Einzelstart; ein zweiter Bediener hat es bedient.
+Startlisten aus den fiktiven Testdateien `J0b.csv` und `J0b.wtk`. Zeiten in
+MEZ.
+
+| Schritt | Ergebnis |
+|---|---|
+| Ausgangsstand: „Neuer Wettkampf“ mit der Export-Startliste (14 Einträge), dann Setup `v0.5.2` (`/SILENT`) über die vorhandene Installation, WinLaufen verbunden | Rückfrage des Setups „WinLaufen liefert gerade Daten …“, „Ja“, Erfolg. `CONNECTED`, Startliste gen 1 mit 14 Einträgen erhalten. Die Read API liefert wie bei 0.5.2 noch kein `sources` |
+| Statusleiste nach einem Neustart der Bridge (die Versionsprüfung lief zuvor vor der Veröffentlichung, sie wiederholt sich nach 6 Stunden) | „Sprecher-Web · Version 0.5.2 · Neue Version verfügbar: 0.5.3 · **Jetzt aktualisieren**“, Status `AVAILABLE` |
+| Klickweg in Edge (InPrivate), ab 22:21 | Dialog „Installiert: 0.5.2 · Neu: 0.5.3“ mit der Warnung „WinLaufen liefert gerade Daten …“. **Aktualisierung starten**: Anmeldedialog von Edge, danach „Diese Website versucht, Sprecher-Web zu öffnen.“ **Öffnen** (22:22:48): Das Kommando meldet „Aktualisierung in Bridge Control bestätigt“, lädt `winlaufen-web-0.5.3-windows-x64-setup.exe`, „Prüfsumme in Ordnung“. Dann Benutzerkontensteuerung und Rückfrage des Setups, beide bestätigt. Um 22:25 „Aktualisierung abgeschlossen: Sprecher-Web 0.5.3“ |
+| Ergebnis auf der Seite | Die Seite erkennt die neue Version, lädt neu und zeigt „Sprecher-Web · Version 0.5.3 · aktuell“; Status `CURRENT` |
+| Nach der Aktualisierung | Konfiguration unverändert (vorher und nachher verglichen); das Passwort gilt (`401` mit falschem); Startliste gen 1 mit 14 Einträgen erhalten, die Read API nennt jetzt `sources`; fünf Firewallregeln unverändert; `CONNECTED` |
+| Wettkampf A, Klassen [Männer, Frauen], drei Zeitnahmen ab 22:30:09 | Einlaufhinweise 1–3 |
+| Wechsel zu B, Klassen [Junioren, Männer], geöffnet 22:31:06, drei Zeitnahmen ab 22:31:13 (#160) | Mit dem ersten Block aus B beginnt der Verlauf leer: nur Hinweis 4, danach 5 und 6. `lastSequence` zählt weiter, `streamId` bleibt. Bis zur ersten Zeitnahme bleibt der Stand von A sichtbar |
+| Wechsel zu C mit derselben Klassenliste wie B, drei Zeitnahmen ab 22:32:17 | Verlauf bleibt, Hinweise 4–9: WinLaufen sendet für diesen Wechsel kein Signal (bekannte Grenze) |
+| „Neuer Wettkampf“ ohne Startliste, 22:34 (#166) | neuer `streamId`, kein Wettkampf, Verlauf leer (`lastSequence` 0), keine Startliste |
+| „Neuer Wettkampf“ mit der Export-Startliste | neuer `streamId`, Startliste gen 1 mit 14 Einträgen, `sources` nur der Export |
+| Import der Wettkampfdatei `J0b.wtk` (#158) | gen 2, 14 Einträge. Für die Jagdstart-Startzeiten ist `computed` gesetzt (StNr 2: `11:00:13`, `className`, `startTime`, `course`). Ausschreibungsdaten mit 7 Listenköpfen |
+| Danach ein Export, in dem StNr 3 fehlt und StNr 2 keine Startzeit hat | gen 3, 13 Einträge. Prüfhilfe: 2 Änderungen, 1 leer gewordene Startzeit („StNr 2 startTime 11:00:13 → leer“, „StNr 3 entfallen“). Die Ausschreibungsdaten der Wettkampfdatei bleiben; `sources` nennt Export und Wettkampfdatei |
+| Eine Datei ohne GZIP als `.wtk` | `400` „Keine WinLaufen-Wettkampfdatei (.wtk)“ |
+
+**Grenzen:**
+- Nicht geprüft:
+  - der Abbruch durch „Nein“ im Klickweg (am 02.12.2026 direkt mit dem Setup gesehen);
+  - Bridge und Live Server auf getrennten Rechnern;
+  - Linux.
+- Die Startlisten kamen über die Schnittstelle von Bridge Control (`POST`, angemeldet), nicht über die Dateiauswahl im Browser.
+- Die Statusleiste zeigt eine neue Version spätestens 6 Stunden nach der Veröffentlichung, nach einem Neustart der Bridge sofort.
+
 ---
 
 ## E — Fan-out

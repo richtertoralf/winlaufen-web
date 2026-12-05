@@ -47,7 +47,7 @@ und Live Server gegenüber 0.5.2 unverändert. Wer bei getrennten Rechnern eines
 davon nutzt, aktualisiert zuerst den Live Server
 ([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)). Von
 einer installierten 0.5.2 aus ist 0.5.3 die erste neuere Version, auf die
-Bridge Control aktualisieren kann (#13).
+Bridge Control aktualisieren kann (#13). Unter Windows ist 0.5.3 am 05.12.2026 so abgenommen, mit WinLaufen 21.0 ([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-053-mit-winlaufen-210-05122026)).
 
 `0.5.2` brachte zuvor die Ergebnisse ohne Umwege zu Sprechern und Zuschauern
 und zeigte neue Versionen in Bridge Control an:
@@ -242,4 +242,4 @@ Ein `.msi` und eine Installation über `winget` sind nicht vorgesehen.
 |---|---|
 | Der `WinLaufenClient`-Test belegt lokal TCP 4444. | `./mvnw clean package` kann auf einem Rechner scheitern, auf dem WinLaufen mit aktiver Sprecher-PC-Verbindung läuft. Vor dem Bauen dort **Trennen** wählen. |
 | Windows PowerShell 5.1 stellte Umlaute in den Installerausgaben von **`v0.4.0`** falsch dar. | **Behoben in 0.4.1** ([Issue #5](https://github.com/richtertoralf/winlaufen-web/issues/5)). Das veröffentlichte `v0.4.0`-ZIP zeigt es weiterhin; nur die Anzeige war betroffen, Installation und Konfiguration waren korrekt. |
-| Installation und Upgrade bei laufender und verbundener Sprecher-PC-Schnittstelle sind unter Windows mit WinLaufen 21.0 abgenommen, auch die Aktualisierung von 0.5.1 auf 0.5.2 ([Protokoll 0.5.2](SMOKE_TESTS.md#protokoll-abnahme-052-mit-winlaufen-210-03122026)). Unter Linux ist das nicht geprüft. | Aktualisiert wird weiter außerhalb des Wettkampfs, denn die Ergebnisanzeige ist dabei unterbrochen: vorher **Trennen**, danach **Verbinden**. |
+| Installation und Upgrade bei laufender und verbundener Sprecher-PC-Schnittstelle sind unter Windows mit WinLaufen 21.0 abgenommen, auch die Aktualisierung von 0.5.1 auf 0.5.2 ([Protokoll 0.5.2](SMOKE_TESTS.md#protokoll-abnahme-052-mit-winlaufen-210-03122026)) und der Klickweg aus Bridge Control von 0.5.2 auf 0.5.3 ([Protokoll 0.5.3](SMOKE_TESTS.md#protokoll-abnahme-053-mit-winlaufen-210-05122026)). Unter Linux ist das nicht geprüft. | Aktualisiert wird weiter außerhalb des Wettkampfs, denn die Ergebnisanzeige ist dabei unterbrochen: vorher **Trennen**, danach **Verbinden**. |
