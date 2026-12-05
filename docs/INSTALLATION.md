@@ -418,9 +418,11 @@ der Bridge am Live Server, siehe [Upgrade-Reihenfolge](RELEASE.md#upgrade-reihen
 0.5.1 erweitert ihn wieder (Herkunft der Einlaufhinweise); ein Live Server 0.5.0
 lehnt die Daten einer Bridge 0.5.1 ab. 0.5.2 ändert ihn nicht: Bridge und Live
 Server 0.5.1 und 0.5.2 sind in beiden Richtungen kombinierbar, von 0.5.1 aus ist
-die Reihenfolge frei. 0.5.3 erweitert ihn nur nach „Neuer Wettkampf“ in Bridge
-Control: Bis zum ersten Ergebnisblock des neuen Wettkampfs lehnt ein Live Server
-0.5.2 die Daten der Bridge ab.
+die Reihenfolge frei. 0.5.3 erweitert ihn nach „Neuer Wettkampf“ in Bridge
+Control und mit einer importierten Wettkampfdatei: Bis zum ersten Ergebnisblock
+des neuen Wettkampfs beziehungsweise bis zum nächsten „Neuer Wettkampf“ lehnt
+ein Live Server 0.5.2 die Daten der Bridge ab. Eine Startliste nur aus einem
+Export liest er weiter.
 Daraus folgt keine allgemeine Kompatibilitätszusage für beliebige künftige
 Versionen.
 

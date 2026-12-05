@@ -5,9 +5,21 @@ Stand: 05.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
 
-**Version `0.5.3`.** Dieses Release trennt Wettkämpfe, die nacheinander mit
-derselben Installation laufen:
+**Version `0.5.3`.** Dieses Release liest die Wettkampfdatei von WinLaufen und
+trennt Wettkämpfe, die nacheinander mit derselben Installation laufen:
 
+- **Startliste und Ausschreibungsdaten aus der Wettkampfdatei** (#158): Bridge
+  Control nimmt neben dem Startlisten-Export (CSV, TXT, XLSX) die
+  WinLaufen-Wettkampfdatei (`.wtk`) an, im Abschnitt Startliste und im Dialog
+  „Neuer Wettkampf“. Klasse, Startzeit und Strecke berechnet die Bridge nach den
+  an WinLaufen belegten Regeln, auch die Startzeit eines Jagdstarts; was nicht
+  belegt ist, bleibt leer. Berechnete Werte stehen in `computed`. Die
+  Ausschreibungsdaten gehen vollständig in die Read API (`competitionInfo`),
+  Logos nur als Dateiname. Jeder Import ersetzt die Startliste vollständig; nur
+  die Ausschreibungsdaten der letzten Wettkampfdatei bleiben beim Import eines
+  Exports erhalten. Nach jedem Import zeigt Bridge Control, was gegenüber der
+  vorigen Startliste neu, entfallen oder geändert ist, und warnt, wenn
+  Startzeiten leer werden.
 - **Neuer Wettkampf in Bridge Control** (#166): Nach der Anmeldung löscht
   „Neuer Wettkampf …“ Wettkampfstand, Einlaufhinweise, Nachricht und Startliste
   auf allen Live Servern; im selben Dialog lässt sich die Startliste des neuen
@@ -30,9 +42,9 @@ derselben Installation laufen:
   Cloud-Kurzanleitung (#150), mehrere Wettkämpfe nacheinander im
   Bedienerhandbuch (#164).
 
-Ohne „Neuer Wettkampf“ ist der Vertrag zwischen Bridge und Live Server
-gegenüber 0.5.2 unverändert. Wer „Neuer Wettkampf“ bei getrennten Rechnern
-nutzt, aktualisiert zuerst den Live Server
+Ohne „Neuer Wettkampf“ und ohne Wettkampfdatei ist der Vertrag zwischen Bridge
+und Live Server gegenüber 0.5.2 unverändert. Wer bei getrennten Rechnern eines
+davon nutzt, aktualisiert zuerst den Live Server
 ([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)). Von
 einer installierten 0.5.2 aus ist 0.5.3 die erste neuere Version, auf die
 Bridge Control aktualisieren kann (#13).

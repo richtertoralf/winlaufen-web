@@ -235,6 +235,27 @@ Ergebnisblock des neuen Wettkampfs weiter den bisherigen und die Bridge als
 getrennt. **Wer „Neuer Wettkampf“ bei getrennten Rechnern nutzt, aktualisiert
 deshalb zuerst den Live Server**; das gehört in die Versionshinweise.
 
+**Version `0.5.3`, Startliste aus der Wettkampfdatei (#158).** Ist eine
+Wettkampfdatei (`.wtk`) beteiligt, trägt die Startliste die Felder `sources`,
+`competitionInfo` und je Eintrag `computed`. Eine Startliste nur aus einem
+Export sendet die Bridge im bisherigen Format. Gegen den Contract des Tags
+`v0.5.2` gemessen (05.12.2026, Startlisten der Bridge 0.5.3 aus den
+Prüfdateien `J0b.wtk` und `J0b.csv`):
+
+| Startliste der Bridge 0.5.3 | Live Server 0.5.2 |
+| ----- | ----- |
+| nur aus einem Export | gelesen |
+| aus einer Wettkampfdatei | abgelehnt: `UnrecognizedPropertyException: Unrecognized field "computed"` |
+| aus einem Export nach einer Wettkampfdatei; deren Ausschreibungsdaten gelten weiter | abgelehnt: `UnrecognizedPropertyException: Unrecognized field "sources"` |
+| aus einem Export nach „Neuer Wettkampf“ | gelesen |
+
+Eine abgelehnte Startliste beendet beim Live Server 0.5.2 die Verbindung. Die
+Bridge verbindet neu und sendet dieselbe Startliste wieder; bis der Live Server
+aktualisiert ist, veröffentlicht er von dieser Bridge nichts, auch keine
+Ergebnisse. **Wer bei getrennten Rechnern eine Wettkampfdatei importiert,
+aktualisiert deshalb zuerst den Live Server**; das gehört in die
+Versionshinweise.
+
 **Herkunft der Einlaufhinweise (#104).** Version `0.5.1` trägt an jedem
 Einlaufhinweis das Feld `origin`, und die Hinweise eines Blocks teilen dieselbe
 `sourceRevision`. Gegen den Contract des Tags `v0.5.0` gemessen (30.11.2026):
