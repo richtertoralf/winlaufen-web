@@ -65,6 +65,15 @@ class WtkReaderTest {
     }
 
     @Test
+    void rejectsADecimalWhosePlainFormWouldBeGigantic() {
+        assertEquals("12.5", WtkFile.text(new java.math.BigDecimal("12.5")));
+        assertThrows(StartListFormatException.class,
+                () -> WtkFile.text(new java.math.BigDecimal("1E+1000000000")));
+        assertThrows(StartListFormatException.class,
+                () -> WtkFile.text(new java.math.BigDecimal("1E-1000000000")));
+    }
+
+    @Test
     void rejectsAFileThatIsNoGzip() {
         StartListFormatException error = assertThrows(StartListFormatException.class,
                 () -> WtkReader.read("StNr;Klasse".getBytes()));

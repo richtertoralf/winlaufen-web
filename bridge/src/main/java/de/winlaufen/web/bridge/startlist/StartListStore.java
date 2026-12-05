@@ -231,16 +231,15 @@ public final class StartListStore {
             values.setProperty("competitionInfo.sourceLabel", origin.sourceLabel());
             values.setProperty("competitionInfo.importedAt", origin.importedAt().toString());
         }
-        writeEntries(values, "", list.entries());
+        writeEntries(values, list.entries());
         writeAtomically(values);
     }
 
-    private static void writeEntries(Properties values, String filePrefix,
-                                     List<StartListEntry> entries) {
-        values.setProperty(filePrefix + "entries.count", Integer.toString(entries.size()));
+    private static void writeEntries(Properties values, List<StartListEntry> entries) {
+        values.setProperty("entries.count", Integer.toString(entries.size()));
         for (int index = 0; index < entries.size(); index++) {
             StartListEntry entry = entries.get(index);
-            String prefix = filePrefix + "entries." + index + ".";
+            String prefix = "entries." + index + ".";
             values.setProperty(prefix + "bib", entry.bib());
             values.setProperty(prefix + "class", entry.className());
             put(values, prefix + "startTime", entry.startTime());
@@ -333,7 +332,7 @@ public final class StartListStore {
                         Instant.parse(required(values, "competitionInfo.importedAt")));
             }
             return new CanonicalStartList(generation, source, sourceLabel,
-                    readEntries(values, ""), importedAt == null ? null : Instant.parse(importedAt),
+                    readEntries(values), importedAt == null ? null : Instant.parse(importedAt),
                     info, origin, StartListChanges.Result.NONE);
         } catch (IllegalArgumentException | DateTimeParseException
                  | com.fasterxml.jackson.core.JsonProcessingException ex) {
@@ -342,14 +341,14 @@ public final class StartListStore {
         }
     }
 
-    private static List<StartListEntry> readEntries(Properties values, String filePrefix) {
-        int count = Integer.parseInt(required(values, filePrefix + "entries.count"));
+    private static List<StartListEntry> readEntries(Properties values) {
+        int count = Integer.parseInt(required(values, "entries.count"));
         if (count < 0 || count > CanonicalStartList.MAX_ENTRIES) {
             throw new IllegalArgumentException("Ungültige Teilnehmerzahl: " + count);
         }
         List<StartListEntry> entries = new ArrayList<>(count);
         for (int index = 0; index < count; index++) {
-            String prefix = filePrefix + "entries." + index + ".";
+            String prefix = "entries." + index + ".";
             String computed = values.getProperty(prefix + "computed", "");
             entries.add(new StartListEntry(
                     required(values, prefix + "bib"),

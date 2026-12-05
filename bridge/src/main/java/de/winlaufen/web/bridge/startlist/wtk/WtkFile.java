@@ -202,6 +202,9 @@ final class WtkFile {
         return value == null ? 0 : value;
     }
 
+    /** Largest decimal scale (either sign) that is turned into text. */
+    static final int MAX_DECIMAL_SCALE = 64;
+
     /** A value as text: strings unchanged, numbers in their plain form, nothing as {@code ""}. */
     static String text(List<Object> values, int index) {
         return text(at(values, index));
@@ -212,6 +215,10 @@ final class WtkFile {
             return "";
         }
         if (value instanceof BigDecimal decimal) {
+            // The plain form of an extreme scale would be gigantic; real files never carry one.
+            if (Math.abs((long) decimal.scale()) > MAX_DECIMAL_SCALE) {
+                throw new StartListFormatException("Unerwarteter Wert in der Wettkampfdatei");
+            }
             return decimal.toPlainString();
         }
         if (value instanceof String || value instanceof Number || value instanceof Boolean) {
