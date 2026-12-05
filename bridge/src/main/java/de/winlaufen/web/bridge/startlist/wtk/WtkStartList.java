@@ -90,6 +90,7 @@ public final class WtkStartList {
         List<StartListEntry> entries = new ArrayList<>();
         int withoutClass = 0;
         Map<String, Long> pursuitTimes = pursuitStartTimes(people, assignment);
+        Map<Integer, String> recorded = recordedStarts(file.startProtocol(current));
         for (Map.Entry<Object, List<Object>> person : people.entrySet()) {
             List<Object> slot = assignment.get(person.getKey());
             if (slot == null || isTeamMember(slot)) {
@@ -106,18 +107,20 @@ public final class WtkStartList {
                 continue;
             }
             String startTime;
-            if (area.isPursuit()) {
+            if (recorded.containsKey(bib)) {
+                startTime = recorded.get(bib);
+            } else if (area.isPursuit()) {
                 Long seconds = pursuitTimes.get(String.valueOf(person.getKey()));
                 startTime = seconds == null ? "" : clock(seconds);
             } else {
                 startTime = startTime(area.row(), bib);
             }
-            entries.add(entry(Integer.toString(bib), area, startTime,
+            entries.add(entry(Integer.toString(bib), area, startTime, !recorded.containsKey(bib),
                     WtkFile.text(values, 0), WtkFile.text(values, 1), WtkFile.text(values, 3),
                     WtkFile.text(values, 2), WtkFile.text(values, 5), WtkFile.text(values, 4),
                     WtkFile.text(values, 8), "", List.of()));
         }
-        entries.addAll(teams(people, assignment));
+        entries.addAll(teams(people, assignment, recorded));
         if (withoutClass > 0) {
             notes.add(withoutClass + (withoutClass == 1 ? " Teilnehmer ohne passende Klasse wurde"
                     : " Teilnehmer ohne passende Klasse wurden") + " nicht übernommen.");
@@ -134,12 +137,14 @@ public final class WtkStartList {
         }
     }
 
-    private StartListEntry entry(String bib, Area area, String startTime, String lastName,
+    /** @param startComputed whether a start time is derived, not taken over from the protocol */
+    private StartListEntry entry(String bib, Area area, String startTime, boolean startComputed,
+                                 String lastName,
                                  String firstName, String club, String association,
                                  String birthYear, String gender, String nation, String teamName,
                                  List<StartListMember> members) {
         List<String> computed = new ArrayList<>(List.of("className"));
-        if (!startTime.isEmpty()) {
+        if (startComputed && !startTime.isEmpty()) {
             computed.add("startTime");
         }
         String course = area.course();
@@ -161,7 +166,8 @@ public final class WtkStartList {
 
     /** Relay teams: one entry per team, members in leg order. */
     private List<StartListEntry> teams(Map<Object, List<Object>> people,
-                                       Map<Object, List<Object>> assignment) {
+                                       Map<Object, List<Object>> assignment,
+                                       Map<Integer, String> recorded) {
         List<StartListEntry> entries = new ArrayList<>();
         for (Object item : file.teams()) {
             List<Object> team = WtkFile.list(item);
@@ -186,7 +192,10 @@ public final class WtkStartList {
                 notes.add("Mannschaft " + bib + " ohne passende Klasse wurde nicht übernommen.");
                 continue;
             }
-            entries.add(entry(Integer.toString(bib), area, startTime(area.row(), bib), "", "", "",
+            String startTime = recorded.containsKey(bib) ? recorded.get(bib)
+                    : startTime(area.row(), bib);
+            entries.add(entry(Integer.toString(bib), area, startTime, !recorded.containsKey(bib),
+                    "", "", "",
                     WtkFile.text(team, 1), "", "", "", WtkFile.text(team, 0),
                     List.copyOf(members.values())));
         }
@@ -434,6 +443,41 @@ public final class WtkStartList {
             }
         }
         return (long) misses * seconds * 1000;
+    }
+
+    /**
+     * The start times recorded in the start protocol of the current competition (#175), as
+     * WinLaufen shows them in its start list and export: they replace the planned ones.
+     *
+     * <p>As observed with WinLaufen 21.0: a line without start number was taken out and does not
+     * count; of several times for one start number the first line counts, not the earliest time;
+     * a status ({@code n}, {@code a}, {@code d}) after a time changes nothing. A start number with
+     * only a status has no start time: it maps to {@code ""}, not to the planned time. The time is
+     * the text of the protocol, with tenths or hundredths as recorded.
+     */
+    static Map<Integer, String> recordedStarts(List<Object> protocol) {
+        Map<Integer, String> times = new LinkedHashMap<>();
+        Set<Integer> statusOnly = new HashSet<>();
+        List<Object> bibs = WtkFile.list(WtkFile.at(protocol, 0));
+        List<Object> values = WtkFile.list(WtkFile.at(protocol, 1));
+        for (int index = 0; index < bibs.size(); index++) {
+            int bib;
+            try {
+                bib = Integer.parseInt(WtkFile.text(bibs, index).strip());
+            } catch (NumberFormatException ex) {
+                continue;
+            }
+            String value = WtkFile.text(values, index).strip();
+            if (milliseconds(value) != null) {
+                times.putIfAbsent(bib, value);
+            } else if (!value.isEmpty()) {
+                statusOnly.add(bib);
+            }
+        }
+        for (int bib : statusOnly) {
+            times.putIfAbsent(bib, "");
+        }
+        return times;
     }
 
     /**

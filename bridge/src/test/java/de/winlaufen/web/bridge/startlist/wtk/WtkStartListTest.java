@@ -43,7 +43,14 @@ class WtkStartListTest {
             "R15_0", "R15a", "R15b",
             // pursuit
             "R10", "R10_0", "J0b", "J1", "J2b", "J3", "J3a", "J4", "J5", "J6", "J6c", "J7", "J8",
-            "J10", "J11", "J11b", "J12"})
+            "J10", "J11", "J11b", "J12",
+            // #173: series of three, the middle one open when saved (a pursuit)
+            "S3w2",
+            // #175: start times recorded in the start protocol (Gundersen); of two times the
+            // first line counts; a status after a time changes nothing; hundredths as recorded
+            "G1", "G1zeit", "G1doppelt", "G1hundertstel",
+            // #175 in a pursuit of a series
+            "G2"})
     void equalsWinLaufenExport(String name) throws IOException {
         StartListImport parsed = StartListParser.parse(resource(name + ".wtk"), name + ".wtk");
         assertEquals(StartListSource.IMPORT_WTK, parsed.source());
@@ -63,7 +70,8 @@ class WtkStartListTest {
             assertNotNull(entry, name + ": StNr " + bib + " fehlt");
             String where = name + " StNr " + bib;
             assertEquals(row.get("Klasse"), entry.className(), where + " Klasse");
-            assertEquals(row.get("Startzeit"), entry.startTime(), where + " Startzeit");
+            assertEquals(withoutZeroFraction(row.get("Startzeit")),
+                    withoutZeroFraction(entry.startTime()), where + " Startzeit");
             assertEquals(row.get("Strecke"), entry.course(), where + " Strecke");
             assertEquals(row.get("Verband"), entry.association(), where + " Verband");
             if (row.containsKey("Vorname 1")) {
@@ -78,9 +86,64 @@ class WtkStartListTest {
                 assertEquals(row.get("Nation"), entry.nation(), where + " Nation");
             }
             assertTrue(entry.computed().contains("className"), where);
-            assertEquals(!entry.startTime().isEmpty(), entry.computed().contains("startTime"), where);
+            if (name.startsWith("G1")) {
+                // #175: every start time was recorded in the protocol and is taken over
+                assertTrue(!entry.computed().contains("startTime"), where);
+            } else if (!name.startsWith("G")) {
+                assertEquals(!entry.startTime().isEmpty(), entry.computed().contains("startTime"),
+                        where);
+            }
         }
         assertEquals(expectedBibs, new TreeSet<>(actual.keySet()), name + ": Startnummern");
+    }
+
+    /**
+     * #173: a series of three competitions saved with the last one open. Its start list is a
+     * pursuit that refers to another pursuit, a case without verified rule, so start times stay
+     * empty; the participants and classes are those of the open competition, not of another one.
+     */
+    @org.junit.jupiter.api.Test
+    void readsTheOpenCompetitionOfASeries() throws IOException {
+        StartListImport parsed = StartListParser.parse(resource("S3w3.wtk"), "S3w3.wtk");
+        Map<String, StartListEntry> actual = new LinkedHashMap<>();
+        parsed.entries().forEach(entry -> actual.put(entry.bib(), entry));
+        TreeSet<String> expectedBibs = new TreeSet<>();
+        for (Map<String, String> row : export("S3w3")) {
+            String bib = row.get("StNr");
+            expectedBibs.add(bib);
+            StartListEntry entry = actual.get(bib);
+            assertNotNull(entry, "StNr " + bib);
+            assertEquals(row.get("Klasse"), entry.className(), "StNr " + bib);
+            assertEquals(row.get("Name"), entry.lastName(), "StNr " + bib);
+        }
+        assertEquals(expectedBibs, new TreeSet<>(actual.keySet()));
+    }
+
+    /**
+     * #175: a start number with only a status ({@code n}, {@code a}, {@code d}) in the start
+     * protocol has no start time. WinLaufen exports the status in the column of the start time;
+     * the start list leaves it empty instead of falling back to the planned time.
+     */
+    @org.junit.jupiter.api.Test
+    void aStatusInTheStartProtocolLeavesTheStartTimeEmpty() throws IOException {
+        StartListImport parsed = StartListParser.parse(resource("G1status.wtk"), "G1status.wtk");
+        Map<String, StartListEntry> actual = new LinkedHashMap<>();
+        parsed.entries().forEach(entry -> actual.put(entry.bib(), entry));
+        int statuses = 0;
+        for (Map<String, String> row : export("G1status")) {
+            StartListEntry entry = actual.get(row.get("StNr"));
+            assertNotNull(entry, row.get("StNr"));
+            String exported = row.get("Startzeit");
+            if (List.of("n", "a", "d").contains(exported)) {
+                statuses++;
+                assertEquals("", entry.startTime(), "StNr " + entry.bib());
+                assertTrue(!entry.computed().contains("startTime"), "StNr " + entry.bib());
+            } else {
+                assertEquals(withoutZeroFraction(exported), withoutZeroFraction(entry.startTime()),
+                        "StNr " + entry.bib());
+            }
+        }
+        assertEquals(3, statuses);
     }
 
     /** Draw by categories without any category: WinLaufen shows no class, nothing is taken over. */
@@ -177,6 +240,11 @@ class WtkStartListTest {
             }
         }
         return members;
+    }
+
+    /** A start time without a fraction of only zeros: {@code 12:00:45.0} is {@code 12:00:45}. */
+    private static String withoutZeroFraction(String time) {
+        return time.replaceFirst("\\.0+$", "");
     }
 
     /** The export as rows of column → value; the trailing separator adds no column. */
