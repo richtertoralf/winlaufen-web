@@ -39,7 +39,7 @@
 | [#172](https://github.com/richtertoralf/winlaufen-web/issues/172) | XLSX-Export: Startnummer und Jahrgang ohne `.0`, wie bei CSV | [#180](https://github.com/richtertoralf/winlaufen-web/pull/180) |
 | [#175](https://github.com/richtertoralf/winlaufen-web/issues/175) | Wettkampfdatei: im Startprotokoll erfasste Startzeiten (Gundersen, Wellenstart) statt der geplanten; Zehntel aus lauter Nullen entfallen | Format: [#178](https://github.com/richtertoralf/winlaufen-web/pull/178); Wettkampfdatei in Arbeit |
 | [#177](https://github.com/richtertoralf/winlaufen-web/issues/177) | Klassenname in Live-Stand, Einlaufhinweisen, Ereignisstrom und Startliste derselbe Text | Leerzeichen am Rand entfernt; [#181](https://github.com/richtertoralf/winlaufen-web/pull/181) |
-| [#176](https://github.com/richtertoralf/winlaufen-web/issues/176) | Startlisten-Export „aus Startliste für Livetiming“: Handbuch und Fehlermeldung nennen den passenden Export „aus Startliste/Startboxenliste“ | in Arbeit |
+| [#176](https://github.com/richtertoralf/winlaufen-web/issues/176) | Startlisten-Export „aus Startliste für Livetiming“: Handbuch und Fehlermeldung nennen den passenden Export „aus Startliste/Startboxenliste“ | [#182](https://github.com/richtertoralf/winlaufen-web/pull/182) |
 
 Danach, in dieser Reihenfolge. Die beiden Zeilen zu #129 sind der Rest des Vorrangs nach 0.5.1, den der Produktverantwortliche am 02.12.2026 festgelegt hat ([#129](https://github.com/richtertoralf/winlaufen-web/issues/129#issuecomment-7355534081)); Ergebnisadresse, QR-Code und Erreichbarkeit daraus ([#126](https://github.com/richtertoralf/winlaufen-web/issues/126)) sind mit 0.5.2 erschienen und stehen unter „Abgeschlossen“.
 

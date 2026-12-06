@@ -313,7 +313,11 @@ Sie haben zwei Wege:
   Startzeiten eines Jagdstarts, und übernimmt die Ausschreibungsdaten
   (Titel, Ort, Datum, Kampfgericht und mehr). Speichern Sie die Datei in
   WinLaufen, bevor Sie sie importieren.
-- **Den Startlisten-Export** aus WinLaufen, als **XLSX**, **CSV** oder **TXT**.
+- **Den Startlisten-Export** aus WinLaufen, als **XLSX**, **CSV** oder **TXT**:
+  **Optionen → Exportieren**, im Dialog „Teilnehmer exportieren“ die Auswahl
+  **aus Startliste/Startboxenliste**. Den Export „aus Startliste für
+  Livetiming“ lehnt Sprecher-Web ab; der Export „aus Meldeliste“ hat keine
+  Startzeiten.
 
 So importieren Sie:
 
@@ -455,7 +459,7 @@ Bei jedem Wettkampf sind es dann nur noch wenige Handgriffe.
 ### Wettkampfvorbereitung
 
 - [ ] Wettkampf in WinLaufen einrichten, Teilnehmer erfassen und Startlisten vorbereiten
-- [ ] Wettkampfdatei in WinLaufen speichern, oder die Startliste exportieren, am besten als XLSX
+- [ ] Wettkampfdatei in WinLaufen speichern, oder die Startliste exportieren („aus Startliste/Startboxenliste“), am besten als XLSX
 - [ ] Uhrquelle in WinLaufen festlegen: „PC-Zeit einblenden“ nur, wenn kein
       Zeitmessgerät die Uhrzeit liefert ([Uhrquelle](#uhrquelle-in-winlaufen))
 - [ ] Passwort für Bridge Control bereithalten

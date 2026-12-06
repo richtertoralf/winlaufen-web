@@ -803,7 +803,14 @@ die der Bediener importiert: dem Startlisten-Export oder der
 
 Belegt von der Referenzumgebung mit WinLaufen 21.0 und fiktiven Teilnehmern
 (05.12.2026), *Optionen → Exportieren → aus Startliste/Startboxenliste*, als
-CSV, TXT und XLSX gleich:
+CSV, TXT und XLSX gleich. Kopfzeile:
+`Name;Vorname;Verein;Verband;StNr;Klasse;Strecke;Startzeit;Jahrgang;Geschlecht;Nation;`.
+
+- Die Auswahl „aus Startliste für Livetiming“ hat dieselben Einträge und
+  zusätzlich die Spalte `Kategorie` nach `Klasse`, bei Auswertung nach
+  Altersklassen leer. Der Import lehnt sie als unbekannte Spalte ab und nennt
+  in der Meldung den passenden Export (#176). „aus Meldeliste“ hat keine
+  Spalte `Startzeit`.
 
 - Startzeiten bis 23:59:59 stehen als `HH:MM:SS`.
 - Im XLSX stehen `StNr` und `Jahrgang` als Zahlzellen mit Bruchteil
