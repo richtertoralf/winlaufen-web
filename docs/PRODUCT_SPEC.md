@@ -398,7 +398,16 @@ Scrollen unter den Reitern stehen. In LIVE und Ergebnisse bleibt darunter auch
 die erste Zeile der Tabelle stehen, wie WinLaufen sie liefert, also der
 Führende. Sie ist hellgold hinterlegt und fett; ist sie zugleich der aktuelle
 Einlauf, gilt dessen Blau. Die schmale Fußzeile mit der Version steht immer
-dezent am unteren Bildschirmrand und rutscht nicht mit jedem Einlauf nach. Auf schmalen Bildschirmen bis 700 px entfällt
+dezent am unteren Bildschirmrand und rutscht nicht mit jedem Einlauf nach.
+
+**Veranstaltung:** Liegen Ausschreibungsdaten aus einer importierten
+Wettkampfdatei vor ([Schnittstellenreferenz](API.md#wettkampfdatei-und-ausschreibungsdaten)),
+stehen über den Reitern Datum und Ort klein und darunter der Titel, so wie in
+WinLaufen eingegeben; die Zeile scrollt mit. Die Startliste nimmt den
+Listenkopf „Startliste“, LIVE und Ergebnisse die „Ergebnisliste“; ist dieser
+leer, den ersten Listenkopf mit Angaben. Ohne Wettkampfdatei oder ohne Angaben
+erscheint nichts; der Live-Strom von WinLaufen enthält keinen
+Veranstaltungsnamen. Auf schmalen Bildschirmen bis 700 px entfällt
 sichtbar die Überschrift über der Tabelle, die schon der Reiter nennt;
 Klassenauswahl und Blättern teilen sich eine Zeile.
 

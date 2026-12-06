@@ -56,6 +56,11 @@ footer.version{position:sticky;bottom:0;z-index:5;flex-shrink:0;background:var(-
 .view.active{display:block}
 .context{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 0}
 .context h1{margin:0;font-size:15px}
+/* Veranstaltung aus der Wettkampfdatei: Datum und Ort klein, darunter der Titel; scrollt mit (#188). */
+.event{padding:8px 0 2px}
+.event[hidden],.event [hidden]{display:none}
+.event-meta{display:block;font-size:12px;color:var(--muted)}
+.event-title{display:block;font-size:16px;font-weight:800;line-height:1.25}
 #live{--sticky-context:var(--context-height,0px)}
 #live .context{position:sticky;top:calc(var(--header-height,0px) + var(--tabs-height));z-index:4;background:var(--paper)}
 .label{color:var(--accent)}

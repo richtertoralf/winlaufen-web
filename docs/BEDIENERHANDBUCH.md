@@ -73,7 +73,8 @@ Die Seite hat drei Ansichten: **Startliste**, **LIVE** und **Ergebnisse**.
 LIVE folgt automatisch der Klasse, aus der WinLaufen zuletzt ein Ergebnis
 gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Der aktuelle
 Einlauf ist in den Tabellen blau hinterlegt; LIVE scrollt bei jedem neuen
-Einlauf zu dieser Zeile. Der Führende steht hellgold hinterlegt oben und bleibt
+Einlauf zu dieser Zeile. Hat der Veranstalter die Wettkampfdatei importiert,
+stehen über den Reitern Datum, Ort und Titel der Veranstaltung. Der Führende steht hellgold hinterlegt oben und bleibt
 beim Scrollen unter den Spaltenköpfen sichtbar.
 
 Auf jedem Bildschirm passt die Tabelle in die Breite. Sie müssen weder
@@ -323,8 +324,10 @@ Sie haben zwei Wege:
   WinLaufen öffnen und speichern). Sprecher-Web liest daraus die Teilnehmer mit
   Startnummer, berechnet Klasse, Startzeit und Strecke wie WinLaufen, auch die
   Startzeiten eines Jagdstarts, und übernimmt die Ausschreibungsdaten
-  (Titel, Ort, Datum, Kampfgericht und mehr). Speichern Sie die Datei in
-  WinLaufen, bevor Sie sie importieren.
+  (Titel, Ort, Datum, Kampfgericht und mehr). Titel, Ort und Datum zeigt die
+  Ergebnisanzeige dann oben über den Reitern, so wie Sie sie in WinLaufen unter
+  „Ausschreibungsdaten editieren“ für Startliste und Ergebnisliste eingetragen
+  haben. Speichern Sie die Datei in WinLaufen, bevor Sie sie importieren.
 - **Den Startlisten-Export** aus WinLaufen, als **XLSX**, **CSV** oder **TXT**:
   **Optionen → Exportieren**, im Dialog „Teilnehmer exportieren“ die Auswahl
   **aus Startliste/Startboxenliste**. Den Export „aus Startliste für

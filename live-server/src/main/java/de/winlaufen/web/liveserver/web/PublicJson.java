@@ -84,8 +84,7 @@ public final class PublicJson {
                 + ",\"connection\":" + connection(published)
                 + "," + startListFacts(startList)
                 + ",\"sources\":" + startListSources(startList)
-                + ",\"competitionInfo\":" + (startList.present() && startList.competitionInfo() != null
-                        ? ContractJson.write(startList.competitionInfo()) : "null")
+                + ",\"competitionInfo\":" + competitionInfo(startList)
                 + ",\"entries\":" + startListEntries(startList)
                 + "}";
     }
@@ -269,8 +268,15 @@ public final class PublicJson {
                 + ",\"generation\":" + published.generation()
                 + ",\"source\":" + quote(published.source())
                 + ",\"sourceLabel\":" + quote(published.sourceLabel())
+                + ",\"competitionInfo\":" + competitionInfo(published)
                 + ",\"entries\":" + startListEntries(published)
                 + "}";
+    }
+
+    /** #158, #188: the tender data of the competition file, the same for read API and browser. */
+    private static String competitionInfo(PublishedStartList startList) {
+        return startList.present() && startList.competitionInfo() != null
+                ? ContractJson.write(startList.competitionInfo()) : "null";
     }
 
     /**
