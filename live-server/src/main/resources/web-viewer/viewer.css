@@ -7,7 +7,7 @@
 :root{--ink:var(--rp-fg);--muted:var(--rp-muted);--paper:var(--rp-bg);--surface:var(--rp-panel);--surface-alt:var(--rp-panel-2);--line:var(--rp-line);--line-strong:var(--rp-line);--accent:var(--rp-accent);--warn:var(--rp-warn);--bad:var(--rp-bad);--radius:var(--rp-radius);--pad:clamp(10px,2vw,20px);--tabs-height:57px;font-family:var(--rp-font)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.4}
-/* Bei kurzen Listen steht die Fusszeile fest am unteren Rand und rutscht nicht mit jedem Einlauf nach (#188). */
+/* Die schmale Fusszeile steht immer dezent am unteren Rand und rutscht nicht mit jedem Einlauf nach (#188). */
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 :focus-visible{outline:2px solid var(--rp-focus);outline-offset:1px}
 /* Die Kopfzeile beginnt auf breiten Displays an derselben Kante wie die Tabelle. Technik nimmt
@@ -48,7 +48,7 @@ header{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:c
 [data-mode="dark"] .mode-toggle:before{content:"\2600\FE0E"}
 main{flex:1 0 auto;width:100%;max-width:1600px;margin:0 auto;padding:0 var(--pad) 16px}
 /* Die Version steht bewusst nur hier unten und nimmt dem Header keinen Platz weg. */
-footer.version{flex-shrink:0;padding:4px var(--pad) 16px;color:var(--muted);font-size:11px;text-align:center}
+footer.version{position:sticky;bottom:0;z-index:5;flex-shrink:0;background:var(--paper);border-top:1px solid var(--line);padding:3px var(--pad) max(3px,env(safe-area-inset-bottom));color:var(--muted);font-size:11px;text-align:center}
 .tabs{position:sticky;top:var(--header-height,0px);z-index:5;display:flex;gap:4px;height:var(--tabs-height);padding:6px 0;background:var(--paper);border-bottom:1px solid var(--line-strong)}
 .tabs button{flex:1 1 0;max-width:200px;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .tabs button.active{background:var(--accent);border-color:var(--accent);color:var(--rp-on-accent)}

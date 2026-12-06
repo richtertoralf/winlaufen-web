@@ -184,9 +184,11 @@ function showCurrentFinish(opened) {
   const covered = ['header', '.tabs', '#live .context', '#live thead']
     .reduce((sum, selector) => sum + document.querySelector(selector).getBoundingClientRect().height, 0)
     + (leader && leader !== row ? leader.getBoundingClientRect().height : 0);
+  // Unten bleibt die Fusszeile stehen.
+  const bottom = window.innerHeight - document.querySelector('footer.version').getBoundingClientRect().height;
   const box = row.getBoundingClientRect();
-  if (box.top >= covered && box.bottom <= window.innerHeight) return;
-  window.scrollBy(0, box.top - covered - Math.max(0, (window.innerHeight - covered - box.height) / 2));
+  if (box.top >= covered && box.bottom <= bottom) return;
+  window.scrollBy(0, box.top - covered - Math.max(0, (bottom - covered - box.height) / 2));
 }
 function currentRow(item) {
   const finish = state.currentFinish;
