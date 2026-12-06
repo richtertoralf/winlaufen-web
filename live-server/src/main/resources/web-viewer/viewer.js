@@ -54,11 +54,13 @@ document.querySelectorAll('.tabs button').forEach(button => button.addEventListe
   });
   document.querySelectorAll('.view').forEach(item => item.classList.toggle('active', item.id === button.dataset.view));
   // Eine verborgene Tabelle laesst sich nicht vermessen; sichtbar geworden, waehlt sie ihre Spalten.
+  updateStickyOffsets();
   layoutTable(document.querySelector(`#${button.dataset.view} .table-wrap`));
+  showCurrentFinish(true);
 }));
 select.addEventListener('change', () => { resultsClassIndex = Number(select.value); renderResults(); });
 
-// Technische Einzelheiten nur auf Antippen (#188): das Symbol oeffnet und schliesst die Tafel,
+// Technische Einzelheiten nur auf Antippen (#188): das Statussymbol oeffnet und schliesst die Tafel,
 // Escape und ein Tippen daneben schliessen sie.
 function setPanel(open) {
   statusPanel.hidden = !open;
@@ -114,6 +116,7 @@ function renderChrome() {
     : shown !== 'CONNECTED' ? `WinLaufen: ${health.textContent}` : '';
   statusBar.textContent = notice;
   statusBar.hidden = !notice;
+  updateStickyOffsets();
   const visible = Boolean(display?.showPublicMessages) && Boolean(state?.message);
   publicMessage.hidden = !visible;
   publicMessage.textContent = visible ? `Hinweis: ${state.message}` : '';
@@ -158,8 +161,32 @@ function renderTables() {
   const live = classes.find(item => item.index === liveClassIndex);
   const round = state.competition ? ` · Runde/Durchgang ${displayRoundOrHeat(state.competition.roundOrHeat)}` : '';
   document.querySelector('#live-context').textContent = live ? `${live.name}${round}` : 'Noch keine aktuellen Ergebnisse von WinLaufen.';
+  updateStickyOffsets();
   snapshotTable(document.querySelector('#live-table'), live, currentRow(live), 'Noch keine aktuellen Ergebnisse von WinLaufen.');
+  showCurrentFinish(false);
   renderResults();
+}
+
+// LIVE folgt WinLaufen auch im Bild (#188): Ein neuer Einlauf und das Oeffnen von LIVE holen die
+// Zeile des aktuellen Sportlers in die Mitte des sichtbaren Bereichs. Ergebnisse und Startliste
+// bleiben, wo der Betrachter sie hingescrollt hat.
+let shownFinish = null;
+function showCurrentFinish(opened) {
+  const view = document.querySelector('#live');
+  const row = view.querySelector('tbody tr.current');
+  const finish = state?.currentFinish;
+  const key = finish ? `${finish.classIndex}|${finish.snapshotRevision}|${finish.rowIndex}` : null;
+  if (!view.classList.contains('active') || !row || (!opened && key === shownFinish)) return;
+  shownFinish = key;
+  // Kopfzeile, Reiter, Klassenzeile, Spaltenkoepfe und der Fuehrende bleiben oben stehen und
+  // verdecken diesen Teil des Bildschirms.
+  const leader = view.querySelector('tbody tr:first-child');
+  const covered = ['header', '.tabs', '#live .context', '#live thead']
+    .reduce((sum, selector) => sum + document.querySelector(selector).getBoundingClientRect().height, 0)
+    + (leader && leader !== row ? leader.getBoundingClientRect().height : 0);
+  const box = row.getBoundingClientRect();
+  if (box.top >= covered && box.bottom <= window.innerHeight) return;
+  window.scrollBy(0, box.top - covered - Math.max(0, (window.innerHeight - covered - box.height) / 2));
 }
 function currentRow(item) {
   const finish = state.currentFinish;
@@ -188,7 +215,7 @@ function snapshotTable(target, item, highlighted, emptyText) {
   if (!snapshot) { showEmpty(target, emptyText); return; }
   const columns = snapshot.headers.map((header, index) => ({header, index})).filter(column => visibleColumn(column.header));
   renderTable(target, String(item.index), columns.map(column => column.header),
-    snapshot.rows.map(row => columns.map(column => row[column.index] ?? '')), highlighted);
+    snapshot.rows.map(row => columns.map(column => row[column.index] ?? '')), highlighted, true);
 }
 
 // --- Tabellen auf jeder Bildschirmgroesse (#188, PRODUCT_SPEC §2 und §10) ----------------------
@@ -248,10 +275,15 @@ const tables = new Map();
 const layoutLevels = new Map();
 const openDetails = new Set();
 
-/** Zeichnet eine Tabelle neu und behaelt gewaehlte Stufe und geoeffnete Details. */
-function renderTable(target, classKey, headers, rows, highlighted) {
+/**
+ * Zeichnet eine Tabelle neu und behaelt gewaehlte Stufe und geoeffnete Details. In einer
+ * Ergebnistabelle (pinLeader) bleibt die erste Zeile, wie WinLaufen sie liefert, also der
+ * Fuehrende, beim Scrollen unter den Spaltenkoepfen stehen (#188).
+ */
+function renderTable(target, classKey, headers, rows, highlighted, pinLeader = false) {
   const roles = columnRoles(headers);
   const node = document.createElement('table');
+  node.classList.toggle('pin-leader', pinLeader);
   const head = node.createTHead().insertRow();
   headers.forEach((header, column) => {
     const th = document.createElement('th');
@@ -334,6 +366,8 @@ function layoutTable(target) {
   layoutLevels.set(key, level);
   meta.level = level;
   applyDetails(target);
+  // Der Fuehrende steht direkt unter den Spaltenkoepfen, deren Hoehe von der Stufe abhaengt.
+  meta.node.style.setProperty('--head-height', `${meta.node.tHead.getBoundingClientRect().height}px`);
   if (window.scrollY !== scroll) window.scrollTo(window.scrollX, scroll);
 }
 function fits(meta, width, level) {
@@ -401,9 +435,17 @@ window.addEventListener('resize', () => {
   layoutPending = true;
   requestAnimationFrame(() => {
     layoutPending = false;
+    updateStickyOffsets();
     layoutTable(document.querySelector('.view.active .table-wrap'));
   });
 });
+
+/** Hoehen der stehenden Zeilen; Stoerungsleiste, Breite und ein langer Klassenname aendern sie. */
+function updateStickyOffsets() {
+  const root = document.documentElement.style;
+  root.setProperty('--header-height', `${document.querySelector('header').getBoundingClientRect().height}px`);
+  root.setProperty('--context-height', `${document.querySelector('#live .context').getBoundingClientRect().height}px`);
+}
 
 function showEmpty(target, text) {
   tables.delete(target.id);
@@ -576,7 +618,7 @@ renderStartList();
 start();
 
 // Umschalter Hell/Dunkel: nur data-mode am html-Element, gespeichert je Browser unter rp-mode.
-// Die Schaltfläche nennt den Zielmodus; sie steht in der Tafel des Statussymbols (#188).
+// Die Schaltfläche nennt den Zielmodus; sichtbar ist sie ein Symbol in der Kopfzeile (#188).
 function rpToggleMode() {
   var el = document.documentElement;
   var next = el.getAttribute('data-mode') === 'light' ? 'dark' : 'light';

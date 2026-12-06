@@ -72,7 +72,9 @@ Aushangs. Am Rechner mit Sprecher-Web geht es auch über das Startmenü:
 Die Seite hat drei Ansichten: **Startliste**, **LIVE** und **Ergebnisse**.
 LIVE folgt automatisch der Klasse, aus der WinLaufen zuletzt ein Ergebnis
 gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Der aktuelle
-Einlauf ist in den Tabellen blau hinterlegt.
+Einlauf ist in den Tabellen blau hinterlegt; LIVE scrollt bei jedem neuen
+Einlauf zu dieser Zeile. Der Führende steht hellgold hinterlegt oben und bleibt
+beim Scrollen unter den Spaltenköpfen sichtbar.
 
 Auf jedem Bildschirm passt die Tabelle in die Breite. Sie müssen weder
 seitlich wischen noch das Smartphone drehen. Rang, Name, Zeit und Rückstand
@@ -83,9 +85,8 @@ steht in den **Teilnehmerdetails**: Tippen Sie eine Zeile mit dem kleinen
 Pfeil ▸ an, dann klappt der Rest auf. Aufgeklappte Details bleiben offen, auch
 wenn neue Ergebnisse eintreffen und der Teilnehmer im Rang wandert.
 
-Die Schaltfläche **Dunkel** bzw. **Hell** finden Sie, wenn Sie oben rechts das
-Statussymbol antippen. Sie wechselt die Darstellung, etwa für einen
-abgedunkelten Raum. Der Browser merkt sich die Wahl; andere Geräte sind davon
+Das Symbol **Mond** bzw. **Sonne** oben rechts wechselt zwischen heller und
+dunkler Darstellung, etwa für einen abgedunkelten Raum. Der Browser merkt sich die Wahl; andere Geräte sind davon
 nicht betroffen.
 
 ### Ansicht „Startliste"
@@ -151,7 +152,7 @@ WinLaufen ein; die Ergebnisse kommen auch ohne Uhrzeit.
 Neben der Wettkampfzeit steht ein kleines Symbol. Es zeigt, ob Sprecher-Web mit
 WinLaufen verbunden ist, und nimmt den Ergebnissen keinen Platz weg. Tippen Sie
 es an, öffnet sich eine kleine Tafel mit dem Zustand in Worten, der Herkunft der
-Wettkampfzeit, der Verbindung Ihres Geräts und dem Umschalter Hell/Dunkel.
+Wettkampfzeit und der Verbindung Ihres Geräts.
 
 | Symbol | Wort in der Tafel | Was das für Sie heißt |
 |---|---|---|
