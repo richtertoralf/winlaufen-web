@@ -24,7 +24,11 @@ const health = document.querySelector('#health');
 const clock = document.querySelector('#clock');
 const select = document.querySelector('#class-select');
 const publicMessage = document.querySelector('#public-message');
-const linkNotice = document.querySelector('#link-notice');
+const statusButton = document.querySelector('#status-button');
+const statusPanel = document.querySelector('#status-panel');
+const statusSource = document.querySelector('#status-source');
+const statusLink = document.querySelector('#status-link');
+const statusBar = document.querySelector('#status-bar');
 
 // Zustand der Verbindung dieses Browsers zum Live Server. Er ist nicht der Zustand der
 // WinLaufen-Quelle (state.health) und nicht der Zustand Bridge -> Live Server. CONNECTED darf
@@ -49,8 +53,21 @@ document.querySelectorAll('.tabs button').forEach(button => button.addEventListe
     if (active) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
   });
   document.querySelectorAll('.view').forEach(item => item.classList.toggle('active', item.id === button.dataset.view));
+  // Eine verborgene Tabelle laesst sich nicht vermessen; sichtbar geworden, waehlt sie ihre Spalten.
+  layoutTable(document.querySelector(`#${button.dataset.view} .table-wrap`));
 }));
 select.addEventListener('change', () => { resultsClassIndex = Number(select.value); renderResults(); });
+
+// Technische Einzelheiten nur auf Antippen (#188): das Symbol oeffnet und schliesst die Tafel,
+// Escape und ein Tippen daneben schliessen sie.
+function setPanel(open) {
+  statusPanel.hidden = !open;
+  statusButton.setAttribute('aria-expanded', String(open));
+}
+statusButton.addEventListener('click', event => { event.stopPropagation(); setPanel(statusPanel.hidden); });
+statusPanel.addEventListener('click', event => event.stopPropagation());
+document.addEventListener('click', () => setPanel(false));
+document.addEventListener('keydown', event => { if (event.key === 'Escape') setPanel(false); });
 
 function receive(message) {
   noteTraffic();
@@ -79,13 +96,24 @@ function renderChrome() {
   // Ohne funktionierende Verbindung ist die zuletzt gemeldete Quellenlage keine Aussage mehr
   // ueber das Jetzt; dann gilt allein der Zustand dieser Verbindung.
   const shown = linkLive && state ? state.health : 'DISCONNECTED';
+  // Das Symbol zeigt den Zustand in Farbe und Form. Das Wort lesen Bildschirmleser, und die
+  // Tafel zeigt es auf Antippen (#188).
   health.textContent = sourceHealthText(shown, state?.clock);
   health.title = shown;
   health.className = `pill ${shown.toLowerCase()}`;
+  statusButton.setAttribute('aria-label', `Verbindung: ${health.textContent}`);
+  statusSource.textContent = health.textContent;
+  statusLink.textContent = linkLive ? 'mit dem Live-Server verbunden'
+    : 'Keine Verbindung zum Live-Server, es wird automatisch neu verbunden';
   clock.textContent = state?.clock || '--:--:--';
   // Die letzten Ergebnisse bleiben lesbar, werden aber sichtbar als nicht aktuell markiert.
   document.body.classList.toggle('link-lost', !linkLive);
-  linkNotice.hidden = linkLive;
+  // Eine Stoerung bleibt eindeutig: zum Symbol kommt eine einzeilige Leiste. Die Meldung zum
+  // Live Server erscheint nur, wenn diese Verbindung fehlt; sonst spricht die WinLaufen-Quelle.
+  const notice = !linkLive ? 'Keine Verbindung zum Live-Server · Daten nicht aktuell'
+    : shown !== 'CONNECTED' ? `WinLaufen: ${health.textContent}` : '';
+  statusBar.textContent = notice;
+  statusBar.hidden = !notice;
   const visible = Boolean(display?.showPublicMessages) && Boolean(state?.message);
   publicMessage.hidden = !visible;
   publicMessage.textContent = visible ? `Hinweis: ${state.message}` : '';
@@ -130,7 +158,7 @@ function renderTables() {
   const live = classes.find(item => item.index === liveClassIndex);
   const round = state.competition ? ` · Runde/Durchgang ${displayRoundOrHeat(state.competition.roundOrHeat)}` : '';
   document.querySelector('#live-context').textContent = live ? `${live.name}${round}` : 'Noch keine aktuellen Ergebnisse von WinLaufen.';
-  table(document.querySelector('#live-table'), live?.snapshot, currentRow(live), 'Noch keine aktuellen Ergebnisse von WinLaufen.');
+  snapshotTable(document.querySelector('#live-table'), live, currentRow(live), 'Noch keine aktuellen Ergebnisse von WinLaufen.');
   renderResults();
 }
 function currentRow(item) {
@@ -139,7 +167,7 @@ function currentRow(item) {
 }
 function renderResults() {
   const item = state?.competition?.classes.find(value => value.index === resultsClassIndex);
-  table(document.querySelector('#results-table'), item?.snapshot, -1, 'Noch keine Ergebnisdaten verfügbar.');
+  snapshotTable(document.querySelector('#results-table'), item, -1, 'Noch keine Ergebnisdaten verfügbar.');
 }
 function visibleColumn(header) {
   if (header === 'Verein') return display.showClub;
@@ -153,36 +181,240 @@ const NUMERIC_COLUMNS = new Set([
   'Schießen', 'Laufzeit', 'Gesamtzeit', 'Rückstand'
 ]);
 function isNumericColumn(header) { return NUMERIC_COLUMNS.has(header); }
-// Auf schmalen Bildschirmen entfallen genau die Spalten der Darstellungskonfiguration; alle
-// anderen, auch Zeiten und Rückstand, bleiben sichtbar (#188). viewer.css blendet sie aus.
-const OPTIONAL_COLUMNS = new Set(['Verein', 'Vbd', 'Nation', 'Schießen']);
-function cellClass(header) {
-  return [isNumericColumn(header) ? 'numeric-cell' : '', OPTIONAL_COLUMNS.has(header) ? 'optional-cell' : '']
-    .filter(Boolean).join(' ');
-}
-function table(target, snapshot, highlighted, emptyText) {
-  if (!snapshot) { target.innerHTML = `<div class="compact-empty">${emptyText}</div>`; return; }
+
+/** Die Ergebnistabelle einer Klasse, wie WinLaufen sie liefert, ohne abgeschaltete Spalten. */
+function snapshotTable(target, item, highlighted, emptyText) {
+  const snapshot = item?.snapshot;
+  if (!snapshot) { showEmpty(target, emptyText); return; }
   const columns = snapshot.headers.map((header, index) => ({header, index})).filter(column => visibleColumn(column.header));
+  renderTable(target, String(item.index), columns.map(column => column.header),
+    snapshot.rows.map(row => columns.map(column => row[column.index] ?? '')), highlighted);
+}
+
+// --- Tabellen auf jeder Bildschirmgroesse (#188, PRODUCT_SPEC §2 und §10) ----------------------
+
+// Jede Spalte bekommt eine Rolle nach ihrem Kopf, wie WinLaufen ihn liefert, nie nach Sportart,
+// Position oder Geraet. Unbekannte Koepfe zaehlen zu den Stammdaten und bleiben ueber die
+// Teilnehmerdetails erreichbar.
+const NAME_HEADERS = ['Staffel', 'Name, Vorname', 'Name'];
+const TIME_HEADERS = ['Gesamtzeit', 'Laufzeit'];
+const ORIGIN_HEADERS = ['Verein', 'Vbd', 'Nation'];
+function columnRoles(headers) {
+  const name = NAME_HEADERS.find(header => headers.includes(header));
+  const time = TIME_HEADERS.find(header => headers.includes(header));
+  const rank = headers.includes('Rang');
+  return headers.map(header => {
+    if (header === name) return 'name';
+    if (header === 'Rang' || header === 'Startzeit') return 'lead';
+    if (header === time) return 'time';
+    if (header === 'Rückstand') return time ? 'gap' : 'keep';
+    if (header === 'Name, Vorname' && name === 'Staffel') return 'runner';
+    if (header === 'StNr') return rank ? 'bib-paired' : 'bib';
+    if (header === 'Schießen') return 'shooting';
+    if (ORIGIN_HEADERS.includes(header)) return 'origin';
+    if (TIME_HEADERS.includes(header)) return 'keep';
+    return 'master';
+  });
+}
+
+// Stufen, bis die Tabelle ohne seitliches Scrollen passt. Stufe 1: Stammdaten in die Details.
+// Stufe 2: Paare in einer zweiten Zeile (Rueckstand unter der Zeit, StNr unter dem Rang, der
+// Laeufer unter der Staffel); Verein, Vbd und Nation kommen dort unter den Namen zurueck.
+// Stufe 3: StNr in die Details. Stufe 4: Schiessen in die Details. Rang, Startzeit, Name, Zeit
+// und Rueckstand bleiben immer sichtbar; viewer.css blendet je Stufe aus.
+const MAX_LEVEL = 4;
+// Auf den Stufen 0 und 1 bleibt jede Zeile einzeilig. Ab Stufe 2 darf der Name umbrechen, die
+// Stufe passt aber erst, wenn er mindestens so viele Zeichenbreiten bekommt.
+const MIN_NAME_EM = 9;
+function hiddenAt(role, level) {
+  if (role === 'master') return level >= 1;
+  if (role === 'origin') return level === 1;
+  if (role === 'bib-paired' || role === 'bib') return level >= 3;
+  if (role === 'shooting') return level >= 4;
+  return false;
+}
+/** Spalten, die ab Stufe 2 unter der Spalte an dieser Stelle stehen. */
+function pairedBelow(column, roles) {
+  const all = wanted => roles.flatMap((role, index) => role === wanted ? [index] : []);
+  if (column === roles.indexOf('lead')) return all('bib-paired');
+  if (roles[column] === 'time') return all('gap');
+  if (roles[column] === 'name') return [...all('runner'), ...all('origin')];
+  return [];
+}
+
+// Je Tabellenbereich der zuletzt gezeichnete Inhalt; die gewaehlte Stufe je Bereich, Spalten und
+// Breite; die geoeffneten Details je Teilnehmer.
+const tables = new Map();
+const layoutLevels = new Map();
+const openDetails = new Set();
+
+/** Zeichnet eine Tabelle neu und behaelt gewaehlte Stufe und geoeffnete Details. */
+function renderTable(target, classKey, headers, rows, highlighted) {
+  const roles = columnRoles(headers);
   const node = document.createElement('table');
   const head = node.createTHead().insertRow();
-  columns.forEach(column => {
+  headers.forEach((header, column) => {
     const th = document.createElement('th');
     th.scope = 'col';
-    th.textContent = column.header;
-    th.className = cellClass(column.header);
+    writeCell(th, column, headers, headers, roles);
     head.append(th);
   });
+  head.append(toggleCell('th'));
   const body = node.createTBody();
-  snapshot.rows.forEach((row, index) => {
+  const bib = Math.max(roles.indexOf('bib-paired'), roles.indexOf('bib'));
+  const name = roles.indexOf('name');
+  rows.forEach((row, index) => {
     const tr = body.insertRow();
     if (index === highlighted) { tr.className = 'current'; tr.setAttribute('aria-current', 'true'); }
-    columns.forEach(column => {
-      const td = tr.insertCell();
-      td.textContent = row[column.index];
-      td.className = cellClass(column.header);
-    });
+    // Geoeffnete Details haengen am Teilnehmer: StNr, sonst Name, sonst Position in der Liste.
+    tr.dataset.key = `${target.id}|${classKey}|${row[bib] || row[name] || `#${index}`}`;
+    headers.forEach((header, column) => writeCell(tr.insertCell(), column, row, headers, roles));
+    tr.append(toggleCell('td'));
   });
+  const meta = {node, headers, roles, rows, level: layoutLevels.get(layoutKey(target, headers)) ?? 0};
+  tables.set(target.id, meta);
+  // Mit gemerkter Stufe und offenen Details eingesetzt, wird die Tabelle nicht erst kuerzer und
+  // der Bildlauf bleibt stehen.
+  setLevel(node, meta.level);
+  applyDetails(target);
   target.replaceChildren(node);
+  layoutTable(target);
+}
+function layoutKey(target, headers) { return `${target.id}|${JSON.stringify(headers)}|${target.clientWidth}`; }
+
+/** Eine Zelle mit ihrem Wert und den Werten, die ab Stufe 2 darunter stehen. */
+function writeCell(cell, column, values, headers, roles) {
+  cell.className = [`c-${roles[column]}`, isNumericColumn(headers[column]) ? 'numeric-cell' : '']
+    .filter(Boolean).join(' ');
+  // textContent statt Markup: Teilnehmerdaten kommen aus WinLaufen oder einer fremden Datei.
+  cell.textContent = values[column] ?? '';
+  const below = pairedBelow(column, roles).map(index => values[index]).filter(Boolean);
+  if (below.length) {
+    const sub = document.createElement(cell.tagName === 'TH' ? 'small' : 'span');
+    sub.className = 'sub';
+    sub.textContent = below.join(' · ');
+    cell.append(sub);
+  }
+}
+
+function toggleCell(tag) {
+  const cell = document.createElement(tag);
+  cell.className = 'toggle-cell';
+  if (tag === 'td') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'row-toggle';
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', 'Teilnehmerdetails');
+    cell.append(button);
+  }
+  return cell;
+}
+
+function setLevel(node, level) {
+  for (let step = 1; step <= MAX_LEVEL; step += 1) node.classList.toggle(`l${step}`, step <= level);
+}
+
+/**
+ * Waehlt die kleinste Stufe, auf der die Tabelle in die Breite passt. Die Wahl gilt je Spalten
+ * und Breite. Ein neuer Einlauf beginnt bei der bisherigen Stufe und erhoeht sie nur, wenn die
+ * Tabelle nicht mehr passt; so springt sie waehrend des Rennens nicht.
+ */
+function layoutTable(target) {
+  const meta = target && tables.get(target.id);
+  if (!meta || !meta.node.isConnected) return;
+  const width = target.clientWidth;
+  if (!width) return;
+  const key = layoutKey(target, meta.headers);
+  // Das Vermessen kann die Seite kurz kuerzen; der Bildlauf des Betrachters bleibt trotzdem.
+  const scroll = window.scrollY;
+  let level = layoutLevels.get(key) ?? 0;
+  while (level < MAX_LEVEL && !fits(meta, width, level)) level += 1;
+  setLevel(meta.node, level);
+  layoutLevels.set(key, level);
+  meta.level = level;
+  applyDetails(target);
+  if (window.scrollY !== scroll) window.scrollTo(window.scrollX, scroll);
+}
+function fits(meta, width, level) {
+  const node = meta.node;
+  setLevel(node, level);
+  // Die Spalte mit dem Pfeil zaehlt nur mit, wenn auf dieser Stufe etwas in die Details wandert.
+  meta.level = level;
+  node.classList.toggle('with-details', meta.rows.some(row => hiddenValues(meta, row).length));
+  if (node.offsetWidth > width) return false;
+  const name = node.querySelector('thead th.c-name');
+  return level < 2 || !name || name.offsetWidth >= MIN_NAME_EM * parseFloat(getComputedStyle(node).fontSize);
+}
+
+/** Was in einer Zeile auf der gewaehlten Stufe nicht zu sehen ist, als Kopf und Wert. */
+function hiddenValues(meta, row) {
+  return meta.headers.flatMap((header, column) =>
+    hiddenAt(meta.roles[column], meta.level) && row[column] ? [[header, row[column]]] : []);
+}
+
+/** Markiert Zeilen mit ausgeblendeten Werten und oeffnet die gemerkten Details wieder. */
+function applyDetails(target) {
+  const meta = tables.get(target.id);
+  meta.node.querySelectorAll('tr.details').forEach(row => row.remove());
+  let any = false;
+  meta.node.querySelectorAll('tbody tr').forEach((tr, index) => {
+    const values = hiddenValues(meta, meta.rows[index]);
+    const open = values.length > 0 && openDetails.has(tr.dataset.key);
+    tr.classList.toggle('has-details', values.length > 0);
+    tr.querySelector('.row-toggle').setAttribute('aria-expanded', String(open));
+    if (open) tr.after(detailsRow(values, tr.cells.length));
+    any = any || values.length > 0;
+  });
+  meta.node.classList.toggle('with-details', any);
+}
+
+function detailsRow(values, columns) {
+  const row = document.createElement('tr');
+  row.className = 'details';
+  const cell = row.insertCell();
+  cell.colSpan = columns;
+  const list = document.createElement('dl');
+  values.forEach(([header, value]) => {
+    const term = document.createElement('dt');
+    term.textContent = header;
+    const detail = document.createElement('dd');
+    detail.textContent = value;
+    list.append(term, detail);
+  });
+  cell.append(list);
+  return row;
+}
+
+// Antippen einer Zeile klappt ihre Details auf und zu; die Wahl ueberdauert jede Aktualisierung.
+document.querySelectorAll('.table-wrap').forEach(target => target.addEventListener('click', event => {
+  const tr = event.target.closest('tr.has-details');
+  if (!tr || !target.contains(tr)) return;
+  if (openDetails.has(tr.dataset.key)) openDetails.delete(tr.dataset.key); else openDetails.add(tr.dataset.key);
+  applyDetails(target);
+}));
+
+// Drehen oder eine neue Fensterbreite waehlen die Spalten der sichtbaren Tabelle neu.
+let layoutPending = false;
+window.addEventListener('resize', () => {
+  if (layoutPending) return;
+  layoutPending = true;
+  requestAnimationFrame(() => {
+    layoutPending = false;
+    layoutTable(document.querySelector('.view.active .table-wrap'));
+  });
+});
+
+function showEmpty(target, text) {
+  tables.delete(target.id);
+  target.replaceChildren(emptyNote(text));
+}
+
+function emptyNote(text) {
+  const node = document.createElement('div');
+  node.className = 'compact-empty';
+  node.textContent = text;
+  return node;
 }
 // --- Startliste --------------------------------------------------------------------------------
 
@@ -266,7 +498,7 @@ function renderStartList() {
   startListSelect.parentElement.hidden = total === 0;
   if (total === 0) {
     startListSelect.replaceChildren();
-    target.replaceChildren(emptyNote('Keine Startliste verfügbar.'));
+    showEmpty(target, 'Keine Startliste verfügbar.');
     return;
   }
   if (startListClassIndex >= total) startListClassIndex = 0;
@@ -283,33 +515,9 @@ function renderStartList() {
 
   const item = startListClasses[startListClassIndex];
   const columns = startListColumns.filter(field => !field.shown || field.shown());
-  const node = document.createElement('table');
-  const head = node.createTHead().insertRow();
-  columns.forEach(column => {
-    const th = document.createElement('th');
-    th.scope = 'col';
-    th.textContent = column.header;
-    th.className = cellClass(column.header);
-    head.append(th);
-  });
-  const body = node.createTBody();
-  item.entries.forEach(entry => {
-    const row = body.insertRow();
-    // textContent statt innerHTML: Teilnehmerdaten kommen aus einer fremden Datei.
-    columns.forEach(column => {
-      const td = row.insertCell();
-      td.textContent = column.value(entry) || '';
-      td.className = cellClass(column.header);
-    });
-  });
-  target.replaceChildren(node);
-}
-
-function emptyNote(text) {
-  const node = document.createElement('div');
-  node.className = 'compact-empty';
-  node.textContent = text;
-  return node;
+  // Dieselbe Tabelle wie LIVE und Ergebnisse; renderTable schreibt jeden Wert als Text.
+  renderTable(target, item.name, columns.map(column => column.header),
+    item.entries.map(entry => columns.map(column => column.value(entry) || '')), -1);
 }
 
 /**
@@ -368,7 +576,7 @@ renderStartList();
 start();
 
 // Umschalter Hell/Dunkel: nur data-mode am html-Element, gespeichert je Browser unter rp-mode.
-// Die Schaltfläche nennt den Zielmodus.
+// Die Schaltfläche nennt den Zielmodus; sie steht in der Tafel des Statussymbols (#188).
 function rpToggleMode() {
   var el = document.documentElement;
   var next = el.getAttribute('data-mode') === 'light' ? 'dark' : 'light';

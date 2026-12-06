@@ -4,30 +4,47 @@
 /* Fachfarben: aktueller Einlauf, blau wie die Hervorhebung am WinLaufen-Sprecher-PC (#24). */
 :root,[data-mode="dark"]{--current:#1c3a5c;--current-flash:#24507f;--current-bar:#5aa8e6;--current-line:#2c4f78}
 [data-mode="light"]{--current:#d7e7f8;--current-flash:#aacdf2;--current-bar:#1f5fa8;--current-line:#a9c8ea}
-:root{--ink:var(--rp-fg);--muted:var(--rp-muted);--paper:var(--rp-bg);--surface:var(--rp-panel);--surface-alt:var(--rp-panel-2);--line:var(--rp-line);--line-strong:var(--rp-line);--accent:var(--rp-accent);--warn:var(--rp-warn);--bad:var(--rp-bad);--radius:var(--rp-radius);--pad:clamp(10px,2vw,20px);font-family:var(--rp-font)}
+:root{--ink:var(--rp-fg);--muted:var(--rp-muted);--paper:var(--rp-bg);--surface:var(--rp-panel);--surface-alt:var(--rp-panel-2);--line:var(--rp-line);--line-strong:var(--rp-line);--accent:var(--rp-accent);--warn:var(--rp-warn);--bad:var(--rp-bad);--radius:var(--rp-radius);--pad:clamp(10px,2vw,20px);--tabs-height:57px;font-family:var(--rp-font)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.4}
 :focus-visible{outline:2px solid var(--rp-focus);outline-offset:1px}
-/* Die Kopfzeile beginnt auf breiten Displays an derselben Kante wie die Tabelle. */
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:8px max(var(--pad),calc((100% - 1600px)/2));background:var(--surface);border-bottom:1px solid var(--line-strong)}
+/* Die Kopfzeile beginnt auf breiten Displays an derselben Kante wie die Tabelle. Technik nimmt
+   darin nur ein Symbol ein; die Wettkampfdaten haben Vorrang (#188). */
+header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:6px max(var(--pad),calc((100% - 1600px)/2));background:var(--surface);border-bottom:1px solid var(--line-strong)}
 .brand{display:flex;flex-direction:column;font-size:16px;font-weight:800;line-height:1.15}
 .brand span{font-size:12px;font-weight:600;color:var(--muted)}
-.status{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.status{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;white-space:nowrap}
 .pill:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
-/* Normalbetrieb: neutrale Schrift, gruener Punkt; Warnung und Fehler farbig mit Wort. */
+/* Normalbetrieb: gruener Punkt; Warnung gelbes Dreieck, Fehler rotes Kreuz. Farbe und Form
+   unterscheiden sich; das Wort steht in der Tafel und fuer Bildschirmleser. */
 .connected{color:var(--ink)}
 .connected:before{background:var(--rp-ok)}
 .stale{color:var(--warn)}
 .disconnected{color:var(--bad)}
+.status-button{display:grid;place-items:center;width:40px;height:40px;padding:0;background:none;border:1px solid transparent;border-radius:var(--radius);color:var(--ink);cursor:pointer}
+.status-button[aria-expanded="true"]{background:var(--surface-alt);border-color:var(--line)}
+.status-button .pill{font-size:0;gap:0}
+.status-button .pill:before{width:12px;height:12px}
+.status-button .stale:before{width:15px;height:13px;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.status-button .disconnected:before{content:"\00D7";display:grid;place-items:center;width:17px;height:17px;background:var(--bad);color:var(--rp-on-tally);font-size:15px;font-weight:800;line-height:1}
+.status-panel{position:absolute;z-index:10;top:calc(100% + 4px);right:max(var(--pad),calc((100% - 1600px)/2));width:min(330px,calc(100vw - 2 * var(--pad)));padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--rp-shadow);font-size:13px}
+.status-panel[hidden]{display:none}
+.status-panel dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0 0 10px}
+.status-panel dt{color:var(--muted)}
+.status-panel dd{margin:0}
+.status-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted)}
+.status-bar{margin:6px 0 0;padding:4px 10px;background:var(--surface);border:1px solid var(--bad);border-radius:var(--radius);color:var(--bad);font-size:13px;font-weight:700}
+.status-bar[hidden]{display:none}
 .clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
 .clock small{font-size:10px;font-weight:600;color:var(--muted)}
-.mode-toggle{min-height:32px;padding:4px 10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.clock strong{font-size:16px}
+.mode-toggle{min-height:36px;padding:4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 main{max-width:1600px;margin:0 auto;padding:0 var(--pad) 16px}
 /* Die Version steht bewusst nur hier unten und nimmt dem Header keinen Platz weg. */
 footer.version{padding:4px var(--pad) 16px;color:var(--muted);font-size:11px;text-align:center}
-.tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;padding:7px 0;background:var(--paper);border-bottom:1px solid var(--line-strong)}
-.tabs button{flex:1 1 0;max-width:200px;min-height:40px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;height:var(--tabs-height);padding:6px 0;background:var(--paper);border-bottom:1px solid var(--line-strong)}
+.tabs button{flex:1 1 0;max-width:200px;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .tabs button.active{background:var(--accent);border-color:var(--accent);color:var(--rp-on-accent)}
 .view{display:none}
 .view.active{display:block}
@@ -35,37 +52,55 @@ footer.version{padding:4px var(--pad) 16px;color:var(--muted);font-size:11px;tex
 .context h1{margin:0;font-size:15px}
 .label{color:var(--accent)}
 .class-picker{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.class-picker select{max-width:52vw;min-height:36px;padding:6px 8px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);font:inherit}
+.class-picker[hidden]{display:none}
+.class-picker select{max-width:52vw;min-height:40px;padding:6px 8px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);font:inherit}
 /* Klassenblaetterung der Startliste: an den Raendern deaktiviert statt zyklisch. */
-.class-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.class-nav{display:flex;align-items:center;gap:6px}
 .class-nav[hidden]{display:none}
-.class-nav button{min-width:56px;min-height:36px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.class-nav button{min-width:44px;min-height:40px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .class-nav button:disabled{color:var(--muted);border-color:var(--line);cursor:default}
-.class-nav span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.class-nav span[role="status"]{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .notice,.compact-empty{margin:8px 0;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);font-size:14px;color:var(--muted)}
 .notice[hidden]{display:none}
-/* Verbindungsverlust: der Hinweis bleibt deutlich, die letzten Daten bleiben lesbar, sind aber
-   sichtbar als nicht aktuell gekennzeichnet. */
-#link-notice{border-color:var(--bad);color:var(--bad);font-weight:700}
+/* Verbindungsverlust: Symbol und Leiste bleiben deutlich, die letzten Daten bleiben lesbar,
+   sind aber sichtbar als nicht aktuell gekennzeichnet. */
 body.link-lost #clock,body.link-lost .view{opacity:.5}
 .compact-empty strong{display:block;margin-bottom:2px;color:var(--ink)}
-.table-wrap{width:100%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
-table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
-th,td{max-width:24vw;padding:5px 10px;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid var(--line)}
-th{position:sticky;top:0;background:var(--surface-alt);color:var(--ink);font-size:13px;font-weight:700;border-bottom:2px solid var(--line)}
+/* Kein seitliches Scrollen (#188): Die Tabelle waehlt in viewer.js ihre Stufe, bis sie passt.
+   Ohne eigenen Scrollbereich bleiben die Spaltenkoepfe unter den Reitern stehen. */
+.table-wrap{width:100%;overflow:visible;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums}
+th,td{padding:5px 10px;text-align:left;vertical-align:top;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:var(--tabs-height);z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;font-weight:700;border-bottom:2px solid var(--line)}
 th.numeric-cell,td.numeric-cell{text-align:right}
+/* Einzeilig bis Stufe 1; ab Stufe 2 bricht nur der Name samt zweiter Zeile um, nie ab. */
+.l2 .c-name{white-space:normal;overflow-wrap:break-word}
 tbody tr:nth-child(even){background:var(--surface-alt)}
 tbody tr.current{background:var(--current);box-shadow:inset 4px 0 var(--current-bar);animation:arrival 8s ease-out}
 tbody tr.current td{font-weight:700;border-bottom-color:var(--current-line)}
 @keyframes arrival{0%,55%{background:var(--current-flash)}100%{background:var(--current)}}
-/* Schmale Layouts (#188): Es entfallen genau die Spalten der Darstellungskonfiguration
-   (viewer.js markiert sie als optional-cell); Zeiten und Rueckstand bleiben immer. Namen
-   und andere Textzellen brechen um, statt abgeschnitten zu werden; Zahlen bleiben einzeilig. */
-@media(max-width:800px){th.optional-cell,td.optional-cell{display:none}th:not(.numeric-cell),td:not(.numeric-cell){max-width:none;white-space:normal;overflow-wrap:break-word}}
-/* Telefone: Die Kopfzeile bleibt einzeilig, bis sie nicht mehr passt; darunter bricht sie um,
-   statt ueber den Rand zu ragen (#188). */
-@media(max-width:400px){header{gap:8px}}
-@media(max-width:350px){header{flex-wrap:wrap;row-gap:4px}.status{margin-left:auto}}
-@media(max-width:700px){.context{flex-direction:column;align-items:flex-start}.class-picker{width:100%}.class-picker select{flex:1;max-width:none}}
-@media(max-width:520px){.brand span{display:none}.status{gap:8px}table{font-size:13px}th,td{max-width:27vw;padding:5px 4px}th{font-size:11px}}
+/* Stufen der Spaltenwahl (viewer.js, PRODUCT_SPEC §10): 1 Stammdaten in die Details; 2 Paare
+   in einer zweiten Zeile; 3 StNr und 4 Schiessen in die Details. */
+.sub{display:none;font-size:11px;font-weight:400;color:var(--muted)}
+.l1 .c-master,.l1 .c-origin{display:none}
+.l2 .c-gap,.l2 .c-bib-paired,.l2 .c-runner{display:none}
+.l2 .sub{display:block}
+.l3 .c-bib,.l3 .c-lead .sub{display:none}
+.l4 .c-shooting{display:none}
+/* Teilnehmerdetails: Antippen der Zeile klappt auf, was auf dieser Stufe nicht zu sehen ist. */
+.toggle-cell{display:none;width:28px;padding-left:0;padding-right:4px;text-align:center}
+.with-details .toggle-cell{display:table-cell}
+.row-toggle{width:24px;height:24px;padding:0;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer}
+.row-toggle:after{content:"\25B8"}
+.row-toggle[aria-expanded="true"]:after{content:"\25BE"}
+tr:not(.has-details) .row-toggle{visibility:hidden}
+tr.has-details{cursor:pointer}
+tr.details td{padding:6px 12px 8px;background:var(--surface-alt);white-space:normal}
+tr.details dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0;font-size:14px}
+tr.details dt{color:var(--muted)}
+tr.details dd{margin:0}
+/* Telefone und schmale Fenster: Ueberschrift und Beschriftung, die schon Reiter und Auswahl
+   sagen, entfallen sichtbar; Klassenauswahl und Blaettern teilen sich eine Zeile. */
+@media(max-width:700px){.context-title,.picker-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.context{min-height:0;padding:5px 0}.class-picker,.class-nav{flex:1}.class-picker select{flex:1;width:100%;max-width:none}.class-nav{flex-wrap:wrap;row-gap:2px}.class-nav span[role="status"]{flex-basis:100%;text-align:center;font-size:12px}}
+@media(max-width:520px){header{min-height:44px;padding-block:2px}.brand{font-size:15px}.brand span,.clock small{display:none}.clock strong{font-size:15px}table{font-size:13px}th,td{padding:4px 5px}th{font-size:11px}.context h1{font-size:14px}tr.details dl{font-size:13px}}
 @media(prefers-reduced-motion:reduce){tbody tr.current{animation:none}*{scroll-behavior:auto!important}}

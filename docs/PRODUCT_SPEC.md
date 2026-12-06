@@ -156,9 +156,9 @@ Zwei verbindliche Produktgrundsätze, festgelegt vom Produktverantwortlichen am
 > mindestens erreichen, möglichst übertreffen, dabei unser eigenes Design
 > beibehalten.
 
-Die Grundsätze sind ein Ziel, nicht der Stand dieser Version. Die Umsetzung in
-der Web View verfolgt [#188](https://github.com/richtertoralf/winlaufen-web/issues/188); den heutigen Stand beschreiben
-[§10](#10-web-view) und [§13](#13-verbindungszustand).
+Wie die Web View sie umsetzt, beschreiben [§10](#10-web-view) und
+[§13](#13-verbindungszustand) ([#188](https://github.com/richtertoralf/winlaufen-web/issues/188)). Ob Zuschauer sie ohne Anleitung bedienen,
+zeigt erst ein Versuch mit echten Personen ([#129](https://github.com/richtertoralf/winlaufen-web/issues/129)).
 
 ## 3. Unterstützte Deployment-Topologie
 
@@ -353,20 +353,50 @@ Die Web View ist eine öffentliche Zuschaueransicht für Telefon, Tablet und
 Desktop, kein Sprecher-PC-Arbeitsplatz. Ein kompakter Header und eine kompakte
 Navigation lassen die verfügbare Fläche genau einer Wettkampfansicht.
 
-Auf schmalen Bildschirmen bis 800 px Breite, etwa einem Smartphone im
-Hochformat, entfallen genau die Spalten der
-[öffentlichen Darstellungskonfiguration](#öffentliche-darstellungskonfiguration):
-Verein, Vbd, Nation und Schießen. Alle anderen Spalten der WinLaufen-Tabelle
-bleiben, auch Zeiten und Rückstand. Namen brechen um, statt abgeschnitten zu
-werden. Passen die Spalten dann noch nicht, etwa bei einer Staffel mit dem
-Läufer in der letzten Spalte, lässt sich die Tabelle seitlich verschieben
-(#188).
-
 Hauptnavigation:
 
 - Startliste
 - LIVE
 - Ergebnisse
+
+### Jede Bildschirmgröße
+
+Nach den Grundsätzen aus [§2](#wettkampfdaten-vor-technik-auf-jeder-bildschirmgröße)
+passen Startliste, LIVE und Ergebnisse auf jedem Bildschirm in die Breite, ohne
+seitliches Scrollen und ohne Querformat. Kein öffentlicher Wert geht dabei
+verloren. Die Anzeige misst nach, ob die Tabelle passt, und erkennt jede Spalte
+an ihrem Kopf, wie WinLaufen ihn liefert; Sportart, Position und Gerät spielen
+keine Rolle. Sie geht dafür Stufe um Stufe weiter, bis die Tabelle passt (#188):
+
+| Stufe | Was sich ändert |
+|---|---|
+| 0 | Alle Spalten nebeneinander, jede Zeile einzeilig. |
+| 1 | Verein, Vbd, Nation, Jahrgang, Strecke und Spalten mit unbekanntem Kopf wandern in die Teilnehmerdetails; jede Zeile bleibt einzeilig. |
+| 2 | Paare in einer zweiten, kleineren Zeile: `Rückstand` unter der Zeit (`Gesamtzeit` oder `Laufzeit`), `StNr` unter `Rang`, bei einer Staffel der Läufer (`Name, Vorname`) unter `Staffel`. Verein, Vbd und Nation stehen dort unter dem Namen. Der Name bricht um, nie ab. |
+| 3 | `StNr` wandert in die Details. |
+| 4 | `Schießen` wandert in die Details. |
+
+`Rang` bzw. `Startzeit`, der Name, die Zeit und `Rückstand` werden nie
+ausgeblendet. Eine Stufe passt, wenn nichts übersteht und der Name ab Stufe 2
+mindestens das Neunfache der Schriftgröße bekommt. Die Stufe wird neu bestimmt,
+wenn sich Breite oder Spalten ändern. Ein neues Ergebnis beginnt bei der
+bisherigen Stufe und erhöht sie nur, wenn die Tabelle nicht mehr passt; so
+springt sie während eines Rennens nicht.
+
+**Teilnehmerdetails:** Eine Zeile mit ausgeblendeten Werten trägt einen Pfeil.
+Antippen klappt diese Werte auf, jeweils mit dem Spaltenkopf aus WinLaufen.
+Geöffnete Details gehören zum Teilnehmer: In LIVE und Ergebnisse erkennt die
+Anzeige ihn an der StNr in seiner Klasse, ohne StNr am Namen. Sie bleiben über
+Live-Aktualisierungen und Rangwechsel offen. Bildlaufposition und
+Klassenauswahl bleiben ebenfalls; nur wenn eine neue Runde mit weniger Zeilen
+beginnt und die Seite dadurch kürzer wird, rückt der Browser nach oben. Was die
+[öffentliche Darstellungskonfiguration](#öffentliche-darstellungskonfiguration)
+abschaltet, erscheint auch in den Details nicht.
+
+Auf breiten Bildschirmen bleibt meist Stufe 0. Die Spaltenköpfe bleiben beim
+Scrollen unter den Reitern stehen. Auf schmalen Bildschirmen bis 700 px entfällt
+sichtbar die Überschrift über der Tabelle, die schon der Reiter nennt;
+Klassenauswahl und Blättern teilen sich eine Zeile.
 
 ### LIVE
 
@@ -525,7 +555,21 @@ denselben Wörtern; der Maschinenwert steht im Tooltip:
 | `DISCONNECTED` | Keine Verbindung | Fehler |
 
 Die Zeit im Kopf beider Oberflächen trägt die Beschriftung „Wettkampfzeit
-(WinLaufen)“.
+(WinLaufen)“; in der Web View auf Bildschirmen bis 520 px steht sie in der
+Tafel des Statussymbols.
+
+**Web View** ([Grundsatz 1 in §2](#wettkampfdaten-vor-technik-auf-jeder-bildschirmgröße), #188): Den
+Zustand zeigt dort ein kleines Symbol neben der Wettkampfzeit, ohne Wort. Normal
+ist es ein grüner Punkt, eine Warnung ein gelbes Dreieck, ein Fehler ein rotes
+Kreuz; Form und Farbe unterscheiden sich. Bildschirmleser hören das Wort aus der
+Tabelle oben. Antippen öffnet eine Tafel mit dem Wort, der Herkunft der
+Wettkampfzeit, der Verbindung dieses Geräts zum Live Server und dem Umschalter
+Hell/Dunkel. Eine Störung bleibt eindeutig: Unter der Kopfzeile steht dann eine
+einzeilige rote Leiste, „WinLaufen: Keine Verbindung“ bzw. „WinLaufen: Keine
+aktuellen Daten“, oder, wenn dieses Gerät den Live Server nicht erreicht,
+„Keine Verbindung zum Live-Server · Daten nicht aktuell“; die letzten Daten
+bleiben dann abgeblendet lesbar. Bridge Control zeigt den Zustand weiter mit
+dem Wort.
 
 ## 14. Einfachheit
 
