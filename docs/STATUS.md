@@ -1,12 +1,42 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 05.12.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 06.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
 
-**Version `0.5.3`.** Dieses Release liest die Wettkampfdatei von WinLaufen und
-trennt Wettkämpfe, die nacheinander mit derselben Installation laufen:
+**Version `0.5.4`.** Dieses Release behebt Fehler beim Import der Startliste und
+beim Klassennamen, gefunden bei der Prüfung vieler Wettkampfformen mit
+WinLaufen 21.0:
+
+- **Wettkampfdatei aus einer Serie** (#173): Die Bridge liest den Wettkampf, der
+  beim Speichern in WinLaufen offen war, nicht mehr den letzten der Serie.
+- **Erfasste Startzeiten** (#175): Im Startprotokoll erfasste Startzeiten, etwa
+  bei Gundersen oder Wellenstart, haben in der Wettkampfdatei Vorrang vor den
+  geplanten. Ein Bruchteil aus lauter Nullen entfällt (`12:00:45` statt
+  `12:00:45.0`), echte Zehntel bleiben. Steht im Export statt einer Startzeit
+  nur `n`, `a` oder `d`, bleibt die Startzeit leer, statt dass der Import die
+  Liste ablehnt.
+- **Starts nach Mitternacht** (#174): Startzeiten nimmt der Import nur mit
+  Stunden, Minuten und Sekunden an. Die verkürzten Zeiten, die WinLaufen nach
+  Mitternacht exportiert (`1:00` für 00:01:00), lehnt er mit Hinweis auf die
+  Wettkampfdatei ab, statt sie still als Morgenzeit zu lesen.
+- **XLSX-Export** (#172): Startnummer und Jahrgang kommen ohne `.0`, wie bei
+  CSV und TXT.
+- **Klassenname** (#177): Leerzeichen am Rand entfallen schon beim Lesen des
+  Ergebnisblocks; Live-Stand, Einlaufhinweise, Ereignisstrom und Startliste
+  tragen denselben Text.
+- **Exportvariante** (#176): Meldung und Bedienerhandbuch nennen den passenden
+  Export „aus Startliste/Startboxenliste“; „für Livetiming“ wird abgelehnt.
+
+Der Vertrag zwischen Bridge und Live Server ist gegenüber 0.5.3 unverändert; die
+Reihenfolge beim Upgrade getrennter Rechner ist frei. Eine unter 0.5.3
+gespeicherte Startliste mit verkürzten Startzeiten lädt die Bridge nicht mehr;
+nach dem Update die Startliste neu importieren
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+`0.5.3` las zuvor die Wettkampfdatei von WinLaufen und trennte Wettkämpfe, die
+nacheinander mit derselben Installation laufen:
 
 - **Startliste und Ausschreibungsdaten aus der Wettkampfdatei** (#158): Bridge
   Control nimmt neben dem Startlisten-Export (CSV, TXT, XLSX) die
@@ -211,7 +241,7 @@ Web Viewer — sowie die ersten fertigen Releasepakete für Linux amd64 und
 Windows x64.
 
 Die Grenzen aus [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) gelten für
-`0.5.3`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
+`0.5.4`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
 Bridge-Ingest verwendete ein bekanntes Default-Secret; beides ist mit `0.5.0`
 abgelöst (#56, #14, #34).
 

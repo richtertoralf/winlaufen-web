@@ -3,7 +3,7 @@
 Zielgruppe: Entwickler und Integratoren sowie Maintainer.
 [Dokumentationsübersicht](INDEX.md) · [Schnittstellenreferenz](API.md).
 
-Aktuelle Version: `0.5.3`.
+Aktuelle Version: `0.5.4`.
 
 Ein Release wird ausschließlich aus einem Git-Tag im Format `vX.Y.Z` gebaut.
 Die Version im Root-POM und die Parent-Versionen aller dort aufgeführten Module
@@ -255,6 +255,19 @@ aktualisiert ist, veröffentlicht er von dieser Bridge nichts, auch keine
 Ergebnisse. **Wer bei getrennten Rechnern eine Wettkampfdatei importiert,
 aktualisiert deshalb zuerst den Live Server**; das gehört in die
 Versionshinweise.
+
+**Version `0.5.4`** ändert den Vertrag zwischen Bridge und Live Server nicht:
+`contract/` und `live-server/` sind seit `v0.5.3` unverändert. Korrigiert sind
+nur Werte, die die Bridge aus WinLaufen liest (#172 bis #177). Von 0.5.3 aus
+ist die Reihenfolge bei getrennten Rechnern frei. Eine gespeicherte Startliste
+lädt die Bridge 0.5.4 über dieselben Regeln wie einen Import. Eine unter 0.5.3
+gespeicherte Startliste mit verkürzten Startzeiten, wie WinLaufen sie nach
+Mitternacht exportiert (`1:00`), gilt deshalb als unbrauchbar: Die Bridge
+startet ohne Startliste. Eine unter 0.5.3 aus XLSX, aus der Wettkampfdatei
+einer Serie oder mit im Startprotokoll erfassten Startzeiten importierte
+Startliste behält ihre damaligen Werte bis zum nächsten Import. **Nach dem
+Update die Startliste deshalb neu importieren**, nach Mitternacht aus der
+Wettkampfdatei; das gehört in die Versionshinweise.
 
 **Herkunft der Einlaufhinweise (#104).** Version `0.5.1` trägt an jedem
 Einlaufhinweis das Feld `origin`, und die Hinweise eines Blocks teilen dieselbe
