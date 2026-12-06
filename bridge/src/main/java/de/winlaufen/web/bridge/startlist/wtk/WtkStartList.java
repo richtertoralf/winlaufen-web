@@ -44,7 +44,12 @@ public final class WtkStartList {
     private static final String ALL_CLASSES = "Alle Klassen";
     private static final String PURSUIT = "Jagdstart";
     private static final String CLASS_WISE = "klassenweise";
-    private static final String TECHNIQUE_SPRINT = "Techniksprint";
+    /**
+     * #189: the competition types with heats, each with its own start times, as WinLaufen 21.0
+     * stores them (verified against exports for both). Position [21] is in every file with default
+     * times and is read only for these.
+     */
+    private static final Set<String> HEAT_COMPETITIONS = Set.of("Techniksprint", "Alpine Fahrformen");
     private static final Pattern GROUPS = Pattern.compile("(\\d+)er Gruppen");
     private static final Pattern CLOCK = Pattern.compile("(\\d{1,2}):(\\d{2}):(\\d{2})(?:\\.(\\d{1,3}))?");
 
@@ -58,15 +63,15 @@ public final class WtkStartList {
     private final WtkFile file;
     private final int current;
     private final List<String> notes = new ArrayList<>();
-    /** #189: a technique sprint has heats, each with its own start times. */
+    /** #189: a competition with heats (technique sprint, alpine forms). */
     private final boolean heats;
-    /** Recorded start times per heat (1 to 4) of a technique sprint; empty otherwise. */
+    /** Recorded start times per heat (1 to 4) of a competition with heats; empty otherwise. */
     private final Map<Integer, Map<Integer, String>> recordedHeats = new TreeMap<>();
 
     private WtkStartList(WtkFile file) {
         this.file = file;
         this.current = file.currentCompetition();
-        this.heats = TECHNIQUE_SPRINT.equals(file.competitionType(current));
+        this.heats = HEAT_COMPETITIONS.contains(file.competitionType(current));
         if (heats) {
             for (int heat = 1; heat <= ContractLimits.MAX_HEATS; heat++) {
                 recordedHeats.put(heat, recordedStarts(file.startProtocol(current), heat));
@@ -102,7 +107,7 @@ public final class WtkStartList {
         List<StartListEntry> entries = new ArrayList<>();
         int withoutClass = 0;
         Map<String, Long> pursuitTimes = pursuitStartTimes(people, assignment);
-        // #189: in a technique sprint, startTime is the one of heat 1.
+        // #189: in a competition with heats, startTime is the one of heat 1.
         Map<Integer, String> recorded = heats ? recordedHeats.get(1)
                 : recordedStarts(file.startProtocol(current));
         for (Map.Entry<Object, List<Object>> person : people.entrySet()) {
@@ -194,7 +199,7 @@ public final class WtkStartList {
     /**
      * The first start of a heat in a start area (#189): heat 1 from {@code [5][2]} as for every
      * competition, heats 2 to 4 from {@code [21]}. {@code [21]} is in every competition file with
-     * default times and is read only for a technique sprint.
+     * default times and is read only for a competition with heats.
      */
     private static String heatFirstStart(List<Object> row, int heat) {
         if (heat == 1) {
@@ -513,7 +518,7 @@ public final class WtkStartList {
     }
 
     /**
-     * As above, for one heat of a technique sprint (#189): only the lines whose heat column
+     * As above, for one heat of a competition with heats (#189): only the lines whose heat column
      * {@code [3]} is {@code heat}. As observed with WinLaufen 21.0, every heat has its own lines,
      * so one start number has one line per heat. {@code heat} 0 takes every line.
      */

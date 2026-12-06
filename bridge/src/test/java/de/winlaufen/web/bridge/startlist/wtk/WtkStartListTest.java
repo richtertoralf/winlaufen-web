@@ -189,18 +189,19 @@ class WtkStartListTest {
     }
 
     /**
-     * #189: a technique sprint. Built from the single-start case R01 with what WinLaufen 21.0
-     * stores for one: the competition type, the first starts of heats 2 to 4 per start area in
+     * #189: a competition with heats, a technique sprint or alpine forms. Built from the
+     * single-start case R01 with what WinLaufen 21.0 stores for both: the competition type, the first starts of heats 2 to 4 per start area in
      * {@code [21]} and a start protocol with the heat in its fourth column, one line per start
      * number and heat. Planned heat start times follow the rule of {@code startTime} from the
      * first start of the heat; a recorded one replaces it in its heat only.
      */
-    @org.junit.jupiter.api.Test
-    void aTechniqueSprintHasTheStartTimesOfAllHeats() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"Techniksprint", "Alpine Fahrformen"})
+    void aCompetitionWithHeatsHasTheStartTimesOfAllHeats(String type) throws Exception {
         List<Object> objects = objects(resource("R01.wtk"));
         @SuppressWarnings("unchecked")
         Vector<Object> types = (Vector<Object>) objects.get(3);
-        types.set(0, "Techniksprint");
+        types.set(0, type);
         for (Object area : (Vector<?>) ((Vector<?>) objects.get(11)).get(0)) {
             @SuppressWarnings("unchecked")
             Vector<Object> row = (Vector<Object>) area;

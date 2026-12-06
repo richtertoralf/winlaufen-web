@@ -826,7 +826,7 @@ CSV, TXT und XLSX gleich. Kopfzeile:
 - Hat eine Startnummer im Startprotokoll nur `n`, `a` oder `d`, steht dieser
   Buchstabe in der Spalte `Startzeit`. Der Import lässt die Startzeit dann leer,
   wie beim Import der Wettkampfdatei (#175).
-- Beim Techniksprint stehen statt `Startzeit` vier Spalten `Startzeit Heat 1`
+- Beim Techniksprint und bei „Alpine Fahrformen“ stehen statt `Startzeit` vier Spalten `Startzeit Heat 1`
   bis `Startzeit Heat 4`, immer alle vier, auch wenn weniger Heats laufen;
   ungenutzte Heats tragen die Vorgabezeiten aus den Startoptionen. Eine im
   Startprotokoll erfasste Startzeit steht in der Spalte ihres Heats mit
@@ -883,7 +883,7 @@ jede berechnete Startliste Zeile für Zeile mit dem Export.
 | `[4][w][2][3]`…`[13]` | nur Ergebnisliste: Kampfgericht (Bezeichnungen `[3]`, Werte `[4]`), Technische Daten (`[5]`, `[6]`), „Für die Richtigkeit“ (`[9][0]`), Wettkampfdaten (`[10]`, `[11]`), Sonstige Daten (`[12]`, `[13]`) |
 | `[5][w][0]`, `[6][w][0]` | Start- und Zielprotokoll, je Zeile in Erfassungsreihenfolge: `[0]` Startnummer (`""` für eine aus der Wertung genommene Zeile), `[1]` Uhrzeit wie erfasst (`HH:MM:SS.s`, bei „Hundertstel“ `HH:MM:SS.ss`) oder `n`, `a`, `d`; beim Techniksprint `[3]` Heat (`1` bis `4`), eine Zeile je Startnummer und Heat |
 | `[10][w][0]` | Startbereich „Alle Klassen“ |
-| `[11][w]` | Klassen, je Zeile: `[0]` Nr., Kategorie-Nr., Alter von, Alter bis; `[1]` Anzahl, von, bis; `[2]` Strafart, Strafsekunden; `[4]` Geschlecht, Name; `[5]` Startmodus, Abstand, erste Startzeit; `[11]` Strecke; `[21]` erste Startzeiten von Heat 2, 3 und 4 (in jeder Datei, mit den Vorgaben `10:30:00`, `11:00:00`, `11:30:00`; gilt nur beim Techniksprint); `[22]` Faktor Jagdstart |
+| `[11][w]` | Klassen, je Zeile: `[0]` Nr., Kategorie-Nr., Alter von, Alter bis; `[1]` Anzahl, von, bis; `[2]` Strafart, Strafsekunden; `[4]` Geschlecht, Name; `[5]` Startmodus, Abstand, erste Startzeit; `[11]` Strecke; `[21]` erste Startzeiten von Heat 2, 3 und 4 (in jeder Datei, mit den Werkseinstellungen `10:30:00`, `11:00:00`, `11:30:00` wie `10:00:00` in `[5]`; gilt nur bei Wettkampfarten mit Heats); `[22]` Faktor Jagdstart |
 | `[12][w]` | Wertungskategorien, gleicher Aufbau |
 | `[13]` | Staffeln: `[0]` Name, `[1]` Verband, `[3]` Klasse, `[5]` Startnummer, `[10]` Mannschafts-Nr. |
 | `[14][w]` | Auslosung: `klassenweise`, `klassenunabhängig`, `klassenübergreifend` (nach Kategorien) |
@@ -916,17 +916,24 @@ nach denselben, an WinLaufen belegten Regeln:
   Gruppen ein n-tel davon, jeweils abgerundet, beim Massenstart 0. „Bis“
   begrenzt nicht. Pausen setzt WinLaufen beim fortlaufenden Setzen bereits als
   Bereichswerte.
-- **Techniksprint (#189):** Nur bei der Wettkampfart `Techniksprint` hat
-  jeder Eintrag eine Startzeit je Heat. Heat 1 beginnt mit der ersten
+- **Heats (#189):** Nur bei den Wettkampfarten `Techniksprint` und
+  `Alpine Fahrformen` hat jeder Eintrag eine Startzeit je Heat. Heat 1 beginnt mit der ersten
   Startzeit aus `[5]`, Heat 2 bis 4 mit den Werten aus `[21]`; Startmodus und
   Abstand gelten für jeden Heat gleich, die Startzeitregel ebenso. Eine im
   Startprotokoll erfasste Zeit ersetzt die geplante nur in dem Heat aus ihrer
   Spalte `[3]`; die Regeln für erfasste Startzeiten gelten je Heat. Die
   Startzeit des Eintrags ist die von Heat 1. Geplante Zeiten sind gegen die
-  Exporte geprüft, mit 16 Teilnehmern in vier Heats (`TS1`, `TS3`). Erfasste
+  Exporte geprüft, mit 16 Teilnehmern in vier Heats (`TS1`, `TS3`), bei
+  „Alpine Fahrformen“ mit einer weiteren Versuchsreihe (gleiche Positionen,
+  Zielprotokoll mit Heat-Spalte `[3]`). Erfasste
   Zeiten in Heat 1 und 2 stammen aus einer weiteren Versuchsreihe mit
   WinLaufen 21.0; `WtkStartListTest` bildet sie nach. `[21]` steht auch in
-  jeder anderen Datei, dort ohne Bedeutung für die Startliste.
+  jeder anderen Datei, dort ohne Bedeutung für die Startliste. Die Werte
+  ungenutzter Heats sind Werkseinstellungen: Ein neuer Wettkampf legt in jeder
+  Klassenzeile 10:00, 10:30, 11:00 und 11:30 an; „Startzeiten berechnen“
+  ändert nur Heat 1. Eine Zahl der Heats steht nirgends. `[0][13]` ist die
+  Auswahl „Gesamtzeit aus“ der Ergebnisliste (Heats ab 0, Vorgabe `[0]`), eine
+  Listeneinstellung.
 - **Strecke:** steht am Bereich.
 - **Staffeln:** ein Eintrag je Mannschaft mit Klasse aus der Mannschaft und
   derselben Startzeitregel mit der Startnummer der Mannschaft; Mitglieder in der

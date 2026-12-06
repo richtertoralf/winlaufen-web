@@ -500,7 +500,8 @@ liefert, erscheint nicht. Bei einer Staffel steht in der Spalte Name der
 Mannschaftsname; die Mitglieder zeigt die Ansicht nicht, sie stehen in der
 [Read API](API.md#staffeln).
 
-Liefert die Startliste Heat-Startzeiten (#189, heute beim Techniksprint),
+Liefert die Startliste Heat-Startzeiten (#189, heute beim Techniksprint und bei
+„Alpine Fahrformen“),
 steht neben der Klassenauswahl eine Auswahl des Heats. Die Spalte Startzeit
 zeigt dann die Startzeiten des gewählten Heats. Angeboten wird jeder gelieferte
 Heat, bei WinLaufen 21.0 immer vier, auch ungenutzte mit ihren Vorgabezeiten.

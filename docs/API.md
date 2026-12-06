@@ -648,8 +648,9 @@ wie die Startliste ohne Anmeldung lesbar
 
 ### Techniksprint
 
-WinLaufen führt einen Techniksprint in bis zu vier Heats durch, jeden mit
-eigenen Startzeiten (#189). `heatStartTimes` nennt sie je Eintrag:
+WinLaufen führt einen Techniksprint und „Alpine Fahrformen“ in bis zu vier
+Heats durch, jeden mit eigenen Startzeiten (#189). `heatStartTimes` nennt sie
+je Eintrag:
 
 ```json
 "startTime" : "17:40:00",
@@ -660,19 +661,20 @@ eigenen Startzeiten (#189). `heatStartTimes` nennt sie je Eintrag:
   Heat 2. `startTime` ist immer die Zeit von Heat 1.
 - Die Liste hat die volle gelieferte Länge, bei WinLaufen 21.0 immer vier
   Heats. Ein leerer Wert steht als `""` an seiner Stelle, nie `null`.
-- **Ungenutzte Heats** tragen die Vorgabezeiten aus den Startoptionen von
-  WinLaufen (im Beispiel Heat 3 und 4). Sie sind von genutzten nicht zu
-  unterscheiden und werden weder markiert noch gefiltert.
+- **Ungenutzte Heats** tragen die Werkseinstellung von WinLaufen: Jeder neue
+  Wettkampf hat für Heat n die erste Startzeit 10:00 + (n − 1) × 30 min, im
+  Export je Startnummer im Startintervall fortgezählt (im Beispiel Heat 3 und
+  4). Eine Zahl der Heats speichert WinLaufen nicht, weder im Export noch in
+  der Wettkampfdatei; an der Sprecher-PC-Schnittstelle stehen keine
+  Startzeiten. Die Bridge markiert und filtert ungenutzte Heats nicht.
 - Eine im Startprotokoll erfasste Startzeit ersetzt die geplante nur in ihrem
   Heat, mit Hundertsteln wie erfasst. Aus dem Export übernimmt die Bridge die
   Spalten `Startzeit Heat 1` bis `Startzeit Heat 4` unverändert.
 - Ohne Heat-Startzeiten in der Quelle ist die Liste `[]`, nicht
-  `[startTime]`. Das gilt für jede andere Wettkampfart und auch für
-  „Alpine Fahrformen“, für die WinLaufen laut Handbuch ebenfalls Heats führt;
-  belegt ist dort noch nichts.
+  `[startTime]`. Das gilt für jede andere Wettkampfart.
 
-In den Ergebnistabellen gilt beim Techniksprint (`state.competition.type`
-gleich `"Techniksprint"`):
+In den Ergebnistabellen gilt bei diesen Wettkampfarten (`state.competition.type`
+gleich `"Techniksprint"` oder `"Alpine Fahrformen"`):
 
 - `roundOrHeat` ist der Heat, bei 0 beginnend. Jede Heat-Tabelle ist ein
   eigenes Ergebnis.
