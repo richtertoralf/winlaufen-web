@@ -273,7 +273,9 @@ charset=utf-8`, `Cache-Control: no-store`. Beispiel, gekürzt auf eine Klasse:
     "showAssociation" : true,
     "showNation" : false,
     "showShooting" : true,
-    "showPublicMessages" : false
+    "showPublicMessages" : false,
+    "event" : { "title" : "Beispiellauf", "place" : "Musterberg", "date" : "21.11.2031",
+                "origins" : { "title" : "OPERATOR", "place" : "IMPORT_WTK", "date" : "IMPORT_WTK" } }
   }
 }
 ```
@@ -462,6 +464,22 @@ Folge kommen:
 `showPublicMessages` steuern, welche Spalten und Nachrichten die
 Ergebnisanzeige im Browser zeigt. Sie filtern keine Daten; eine Anwendung kann
 sie übernehmen oder ignorieren.
+
+`event` (#193) ist die Veranstaltung, wie die Ergebnisanzeige sie über den
+Reitern zeigt: `title`, `place` und `date` als Text, so wie eingegeben, ohne
+Prüfung. Ein nicht gesetzter Wert ist `""`. `origins` nennt je Wert die
+Herkunft:
+
+- `OPERATOR`: vom Bediener in Bridge Control eingetragen; geht vor.
+- `IMPORT_WTK`: aus der importierten Wettkampfdatei, aus dem Listenkopf
+  „Ergebnisliste“, ist der leer, aus „Startliste“
+  ([Ausschreibungsdaten](#wettkampfdatei-und-ausschreibungsdaten)).
+- `null`: der Wert ist nicht gesetzt.
+
+Die Bridge löst beide Quellen auf; eine Anwendung übernimmt das Ergebnis. Ist
+keiner der drei Werte gesetzt, fehlt `event`. Eine neue Wettkampfdatei ersetzt
+die Werte aus der Datei, die Einträge des Bedieners bleiben; „Neuer Wettkampf“
+löscht beide.
 
 ## GET /api/v1/startlist
 

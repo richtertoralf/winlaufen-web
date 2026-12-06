@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -118,6 +119,44 @@ class ContractJsonTest {
         var value = new SnapshotEnvelope("local", "stream", 0, CanonicalState.empty(),
                 PresentationConfig.defaults());
         assertEquals(value, ContractJson.readSnapshot(ContractJson.snapshot(value)));
+    }
+
+    /** #193: the resolved event travels with the presentation; without one the wire format is unchanged. */
+    @Test
+    void roundTripsThePresentationEventAndOmitsAnEmptyOne() throws Exception {
+        var event = new EventInfo("Beispiellauf", "Musterberg", "",
+                new EventInfo.Origins(EventInfo.OPERATOR, EventInfo.IMPORT_WTK, null));
+        var value = new SnapshotEnvelope("local", "stream", 1, CanonicalState.empty(),
+                PresentationConfig.defaults().withEvent(event));
+        String json = ContractJson.snapshot(value);
+        assertTrue(json.contains("\"event\":{\"title\":\"Beispiellauf\",\"place\":\"Musterberg\",\"date\":\"\","
+                + "\"origins\":{\"title\":\"OPERATOR\",\"place\":\"IMPORT_WTK\",\"date\":null}}"), json);
+        assertEquals(value, ContractJson.readSnapshot(json));
+
+        String without = ContractJson.snapshot(new SnapshotEnvelope("local", "stream", 1,
+                CanonicalState.empty(), PresentationConfig.defaults().withEvent(new EventInfo("", "", "", null))));
+        assertFalse(without.contains("\"event\""), "an empty event is not published at all");
+    }
+
+    @Test
+    void rejectsAnEventValueWithoutOriginOrWithAnUnknownOne() {
+        for (var origins : List.of(new EventInfo.Origins(null, null, null),
+                new EventInfo.Origins("MANUAL", null, null))) {
+            var presentation = PresentationConfig.defaults()
+                    .withEvent(new EventInfo("Beispiellauf", "", "", origins));
+            assertThrows(ContractViolationException.class,
+                    () -> ContractJson.validateState(CanonicalState.empty(), presentation));
+        }
+        var orphan = PresentationConfig.defaults().withEvent(new EventInfo("Beispiellauf", "", "",
+                new EventInfo.Origins(EventInfo.OPERATOR, EventInfo.OPERATOR, null)));
+        assertThrows(ContractViolationException.class,
+                () -> ContractJson.validateState(CanonicalState.empty(), orphan),
+                "an empty value has no origin");
+        var tooLong = PresentationConfig.defaults().withEvent(new EventInfo(
+                "x".repeat(ContractLimits.MAX_START_LIST_VALUE_CHARS + 1), "", "",
+                new EventInfo.Origins(EventInfo.OPERATOR, null, null)));
+        assertThrows(ContractViolationException.class,
+                () -> ContractJson.validateState(CanonicalState.empty(), tooLong));
     }
 
     @Test

@@ -156,6 +156,28 @@ class PublicJsonTest {
         assertEquals(api.get("publicationRevision"), browser.get("publicationRevision"));
     }
 
+    /** #193: the browser and the read API publish the event exactly as the bridge resolved it. */
+    @Test
+    void thePresentationCarriesTheResolvedEventOnlyWhenThereIsOne() throws Exception {
+        var event = new de.winlaufen.web.contract.EventInfo("Beispiellauf", "Musterberg", "21.11.2031",
+                new de.winlaufen.web.contract.EventInfo.Origins("OPERATOR", "IMPORT_WTK", "IMPORT_WTK"));
+        var withEvent = new PublishedState(5, "stream", 4, CanonicalState.empty(),
+                PresentationConfig.defaults().withEvent(event), SourceHealth.CONNECTED, true, 1_000, 1_000,
+                ClockMeasurement.none());
+        JsonNode browser = MAPPER.readTree(PublicJson.state(withEvent)).get("presentation").get("event");
+        JsonNode api = MAPPER.readTree(PublicJson.apiState("local", withEvent, PublishedStartList.empty(),
+                Instant.ofEpochMilli(2_000))).get("presentation").get("event");
+        assertEquals("Beispiellauf", browser.get("title").asText());
+        assertEquals("OPERATOR", browser.get("origins").get("title").asText());
+        assertEquals("IMPORT_WTK", browser.get("origins").get("date").asText());
+        assertEquals(browser, api);
+
+        var without = new PublishedState(5, "stream", 4, CanonicalState.empty(),
+                PresentationConfig.defaults(), SourceHealth.CONNECTED, true, 1_000, 1_000,
+                ClockMeasurement.none());
+        assertFalse(MAPPER.readTree(PublicJson.state(without)).get("presentation").has("event"));
+    }
+
     @Test
     void publicPayloadNeverCarriesBridgeConfiguration() throws Exception {
         String json = PublicJson.state(PublishedState.empty());

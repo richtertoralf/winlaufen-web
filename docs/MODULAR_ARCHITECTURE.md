@@ -799,12 +799,13 @@ Der Server sendet drei Nachrichtenarten, jeweils JSON mit einem `type`:
 | `type` | Wann | Inhalt |
 |---|---|---|
 | `snapshot` | beim Verbinden und bei jeder neuen Veröffentlichung | `publicationRevision`, `state`, `presentation` |
-| `startlist` | beim Verbinden und nach jedem angenommenen Import | `publicationRevision`, `generation`, `source`, `sourceLabel`, `competitionInfo`, `entries` |
+| `startlist` | beim Verbinden und nach jedem angenommenen Import | `publicationRevision`, `generation`, `source`, `sourceLabel`, `entries` |
 | `heartbeat` | alle 2 Sekunden | nur `type` |
 
-`competitionInfo` eines `startlist` ist inhaltsgleich mit demselben Feld der
-Read API ([Ausschreibungsdaten](API.md#wettkampfdatei-und-ausschreibungsdaten));
-die Ergebnisanzeige zeigt daraus Titel, Ort und Datum (#188).
+Die Veranstaltung über den Reitern (#193) liest die Ergebnisanzeige aus
+`presentation.event` des `snapshot`; die Bridge hat sie aus den Einträgen in
+Bridge Control und der Wettkampfdatei aufgelöst
+([Read API](API.md#anzeigeeinstellungen-presentation)).
 
 `state` und `presentation` eines `snapshot` sind inhaltsgleich mit denselben
 Feldern der Antwort von [`/api/v1/state`](API.md#get-apiv1state) zur selben

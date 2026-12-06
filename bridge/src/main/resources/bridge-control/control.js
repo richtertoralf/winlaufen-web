@@ -593,8 +593,13 @@ function showConfig(config, includeSourceAndPresentation = true) {
     showSourceHost(config.sourceHost);
     form.elements.competitionTimeZone.value = config.competitionTimeZone || '';
     for (const [name, checked] of Object.entries(config.presentation)) {
-      form.elements[name].checked = checked;
+      if (name !== 'event') form.elements[name].checked = checked;
     }
+    // #193: In der Konfiguration stehen nur die Einträge des Bedieners.
+    const event = config.presentation.event || {};
+    form.elements.eventTitle.value = event.title || '';
+    form.elements.eventPlace.value = event.place || '';
+    form.elements.eventDate.value = event.date || '';
   }
   targets.replaceChildren();
   localTargets.replaceChildren();
@@ -914,9 +919,33 @@ function localTime(iso) {
   return iso && !Number.isNaN(date.getTime()) ? date.toLocaleString('de-DE') : '';
 }
 
+/**
+ * #193: Die Werte der Wettkampfdatei stehen als Platzhalter in den Feldern der Veranstaltung und
+ * darunter mit Dateiname; so sieht der Bediener, was ein leeres Feld anzeigt.
+ */
+function showFileEvent(startList) {
+  const file = startList && startList.competitionInfo;
+  const event = (file && file.event) || {};
+  form.elements.eventTitle.placeholder = event.title || '';
+  form.elements.eventPlace.placeholder = event.place || '';
+  form.elements.eventDate.placeholder = event.date || '';
+  const hint = document.querySelector('#event-file');
+  const values = [event.date, event.place, event.title].filter(Boolean);
+  hint.hidden = !values.length;
+  // Dateiname und Werte kommen vom Server; textContent verhindert jede Auswertung als Markup.
+  hint.textContent = values.length ? `Aus der Wettkampfdatei ${file.sourceLabel}: ${values.join(' · ')}` : '';
+}
+document.querySelector('#event-from-file').addEventListener('click', () => {
+  form.elements.eventTitle.value = '';
+  form.elements.eventPlace.value = '';
+  form.elements.eventDate.value = '';
+  document.querySelector('#message').textContent = 'Felder geleert. Mit „Speichern“ gelten die Werte der Wettkampfdatei.';
+});
+
 function showStartList(startList) {
   const status = document.querySelector('#startlist-status');
   status.replaceChildren();
+  showFileEvent(startList);
   showChanges(startList);
   if (!startList || !startList.generation) {
     const note = document.createElement('dd');

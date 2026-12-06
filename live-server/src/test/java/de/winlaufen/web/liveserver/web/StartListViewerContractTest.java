@@ -46,9 +46,12 @@ class StartListViewerContractTest {
         }
     }
 
-    /** #188: the browser gets the tender data too, so the viewer can name the event. */
+    /**
+     * #193: the event line shows what the bridge resolved into the presentation, the operator's
+     * entries before the competition file. The start list message stays without tender data.
+     */
     @Test
-    void theBrowserMessageCarriesTheTenderDataOfTheCompetitionFile() throws Exception {
+    void theEventLineShowsTheResolvedEventOfThePresentation() throws Exception {
         de.winlaufen.web.contract.CompetitionInfo info = new de.winlaufen.web.contract.CompetitionInfo("2032", "Langlauf",
                 List.of(new de.winlaufen.web.contract.CompetitionInfo.ListHead("Ergebnisliste", "Ergebnisliste",
                         "SV Beispiel", "SVS", "Beispiellauf", "Musterberg", "21.11.2031", "")),
@@ -56,19 +59,15 @@ class StartListViewerContractTest {
         PublishedStartList published = new PublishedStartList(4, "stream-a", 3, "IMPORT_WTK", "Beispiel.wtk",
                 List.of(new StartListRow("1", "Herren 21", "11:00:00", "MUSTER", "Max", "", "", "",
                         "", "", "")), List.of(), info);
-        String json = PublicJson.startList(published);
         String script = resource("/web-viewer/viewer.js");
         String html = resource("/web-viewer/viewer.html");
 
-        assertTrue(json.contains("\"competitionInfo\":{"), json);
-        assertTrue(json.contains("\"title\":\"Beispiellauf\"") && json.contains("\"place\":\"Musterberg\""));
-        assertTrue(PublicJson.startList(PublishedStartList.empty()).contains("\"competitionInfo\":null"),
-                "without a competition file there is nothing to name");
-        assertTrue(script.contains("competitionInfo = message.competitionInfo || null;"));
-        assertTrue(script.contains("const wanted = document.querySelector('#startlist').classList.contains('active') ? 'Startliste' : 'Ergebnisliste';"),
-                "each view takes its own list head, as WinLaufen allows them to differ");
-        assertTrue(script.contains("const head = [heads.find(item => item.list === wanted), ...heads].find(filled);"));
-        assertTrue(script.contains("block.hidden = !head;"), "no event data, no event line");
+        assertFalse(PublicJson.startList(published).contains("competitionInfo"),
+                "the browser start list message carries no tender data; one way for the event only");
+        assertTrue(script.contains("const event = display?.event;"),
+                "the viewer reads the event the bridge resolved");
+        assertFalse(script.contains("listHeads"), "the viewer never picks list heads itself");
+        assertTrue(script.contains("block.hidden = !event;"), "no event, no event line");
         assertTrue(html.indexOf("id=\"event\"") < html.indexOf("<nav class=\"tabs\""),
                 "the event stands above the tabs, as at Race Result");
         String css = resource("/web-viewer/viewer.css");
@@ -240,8 +239,7 @@ class StartListViewerContractTest {
     void theStartListIsRedrawnOnlyWhenTheDisplaySettingsReallyChanged() throws Exception {
         String script = resource("/web-viewer/viewer.js");
 
-        assertTrue(script.contains(
-                        "if (JSON.stringify(display) !== previousDisplay && startListClasses.length) renderStartList();"),
+        assertTrue(script.contains("if (JSON.stringify(display) !== previousDisplay) {\n    renderEvent();\n    if (startListClasses.length) renderStartList();"),
                 "a clock telegram must not redraw a table with thousands of rows every second");
         assertEquals(1, occurrences(script, "renderStartList();\nstart();"),
                 "the view has a defined state before the first message arrives");

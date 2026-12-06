@@ -10,6 +10,7 @@ import de.winlaufen.web.bridge.output.OutputTargetManager;
 import de.winlaufen.web.bridge.source.winlaufen.WinLaufenClient;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
 import de.winlaufen.web.bridge.startlist.StartListImport;
+import de.winlaufen.web.bridge.startlist.PublicEvent;
 import de.winlaufen.web.bridge.startlist.StartListStore;
 import de.winlaufen.web.bridge.state.CanonicalStateStore;
 
@@ -57,8 +58,12 @@ public final class BridgeMain {
         AtomicReference<BridgeConfig> config = new AtomicReference<>(loaded.config());
         AtomicReference<List<String>> notices = new AtomicReference<>(loaded.notices());
         StartListStore startLists = openStartLists(configStore.path());
-        CanonicalStateStore state = new CanonicalStateStore(config.get().presentation(),
+        CanonicalStateStore state = new CanonicalStateStore(
+                PublicEvent.published(config.get().presentation(), startLists.current().competitionInfo()),
                 config.get().competitionTimeZone());
+        // #193: a competition file brings or replaces the event's values from the file.
+        startLists.addListener(list -> state.presentation(
+                PublicEvent.published(config.get().presentation(), list.competitionInfo())));
         WinLaufenClient source = new WinLaufenClient(config.get().sourceHost(), state);
         String streamId = UUID.randomUUID().toString();
         OutputTargetManager outputs = new OutputTargetManager(config.get().targets(), streamId,
@@ -87,12 +92,13 @@ public final class BridgeMain {
             control[0] = new BridgeControlServer(config.get().controlBindAddress(),
                     config.get().controlPort(), state, configStore, startLists, config::get,
                     outputs::runtimes, next -> {
-                        apply(config, next, source, state, outputs);
+                        apply(config, next, source, state, outputs, startLists);
                         notices.set(noticesAfterSave(configStore, notices.get()));
                     },
                     notices::get, source::protocolVariant, accounts, source::diagnostics,
                     new ResultAddresses(), new UpdateCheck(),
-                    parsed -> newCompetition(outputs, startLists, state, parsed));
+                    parsed -> newCompetition(outputs, startLists, state, parsed,
+                            () -> forgetOperatorEvent(configStore, config)));
             control[0].start();
             outputs.start();
             source.start();
@@ -117,14 +123,45 @@ public final class BridgeMain {
     static CanonicalStartList newCompetition(OutputTargetManager outputs, StartListStore startLists,
                                              CanonicalStateStore state, StartListImport parsed)
             throws IOException {
+        return newCompetition(outputs, startLists, state, parsed, () -> { });
+    }
+
+    /**
+     * {@code forgetEvent} (#193) removes the operator's event entries; it runs before the start list
+     * is replaced, so the presentation published with the new start list no longer carries them.
+     */
+    static CanonicalStartList newCompetition(OutputTargetManager outputs, StartListStore startLists,
+                                             CanonicalStateStore state, StartListImport parsed,
+                                             IoAction forgetEvent) throws IOException {
         CanonicalStartList[] adopted = new CanonicalStartList[1];
         String streamId = UUID.randomUUID().toString();
         outputs.newStream(streamId, () -> {
+            forgetEvent.run();
             adopted[0] = startLists.restart(parsed);
             state.newCompetition();
         });
         System.out.printf("Neuer Wettkampf: Stream %s%n", streamId);
         return adopted[0];
+    }
+
+    /** An action that may fail with an {@link IOException}. */
+    @FunctionalInterface
+    interface IoAction {
+        void run() throws IOException;
+    }
+
+    /** #193: "Neuer Wettkampf" also discards what the operator entered for the previous event. */
+    static void forgetOperatorEvent(BridgeConfigStore configStore, AtomicReference<BridgeConfig> config)
+            throws IOException {
+        BridgeConfig old = config.get();
+        if (old.presentation().event() == null) {
+            return;
+        }
+        BridgeConfig next = new BridgeConfig(old.sourceType(), old.sourceHost(),
+                old.controlBindAddress(), old.controlPort(), old.targets(),
+                old.presentation().withEvent(null), old.competitionTimeZone());
+        configStore.save(next);
+        config.set(next);
     }
 
     /**
@@ -167,13 +204,14 @@ public final class BridgeMain {
      */
     private static void apply(AtomicReference<BridgeConfig> config, BridgeConfig next,
                               WinLaufenClient source, CanonicalStateStore state,
-                              OutputTargetManager outputs) {
+                              OutputTargetManager outputs, StartListStore startLists) {
         BridgeConfig old = config.getAndSet(next);
         if (!old.sourceHost().equals(next.sourceHost())) {
             source.reconnectTo(next.sourceHost());
         }
         if (!old.presentation().equals(next.presentation())) {
-            state.presentation(next.presentation());
+            state.presentation(PublicEvent.published(next.presentation(),
+                    startLists.current().competitionInfo()));
         }
         if (!old.targets().equals(next.targets())) {
             outputs.reconfigure(next.targets());

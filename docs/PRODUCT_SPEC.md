@@ -328,7 +328,10 @@ Mindestens vorhanden:
 - WinLaufen-Verbindungszustand,
 - aktuelle WinLaufen-Uhr,
 - unabhängig aktivierbare Output Targets und deren Runtime-Zustand,
-- die eine Presentation Config.
+- die eine Presentation Config, mit Titel, Ort und Datum der Veranstaltung
+  (#193): Der Bediener darf die Werte der Wettkampfdatei überschreiben und ohne
+  Wettkampfdatei selbst eintragen; ein leeres Feld übernimmt den Wert aus der
+  Datei. „Neuer Wettkampf“ löscht die Einträge, eine neue Wettkampfdatei nicht.
 
 TCP-Port 4444 ist der Protokollstandard und muss in der normalen Oberfläche
 nicht prominent sein.
@@ -398,19 +401,22 @@ Scrollen unter den Reitern stehen. In LIVE und Ergebnisse bleibt darunter auch
 die erste Zeile der Tabelle stehen, wie WinLaufen sie liefert, also der
 Führende. Sie ist hellgold hinterlegt und fett; ist sie zugleich der aktuelle
 Einlauf, gilt dessen Blau. Die schmale Fußzeile mit der Version steht immer
-dezent am unteren Bildschirmrand und rutscht nicht mit jedem Einlauf nach.
+dezent am unteren Bildschirmrand und rutscht nicht mit jedem Einlauf nach. Auf
+schmalen Bildschirmen bis 700 px entfällt sichtbar die Überschrift über der
+Tabelle, die schon der Reiter nennt; Klassenauswahl und Blättern teilen sich
+eine Zeile.
 
-**Veranstaltung:** Liegen Ausschreibungsdaten aus einer importierten
-Wettkampfdatei vor ([Schnittstellenreferenz](API.md#wettkampfdatei-und-ausschreibungsdaten)),
-steht über den Reitern eine Zeile mit Datum, Ort und Titel, so wie in WinLaufen
-eingegeben, der Titel fett. Sie bleibt beim Scrollen unter der Kopfzeile stehen
-und bricht bei langem Titel um. Die Startliste nimmt den
-Listenkopf „Startliste“, LIVE und Ergebnisse die „Ergebnisliste“; ist dieser
-leer, den ersten Listenkopf mit Angaben. Ohne Wettkampfdatei oder ohne Angaben
-erscheint nichts; der Live-Strom von WinLaufen enthält keinen
-Veranstaltungsnamen. Auf schmalen Bildschirmen bis 700 px entfällt
-sichtbar die Überschrift über der Tabelle, die schon der Reiter nennt;
-Klassenauswahl und Blättern teilen sich eine Zeile.
+**Veranstaltung (#193):** Über den Reitern steht eine Zeile mit Datum, Ort und
+Titel, der Titel fett, für Startliste, LIVE und Ergebnisse gleich. Sie bleibt
+beim Scrollen unter der Kopfzeile stehen und bricht bei langem Titel um. Die
+Werte kommen aus `presentation.event`
+([Schnittstellenreferenz](API.md#anzeigeeinstellungen-presentation)):
+
+- Ein Eintrag des Bedieners in Bridge Control geht vor.
+- Ein leeres Feld übernimmt den Wert aus der importierten Wettkampfdatei, aus
+  dem Listenkopf „Ergebnisliste“, ist der leer, aus „Startliste“.
+- Ohne Eintrag und ohne Wettkampfdatei erscheint nichts; der Live-Strom von
+  WinLaufen enthält keinen Veranstaltungsnamen.
 
 ### LIVE
 
@@ -483,7 +489,10 @@ sichtbar, Nation standardmäßig ausgeblendet. WinLaufen-Servernachrichten werde
 intern vorgehalten und erscheinen nur dann als kompakter Hinweis, wenn
 `showPublicMessages` aktiviert ist; der Default ist `false`. Diese Optionen
 ändern ausschließlich die öffentliche Darstellung. Sie entfernen oder verändern
-niemals Daten im normalisierten State.
+niemals Daten im normalisierten State. Die Veranstaltung (`event`) gehört dazu:
+Die Bridge veröffentlicht sie mit der Darstellung, aufgelöst aus den Einträgen
+des Bedieners und der Wettkampfdatei; die Ausschreibungsdaten selbst bleiben
+unverändert.
 
 ## 11. Lauftabelle
 

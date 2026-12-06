@@ -256,6 +256,15 @@ Ergebnisse. **Wer bei getrennten Rechnern eine Wettkampfdatei importiert,
 aktualisiert deshalb zuerst den Live Server**; das gehört in die
 Versionshinweise.
 
+**Nach `0.5.4`, noch unveröffentlicht (#193):** Die Darstellung im Snapshot
+trägt `presentation.event`, sobald eine Veranstaltung gesetzt ist. Das ist der
+Fall, wenn der Bediener in Bridge Control Titel, Ort oder Datum einträgt, und
+schon, wenn eine Wettkampfdatei mit diesen Angaben importiert ist. Ein Live
+Server bis 0.5.4 kennt das Feld nicht und lehnt dann jeden Snapshot ab; bis zu
+seiner Aktualisierung veröffentlicht er von dieser Bridge nichts. **Bei
+getrennten Rechnern deshalb zuerst den Live Server aktualisieren**; das gehört
+in die Versionshinweise.
+
 **Version `0.5.4`** ändert den Vertrag zwischen Bridge und Live Server nicht:
 `contract/` und `live-server/` sind seit `v0.5.3` unverändert. Korrigiert sind
 nur Werte, die die Bridge aus WinLaufen liest (#172 bis #177). Von 0.5.3 aus

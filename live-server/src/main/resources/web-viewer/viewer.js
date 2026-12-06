@@ -54,7 +54,6 @@ document.querySelectorAll('.tabs button').forEach(button => button.addEventListe
   });
   document.querySelectorAll('.view').forEach(item => item.classList.toggle('active', item.id === button.dataset.view));
   // Eine verborgene Tabelle laesst sich nicht vermessen; sichtbar geworden, waehlt sie ihre Spalten.
-  renderEvent();
   updateStickyOffsets();
   layoutTable(document.querySelector(`#${button.dataset.view} .table-wrap`));
   showCurrentFinish(true);
@@ -87,7 +86,10 @@ function receive(message) {
   display = message.presentation;
   // Nur eine wirklich geaenderte Darstellungsauswahl baut die Startliste neu auf; ein
   // Uhrtelegramm darf ihre Tabelle nicht jede Sekunde neu zeichnen.
-  if (JSON.stringify(display) !== previousDisplay && startListClasses.length) renderStartList();
+  if (JSON.stringify(display) !== previousDisplay) {
+    renderEvent();
+    if (startListClasses.length) renderStartList();
+  }
   // LIVE follows the class of the newest result snapshot, exactly as WinLaufen transmitted it.
   // currentFinish carries the class index of the most recent result telegram.
   if (state.currentFinish) liveClassIndex = state.currentFinish.classIndex;
@@ -469,7 +471,6 @@ function emptyNote(text) {
 // Teilnehmer in der Reihenfolge der Datei. Es wird nirgends nachsortiert.
 let startListClasses = [];
 let startListClassIndex = 0;
-let competitionInfo = null;
 let startListColumns = [];
 let startListPublicationRevision = -1;
 
@@ -519,30 +520,24 @@ function receiveStartList(message) {
   // Nach einem neuen Import und nach einem Reconnect bleibt der Betrachter bei seiner Klasse,
   // solange es sie noch gibt; sonst beginnt die Ansicht wieder bei der ersten.
   startListClassIndex = Math.max(0, startListClasses.findIndex(item => item.name === previousName));
-  competitionInfo = message.competitionInfo || null;
-  renderEvent();
   renderStartList();
 }
 
 /**
- * Datum, Ort und Titel der Veranstaltung aus den Ausschreibungsdaten der Wettkampfdatei, so wie in
- * WinLaufen eingegeben; die Zeile bleibt beim Scrollen stehen. Die Startliste nimmt den Listenkopf „Startliste“, LIVE und
- * Ergebnisse die „Ergebnisliste“; ist dieser leer, den ersten Listenkopf mit Angaben. Ohne
- * Wettkampfdatei oder ohne Angaben erscheint nichts.
+ * Datum, Ort und Titel der Veranstaltung (#193), wie die Bridge sie aus den Eintraegen in Bridge
+ * Control und der Wettkampfdatei aufgeloest hat; ein Eintrag des Bedieners geht vor. Die Zeile
+ * bleibt beim Scrollen stehen. Ohne Angaben erscheint nichts.
  */
 function renderEvent() {
   const block = document.querySelector('#event');
   const meta = document.querySelector('#event-meta');
   const title = document.querySelector('#event-title');
-  const heads = competitionInfo?.listHeads || [];
-  const wanted = document.querySelector('#startlist').classList.contains('active') ? 'Startliste' : 'Ergebnisliste';
-  const filled = head => Boolean(head && (head.title || head.place || head.date));
-  const head = [heads.find(item => item.list === wanted), ...heads].find(filled);
-  meta.textContent = head ? [head.date, head.place].filter(Boolean).join(' · ') : '';
-  title.textContent = head?.title || '';
+  const event = display?.event;
+  meta.textContent = event ? [event.date, event.place].filter(Boolean).join(' · ') : '';
+  title.textContent = event?.title || '';
   meta.hidden = !meta.textContent;
   title.hidden = !title.textContent;
-  block.hidden = !head;
+  block.hidden = !event;
   updateStickyOffsets();
 }
 

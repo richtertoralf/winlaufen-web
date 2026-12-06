@@ -133,6 +133,26 @@ public final class ContractJson {
         }
     }
 
+    /** #193: bounded text values, and an origin exactly for every value that is set. */
+    private static void validateEvent(EventInfo event) {
+        if (event == null) {
+            return;
+        }
+        validateEventValue(event.title(), event.origins().title());
+        validateEventValue(event.place(), event.origins().place());
+        validateEventValue(event.date(), event.origins().date());
+    }
+
+    private static void validateEventValue(String value, String origin) {
+        if (value.length() > ContractLimits.MAX_START_LIST_VALUE_CHARS) {
+            throw new ContractViolationException("Event value exceeds size limit");
+        }
+        boolean known = EventInfo.OPERATOR.equals(origin) || EventInfo.IMPORT_WTK.equals(origin);
+        if (value.isEmpty() ? origin != null : !known) {
+            throw new ContractViolationException("Invalid event origin");
+        }
+    }
+
     /**
      * Validates the payload a bridge is about to publish, independent of envelope metadata.
      * Source adapters call this at their own entry boundary so that the canonical state never
@@ -151,6 +171,7 @@ public final class ContractJson {
         if (state.message() != null && state.message().length() > ContractLimits.MAX_MESSAGE_CHARS) {
             throw new ContractViolationException("Message exceeds size limit");
         }
+        validateEvent(presentation.event());
         validateClockSample(state.clockSample());
         validateCompetition(state.competition());
         validateCurrentFinish(state.currentFinish(), state.competition());

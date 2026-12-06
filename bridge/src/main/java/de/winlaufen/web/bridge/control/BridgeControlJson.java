@@ -9,11 +9,13 @@ import de.winlaufen.web.bridge.output.OutputTargetRuntime;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
 import de.winlaufen.web.bridge.startlist.StartListChange;
 import de.winlaufen.web.bridge.startlist.StartListChanges;
+import de.winlaufen.web.bridge.startlist.PublicEvent;
 import de.winlaufen.web.bridge.startlist.StartListOrigin;
 import de.winlaufen.web.bridge.startlist.StartListEntry;
 import de.winlaufen.web.bridge.state.CanonicalSnapshot;
 import de.winlaufen.web.contract.CompetitionTimeZoneSource;
 import de.winlaufen.web.contract.ContractJson;
+import de.winlaufen.web.contract.EventInfo;
 import de.winlaufen.web.contract.PresentationConfig;
 
 import java.util.List;
@@ -65,8 +67,12 @@ public final class BridgeControlJson {
                                 CompetitionInfoView competitionInfo, int changeCount,
                                 int emptiedStartTimes, List<StartListChange> changes) { }
 
-    /** #158: where the tender data come from; {@code importedAt} in ISO-8601 UTC. */
-    public record CompetitionInfoView(String sourceLabel, String importedAt) { }
+    /**
+     * #158: where the tender data come from; {@code importedAt} in ISO-8601 UTC. {@code event}
+     * (#193): title, place and date from the file, {@code null} if it carries none; Bridge Control
+     * shows them next to the operator's fields.
+     */
+    public record CompetitionInfoView(String sourceLabel, String importedAt, EventInfo event) { }
 
     /** Changes listed in the status; the count says how many there are in all. */
     static final int MAX_CHANGES_SHOWN = 100;
@@ -178,7 +184,8 @@ public final class BridgeControlJson {
                 startList.sourceLabel(), startList.entries().size(), classCount(startList),
                 startList.importedAt() == null ? null : startList.importedAt().toString(),
                 origin == null ? null
-                        : new CompetitionInfoView(origin.sourceLabel(), origin.importedAt().toString()),
+                        : new CompetitionInfoView(origin.sourceLabel(), origin.importedAt().toString(),
+                                PublicEvent.fromFile(startList.competitionInfo())),
                 changes.count(), changes.emptiedStartTimes(),
                 changes.changes().subList(0, Math.min(changes.changes().size(), MAX_CHANGES_SHOWN)));
     }

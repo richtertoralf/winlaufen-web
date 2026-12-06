@@ -73,8 +73,8 @@ Die Seite hat drei Ansichten: **Startliste**, **LIVE** und **Ergebnisse**.
 LIVE folgt automatisch der Klasse, aus der WinLaufen zuletzt ein Ergebnis
 gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Der aktuelle
 Einlauf ist in den Tabellen blau hinterlegt; LIVE scrollt bei jedem neuen
-Einlauf zu dieser Zeile. Hat der Veranstalter die Wettkampfdatei importiert,
-stehen über den Reitern Datum, Ort und Titel der Veranstaltung; die Zeile
+Einlauf zu dieser Zeile. Hat der Veranstalter die Wettkampfdatei importiert
+oder Titel, Ort und Datum in Bridge Control eingetragen, stehen über den Reitern Datum, Ort und Titel der Veranstaltung; die Zeile
 bleibt beim Scrollen sichtbar. Der Führende steht hellgold hinterlegt oben und bleibt
 beim Scrollen unter den Spaltenköpfen sichtbar.
 
@@ -327,8 +327,9 @@ Sie haben zwei Wege:
   Startzeiten eines Jagdstarts, und übernimmt die Ausschreibungsdaten
   (Titel, Ort, Datum, Kampfgericht und mehr). Titel, Ort und Datum zeigt die
   Ergebnisanzeige dann oben über den Reitern, so wie Sie sie in WinLaufen unter
-  „Ausschreibungsdaten editieren“ für Startliste und Ergebnisliste eingetragen
-  haben. Speichern Sie die Datei in WinLaufen, bevor Sie sie importieren.
+  „Ausschreibungsdaten editieren“ für die Ergebnisliste (sonst die Startliste)
+  eingetragen haben; in Bridge Control können Sie sie überschreiben
+  ([Öffentliche Darstellung](#öffentliche-darstellung)). Speichern Sie die Datei in WinLaufen, bevor Sie sie importieren.
 - **Den Startlisten-Export** aus WinLaufen, als **XLSX**, **CSV** oder **TXT**:
   **Optionen → Exportieren**, im Dialog „Teilnehmer exportieren“ die Auswahl
   **aus Startliste/Startboxenliste**. Den Export „aus Startliste für
@@ -391,6 +392,20 @@ Im Abschnitt **Öffentliche Darstellung** legen Sie fest, welche Spalten die
 Zuschauer sehen: Verein, Verband, Nation, Schießen sowie
 WinLaufen-Nachrichten. Nach **Speichern** wirken Änderungen sofort in allen
 Browsern.
+
+Unter **Veranstaltung** stehen **Titel**, **Ort** und **Datum**, die die
+Ergebnisanzeige über den Reitern zeigt:
+
+- Haben Sie eine Wettkampfdatei importiert, stehen ihre Werte grau in den
+  Feldern und darunter mit dem Dateinamen. Lassen Sie ein Feld leer, gilt der
+  Wert aus der Datei.
+- Ein Eintrag hier geht vor, etwa wenn der Titel in WinLaufen fehlt oder für
+  die Zuschauer anders lauten soll. Ohne Wettkampfdatei tragen Sie die Werte
+  einfach selbst ein.
+- **Werte der Wettkampfdatei verwenden** leert die Felder; nach **Speichern**
+  gelten wieder die Werte aus der Datei.
+- Eine neu importierte Wettkampfdatei ändert Ihre Einträge nicht. **Neuer
+  Wettkampf** löscht sie.
 
 ### Ergebnisse bereitstellen
 

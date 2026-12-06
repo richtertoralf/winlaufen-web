@@ -98,6 +98,17 @@
     <label><input type="checkbox" name="showNation"> Nation anzeigen</label>
     <label><input type="checkbox" name="showShooting"> Schießen anzeigen</label>
     <label><input type="checkbox" name="showPublicMessages"> WinLaufen-Nachrichten anzeigen</label>
+    <!-- #193: Der Bediener darf Titel, Ort und Datum der Wettkampfdatei überschreiben oder ohne
+         Wettkampfdatei selbst eintragen. Ein leeres Feld heißt: Wert aus der Wettkampfdatei. -->
+    <h3>Veranstaltung</h3>
+    <p class="hint">Titel, Ort und Datum stehen in der Ergebnisanzeige über den Reitern. Ein leeres
+    Feld übernimmt den Wert aus der Wettkampfdatei, sofern eine importiert ist; ein Eintrag hier geht
+    vor. „Neuer Wettkampf“ löscht die Einträge, eine neue Wettkampfdatei nicht.</p>
+    <label>Titel<input name="eventTitle" maxlength="1024" autocomplete="off"></label>
+    <label>Ort<input name="eventPlace" maxlength="1024" autocomplete="off"></label>
+    <label>Datum<input name="eventDate" maxlength="1024" autocomplete="off"></label>
+    <p id="event-file" class="hint" hidden></p>
+    <button type="button" id="event-from-file">Werte der Wettkampfdatei verwenden</button>
   </section>
   <button type="submit">Speichern</button>
   <button type="submit" id="save-outputs" formnovalidate>Übertragungsziele speichern</button>
