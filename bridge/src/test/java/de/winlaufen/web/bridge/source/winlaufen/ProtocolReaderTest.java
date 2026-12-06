@@ -177,6 +177,34 @@ class ProtocolReaderTest {
         assertEquals("KREISSL Tommy", results.getFirst().rows().getFirst().get(2));
     }
 
+    /**
+     * #177: a class name WinLaufen sends with spaces at its edge is one text everywhere — in the
+     * classes of the live state and in the finish hints — and equals the start list's className,
+     * which is stripped too. Table cells keep their spaces.
+     */
+    @Test void classNamesLoseTheSpacesAtTheirEdgeAndTableCellsKeepThem() throws Exception {
+        var results = new ArrayList<ResultBlock>();
+        byte[] bytes = blockStream(new String[]{"Jugend II weiblich – AK 18/19 ", " Männer"},
+                new Object[][]{{"1", "7", "MUSTER Eva", "2 1   ", "21:13.4"}},
+                new String[]{"Rang", "StNr", "Name, Vorname", "Schießen", "Gesamtzeit"});
+        try (var input = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+            new WinLaufenProtocolReader(input, ignored -> {}, results::add).readNext();
+        }
+        ResultBlock block = results.getFirst();
+        assertArrayEquals(new String[]{"Jugend II weiblich – AK 18/19", "Männer"}, block.classNames());
+        assertEquals("2 1   ", block.rows().getFirst().get(3));
+
+        var store = new de.winlaufen.web.bridge.state.CanonicalStateStore(
+                de.winlaufen.web.contract.PresentationConfig.defaults(), null);
+        store.result(block);
+        var state = store.get().state();
+        assertEquals("Jugend II weiblich – AK 18/19", state.competition().classes().getFirst().name());
+        assertEquals("Jugend II weiblich – AK 18/19",
+                state.finishHistory().hints().getFirst().className());
+        assertEquals("Jugend II weiblich – AK 18/19", new de.winlaufen.web.bridge.startlist.StartListEntry(
+                "7", "Jugend II weiblich – AK 18/19 ", "", "", "", "", "", "", "", "", "").className());
+    }
+
     @Test void legacyClockUsesLogicalVectorSizeAndSharesStreamWithMessagesAndResults() throws Exception {
         Vector<String> legacy = new Vector<>(10);
         legacy.add("09:33:50");

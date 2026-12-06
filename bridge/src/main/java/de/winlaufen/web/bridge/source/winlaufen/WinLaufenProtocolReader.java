@@ -137,6 +137,10 @@ public final class WinLaufenProtocolReader {
         }
         String[] classNames = object(fields, String[].class, "class names");
         for (String className : classNames) text(className, ContractLimits.MAX_NAME_CHARS, "class name");
+        // #177: WinLaufen keeps spaces at the edge of some class names ("… AK 18/19 "), its export
+        // and the start list do not. Stripped once here, the name is one text everywhere: live
+        // state, finish hints, event stream and the start list's className.
+        classNames = Arrays.stream(classNames).map(String::strip).toArray(String[]::new);
         int[] rounds = object(fields, int[].class, "round/team values");
         int winSpringenPosition = integer(fields, "WinSpringen position");
         int classIndex = integer(fields, "speaker class index");

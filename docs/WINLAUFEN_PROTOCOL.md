@@ -259,7 +259,13 @@ Dokumentierte bzw. beobachtete logische Reihenfolge:
    Klassenanzahl
 
 3. String[]
-   Klassennamen
+   Klassennamen. WinLaufen 21.0 sendet manche vorgegebenen Klassen mit
+   Leerzeichen am Ende, etwa im Biathlon `"Jugend II weiblich – AK 18/19 "`;
+   der Startlisten-Export schreibt den Namen ohne (Referenzumgebung,
+   05.12.2026). Die Bridge entfernt Leerzeichen am Rand der Klassennamen einmal
+   beim Lesen des Blocks (#177). Der Name ist damit im Live-Stand, in den
+   Einlaufhinweisen, im Ereignisstrom und in der Startliste derselbe Text.
+   Tabellenzellen bleiben unverändert.
 
 4. int[]
    Runden oder Mannschaftsgröße
