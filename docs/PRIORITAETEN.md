@@ -30,11 +30,11 @@
 
 ## P1 – nächste Arbeiten
 
-**Release 0.5.4** (Fehlerbehebung, Entscheidung vom 06.12.2026, vor allen anderen Punkten; Umfang unter „Entschieden“): alle sechs Korrekturen am 06.12.2026 gemergt, [#172](https://github.com/richtertoralf/winlaufen-web/issues/172) bis [#176](https://github.com/richtertoralf/winlaufen-web/issues/176) unter „Abgeschlossen“. Release-PR [#183](https://github.com/richtertoralf/winlaufen-web/pull/183) vorbereitet; vor dem Tag ein Abnahmelauf unter Windows mit diesem Stand.
+**Release 0.5.4** (Fehlerbehebung, Entscheidung vom 06.12.2026, vor allen anderen Punkten; Umfang unter „Entschieden“): alle sechs Korrekturen am 06.12.2026 gemergt, [#172](https://github.com/richtertoralf/winlaufen-web/issues/172) bis [#176](https://github.com/richtertoralf/winlaufen-web/issues/176) unter „Abgeschlossen“. Release-PR [#183](https://github.com/richtertoralf/winlaufen-web/pull/183) vorbereitet. Der Abnahmelauf unter Windows vor dem Tag lief am 06.12.2026 mit der aus dem Release-Branch gebauten Setup-EXE ohne Befund: Aktualisierung von 0.5.3, die Belegfälle zu #172 bis #176 und ein Live-Block zu #177 ([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-054-mit-winlaufen-210-06122026)).
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#177](https://github.com/richtertoralf/winlaufen-web/issues/177) | Klassenname in Live-Stand, Einlaufhinweisen, Ereignisstrom und Startliste derselbe Text | Leerzeichen am Rand entfernt; [#181](https://github.com/richtertoralf/winlaufen-web/pull/181); offen bis zur Prüfung eines Live-Ergebnisblocks mit einer solchen Klasse an einer laufenden Bridge |
+| [#177](https://github.com/richtertoralf/winlaufen-web/issues/177) | Klassenname in Live-Stand, Einlaufhinweisen, Ereignisstrom und Startliste derselbe Text | Leerzeichen am Rand entfernt; [#181](https://github.com/richtertoralf/winlaufen-web/pull/181); Live-Ergebnisblock am 06.12.2026 geprüft ([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-054-mit-winlaufen-210-06122026)) |
 
 Danach, in dieser Reihenfolge. Die beiden Zeilen zu #129 sind der Rest des Vorrangs nach 0.5.1, den der Produktverantwortliche am 02.12.2026 festgelegt hat ([#129](https://github.com/richtertoralf/winlaufen-web/issues/129#issuecomment-7355534081)); Ergebnisadresse, QR-Code und Erreichbarkeit daraus ([#126](https://github.com/richtertoralf/winlaufen-web/issues/126)) sind mit 0.5.2 erschienen und stehen unter „Abgeschlossen“.
 
