@@ -74,6 +74,11 @@ LIVE folgt automatisch der Klasse, aus der WinLaufen zuletzt ein Ergebnis
 gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Der aktuelle
 Einlauf ist in den Tabellen blau hinterlegt.
 
+Auf schmalen Bildschirmen, etwa einem Smartphone im Hochformat, fehlen Verein,
+Verband, Nation und Schießen; auf breiteren, oft schon quer gehalten,
+erscheinen alle Spalten. Bei einer Staffel steht der Läufer ganz rechts; auf
+dem Smartphone erreichen Sie ihn durch seitliches Wischen über die Tabelle.
+
 Die Schaltfläche **Dunkel** bzw. **Hell** oben rechts wechselt die Darstellung,
 etwa für einen abgedunkelten Raum. Der Browser merkt sich die Wahl; andere
 Geräte sind davon nicht betroffen.

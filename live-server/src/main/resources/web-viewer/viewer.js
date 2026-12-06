@@ -153,6 +153,13 @@ const NUMERIC_COLUMNS = new Set([
   'Schießen', 'Laufzeit', 'Gesamtzeit', 'Rückstand'
 ]);
 function isNumericColumn(header) { return NUMERIC_COLUMNS.has(header); }
+// Auf schmalen Bildschirmen entfallen genau die Spalten der Darstellungskonfiguration; alle
+// anderen, auch Zeiten und Rückstand, bleiben sichtbar (#188). viewer.css blendet sie aus.
+const OPTIONAL_COLUMNS = new Set(['Verein', 'Vbd', 'Nation', 'Schießen']);
+function cellClass(header) {
+  return [isNumericColumn(header) ? 'numeric-cell' : '', OPTIONAL_COLUMNS.has(header) ? 'optional-cell' : '']
+    .filter(Boolean).join(' ');
+}
 function table(target, snapshot, highlighted, emptyText) {
   if (!snapshot) { target.innerHTML = `<div class="compact-empty">${emptyText}</div>`; return; }
   const columns = snapshot.headers.map((header, index) => ({header, index})).filter(column => visibleColumn(column.header));
@@ -162,7 +169,7 @@ function table(target, snapshot, highlighted, emptyText) {
     const th = document.createElement('th');
     th.scope = 'col';
     th.textContent = column.header;
-    if (isNumericColumn(column.header)) th.className = 'numeric-cell';
+    th.className = cellClass(column.header);
     head.append(th);
   });
   const body = node.createTBody();
@@ -172,7 +179,7 @@ function table(target, snapshot, highlighted, emptyText) {
     columns.forEach(column => {
       const td = tr.insertCell();
       td.textContent = row[column.index];
-      if (isNumericColumn(column.header)) td.className = 'numeric-cell';
+      td.className = cellClass(column.header);
     });
   });
   target.replaceChildren(node);
@@ -282,7 +289,7 @@ function renderStartList() {
     const th = document.createElement('th');
     th.scope = 'col';
     th.textContent = column.header;
-    if (isNumericColumn(column.header)) th.className = 'numeric-cell';
+    th.className = cellClass(column.header);
     head.append(th);
   });
   const body = node.createTBody();
@@ -292,7 +299,7 @@ function renderStartList() {
     columns.forEach(column => {
       const td = row.insertCell();
       td.textContent = column.value(entry) || '';
-      if (isNumericColumn(column.header)) td.className = 'numeric-cell';
+      td.className = cellClass(column.header);
     });
   });
   target.replaceChildren(node);
