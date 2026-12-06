@@ -175,12 +175,14 @@ class StartListViewerContractTest {
         String script = resource("/web-viewer/viewer.js");
         String startListPart = script.substring(script.indexOf("--- Startliste ---"));
 
-        assertTrue(startListPart.contains("td.textContent = column.value(entry)"));
+        assertTrue(startListPart.contains("item.entries.map(entry => columns.map(column => column.value(entry) || ''))"),
+                "the start list hands plain values to the shared table");
+        assertTrue(script.contains("cell.textContent = values[column] ?? '';"),
+                "the shared table writes every value as text");
         // The property access, not the word: a comment may well name what is deliberately avoided.
-        assertFalse(startListPart.contains(".innerHTML"),
+        assertFalse(script.contains(".innerHTML"),
                 "participant values come from a foreign file and are never parsed as HTML");
-        assertTrue(startListPart.contains("term.textContent") || startListPart.contains("node.textContent"),
-                "even the empty-state text is written as text");
+        assertTrue(script.contains("node.textContent = text;"), "even the empty-state text is written as text");
     }
 
     @Test

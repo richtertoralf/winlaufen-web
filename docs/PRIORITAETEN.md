@@ -26,6 +26,7 @@
 | [#160](https://github.com/richtertoralf/winlaufen-web/issues/160) | Wettkampfwechsel (04.12.2026): Erkennt die Bridge einen neuen Wettkampf an Wettkampfart, Auswertungsart oder Klassenliste, leert sie auch die Einlaufhinweise; `streamId` bleibt, `lastSequence` zählt weiter. Ob ein Wechsel bei gleicher Klassenliste eine Bedienhandlung „Neuer Wettkampf“ braucht, wird nach einer Probe mit dem originalen Sprecher-PC entschieden. |
 | [#166](https://github.com/richtertoralf/winlaufen-web/issues/166) | Neuer Wettkampf (05.12.2026): Bedienhandlung „Neuer Wettkampf“ in Bridge Control mit optionalem Startlistenfeld; löscht Ergebnisse und Startliste auf allen Live Servern und beginnt einen neuen `streamId`. Ein Import allein bleibt ein Update; einen neuen Wettkampf sagt nur der Bediener an. |
 | [#158](https://github.com/richtertoralf/winlaufen-web/issues/158) | Startliste aus der Wettkampfdatei (05.12.2026): vier Wege für den Bediener (kein Import, Export, WTK, beide); die WTK als vollständiger Weg mit berechneter Klasse, Startzeit und Strecke einschließlich Jagdstart, nur belegte Fälle, gekennzeichnet in `computed`; Ausschreibungsdaten vollständig, auch Kampfgericht und Jury, Logos nur als Dateiname. Jeder Import, Export oder WTK, ersetzt die Einträge vollständig, kein Zusammenführen; die Ausschreibungsdaten der letzten WTK bleiben bei einem Export erhalten; Bridge Control zeigt die Änderungen gegenüber der vorigen Startliste und warnt bei leer gewordenen Startzeiten. |
+| [#188](https://github.com/richtertoralf/winlaufen-web/issues/188) | Wettkampfdaten vor Technik, auf jeder Bildschirmgröße (06.12.2026): minimale Bildschirmfläche für technische Statusanzeigen und responsive Darstellung ohne Informationsverlust, mit Race Result als funktionalem Maßstab, für Startliste, LIVE und Ergebnisse ([PRODUCT_SPEC §2](PRODUCT_SPEC.md#wettkampfdaten-vor-technik-auf-jeder-bildschirmgröße)). Umsetzung nach dem Konzept in #188, geprüft mit allen Originalmitschnitten, während laufender Aktualisierungen und am 06.12.2026 auf echten Smartphones. |
 | [#16](https://github.com/richtertoralf/winlaufen-web/issues/16), [#17](https://github.com/richtertoralf/winlaufen-web/issues/17) | Geschlossen, nicht umgesetzt (29.11.2026): Datenschutz liegt beim Betreiber; Read API und Web-Ansicht bleiben ohne Anmeldung. |
 
 ## P1 – nächste Arbeiten
@@ -40,7 +41,7 @@ Danach, in dieser Reihenfolge. Die Zeile zu #129 ist der Rest des Vorrangs nach 
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#129](https://github.com/richtertoralf/winlaufen-web/issues/129) | Ergebnisanzeige auf Smartphones aus Sicht der Zuschauer prüfen und bei Bedarf verbessern | Zuschauer bedienen sie ohne jede Anleitung |
+| [#129](https://github.com/richtertoralf/winlaufen-web/issues/129) | Ergebnisanzeige auf Smartphones aus Sicht der Zuschauer prüfen und bei Bedarf verbessern | Zuschauer bedienen sie ohne jede Anleitung. Technisch geprüft am 06.12.2026 ([Befunde](https://github.com/richtertoralf/winlaufen-web/issues/129#issuecomment-7458815728)); die Anzeige nach den Grundsätzen aus PRODUCT_SPEC §2 bringt [#188](https://github.com/richtertoralf/winlaufen-web/issues/188). Offen ist ein Versuch mit Zuschauern. |
 
 ## P2 – danach
 

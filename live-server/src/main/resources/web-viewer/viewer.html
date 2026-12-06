@@ -15,11 +15,20 @@
 <body>
 <header>
   <span class="brand">Sprecher-Web<span>Live-Ergebnisse aus WinLaufen</span></span>
-  <div class="status"><span id="health" class="pill disconnected" title="DISCONNECTED">Keine Verbindung</span><span class="clock" title="Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts"><small>Wettkampfzeit (WinLaufen)</small><strong id="clock">--:--:--</strong></span><button type="button" id="mode-toggle" class="mode-toggle">Dunkel</button></div>
+  <div class="status"><span class="clock" title="Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts"><small>Wettkampfzeit (WinLaufen)</small><strong id="clock">--:--:--</strong></span><button type="button" id="status-button" class="status-button" aria-expanded="false" aria-controls="status-panel" aria-label="Verbindung: Keine Verbindung"><span id="health" class="pill disconnected" title="DISCONNECTED">Keine Verbindung</span></button></div>
+  <!-- Technik nimmt nur ein Symbol ein; die Einzelheiten stehen hier und erscheinen auf Antippen
+       (#188, PRODUCT_SPEC §2 und §13). -->
+  <div id="status-panel" class="status-panel" hidden>
+    <dl>
+      <dt>WinLaufen</dt><dd id="status-source">Keine Verbindung</dd>
+      <dt>Wettkampfzeit</dt><dd>aus WinLaufen, keine Uhr dieses Geräts</dd>
+      <dt>Dieses Gerät</dt><dd id="status-link">Keine Verbindung zum Live-Server</dd>
+    </dl>
+    <div class="status-mode"><span>Darstellung</span><button type="button" id="mode-toggle" class="mode-toggle">Dunkel</button></div>
+  </div>
 </header>
 <main>
-<div id="link-notice" class="notice" role="status" hidden>Keine Verbindung zum Live-Server.
-Die angezeigten Daten sind nicht aktuell. Es wird automatisch neu verbunden.</div>
+<div id="status-bar" class="status-bar" role="status" hidden></div>
 <div id="public-message" class="notice" role="status" hidden></div>
 <nav class="tabs" aria-label="Hauptansichten">
   <button data-view="startlist">Startliste</button>
@@ -28,13 +37,13 @@ Die angezeigten Daten sind nicht aktuell. Es wird automatisch neu verbunden.</di
 </nav>
 <section id="startlist" class="view">
   <div class="context">
-    <h1>Startliste</h1>
-    <label class="class-picker" for="startlist-class">Klasse<select id="startlist-class"></select></label>
-  </div>
-  <div class="class-nav" id="startlist-nav" hidden>
-    <button type="button" id="startlist-previous" aria-label="Vorherige Klasse">←</button>
-    <span id="startlist-position" role="status"></span>
-    <button type="button" id="startlist-next" aria-label="Nächste Klasse">→</button>
+    <h1 class="context-title">Startliste</h1>
+    <div class="class-nav" id="startlist-nav" hidden>
+      <button type="button" id="startlist-previous" aria-label="Vorherige Klasse">←</button>
+      <label class="class-picker" for="startlist-class"><span class="picker-label">Klasse</span><select id="startlist-class"></select></label>
+      <button type="button" id="startlist-next" aria-label="Nächste Klasse">→</button>
+      <span id="startlist-position" role="status"></span>
+    </div>
   </div>
   <div id="startlist-table" class="table-wrap"></div>
 </section>
@@ -43,7 +52,7 @@ Die angezeigten Daten sind nicht aktuell. Es wird automatisch neu verbunden.</di
   <div id="live-table" class="table-wrap"></div>
 </section>
 <section id="results" class="view">
-  <div class="context"><h1>Ergebnisse</h1><label class="class-picker" for="class-select">Klasse<select id="class-select"></select></label></div>
+  <div class="context"><h1 class="context-title">Ergebnisse</h1><label class="class-picker" for="class-select"><span class="picker-label">Klasse</span><select id="class-select"></select></label></div>
   <div id="results-table" class="table-wrap"></div>
 </section>
 </main>

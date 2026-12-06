@@ -137,7 +137,7 @@ class WebViewerContractTest {
     }
 
     @Test
-    void keepsDynamicColumnsStickyHeaderHorizontalScrollAndOneBasedHumanRound() throws Exception {
+    void keepsDynamicColumnsStickyHeaderAndOneBasedHumanRound() throws Exception {
         String script = resource("/web-viewer/viewer.js");
         String css = resource("/web-viewer/viewer.css");
 
@@ -145,11 +145,13 @@ class WebViewerContractTest {
             assertTrue(script.contains("header === '" + header + "'"), "missing column rule " + header);
         }
         assertTrue(script.indexOf("node.createTHead()") < script.indexOf("node.createTBody()"));
-        assertTrue(css.contains("th{position:sticky;top:0;"));
-        assertTrue(css.contains(".table-wrap{width:100%;overflow:auto"));
+        assertTrue(css.contains("th{position:sticky;top:var(--tabs-height);"),
+                "column heads stay visible below the tabs while the page scrolls");
+        assertTrue(css.contains(".table-wrap{width:100%;overflow:visible"),
+                "no scroll area of its own: the table fits, and the sticky heads follow the page");
         assertTrue(css.contains("table{width:100%;border-collapse:collapse;font-size:16px;"),
                 "table content stays readable on the standard display");
-        assertTrue(css.contains("th{position:sticky;top:0;background:var(--surface-alt);color:var(--ink);font-size:13px;"),
+        assertTrue(css.contains("th{position:sticky;top:var(--tabs-height);z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;"),
                 "headers remain smaller than table content");
         assertTrue(css.contains("th.numeric-cell,td.numeric-cell{text-align:right}"),
                 "numeric cells are right aligned semantically");
@@ -159,6 +161,106 @@ class WebViewerContractTest {
                 "renderer marks numeric and time columns explicitly");
         assertTrue(script.contains("function displayRoundOrHeat(rawRoundOrHeat) { return rawRoundOrHeat + 1; }"));
         assertTrue(script.contains("displayRoundOrHeat(state.competition.roundOrHeat)"));
+    }
+
+    /**
+     * #188, PRODUCT_SPEC §2 and §10: a smaller screen never restricts access to the public data.
+     * The table steps through four levels until it fits; rank or start time, name, time and gap
+     * are never hidden, and whatever a level hides stays reachable in the participant details.
+     */
+    @Test
+    void smallScreensKeepEveryPublicValueReachableWithoutSideScrolling() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+        String css = resource("/web-viewer/viewer.css");
+
+        for (String role : new String[]{
+                "if (header === name) return 'name';",
+                "if (header === 'Rang' || header === 'Startzeit') return 'lead';",
+                "if (header === time) return 'time';",
+                "if (header === 'Rückstand') return time ? 'gap' : 'keep';",
+                "if (header === 'Name, Vorname' && name === 'Staffel') return 'runner';",
+                "if (header === 'StNr') return rank ? 'bib-paired' : 'bib';",
+                "if (header === 'Schießen') return 'shooting';",
+                "if (ORIGIN_HEADERS.includes(header)) return 'origin';",
+                "return 'master';"}) {
+            assertTrue(script.contains(role), "columns are recognised by their header only: " + role);
+        }
+        int from = script.indexOf("function hiddenAt(role, level) {");
+        String hiddenAt = script.substring(from, script.indexOf("\n}", from));
+        assertTrue(hiddenAt.contains("if (role === 'master') return level >= 1;"));
+        assertTrue(hiddenAt.contains("if (role === 'origin') return level === 1;"),
+                "club, association and nation return below the name from level 2");
+        assertTrue(hiddenAt.contains("if (role === 'bib-paired' || role === 'bib') return level >= 3;"));
+        assertTrue(hiddenAt.contains("if (role === 'shooting') return level >= 4;"),
+                "shooting is the last column to move into the details");
+        for (String kept : new String[]{"'lead'", "'name'", "'time'", "'gap'", "'runner'", "'keep'"}) {
+            assertFalse(hiddenAt.contains(kept), "never hidden: " + kept);
+        }
+        assertTrue(script.contains("const MAX_LEVEL = 4;"));
+        assertTrue(css.contains(".l1 .c-master,.l1 .c-origin{display:none}"));
+        assertTrue(css.contains(".l2 .c-gap,.l2 .c-bib-paired,.l2 .c-runner{display:none}"));
+        assertTrue(css.contains(".l2 .sub{display:block}"), "from level 2 the paired values stand below");
+        assertTrue(css.contains(".l3 .c-bib,.l3 .c-lead .sub{display:none}"));
+        assertTrue(css.contains(".l4 .c-shooting{display:none}"));
+        for (String role : new String[]{"name", "lead", "time"}) {
+            assertFalse(css.contains(".c-" + role + "{display:none"), "never hidden: " + role);
+        }
+        assertFalse(css.contains("nth-last-child") || css.contains("nth-child(n+"),
+                "no column is hidden by its position: in a relay the last column is the runner name");
+        assertFalse(css.contains("text-overflow:ellipsis"), "nothing is cut off");
+        assertTrue(css.contains(".l2 .c-name{white-space:normal;overflow-wrap:break-word}"),
+                "on two-line rows the name wraps instead of widening the table");
+        assertTrue(script.contains("if (node.offsetWidth > width) return false;"),
+                "a level only counts as fitting without side scrolling");
+        assertEquals(1, occurrences(script, "document.createElement('table')"),
+                "start list, LIVE and results share one table");
+        assertTrue(script.contains("renderTable(target, String(item.index),"));
+        assertTrue(script.contains("renderTable(target, item.name,"));
+    }
+
+    /** #188: open details belong to the participant and survive every live update. */
+    @Test
+    void participantDetailsSurviveLiveUpdatesAndTheTableDoesNotJump() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+
+        assertTrue(script.contains(
+                        "tr.dataset.key = `${target.id}|${classKey}|${row[bib] || row[name] || `#${index}`}`;"),
+                "details are remembered per participant, not per row position");
+        assertTrue(script.contains("const open = values.length > 0 && openDetails.has(tr.dataset.key);"),
+                "a rebuilt table reopens the remembered details");
+        assertTrue(script.contains("tr.querySelector('.row-toggle').setAttribute('aria-expanded', String(open));"),
+                "the toggle tells assistive technology whether the details are open");
+        assertTrue(script.contains("let level = layoutLevels.get(key) ?? 0;")
+                        && script.contains("while (level < MAX_LEVEL && !fits(meta, width, level)) level += 1;"),
+                "a new result starts at the chosen level and only ever raises it, so the table does not jump");
+        assertTrue(script.contains("setLevel(node, meta.level);\n  applyDetails(target);\n  target.replaceChildren(node);"),
+                "the table is inserted with its level and open details, so it never gets shorter in between");
+        assertTrue(script.contains("if (window.scrollY !== scroll) window.scrollTo(window.scrollX, scroll);"),
+                "measuring never moves the viewer's scroll position");
+        assertTrue(script.contains("detail.textContent = value;"), "details are written as text");
+    }
+
+    /** #188, PRODUCT_SPEC §2: technical status takes a symbol; the details open on a tap. */
+    @Test
+    void technicalStatusTakesOnlyASymbolAndKeepsDisturbancesUnmistakable() throws Exception {
+        String html = resource("/web-viewer/viewer.html");
+        String css = resource("/web-viewer/viewer.css");
+        String script = resource("/web-viewer/viewer.js");
+
+        assertTrue(html.contains("<button type=\"button\" id=\"status-button\" class=\"status-button\" aria-expanded=\"false\" aria-controls=\"status-panel\""),
+                "the symbol is a real button that opens the panel");
+        assertTrue(html.contains("<div id=\"status-panel\" class=\"status-panel\" hidden>"));
+        assertTrue(html.indexOf("id=\"mode-toggle\"") > html.indexOf("id=\"status-panel\""),
+                "the light/dark switch lives in the panel");
+        assertTrue(css.contains(".status-button .pill{font-size:0;gap:0}"), "no word next to the symbol");
+        assertTrue(css.contains(".status-button .stale:before{width:15px;height:13px;border-radius:0;clip-path:polygon("),
+                "a warning differs in shape, not only in colour");
+        assertTrue(css.contains(".status-button .disconnected:before{content:\"\\00D7\""),
+                "an error shows a cross");
+        assertTrue(script.contains("statusButton.setAttribute('aria-label', `Verbindung: ${health.textContent}`);"),
+                "screen readers still hear the word");
+        assertTrue(script.contains("statusBar.hidden = !notice;"), "a disturbance adds the one-line bar");
+        assertTrue(script.contains("if (event.key === 'Escape') setPanel(false);"));
     }
 
     @Test
@@ -272,8 +374,10 @@ class WebViewerContractTest {
                 "with a working link the source health decides, unchanged");
         assertFalse(java.util.regex.Pattern.compile("[^=!]=\\s*'CONNECTED'").matcher(script).find(),
                 "the viewer never writes CONNECTED itself; it can only repeat the source health");
-        assertTrue(script.contains("linkNotice.hidden = linkLive;"),
+        assertTrue(script.contains("const notice = !linkLive ? 'Keine Verbindung zum Live-Server · Daten nicht aktuell'"),
                 "a healthy link shows no live server error, whatever the source health is");
+        assertTrue(script.contains(": shown !== 'CONNECTED' ? `WinLaufen: ${health.textContent}` : '';"),
+                "with a working link a disturbed source speaks for itself");
     }
 
     /**
@@ -300,16 +404,14 @@ class WebViewerContractTest {
         String css = resource("/web-viewer/viewer.css");
         String script = resource("/web-viewer/viewer.js");
 
-        assertTrue(html.contains("<div id=\"link-notice\" class=\"notice\" role=\"status\" hidden>"),
-                "the notice starts hidden and is announced to assistive technology");
-        assertTrue(html.contains("Keine Verbindung zum Live-Server."),
-                "the notice says plainly that there is no connection");
-        assertTrue(html.contains("Die angezeigten Daten sind nicht aktuell."),
-                "the notice says that the visible results are no longer current");
-        assertTrue(html.contains("Es wird automatisch neu verbunden."),
-                "the notice says that no manual action is required");
+        assertTrue(html.contains("<div id=\"status-bar\" class=\"status-bar\" role=\"status\" hidden></div>"),
+                "the bar starts hidden and is announced to assistive technology");
+        assertTrue(script.contains("'Keine Verbindung zum Live-Server · Daten nicht aktuell'"),
+                "the bar says plainly that there is no connection and the data is not current");
+        assertTrue(script.contains("'Keine Verbindung zum Live-Server, es wird automatisch neu verbunden'"),
+                "the panel says that no manual action is required");
         assertTrue(script.contains("document.body.classList.toggle('link-lost', !linkLive);")
-                        && script.contains("linkNotice.hidden = linkLive;"),
+                        && script.contains("statusBar.hidden = !notice;"),
                 "both markers follow the link state");
         assertTrue(css.contains("body.link-lost #clock,body.link-lost .view{opacity:.5}"),
                 "clock and tables stay readable but are visibly marked as not current");
