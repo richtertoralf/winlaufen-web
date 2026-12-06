@@ -307,6 +307,15 @@ public final class ContractJson {
                 throw new ContractViolationException("Invalid computed fields");
             }
         }
+        // #189: absent from an older bridge and for a start list without heats.
+        if (row.heatStartTimes() != null) {
+            if (row.heatStartTimes().size() > ContractLimits.MAX_HEATS) {
+                throw new ContractViolationException("Too many heat start times");
+            }
+            for (String time : row.heatStartTimes()) {
+                startListValue(time);
+            }
+        }
         // Both team fields are absent from an older bridge, so null is valid; a value is bounded.
         if (row.teamName() != null) {
             startListValue(row.teamName());

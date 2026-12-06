@@ -186,8 +186,29 @@ class StartListViewerContractTest {
     void aColumnWithoutAnyValueIsNotShownAtAll() throws Exception {
         String script = resource("/web-viewer/viewer.js");
 
-        assertTrue(script.contains("startListColumns = STARTLIST_FIELDS.filter(field =>"),
+        assertTrue(script.contains("startListColumns = startListFields(message.entries || []).filter(field =>"),
                 "columns are chosen from the data, so a missing optional field leaves no gap");
+    }
+
+    /**
+     * #189: every heat start time of a technique sprint is reachable in the public start list. One
+     * column per delivered heat replaces the start time, named as in the WinLaufen export; heat 1
+     * leads like the start time, the others go to the participant details on a narrow screen like
+     * any other column. No heat picker and no filter: unused heats keep their default times.
+     */
+    @Test
+    void aTechniqueSprintShowsEveryDeliveredHeatStartTime() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+
+        assertTrue(script.contains("const heats = entries.reduce((most, entry) => Math.max(most, entry.heatStartTimes?.length || 0), 0);"),
+                "as many columns as the longest delivered list");
+        assertTrue(script.contains("header: `Startzeit Heat ${index + 1}`,"), "named as in the export");
+        assertTrue(script.contains("return [...heatFields, ...STARTLIST_FIELDS.filter(field => field.header !== 'Startzeit')];"),
+                "the heats replace the start time, which is heat 1");
+        assertTrue(script.contains("if (header === 'Rang' || header === 'Startzeit' || header === 'Startzeit Heat 1') return 'lead';"),
+                "heat 1 leads like the start time");
+        assertTrue(script.contains("HEAT_START_HEADER.test(header)"), "heat times align like times");
+        assertFalse(script.contains("roundOrHeat ==="), "no heat is picked or filtered");
     }
 
     @Test

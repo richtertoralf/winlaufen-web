@@ -253,6 +253,14 @@ public final class StartListStore {
             put(values, prefix + "nation", entry.nation());
             put(values, prefix + "teamName", entry.teamName());
             put(values, prefix + "computed", String.join(",", entry.computed()));
+            // #189: one key per heat, so an empty value keeps its place.
+            if (!entry.heatStartTimes().isEmpty()) {
+                values.setProperty(prefix + "heatStartTimes.count",
+                        Integer.toString(entry.heatStartTimes().size()));
+            }
+            for (int heat = 0; heat < entry.heatStartTimes().size(); heat++) {
+                put(values, prefix + "heatStartTimes." + heat, entry.heatStartTimes().get(heat));
+            }
             if (!entry.members().isEmpty()) {
                 values.setProperty(prefix + "members.count",
                         Integer.toString(entry.members().size()));
@@ -364,9 +372,23 @@ public final class StartListStore {
                     values.getProperty(prefix + "nation", ""),
                     values.getProperty(prefix + "teamName", ""),
                     members(values, prefix),
-                    computed.isEmpty() ? List.of() : List.of(computed.split(","))));
+                    computed.isEmpty() ? List.of() : List.of(computed.split(",")),
+                    heatStartTimes(values, prefix)));
         }
         return entries;
+    }
+
+    /** #189: the heat start times of one entry; a file written before has none. */
+    private static List<String> heatStartTimes(Properties values, String prefix) {
+        int count = Integer.parseInt(values.getProperty(prefix + "heatStartTimes.count", "0"));
+        if (count < 0 || count > ContractLimits.MAX_HEATS) {
+            throw new IllegalArgumentException("Ungültige Zahl der Heat-Startzeiten: " + count);
+        }
+        List<String> times = new ArrayList<>(count);
+        for (int heat = 0; heat < count; heat++) {
+            times.add(values.getProperty(prefix + "heatStartTimes." + heat, ""));
+        }
+        return times;
     }
 
     /**

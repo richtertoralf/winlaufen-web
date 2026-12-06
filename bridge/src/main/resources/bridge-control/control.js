@@ -909,7 +909,8 @@ function showConfigNotices(notices) {
 const SOURCE_NAMES = {IMPORT_CSV: 'Export (CSV/TXT)', IMPORT_XLSX: 'Export (XLSX)', IMPORT_WTK: 'Wettkampfdatei'};
 const FIELD_NAMES = {startTime: 'Startzeit', course: 'Strecke', lastName: 'Name',
   firstName: 'Vorname', club: 'Verein', association: 'Verband', birthYear: 'Jahrgang',
-  gender: 'Geschlecht', nation: 'Nation', teamName: 'Mannschaft', members: 'Mitglieder'};
+  gender: 'Geschlecht', nation: 'Nation', teamName: 'Mannschaft', members: 'Mitglieder',
+  heatStartTimes: 'Startzeiten der Heats'};
 
 function localTime(iso) {
   const date = new Date(iso);

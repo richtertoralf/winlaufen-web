@@ -212,7 +212,9 @@ const NUMERIC_COLUMNS = new Set([
   'Rang', 'StNr', 'Startzeit', 'Jahrgang', 'Strecke',
   'Schießen', 'Laufzeit', 'Gesamtzeit', 'Rückstand'
 ]);
-function isNumericColumn(header) { return NUMERIC_COLUMNS.has(header); }
+// #189: die Startzeiten je Heat eines Techniksprints, benannt wie im WinLaufen-Export.
+const HEAT_START_HEADER = /^Startzeit Heat \d+$/;
+function isNumericColumn(header) { return NUMERIC_COLUMNS.has(header) || HEAT_START_HEADER.test(header); }
 
 /** Die Ergebnistabelle einer Klasse, wie WinLaufen sie liefert, ohne abgeschaltete Spalten. */
 function snapshotTable(target, item, highlighted, emptyText) {
@@ -237,7 +239,7 @@ function columnRoles(headers) {
   const rank = headers.includes('Rang');
   return headers.map(header => {
     if (header === name) return 'name';
-    if (header === 'Rang' || header === 'Startzeit') return 'lead';
+    if (header === 'Rang' || header === 'Startzeit' || header === 'Startzeit Heat 1') return 'lead';
     if (header === time) return 'time';
     if (header === 'Rückstand') return time ? 'gap' : 'keep';
     if (header === 'Name, Vorname' && name === 'Staffel') return 'runner';
@@ -508,6 +510,22 @@ function stepStartListClass(step) {
   renderStartList();
 }
 
+/**
+ * #189: Beim Techniksprint ersetzen die Startzeiten aller gelieferten Heats die Spalte Startzeit,
+ * als Startzeit Heat 1 bis n wie im WinLaufen-Export, auch ungenutzte Heats mit ihren Vorgaben.
+ * Heat 1 steht wie die Startzeit vorn; was nicht passt, kommt wie jede Spalte in die
+ * Teilnehmerdetails. Ein Eintrag ohne Heats zeigt seine Startzeit unter Heat 1.
+ */
+function startListFields(entries) {
+  const heats = entries.reduce((most, entry) => Math.max(most, entry.heatStartTimes?.length || 0), 0);
+  if (!heats) return STARTLIST_FIELDS;
+  const heatFields = Array.from({length: heats}, (_, index) => ({
+    header: `Startzeit Heat ${index + 1}`,
+    value: entry => entry.heatStartTimes?.length ? entry.heatStartTimes[index] : (index === 0 ? entry.startTime : '')
+  }));
+  return [...heatFields, ...STARTLIST_FIELDS.filter(field => field.header !== 'Startzeit')];
+}
+
 function receiveStartList(message) {
   if (message.publicationRevision < startListPublicationRevision) return;
   startListPublicationRevision = message.publicationRevision;
@@ -515,7 +533,7 @@ function receiveStartList(message) {
   startListClasses = groupByClass(message.entries || []);
   // Eine Spalte erscheint nur, wenn irgendein Eintrag sie fuellt. Das haelt die Tabelle schmal
   // und ueber alle Klassen hinweg gleich aufgebaut.
-  startListColumns = STARTLIST_FIELDS.filter(field =>
+  startListColumns = startListFields(message.entries || []).filter(field =>
     startListClasses.some(item => item.entries.some(entry => field.value(entry))));
   // Nach einem neuen Import und nach einem Reconnect bleibt der Betrachter bei seiner Klasse,
   // solange es sie noch gibt; sonst beginnt die Ansicht wieder bei der ersten.

@@ -271,6 +271,23 @@ class StartListStoreTest {
         assertEquals("CZE", entry.nation());
     }
 
+    /** #189: heat start times survive a restart, an empty one in its place. */
+    @Test
+    void heatStartTimesSurviveTheRoundTrip() throws Exception {
+        store().replace(parse("""
+                StNr,Klasse,Startzeit Heat 1,Startzeit Heat 2,Startzeit Heat 3,Startzeit Heat 4
+                1,Herren 21,17:40:00,,11:00:00,18:00:01.20
+                2,Herren 21,,,,
+                """));
+
+        List<StartListEntry> entries = store().current().entries();
+
+        assertEquals(List.of("17:40:00", "", "11:00:00", "18:00:01.20"),
+                entries.get(0).heatStartTimes());
+        assertEquals(List.of("", "", "", ""), entries.get(1).heatStartTimes(),
+                "four empty heats as delivered");
+    }
+
     /**
      * The label is an operator-supplied file name and may contain anything a file name can. The
      * properties format must carry it back unchanged instead of losing the rest of the file to a

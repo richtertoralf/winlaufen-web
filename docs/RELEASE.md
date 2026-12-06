@@ -289,6 +289,22 @@ Startliste behält ihre damaligen Werte bis zum nächsten Import. **Nach dem
 Update die Startliste deshalb neu importieren**, nach Mitternacht aus der
 Wettkampfdatei; das gehört in die Versionshinweise.
 
+**Startzeiten je Heat (#189).** Beim Techniksprint trägt jeder Eintrag der
+Startliste das Feld `heatStartTimes`. Ohne Heats sendet die Bridge die
+Startliste im bisherigen Format. Gegen den Contract des Tags `v0.5.4` gemessen
+(06.12.2026): Eine Startliste ohne Heats wird gelesen, aus einem Export wie aus
+einer Wettkampfdatei. Eine mit Heats wird mit `UnrecognizedPropertyException:
+Unrecognized field "heatStartTimes"` abgelehnt, aus beiden Quellen. Wie bei
+#158 beendet das die Verbindung, und der Live Server veröffentlicht von dieser
+Bridge nichts mehr, auch keine Ergebnisse. **Wer bei getrennten Rechnern einen
+Techniksprint importiert, aktualisiert deshalb zuerst den Live Server**; das
+gehört in die Versionshinweise. Eine Startliste, die die Bridge vor dem Update
+gespeichert hat, hat keine Heats; nach dem Update den Techniksprint deshalb
+neu importieren. Mit #189 sinkt außerdem die Grenze einer Startliste von
+20 000 auf 10 000 Einträge, für Import und Vertrag. Eine Bridge bis 0.5.4 darf
+größere Listen senden, die ein neuer Live Server ablehnt; praktisch ohne
+Belang, denn WinLaufen nimmt höchstens 2 000 Teilnehmer je Wettkampf an.
+
 **Herkunft der Einlaufhinweise (#104).** Version `0.5.1` trägt an jedem
 Einlaufhinweis das Feld `origin`, und die Hinweise eines Blocks teilen dieselbe
 `sourceRevision`. Gegen den Contract des Tags `v0.5.0` gemessen (30.11.2026):

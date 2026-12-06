@@ -72,6 +72,15 @@ Verbände, Tabellenheader, Zellen oder Current-Finish-Werte anhand fachlicher
 Plausibilität. Protokollstruktur, Java-Typen, Marker und technische
 Ressourcensicherheit werden weiterhin geprüft.
 
+WinLaufen behält die sportfachliche Datenhoheit (Produktverantwortlicher,
+06.12.2026, [#189](https://github.com/richtertoralf/winlaufen-web/issues/189)).
+Empfangene Ergebnisse und nachträgliche Änderungen gelten als maßgeblicher
+Stand, sobald WinLaufen sie sendet. Sprecher-Web rechnet keine eigenen
+Strafzeiten und keine Gesamtwertung, auch keine Summe über die Heats eines
+Techniksprints und keine Zielzeit aus Startzeit und `Gesamtzeit`. Alle
+gelieferten Startzeiten, beim Techniksprint die aller Heats, stehen in der Read
+API und in der öffentlichen Startlistenansicht.
+
 ### Minimale Komplexität für den Veranstalter
 
 Verbindlicher Produktgrundsatz, festgelegt vom Produktverantwortlichen am
@@ -471,6 +480,13 @@ die Startliste sie enthält. Eine Spalte, zu der kein Eintrag einen Wert
 liefert, erscheint nicht. Bei einer Staffel steht in der Spalte Name der
 Mannschaftsname; die Mitglieder zeigt die Ansicht nicht, sie stehen in der
 [Read API](API.md#staffeln).
+
+Beim Techniksprint (#189) ersetzen die Spalten `Startzeit Heat 1` bis
+`Startzeit Heat n` die Startzeit, je gelieferter Heat eine, benannt wie im
+WinLaufen-Export und mit den Werten wie geliefert, auch die Vorgabezeiten
+ungenutzter Heats. Heat 1 steht wie die Startzeit vorn. Was auf einem schmalen
+Bildschirm nicht passt, steht wie jede andere Spalte in den aufklappbaren
+Teilnehmerdetails, so dass alle Heat-Startzeiten zugänglich bleiben.
 
 Ist keine Startliste vorhanden, zeigt die Ansicht einen klaren Hinweis.
 

@@ -37,15 +37,23 @@ import java.util.regex.Pattern;
  *
  * <p>{@code computed} names the fields the bridge calculated from a WinLaufen competition file
  * (#158) instead of taking them from an export: {@code className}, {@code startTime},
- * {@code course}. It is empty for imported values.
+ * {@code course}, {@code heatStartTimes}. It is empty for imported values.
+ *
+ * <p>{@code heatStartTimes} are the start times of a technique sprint per heat (#189): index =
+ * heat − 1, as WinLaufen's {@code roundOrHeat}, in the full length the source delivered, with
+ * {@code ""} for an empty value and the same rules as {@code startTime}. Unused heats carry
+ * WinLaufen's default times and are kept. Without heat start times in the source the list is
+ * empty; {@code startTime} is then the only start time, and otherwise the one of heat 1.
  */
 public record StartListEntry(String bib, String className, String startTime, String lastName,
                              String firstName, String club, String association, String course,
                              String birthYear, String gender, String nation, String teamName,
-                             List<StartListMember> members, List<String> computed) {
+                             List<StartListMember> members, List<String> computed,
+                             List<String> heatStartTimes) {
 
     /** The fields that can be calculated from a competition file. */
-    public static final List<String> COMPUTABLE_FIELDS = List.of("className", "startTime", "course");
+    public static final List<String> COMPUTABLE_FIELDS =
+            List.of("className", "startTime", "course", "heatStartTimes");
 
     /** Longest accepted value of a single field. A defensive bound, not a competition rule. */
     public static final int MAX_VALUE_CHARS = 1_024;
@@ -91,6 +99,16 @@ public record StartListEntry(String bib, String className, String startTime, Str
         if (!COMPUTABLE_FIELDS.containsAll(computed)) {
             throw new IllegalArgumentException("Unbekanntes berechnetes Feld: " + computed);
         }
+        heatStartTimes = heatStartTimes(heatStartTimes);
+    }
+
+    /** An entry without heat start times. */
+    public StartListEntry(String bib, String className, String startTime, String lastName,
+                          String firstName, String club, String association, String course,
+                          String birthYear, String gender, String nation, String teamName,
+                          List<StartListMember> members, List<String> computed) {
+        this(bib, className, startTime, lastName, firstName, club, association, course, birthYear,
+                gender, nation, teamName, members, computed, List.of());
     }
 
     /** An entry with imported values only. */
@@ -140,6 +158,22 @@ public record StartListEntry(String bib, String className, String startTime, Str
             throw new StartListFormatException("Ungültige Startzeit: " + value);
         }
         return ZERO_FRACTION.matcher(value).replaceFirst("");
+    }
+
+    /** Heat start times, each checked like {@code startTime}; at most {@link ContractLimits#MAX_HEATS}. */
+    private static List<String> heatStartTimes(List<String> times) {
+        if (times == null || times.isEmpty()) {
+            return List.of();
+        }
+        if (times.size() > ContractLimits.MAX_HEATS) {
+            throw new StartListFormatException("Mehr als " + ContractLimits.MAX_HEATS
+                    + " Heat-Startzeiten");
+        }
+        List<String> checked = new ArrayList<>(times.size());
+        for (int index = 0; index < times.size(); index++) {
+            checked.add(startTime(optional(times.get(index), "Startzeit Heat " + (index + 1))));
+        }
+        return List.copyOf(checked);
     }
 
     /** True when this entry carries a start time. */

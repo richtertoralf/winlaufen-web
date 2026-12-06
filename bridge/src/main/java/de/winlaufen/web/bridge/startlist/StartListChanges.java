@@ -32,7 +32,8 @@ public final class StartListChanges {
             new Field("birthYear", StartListEntry::birthYear),
             new Field("gender", StartListEntry::gender),
             new Field("nation", StartListEntry::nation),
-            new Field("teamName", StartListEntry::teamName));
+            new Field("teamName", StartListEntry::teamName),
+            new Field("heatStartTimes", entry -> String.join(", ", entry.heatStartTimes())));
 
     /**
      * @param changes          the listed changes, at most {@link #MAX_LISTED}

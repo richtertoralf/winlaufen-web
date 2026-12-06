@@ -350,6 +350,10 @@ So importieren Sie:
    an (**Listen → Startliste**); sonst fehlen im Export die Startzeiten.
    Starten Teilnehmer nach Mitternacht, importieren Sie die Wettkampfdatei: Der
    Export kürzt Startzeiten nach Mitternacht, und Sprecher-Web lehnt ihn dann ab.
+   Beim Techniksprint übernimmt Sprecher-Web die Startzeiten aller Heats, aus
+   dem Export wie aus der Wettkampfdatei. Die Ergebnisanzeige zeigt in der
+   Startliste je Heat eine Spalte; auf dem Smartphone stehen weitere Heats in
+   den Teilnehmerdetails.
 2. In Bridge Control zum Abschnitt **Startliste** blättern.
 3. **Datei auswählen** und **Startliste importieren** anklicken.
 4. Bei Erfolg erscheint „Startliste erfolgreich importiert“ mit Teilnehmerzahl,

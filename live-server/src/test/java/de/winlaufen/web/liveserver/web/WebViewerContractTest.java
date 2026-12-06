@@ -179,7 +179,7 @@ class WebViewerContractTest {
 
         for (String role : new String[]{
                 "if (header === name) return 'name';",
-                "if (header === 'Rang' || header === 'Startzeit') return 'lead';",
+                "if (header === 'Rang' || header === 'Startzeit' || header === 'Startzeit Heat 1') return 'lead';",
                 "if (header === time) return 'time';",
                 "if (header === 'Rückstand') return time ? 'gap' : 'keep';",
                 "if (header === 'Name, Vorname' && name === 'Staffel') return 'runner';",

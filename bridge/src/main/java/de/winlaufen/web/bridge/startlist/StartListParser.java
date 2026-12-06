@@ -42,6 +42,10 @@ import java.util.regex.Pattern;
  * column is the team name and becomes {@code teamName}, the groups become {@code members}.
  * {@code Laufzeit n} and {@code Schießen n} are empty in a start-list export and are not taken
  * over.
+ *
+ * <p>A technique sprint export (#189) has the columns {@code Startzeit Heat 1} to
+ * {@code Startzeit Heat 4} instead of {@code Startzeit}. They become {@code heatStartTimes}, and
+ * {@code Startzeit Heat 1} is also {@code startTime}.
  */
 public final class StartListParser {
 
@@ -60,6 +64,12 @@ public final class StartListParser {
     /** A numbered column group of a relay export, for example {@code Vorname 2}. */
     private static final Pattern MEMBER_COLUMN =
             Pattern.compile("(Vorname|Name|Verein|Laufzeit|Schießen) ([1-9][0-9]?)");
+
+    /**
+     * A start time per heat of a technique sprint (#189), for example {@code Startzeit Heat 2}.
+     * WinLaufen 21.0 writes these columns instead of {@code Startzeit}, always all four.
+     */
+    private static final Pattern HEAT_COLUMN = Pattern.compile("Startzeit Heat ([1-9])");
 
     /** Defensive bound on the accepted upload size. The largest observed real export is ~260 KB. */
     public static final int MAX_INPUT_BYTES = 16 * 1024 * 1024;
@@ -180,7 +190,7 @@ public final class StartListParser {
         Set<String> found = new HashSet<>();
         for (String cell : header) {
             String name = normalize(cell);
-            if (KNOWN_COLUMNS.contains(name)) {
+            if (KNOWN_COLUMNS.contains(name) || heatNumber(name) > 0) {
                 found.add(name);
             }
         }
@@ -280,7 +290,7 @@ public final class StartListParser {
             if (name.isEmpty()) {
                 continue;
             }
-            if (!KNOWN_COLUMNS.contains(name) && memberPosition(name) == 0) {
+            if (!KNOWN_COLUMNS.contains(name) && memberPosition(name) == 0 && heatNumber(name) == 0) {
                 // #176: WinLaufen offers several exports; this one is not the start list export.
                 throw new StartListFormatException("Unbekannte Spalte: " + name + ". Exportieren"
                         + " Sie die Startliste in WinLaufen mit „aus Startliste/Startboxenliste“"
@@ -301,7 +311,38 @@ public final class StartListParser {
             throw new StartListFormatException(
                     "Spalte Vorname neben den Staffel-Spalten ist nicht vorgesehen");
         }
+        // #189: the heats are numbered from 1 without gaps, and which column would be the start
+        // time next to an unnumbered one is not known; anything else is refused, not guessed.
+        int heats = heatCount(columns);
+        for (int heat = 1; heat <= heats; heat++) {
+            if (!columns.containsKey("Startzeit Heat " + heat)) {
+                throw new StartListFormatException("Spalte Startzeit Heat " + heat + " fehlt");
+            }
+        }
+        if (heats > 0 && columns.containsKey("Startzeit")) {
+            throw new StartListFormatException(
+                    "Spalte Startzeit neben den Spalten Startzeit Heat ist nicht vorgesehen");
+        }
         return columns;
+    }
+
+    /** The heat of a {@code Startzeit Heat n} column, or 0 for any other column. */
+    private static int heatNumber(String name) {
+        Matcher matcher = HEAT_COLUMN.matcher(name);
+        if (!matcher.matches()) {
+            return 0;
+        }
+        int heat = Integer.parseInt(matcher.group(1));
+        return heat <= ContractLimits.MAX_HEATS ? heat : 0;
+    }
+
+    /** The highest heat column in the header; 0 for a start list without heats. */
+    private static int heatCount(Map<String, Integer> columns) {
+        int heats = 0;
+        for (String name : columns.keySet()) {
+            heats = Math.max(heats, heatNumber(name));
+        }
+        return heats;
     }
 
     /** The group number of a relay column, or 0 for any other column. */
@@ -341,10 +382,15 @@ public final class StartListParser {
                 members.add(member);
             }
         }
+        // #189: with heats, startTime is the one of heat 1.
+        List<String> heatStartTimes = new ArrayList<>();
+        for (int heat = 1; heat <= heatCount(columns); heat++) {
+            heatStartTimes.add(cell(columns, row, "Startzeit Heat " + heat));
+        }
         return new StartListEntry(
                 cell(columns, row, "StNr"),
                 cell(columns, row, "Klasse"),
-                cell(columns, row, "Startzeit"),
+                heatStartTimes.isEmpty() ? cell(columns, row, "Startzeit") : heatStartTimes.getFirst(),
                 team ? "" : cell(columns, row, "Name"),
                 cell(columns, row, "Vorname"),
                 cell(columns, row, "Verein"),
@@ -354,7 +400,7 @@ public final class StartListParser {
                 cell(columns, row, "Geschlecht"),
                 cell(columns, row, "Nation"),
                 team ? cell(columns, row, "Name") : "",
-                members);
+                members, List.of(), heatStartTimes);
     }
 
     /** A row may be shorter than the header; the missing trailing columns are simply empty. */

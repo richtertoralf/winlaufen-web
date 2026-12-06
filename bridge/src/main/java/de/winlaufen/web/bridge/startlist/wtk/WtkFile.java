@@ -20,6 +20,7 @@ import java.util.Map;
 final class WtkFile {
 
     private static final int HEADER = 0;
+    private static final int COMPETITION_TYPE = 3;
     private static final int LIST_HEADS = 4;
     private static final int START_PROTOCOL = 5;
     private static final int FINISH_PROTOCOL = 6;
@@ -76,6 +77,11 @@ final class WtkFile {
     /** Timing precision of a competition, an index into WinLaufen's list of six levels. */
     int precision(int competition) {
         return intAt(list(at(header(), 20)), competition);
+    }
+
+    /** The competition type of a competition, for example {@code Techniksprint} (#189). */
+    String competitionType(int competition) {
+        return text(list(object(COMPETITION_TYPE)), competition);
     }
 
     String drawMode(int competition) {

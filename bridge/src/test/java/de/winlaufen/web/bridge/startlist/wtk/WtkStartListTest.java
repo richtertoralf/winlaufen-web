@@ -8,7 +8,12 @@ import de.winlaufen.web.contract.StartListMember;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.EOFException;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -16,6 +21,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.Vector;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -86,6 +94,9 @@ class WtkStartListTest {
                 assertEquals(row.get("Nation"), entry.nation(), where + " Nation");
             }
             assertTrue(entry.computed().contains("className"), where);
+            // #189: [21] is in every file, but only a technique sprint has heats
+            assertEquals(List.of(), entry.heatStartTimes(), where + " Heats");
+            assertTrue(!entry.computed().contains("heatStartTimes"), where);
             if (name.startsWith("G1")) {
                 // #175: every start time was recorded in the protocol and is taken over
                 assertTrue(!entry.computed().contains("startTime"), where);
@@ -144,6 +155,112 @@ class WtkStartListTest {
             }
         }
         assertEquals(3, statuses);
+    }
+
+    /**
+     * #189: a technique sprint saved by WinLaufen 21.0 after the draw ({@code TS1}) and after both
+     * heats ({@code TS3}), each with its export. The export has {@code Startzeit Heat 1} to
+     * {@code 4} instead of {@code Startzeit}; heats 3 and 4 were not used and carry the default
+     * times, which are kept. No start time was recorded, so all of them are planned.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"TS1", "TS3"})
+    void aTechniqueSprintEqualsWinLaufenExportInEveryHeat(String name) throws IOException {
+        StartListImport parsed = StartListParser.parse(resource(name + ".wtk"), name + ".wtk");
+        Map<String, StartListEntry> actual = new LinkedHashMap<>();
+        parsed.entries().forEach(entry -> actual.put(entry.bib(), entry));
+
+        List<Map<String, String>> rows = export(name);
+        assertEquals(16, rows.size());
+        for (Map<String, String> row : rows) {
+            StartListEntry entry = actual.get(row.get("StNr"));
+            String where = name + " StNr " + row.get("StNr");
+            assertNotNull(entry, where);
+            assertEquals(row.get("Klasse"), entry.className(), where);
+            assertEquals(row.get("Startzeit Heat 1"), entry.startTime(), where + " Startzeit");
+            List<String> heats = new ArrayList<>();
+            for (int heat = 1; heat <= 4; heat++) {
+                heats.add(row.get("Startzeit Heat " + heat));
+            }
+            assertEquals(heats, entry.heatStartTimes(), where + " Heats");
+            assertTrue(entry.computed().containsAll(List.of("startTime", "heatStartTimes")), where);
+        }
+        assertEquals(rows.size(), actual.size());
+    }
+
+    /**
+     * #189: a technique sprint. Built from the single-start case R01 with what WinLaufen 21.0
+     * stores for one: the competition type, the first starts of heats 2 to 4 per start area in
+     * {@code [21]} and a start protocol with the heat in its fourth column, one line per start
+     * number and heat. Planned heat start times follow the rule of {@code startTime} from the
+     * first start of the heat; a recorded one replaces it in its heat only.
+     */
+    @org.junit.jupiter.api.Test
+    void aTechniqueSprintHasTheStartTimesOfAllHeats() throws Exception {
+        List<Object> objects = objects(resource("R01.wtk"));
+        @SuppressWarnings("unchecked")
+        Vector<Object> types = (Vector<Object>) objects.get(3);
+        types.set(0, "Techniksprint");
+        for (Object area : (Vector<?>) ((Vector<?>) objects.get(11)).get(0)) {
+            @SuppressWarnings("unchecked")
+            Vector<Object> row = (Vector<Object>) area;
+            row.set(21, new String[] {"11:30:00", "12:00:00", "12:30:00"});
+        }
+        Object[] startProtocol = (Object[]) ((Vector<?>) objects.get(5)).get(0);
+        startProtocol[0] = new Vector<>(List.of(
+                new Vector<>(List.of("1", "2", "1", "", "4")),
+                new Vector<>(List.of("11:00:05.50", "11:00:21.00", "11:30:02.25", "11:30:50.00", "n")),
+                new Vector<>(List.of("", "", "", "", "")),
+                new Vector<>(List.of("1", "1", "2", "2", "2"))));
+
+        StartListImport parsed = StartListParser.parse(wtk(objects), "TS.wtk");
+        Map<String, StartListEntry> actual = new LinkedHashMap<>();
+        parsed.entries().forEach(entry -> actual.put(entry.bib(), entry));
+        Map<String, String> exported = new LinkedHashMap<>();
+        export("R01").forEach(row -> exported.put(row.get("StNr"), row.get("Startzeit")));
+        assertEquals("11:00:00", exported.get("1"), "the fixture: area start 11:00:00, 20 s");
+        assertEquals("11:00:40", exported.get("3"));
+
+        StartListEntry first = actual.get("1");
+        assertEquals("11:00:05.50", first.startTime(), "recorded in heat 1");
+        assertEquals(List.of("11:00:05.50", "11:30:02.25", "12:00:00", "12:30:00"),
+                first.heatStartTimes());
+        assertEquals("11:00:21", actual.get("2").startTime());
+        assertEquals(List.of("11:00:21", "11:30:20", "12:00:20", "12:30:20"),
+                actual.get("2").heatStartTimes(), "heat 2 of StNr 1 is not the one of StNr 2");
+        StartListEntry third = actual.get("3");
+        assertEquals(exported.get("3"), third.startTime(), "planned, as before");
+        assertEquals(List.of("11:00:40", "11:30:40", "12:00:40", "12:30:40"),
+                third.heatStartTimes());
+        assertTrue(third.computed().containsAll(List.of("startTime", "heatStartTimes")));
+        assertEquals(exported.get("4"), actual.get("4").startTime(),
+                "a status in heat 2 does not touch heat 1");
+        assertEquals("", actual.get("4").heatStartTimes().get(1), "a status only: no start time");
+    }
+
+    /** The top-level objects of a fictive test file, for building a variant of it. */
+    private static List<Object> objects(byte[] data) throws Exception {
+        List<Object> objects = new ArrayList<>();
+        try (ObjectInputStream input = new ObjectInputStream(
+                new GZIPInputStream(new ByteArrayInputStream(data)))) {
+            while (true) {
+                try {
+                    objects.add(input.readObject());
+                } catch (EOFException end) {
+                    return objects;
+                }
+            }
+        }
+    }
+
+    private static byte[] wtk(List<Object> objects) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream output = new ObjectOutputStream(new GZIPOutputStream(bytes))) {
+            for (Object object : objects) {
+                output.writeObject(object);
+            }
+        }
+        return bytes.toByteArray();
     }
 
     /** Draw by categories without any category: WinLaufen shows no class, nothing is taken over. */

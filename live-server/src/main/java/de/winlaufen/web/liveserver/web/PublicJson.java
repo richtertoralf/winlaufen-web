@@ -292,6 +292,7 @@ public final class PublicJson {
             entries.append("{\"bib\":").append(quote(row.bib()))
                     .append(",\"className\":").append(quote(row.className()))
                     .append(",\"startTime\":").append(quote(row.startTime()))
+                    .append(",\"heatStartTimes\":").append(heatStartTimes(row.heatStartTimes()))
                     .append(",\"lastName\":").append(quote(row.lastName()))
                     .append(",\"firstName\":").append(quote(row.firstName()))
                     .append(",\"club\":").append(quote(row.club()))
@@ -307,6 +308,21 @@ public final class PublicJson {
                     .append('}');
         }
         return entries.append(']').toString();
+    }
+
+    /**
+     * #189: start times per heat, index = {@code roundOrHeat}; {@code []} when the source has none
+     * or the bridge is older than the field. An empty value stays {@code ""} at its index.
+     */
+    private static String heatStartTimes(List<String> times) {
+        StringBuilder out = new StringBuilder("[");
+        for (String time : times == null ? List.<String>of() : times) {
+            if (out.length() > 1) {
+                out.append(',');
+            }
+            out.append(quote(time));
+        }
+        return out.append(']').toString();
     }
 
     /** #158: fields calculated from the competition file; a bridge leaves the list out when none. */

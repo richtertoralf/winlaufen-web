@@ -342,4 +342,61 @@ class StartListContractTest {
         assertThrows(ContractViolationException.class, () -> ContractJson.startList(
                 envelope(List.of(team(List.of(new StartListMember(1, null, "", "")))))));
     }
+
+    // --- Heat start times (#189) ---------------------------------------------------------------
+
+    private static StartListRow heats(List<String> times) {
+        return new StartListRow("1", "Herren 21", "17:40:00", "MUSTER", "Max", "", "", "10.0",
+                "2000", "m", "", "", List.of(), List.of("className", "heatStartTimes"), times);
+    }
+
+    @Test
+    void heatStartTimesSurviveTheRoundTripWithEmptyValuesInPlace() throws Exception {
+        StartListRow row = heats(List.of("17:40:00", "", "18:00:01.20", "11:30:00"));
+
+        StartListEnvelope back = ContractJson.readStartList(
+                ContractJson.startList(envelope(List.of(row))));
+
+        assertEquals(row, back.entries().getFirst());
+    }
+
+    /** Without heats the field stays off the wire, so a live server before #189 reads the list. */
+    @Test
+    void aStartListWithoutHeatsHasNoHeatFieldOnTheWire() {
+        assertFalse(ContractJson.startList(envelope(List.of(row("1", "U16"))))
+                .contains("\"heatStartTimes\":"));
+        assertFalse(ContractJson.startList(envelope(List.of(heats(List.of()))))
+                .contains("\"heatStartTimes\":"));
+    }
+
+    @Test
+    void heatStartTimesKeepToTheBoundAndAreNeverNull() {
+        assertThrows(ContractViolationException.class, () -> ContractJson.startList(envelope(
+                List.of(heats(List.of("10:00:00", "10:30:00", "11:00:00", "11:30:00", "12:00:00"))))));
+        List<String> withNull = new ArrayList<>();
+        withNull.add(null);
+        assertThrows(ContractViolationException.class,
+                () -> ContractJson.startList(envelope(List.of(heats(withNull)))));
+        assertThrows(ContractViolationException.class, () -> ContractJson.startList(envelope(
+                List.of(heats(List.of("x".repeat(ContractLimits.MAX_START_LIST_VALUE_CHARS + 1)))))));
+    }
+
+    /** The largest importable start list still fits when every entry has four heats. */
+    @Test
+    void theLargestStartListWithFourHeatsStillFitsTheMessageLimit() {
+        List<StartListRow> rows = new ArrayList<>();
+        for (StartListRow row : realisticRows(ContractLimits.MAX_START_LIST_ENTRIES, 200)) {
+            rows.add(new StartListRow(row.bib(), row.className(), row.startTime(), row.lastName(),
+                    row.firstName(), row.club(), row.association(), row.course(), row.birthYear(),
+                    row.gender(), row.nation(), "", List.of(),
+                    List.of("className", "startTime", "course", "heatStartTimes"),
+                    List.of("10:00:15.25", "10:30:15.25", "11:00:15.25", "11:30:15.25")));
+        }
+
+        String json = ContractJson.startList(envelope(rows));
+
+        assertTrue(json.length() < ContractLimits.MAX_JSON_CHARS, json.length() + " characters");
+        assertTrue(json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+                < ContractLimits.MAX_INGEST_MESSAGE_BYTES);
+    }
 }

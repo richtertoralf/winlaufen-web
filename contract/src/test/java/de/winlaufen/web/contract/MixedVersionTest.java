@@ -130,4 +130,16 @@ class MixedVersionTest {
         assertNull(value.entries().get(0).teamName());
         assertNull(value.entries().get(0).members());
     }
+
+    /**
+     * #189: an entry from a bridge before {@code heatStartTimes} reads with the field unknown,
+     * which a reader treats like a start list without heats.
+     */
+    @Test
+    void aStartListFromABridgeBeforeHeatsHasNoHeatStartTimes() throws Exception {
+        String startList = """
+                {"type":"startlist","schemaVersion":1,"channelId":"local","streamId":"s1",                "generation":2,"source":"IMPORT_WTK","sourceLabel":"TS.wtk",                "entries":[{"bib":"1","className":"Herren 21","startTime":"17:40:00",                "lastName":"Muster","firstName":"Max","club":"SV","association":"SVS",                "course":"10.0","birthYear":"2000","gender":"m","nation":"",                "teamName":"","members":[],"computed":["className","startTime"]}]}""";
+
+        assertNull(ContractJson.readStartList(startList).entries().get(0).heatStartTimes());
+    }
 }

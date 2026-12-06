@@ -360,7 +360,8 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
                 entry.lastName(), entry.firstName(), entry.club(), entry.association(),
                 entry.course(), entry.birthYear(), entry.gender(), entry.nation(),
                 entry.teamName(), entry.members(),
-                entry.computed().isEmpty() ? null : entry.computed());
+                entry.computed().isEmpty() ? null : entry.computed(),
+                entry.heatStartTimes().isEmpty() ? null : entry.heatStartTimes());
     }
 
     private void evaluateAckLiveness() {
