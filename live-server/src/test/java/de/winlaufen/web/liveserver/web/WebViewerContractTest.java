@@ -145,17 +145,17 @@ class WebViewerContractTest {
             assertTrue(script.contains("header === '" + header + "'"), "missing column rule " + header);
         }
         assertTrue(script.indexOf("node.createTHead()") < script.indexOf("node.createTBody()"));
-        assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--tabs-height) + var(--sticky-context,0px));"),
+        assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));"),
                 "column heads stay visible below header, tabs and, in LIVE, the class line while the page scrolls");
         assertTrue(css.contains("header{position:sticky;top:0;"), "the header with time and status stays visible");
-        assertTrue(css.contains(".tabs{position:sticky;top:var(--header-height,0px);"));
-        assertTrue(css.contains("#live .context{position:sticky;top:calc(var(--header-height,0px) + var(--tabs-height));"),
+        assertTrue(css.contains(".tabs{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px));"));
+        assertTrue(css.contains("#live .context{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height));"),
                 "LIVE keeps the shown class and round visible");
         assertTrue(css.contains(".table-wrap{width:100%;overflow:visible"),
                 "no scroll area of its own: the table fits, and the sticky heads follow the page");
         assertTrue(css.contains("table{width:100%;border-collapse:collapse;font-size:16px;"),
                 "table content stays readable on the standard display");
-        assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;"),
+        assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;"),
                 "headers remain smaller than table content");
         assertTrue(css.contains("th.numeric-cell,td.numeric-cell{text-align:right}"),
                 "numeric cells are right aligned semantically");
@@ -260,13 +260,13 @@ class WebViewerContractTest {
                 "one definition, one call after LIVE is drawn, one when LIVE is opened");
         assertTrue(script.contains("+ (leader && leader !== row ? leader.getBoundingClientRect().height : 0);"),
                 "the current finisher never hides below the pinned leader");
-        assertTrue(script.contains("const covered = ['header', '.tabs', '#live .context', '#live thead']"),
+        assertTrue(script.contains("const covered = ['header', '#event', '.tabs', '#live .context', '#live thead']"),
                 "nor below the rows that stay at the top");
         assertTrue(script.contains("snapshot.rows.map(row => columns.map(column => row[column.index] ?? '')), highlighted, true);"),
                 "result tables pin their first row");
         assertTrue(script.contains("item.entries.map(entry => columns.map(column => column.value(entry) || '')), -1);"),
                 "the start list has no leader and pins nothing");
-        assertTrue(css.contains(".pin-leader tbody tr:first-child td{position:sticky;top:calc(var(--header-height,0px) + var(--tabs-height) + var(--sticky-context,0px) + var(--head-height,0px));z-index:1;background:var(--leader);font-weight:700;"),
+        assertTrue(css.contains(".pin-leader tbody tr:first-child td{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px) + var(--head-height,0px));z-index:1;background:var(--leader);font-weight:700;"),
                 "the leader is pale gold, bold and stays below the column heads");
         assertTrue(css.contains(".pin-leader tbody tr.current:first-child td{background:inherit;"),
                 "if the leader is the current finish, its blue wins");

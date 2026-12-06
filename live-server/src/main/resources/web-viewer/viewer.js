@@ -54,6 +54,7 @@ document.querySelectorAll('.tabs button').forEach(button => button.addEventListe
   });
   document.querySelectorAll('.view').forEach(item => item.classList.toggle('active', item.id === button.dataset.view));
   // Eine verborgene Tabelle laesst sich nicht vermessen; sichtbar geworden, waehlt sie ihre Spalten.
+  renderEvent();
   updateStickyOffsets();
   layoutTable(document.querySelector(`#${button.dataset.view} .table-wrap`));
   showCurrentFinish(true);
@@ -181,7 +182,7 @@ function showCurrentFinish(opened) {
   // Kopfzeile, Reiter, Klassenzeile, Spaltenkoepfe und der Fuehrende bleiben oben stehen und
   // verdecken diesen Teil des Bildschirms.
   const leader = view.querySelector('tbody tr:first-child');
-  const covered = ['header', '.tabs', '#live .context', '#live thead']
+  const covered = ['header', '#event', '.tabs', '#live .context', '#live thead']
     .reduce((sum, selector) => sum + document.querySelector(selector).getBoundingClientRect().height, 0)
     + (leader && leader !== row ? leader.getBoundingClientRect().height : 0);
   // Unten bleibt die Fusszeile stehen.
@@ -446,6 +447,7 @@ window.addEventListener('resize', () => {
 function updateStickyOffsets() {
   const root = document.documentElement.style;
   root.setProperty('--header-height', `${document.querySelector('header').getBoundingClientRect().height}px`);
+  root.setProperty('--event-height', `${document.querySelector('#event').getBoundingClientRect().height}px`);
   root.setProperty('--context-height', `${document.querySelector('#live .context').getBoundingClientRect().height}px`);
 }
 
@@ -467,6 +469,7 @@ function emptyNote(text) {
 // Teilnehmer in der Reihenfolge der Datei. Es wird nirgends nachsortiert.
 let startListClasses = [];
 let startListClassIndex = 0;
+let competitionInfo = null;
 let startListColumns = [];
 let startListPublicationRevision = -1;
 
@@ -516,7 +519,31 @@ function receiveStartList(message) {
   // Nach einem neuen Import und nach einem Reconnect bleibt der Betrachter bei seiner Klasse,
   // solange es sie noch gibt; sonst beginnt die Ansicht wieder bei der ersten.
   startListClassIndex = Math.max(0, startListClasses.findIndex(item => item.name === previousName));
+  competitionInfo = message.competitionInfo || null;
+  renderEvent();
   renderStartList();
+}
+
+/**
+ * Datum, Ort und Titel der Veranstaltung aus den Ausschreibungsdaten der Wettkampfdatei, so wie in
+ * WinLaufen eingegeben; die Zeile bleibt beim Scrollen stehen. Die Startliste nimmt den Listenkopf „Startliste“, LIVE und
+ * Ergebnisse die „Ergebnisliste“; ist dieser leer, den ersten Listenkopf mit Angaben. Ohne
+ * Wettkampfdatei oder ohne Angaben erscheint nichts.
+ */
+function renderEvent() {
+  const block = document.querySelector('#event');
+  const meta = document.querySelector('#event-meta');
+  const title = document.querySelector('#event-title');
+  const heads = competitionInfo?.listHeads || [];
+  const wanted = document.querySelector('#startlist').classList.contains('active') ? 'Startliste' : 'Ergebnisliste';
+  const filled = head => Boolean(head && (head.title || head.place || head.date));
+  const head = [heads.find(item => item.list === wanted), ...heads].find(filled);
+  meta.textContent = head ? [head.date, head.place].filter(Boolean).join(' · ') : '';
+  title.textContent = head?.title || '';
+  meta.hidden = !meta.textContent;
+  title.hidden = !title.textContent;
+  block.hidden = !head;
+  updateStickyOffsets();
 }
 
 /** Klassen in der Reihenfolge ihres ersten Auftretens, Eintraege in Dateireihenfolge. */
