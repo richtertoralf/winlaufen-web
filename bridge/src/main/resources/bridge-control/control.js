@@ -595,11 +595,7 @@ function showConfig(config, includeSourceAndPresentation = true) {
     for (const [name, checked] of Object.entries(config.presentation)) {
       if (name !== 'event') form.elements[name].checked = checked;
     }
-    // #193: In der Konfiguration stehen nur die Einträge des Bedieners.
-    const event = config.presentation.event || {};
-    form.elements.eventTitle.value = event.title || '';
-    form.elements.eventPlace.value = event.place || '';
-    form.elements.eventDate.value = event.date || '';
+    showOperatorEvent(config.presentation.event);
   }
   targets.replaceChildren();
   localTargets.replaceChildren();
@@ -827,6 +823,7 @@ function showStatus(status) {
   showCompetitionTimeZone(status.competitionTimeZone);
   showConfigNotices(status.notices);
   showStartList(status.startList);
+  followOperatorEvent(status.startList);
 
   targetNodes().forEach(node => {
     const id = node.querySelector('[data-name=id]').value;
@@ -917,6 +914,31 @@ const FIELD_NAMES = {startTime: 'Startzeit', course: 'Strecke', lastName: 'Name'
 function localTime(iso) {
   const date = new Date(iso);
   return iso && !Number.isNaN(date.getTime()) ? date.toLocaleString('de-DE') : '';
+}
+
+/** #193: In der Konfiguration stehen nur die Einträge des Bedieners. */
+function showOperatorEvent(event) {
+  form.elements.eventTitle.value = (event && event.title) || '';
+  form.elements.eventPlace.value = (event && event.place) || '';
+  form.elements.eventDate.value = (event && event.date) || '';
+}
+
+/**
+ * #193: Eine neue Wettkampfdatei und „Neuer Wettkampf“ löschen die Einträge des Bedieners, auch
+ * wenn der Import aus einem anderen Fenster kam. Die Felder holen sich deshalb nach jeder neuen
+ * Startliste den gespeicherten Stand; sonst legte das nächste „Speichern“ die alten Einträge wieder an.
+ */
+let shownStartList;
+async function followOperatorEvent(startList) {
+  const key = startList ? `${startList.generation}|${startList.importedAt}` : '';
+  if (shownStartList === undefined) { shownStartList = key; return; }
+  if (key === shownStartList) return;
+  try {
+    showOperatorEvent((await fetch('/api/v1/config').then(json)).presentation.event);
+    shownStartList = key;
+  } catch (error) {
+    // Der nächste Statusabruf versucht es wieder.
+  }
 }
 
 /**

@@ -10,6 +10,7 @@ import de.winlaufen.web.bridge.output.OutputTargetManager;
 import de.winlaufen.web.bridge.source.winlaufen.WinLaufenClient;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
 import de.winlaufen.web.bridge.startlist.StartListImport;
+import de.winlaufen.web.bridge.startlist.StartListSource;
 import de.winlaufen.web.bridge.startlist.PublicEvent;
 import de.winlaufen.web.bridge.startlist.StartListStore;
 import de.winlaufen.web.bridge.state.CanonicalStateStore;
@@ -21,6 +22,7 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 /**
  * Bridge runtime. Owns the WinLaufen source, the canonical state, the organiser configuration and
@@ -61,9 +63,7 @@ public final class BridgeMain {
         CanonicalStateStore state = new CanonicalStateStore(
                 PublicEvent.published(config.get().presentation(), startLists.current().competitionInfo()),
                 config.get().competitionTimeZone());
-        // #193: a competition file brings or replaces the event's values from the file.
-        startLists.addListener(list -> state.presentation(
-                PublicEvent.published(config.get().presentation(), list.competitionInfo())));
+        startLists.addListener(eventFollowsStartList(configStore, config, state));
         WinLaufenClient source = new WinLaufenClient(config.get().sourceHost(), state);
         String streamId = UUID.randomUUID().toString();
         OutputTargetManager outputs = new OutputTargetManager(config.get().targets(), streamId,
@@ -150,18 +150,51 @@ public final class BridgeMain {
         void run() throws IOException;
     }
 
-    /** #193: "Neuer Wettkampf" also discards what the operator entered for the previous event. */
+    /**
+     * #193: "Neuer Wettkampf" and a new competition file discard what the operator entered for the
+     * previous event, so a title typed for one competition never stands above the next one.
+     */
     static void forgetOperatorEvent(BridgeConfigStore configStore, AtomicReference<BridgeConfig> config)
             throws IOException {
         BridgeConfig old = config.get();
         if (old.presentation().event() == null) {
             return;
         }
-        BridgeConfig next = new BridgeConfig(old.sourceType(), old.sourceHost(),
-                old.controlBindAddress(), old.controlPort(), old.targets(),
-                old.presentation().withEvent(null), old.competitionTimeZone());
+        BridgeConfig next = withoutEvent(old);
         configStore.save(next);
         config.set(next);
+    }
+
+    private static BridgeConfig withoutEvent(BridgeConfig old) {
+        return new BridgeConfig(old.sourceType(), old.sourceHost(), old.controlBindAddress(),
+                old.controlPort(), old.targets(), old.presentation().withEvent(null),
+                old.competitionTimeZone());
+    }
+
+    /**
+     * #193: the presentation after a start list was adopted. A competition file brings the event's
+     * values from the file and replaces the operator's entries; an export carries no event and
+     * leaves them alone.
+     *
+     * <p>The start list is already in force when this runs. Should the configuration not be
+     * writable, the entries are still dropped for this run, so the file's values are shown, and
+     * the failure is reported.
+     */
+    static Consumer<CanonicalStartList> eventFollowsStartList(BridgeConfigStore configStore,
+                                                              AtomicReference<BridgeConfig> config,
+                                                              CanonicalStateStore state) {
+        return list -> {
+            if (list.source() == StartListSource.IMPORT_WTK) {
+                try {
+                    forgetOperatorEvent(configStore, config);
+                } catch (IOException ex) {
+                    config.set(withoutEvent(config.get()));
+                    System.out.println("WARNUNG: Einträge zur Veranstaltung nicht gelöscht ("
+                            + configStore.path() + "): " + ex.getMessage());
+                }
+            }
+            state.presentation(PublicEvent.published(config.get().presentation(), list.competitionInfo()));
+        };
     }
 
     /**

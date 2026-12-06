@@ -158,7 +158,7 @@ class PublicJsonTest {
 
     /** #193: the browser and the read API publish the event exactly as the bridge resolved it. */
     @Test
-    void thePresentationCarriesTheResolvedEventOnlyWhenThereIsOne() throws Exception {
+    void thePresentationCarriesTheResolvedEventOrNull() throws Exception {
         var event = new de.winlaufen.web.contract.EventInfo("Beispiellauf", "Musterberg", "21.11.2031",
                 new de.winlaufen.web.contract.EventInfo.Origins("OPERATOR", "IMPORT_WTK", "IMPORT_WTK"));
         var withEvent = new PublishedState(5, "stream", 4, CanonicalState.empty(),
@@ -175,7 +175,8 @@ class PublicJsonTest {
         var without = new PublishedState(5, "stream", 4, CanonicalState.empty(),
                 PresentationConfig.defaults(), SourceHealth.CONNECTED, true, 1_000, 1_000,
                 ClockMeasurement.none());
-        assertFalse(MAPPER.readTree(PublicJson.state(without)).get("presentation").has("event"));
+        assertTrue(MAPPER.readTree(PublicJson.state(without)).get("presentation").get("event").isNull(),
+                "nothing set is null, not a missing key");
     }
 
     @Test

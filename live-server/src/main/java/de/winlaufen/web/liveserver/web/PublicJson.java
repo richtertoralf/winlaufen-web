@@ -404,8 +404,10 @@ public final class PublicJson {
                 + ",\"showNation\":" + config.showNation()
                 + ",\"showShooting\":" + config.showShooting()
                 + ",\"showPublicMessages\":" + config.showPublicMessages()
-                // #193: the event as the bridge resolved it; absent when none of its values is set.
-                + (config.event() == null ? "" : ",\"event\":" + de.winlaufen.web.contract.ContractJson.write(config.event()))
+                // #193: the event as the bridge resolved it; null when none of its values is set, so a
+                // reader can tell "nothing set" from a live server that does not know the field.
+                + ",\"event\":" + (config.event() == null ? "null"
+                        : de.winlaufen.web.contract.ContractJson.write(config.event()))
                 + "}";
     }
 

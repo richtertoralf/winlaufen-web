@@ -256,14 +256,25 @@ Ergebnisse. **Wer bei getrennten Rechnern eine Wettkampfdatei importiert,
 aktualisiert deshalb zuerst den Live Server**; das gehört in die
 Versionshinweise.
 
-**Nach `0.5.4`, noch unveröffentlicht (#193):** Die Darstellung im Snapshot
-trägt `presentation.event`, sobald eine Veranstaltung gesetzt ist. Das ist der
-Fall, wenn der Bediener in Bridge Control Titel, Ort oder Datum einträgt, und
-schon, wenn eine Wettkampfdatei mit diesen Angaben importiert ist. Ein Live
-Server bis 0.5.4 kennt das Feld nicht und lehnt dann jeden Snapshot ab; bis zu
-seiner Aktualisierung veröffentlicht er von dieser Bridge nichts. **Bei
-getrennten Rechnern deshalb zuerst den Live Server aktualisieren**; das gehört
-in die Versionshinweise.
+**Nach `0.5.4`, noch unveröffentlicht (#193): Die Live-Ergebnisse stehen
+still, wenn die Bridge vor dem Live Server aktualisiert wird.** Die Darstellung
+reist mit jedem Snapshot und trägt `presentation.event`, sobald eine
+Veranstaltung gesetzt ist:
+
+- wenn der Bediener in Bridge Control Titel, Ort oder Datum einträgt,
+- schon, wenn eine Wettkampfdatei mit diesen Angaben importiert ist, auch eine
+  vor dem Upgrade gespeicherte.
+
+Ein Live Server bis 0.5.4 kennt das Feld nicht und lehnt dann jeden Snapshot
+ab, nicht nur den Import. Gemessen mit Live Server `v0.5.4` und dem Stand von
+#193: Ohne Veranstaltung laufen die Ergebnisse weiter. Nach dem Import einer
+Wettkampfdatei mit Ausschreibungsdaten bleiben Uhr und Ergebnisse stehen, die
+Ergebnisanzeige meldet die Verbindung zur Bridge als getrennt, und Bridge
+Control zeigt beim Ausgabeziel nur „Verbindung sofort wieder geschlossen“.
+Beide Seiten protokollieren den Grund nicht. Das bleibt so, bis der Live Server
+aktualisiert ist. **Bei getrennten Rechnern deshalb zwingend zuerst den Live
+Server aktualisieren, wie bei 0.5.3**; das gehört deutlich in die
+Versionshinweise.
 
 **Version `0.5.4`** ändert den Vertrag zwischen Bridge und Live Server nicht:
 `contract/` und `live-server/` sind seit `v0.5.3` unverändert. Korrigiert sind

@@ -404,8 +404,12 @@ Ergebnisanzeige über den Reitern zeigt:
   einfach selbst ein.
 - **Werte der Wettkampfdatei verwenden** leert die Felder; nach **Speichern**
   gelten wieder die Werte aus der Datei.
-- Eine neu importierte Wettkampfdatei ändert Ihre Einträge nicht. **Neuer
-  Wettkampf** löscht sie.
+- Eine neu importierte Wettkampfdatei und **Neuer Wettkampf** löschen Ihre
+  Einträge; danach gelten die Werte der Datei. So steht kein Titel des vorigen
+  Wettkampfs über dem nächsten. Korrigieren Sie Titel, Ort oder Datum deshalb
+  am besten in WinLaufen unter „Ausschreibungsdaten editieren“. Ein
+  Startlisten-Export (XLSX, CSV, TXT) enthält keine Veranstaltung und lässt
+  Ihre Einträge stehen.
 
 ### Ergebnisse bereitstellen
 

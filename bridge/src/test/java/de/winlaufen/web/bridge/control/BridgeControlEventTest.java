@@ -43,6 +43,8 @@ class BridgeControlEventTest {
 
     private Path configFile;
     private BridgeConfigStore store;
+    private StartListStore startLists;
+    private CanonicalStateStore state;
     private BridgeControlServer server;
     private final AtomicReference<BridgeConfig> current = new AtomicReference<>();
 
@@ -56,9 +58,10 @@ class BridgeControlEventTest {
                 """);
         store = new BridgeConfigStore(configFile);
         current.set(store.load());
-        server = new BridgeControlServer("127.0.0.1", 0,
-                new CanonicalStateStore(PresentationConfig.defaults(), null),
-                store, StartListStore.besideConfig(configFile),
+        startLists = StartListStore.besideConfig(configFile);
+        state = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        startLists.addListener(BridgeMainAccess.eventFollowsStartList(store, current, state));
+        server = new BridgeControlServer("127.0.0.1", 0, state, store, startLists,
                 current::get, List::of, current::set, List::of, () -> ProtocolVariant.UNKNOWN);
         server.start();
     }
@@ -131,6 +134,48 @@ class BridgeControlEventTest {
         BridgeMainAccess.forgetOperatorEvent(store, current);
         assertNull(current.get().presentation().event());
         assertFalse(Files.readString(configFile).contains("presentation.event"));
+    }
+
+    /** #193: a title typed for the previous competition never stands above the next one. */
+    @Test
+    void aNewCompetitionFileReplacesTheOperatorsEntries() throws Exception {
+        assertEquals(200, importFile("wtk/R12.wtk").statusCode());
+
+        assertNull(current.get().presentation().event());
+        assertFalse(Files.readString(configFile).contains("presentation.event"));
+        var event = state.get().presentation().event();
+        assertEquals("T-Wettkampftitel", event.title(), "the file's values are shown");
+        assertEquals("IMPORT_WTK", event.origins().title());
+    }
+
+    @Test
+    void anExportWithoutEventLeavesTheOperatorsEntries() throws Exception {
+        assertEquals(200, importFile("startlist/winlaufen21-einzelstart.csv").statusCode());
+
+        assertEquals("Alter Titel", current.get().presentation().event().title());
+        assertEquals("OPERATOR", state.get().presentation().event().origins().title());
+    }
+
+    @Test
+    void theOpenPageFetchesTheStoredEntriesAfterEveryNewStartList() throws Exception {
+        String js = get("/assets/control.js").body();
+        assertTrue(js.contains("followOperatorEvent(status.startList);"),
+                "an import from another window clears the entries; the page must not save them again");
+        assertTrue(js.contains("const key = startList ? `${startList.generation}|${startList.importedAt}` : '';"));
+    }
+
+    private HttpResponse<String> importFile(String resource) throws Exception {
+        byte[] content;
+        try (var input = getClass().getResourceAsStream("/" + resource)) {
+            content = input.readAllBytes();
+        }
+        String name = resource.substring(resource.lastIndexOf('/') + 1);
+        return HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(URI.create(base() + "/api/v1/startlist?name=" + enc(name)))
+                        .header("Origin", base())
+                        .header("Content-Type", "application/octet-stream")
+                        .POST(HttpRequest.BodyPublishers.ofByteArray(content)).build(),
+                HttpResponse.BodyHandlers.ofString());
     }
 
     private static String enc(String value) {

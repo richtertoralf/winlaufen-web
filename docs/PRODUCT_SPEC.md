@@ -331,7 +331,9 @@ Mindestens vorhanden:
 - die eine Presentation Config, mit Titel, Ort und Datum der Veranstaltung
   (#193): Der Bediener darf die Werte der Wettkampfdatei überschreiben und ohne
   Wettkampfdatei selbst eintragen; ein leeres Feld übernimmt den Wert aus der
-  Datei. „Neuer Wettkampf“ löscht die Einträge, eine neue Wettkampfdatei nicht.
+  Datei. Eine neue Wettkampfdatei und „Neuer Wettkampf“ löschen die Einträge,
+  damit kein Titel des vorigen Wettkampfs über dem nächsten steht; ein
+  Startlisten-Export ohne Veranstaltung lässt sie stehen.
 
 TCP-Port 4444 ist der Protokollstandard und muss in der normalen Oberfläche
 nicht prominent sein.
