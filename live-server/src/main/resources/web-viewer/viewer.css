@@ -58,10 +58,14 @@ tbody tr:nth-child(even){background:var(--surface-alt)}
 tbody tr.current{background:var(--current);box-shadow:inset 4px 0 var(--current-bar);animation:arrival 8s ease-out}
 tbody tr.current td{font-weight:700;border-bottom-color:var(--current-line)}
 @keyframes arrival{0%,55%{background:var(--current-flash)}100%{background:var(--current)}}
-/* Schmale Layouts: sichtbar bleiben die ersten drei und die letzten zwei Zellen einer
-   Zeile. Rein strukturell, ohne Auswertung der Ueberschrift; ab fuenf Spalten abwaerts
-   blendet die Regel nichts aus. */
-@media(max-width:800px){th:nth-child(n+4):nth-last-child(n+3),td:nth-child(n+4):nth-last-child(n+3){display:none}}
+/* Schmale Layouts (#188): Es entfallen genau die Spalten der Darstellungskonfiguration
+   (viewer.js markiert sie als optional-cell); Zeiten und Rueckstand bleiben immer. Namen
+   und andere Textzellen brechen um, statt abgeschnitten zu werden; Zahlen bleiben einzeilig. */
+@media(max-width:800px){th.optional-cell,td.optional-cell{display:none}th:not(.numeric-cell),td:not(.numeric-cell){max-width:none;white-space:normal;overflow-wrap:break-word}}
+/* Telefone: Die Kopfzeile bleibt einzeilig, bis sie nicht mehr passt; darunter bricht sie um,
+   statt ueber den Rand zu ragen (#188). */
+@media(max-width:400px){header{gap:8px}}
+@media(max-width:350px){header{flex-wrap:wrap;row-gap:4px}.status{margin-left:auto}}
 @media(max-width:700px){.context{flex-direction:column;align-items:flex-start}.class-picker{width:100%}.class-picker select{flex:1;max-width:none}}
-@media(max-width:520px){.brand span{display:none}.status{gap:8px}table{font-size:13px}th,td{max-width:27vw;padding:5px}th{font-size:11px}}
+@media(max-width:520px){.brand span{display:none}.status{gap:8px}table{font-size:13px}th,td{max-width:27vw;padding:5px 4px}th{font-size:11px}}
 @media(prefers-reduced-motion:reduce){tbody tr.current{animation:none}*{scroll-behavior:auto!important}}

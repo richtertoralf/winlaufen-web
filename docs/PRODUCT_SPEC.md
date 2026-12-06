@@ -315,6 +315,15 @@ Die Web View ist eine öffentliche Zuschaueransicht für Telefon, Tablet und
 Desktop, kein Sprecher-PC-Arbeitsplatz. Ein kompakter Header und eine kompakte
 Navigation lassen die verfügbare Fläche genau einer Wettkampfansicht.
 
+Auf schmalen Bildschirmen bis 800 px Breite, etwa einem Smartphone im
+Hochformat, entfallen genau die Spalten der
+[öffentlichen Darstellungskonfiguration](#öffentliche-darstellungskonfiguration):
+Verein, Vbd, Nation und Schießen. Alle anderen Spalten der WinLaufen-Tabelle
+bleiben, auch Zeiten und Rückstand. Namen brechen um, statt abgeschnitten zu
+werden. Passen die Spalten dann noch nicht, etwa bei einer Staffel mit dem
+Läufer in der letzten Spalte, lässt sich die Tabelle seitlich verschieben
+(#188).
+
 Hauptnavigation:
 
 - Startliste

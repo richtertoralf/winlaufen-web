@@ -161,6 +161,32 @@ class WebViewerContractTest {
         assertTrue(script.contains("displayRoundOrHeat(state.competition.roundOrHeat)"));
     }
 
+    /**
+     * Narrow layouts hide exactly the columns of the public presentation configuration, so times
+     * and the gap stay visible wherever WinLaufen puts them; a relay has its runner name last
+     * (#188). Names wrap instead of ending in an ellipsis, and the header never widens the page.
+     */
+    @Test
+    void narrowLayoutsHideOnlyTheConfigurableColumnsAndWrapNames() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+        String css = resource("/web-viewer/viewer.css");
+
+        assertTrue(script.contains(
+                        "const OPTIONAL_COLUMNS = new Set(['Verein', 'Vbd', 'Nation', 'Schießen']);"),
+                "only the columns the operator can switch off are optional on a phone");
+        assertTrue(script.contains("th.className = cellClass(column.header);"));
+        assertTrue(script.contains("td.className = cellClass(column.header);"));
+        assertTrue(css.contains("@media(max-width:800px){th.optional-cell,td.optional-cell{display:none}"),
+                "narrow layouts hide the optional columns");
+        assertFalse(css.contains("nth-last-child"),
+                "no column is hidden by its position: in a relay the last column is the runner name");
+        assertTrue(css.contains(
+                        "th:not(.numeric-cell),td:not(.numeric-cell){max-width:none;white-space:normal;"),
+                "names wrap on a phone instead of being cut off");
+        assertTrue(css.contains("@media(max-width:350px){header{flex-wrap:wrap;"),
+                "on the narrowest phones the header wraps instead of widening the page");
+    }
+
     @Test
     void showsTheSpeakerWebProductNameAndTheSurfaceName() throws Exception {
         String html = resource("/web-viewer/viewer.html");
