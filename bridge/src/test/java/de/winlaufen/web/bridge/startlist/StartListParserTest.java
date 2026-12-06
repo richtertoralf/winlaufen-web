@@ -273,6 +273,19 @@ class StartListParserTest {
         }
     }
 
+    /** #176: the WinLaufen export "aus Startliste für Livetiming" adds a column Kategorie. */
+    @Test
+    void theLivetimingExportIsRefusedWithTheNameOfTheRightExport() {
+        StartListFormatException ex = assertThrows(StartListFormatException.class,
+                () -> parseCsv("Name;Vorname;Verein;Verband;StNr;Klasse;Kategorie;Strecke;"
+                        + "Startzeit;Jahrgang;Geschlecht;Nation;\r\n"
+                        + "MUSTER;Leon;SV Test;TSV;1;Schüler U9 m;;2.5;10:00:00;2018;m;;\r\n"));
+
+        assertTrue(ex.getMessage().startsWith("Unbekannte Spalte: Kategorie."), ex.getMessage());
+        assertTrue(ex.getMessage().contains("„aus Startliste/Startboxenliste“"), ex.getMessage());
+        assertTrue(ex.getMessage().contains("Wettkampfdatei"), ex.getMessage());
+    }
+
     /** #175: WinLaufen writes a start time recorded in the start protocol with a tenth. */
     @Test
     void recordedStartTimesFromAWinLaufenExportCarryWholeSeconds() {

@@ -281,7 +281,10 @@ public final class StartListParser {
                 continue;
             }
             if (!KNOWN_COLUMNS.contains(name) && memberPosition(name) == 0) {
-                throw new StartListFormatException("Unbekannte Spalte: " + name);
+                // #176: WinLaufen offers several exports; this one is not the start list export.
+                throw new StartListFormatException("Unbekannte Spalte: " + name + ". Exportieren"
+                        + " Sie die Startliste in WinLaufen mit „aus Startliste/Startboxenliste“"
+                        + " oder importieren Sie die Wettkampfdatei (.wtk)");
             }
             if (columns.putIfAbsent(name, index) != null) {
                 throw new StartListFormatException("Spalte kommt mehrfach vor: " + name);
