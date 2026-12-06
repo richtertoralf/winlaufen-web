@@ -182,7 +182,7 @@ function showCurrentFinish(opened) {
   // Kopfzeile, Reiter, Klassenzeile, Spaltenkoepfe und der Fuehrende bleiben oben stehen und
   // verdecken diesen Teil des Bildschirms.
   const leader = view.querySelector('tbody tr:first-child');
-  const covered = ['header', '.tabs', '#live .context', '#live thead']
+  const covered = ['header', '#event', '.tabs', '#live .context', '#live thead']
     .reduce((sum, selector) => sum + document.querySelector(selector).getBoundingClientRect().height, 0)
     + (leader && leader !== row ? leader.getBoundingClientRect().height : 0);
   // Unten bleibt die Fusszeile stehen.
@@ -447,6 +447,7 @@ window.addEventListener('resize', () => {
 function updateStickyOffsets() {
   const root = document.documentElement.style;
   root.setProperty('--header-height', `${document.querySelector('header').getBoundingClientRect().height}px`);
+  root.setProperty('--event-height', `${document.querySelector('#event').getBoundingClientRect().height}px`);
   root.setProperty('--context-height', `${document.querySelector('#live .context').getBoundingClientRect().height}px`);
 }
 
@@ -524,8 +525,8 @@ function receiveStartList(message) {
 }
 
 /**
- * Titel, Ort und Datum der Veranstaltung aus den Ausschreibungsdaten der Wettkampfdatei (#188),
- * so wie in WinLaufen eingegeben. Die Startliste nimmt den Listenkopf „Startliste“, LIVE und
+ * Datum, Ort und Titel der Veranstaltung aus den Ausschreibungsdaten der Wettkampfdatei, so wie in
+ * WinLaufen eingegeben; die Zeile bleibt beim Scrollen stehen. Die Startliste nimmt den Listenkopf „Startliste“, LIVE und
  * Ergebnisse die „Ergebnisliste“; ist dieser leer, den ersten Listenkopf mit Angaben. Ohne
  * Wettkampfdatei oder ohne Angaben erscheint nichts.
  */
@@ -542,6 +543,7 @@ function renderEvent() {
   meta.hidden = !meta.textContent;
   title.hidden = !title.textContent;
   block.hidden = !head;
+  updateStickyOffsets();
 }
 
 /** Klassen in der Reihenfolge ihres ersten Auftretens, Eintraege in Dateireihenfolge. */

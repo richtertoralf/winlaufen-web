@@ -71,6 +71,9 @@ class StartListViewerContractTest {
         assertTrue(script.contains("block.hidden = !head;"), "no event data, no event line");
         assertTrue(html.indexOf("id=\"event\"") < html.indexOf("<nav class=\"tabs\""),
                 "the event stands above the tabs, as at Race Result");
+        String css = resource("/web-viewer/viewer.css");
+        assertTrue(css.contains(".event{position:sticky;top:var(--header-height,0px);"),
+                "date, place and title stay visible while the page scrolls");
     }
 
     @Test

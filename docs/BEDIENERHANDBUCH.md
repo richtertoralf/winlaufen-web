@@ -74,7 +74,8 @@ LIVE folgt automatisch der Klasse, aus der WinLaufen zuletzt ein Ergebnis
 gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Der aktuelle
 Einlauf ist in den Tabellen blau hinterlegt; LIVE scrollt bei jedem neuen
 Einlauf zu dieser Zeile. Hat der Veranstalter die Wettkampfdatei importiert,
-stehen über den Reitern Datum, Ort und Titel der Veranstaltung. Der Führende steht hellgold hinterlegt oben und bleibt
+stehen über den Reitern Datum, Ort und Titel der Veranstaltung; die Zeile
+bleibt beim Scrollen sichtbar. Der Führende steht hellgold hinterlegt oben und bleibt
 beim Scrollen unter den Spaltenköpfen sichtbar.
 
 Auf jedem Bildschirm passt die Tabelle in die Breite. Sie müssen weder

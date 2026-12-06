@@ -402,8 +402,9 @@ dezent am unteren Bildschirmrand und rutscht nicht mit jedem Einlauf nach.
 
 **Veranstaltung:** Liegen Ausschreibungsdaten aus einer importierten
 Wettkampfdatei vor ([Schnittstellenreferenz](API.md#wettkampfdatei-und-ausschreibungsdaten)),
-stehen über den Reitern Datum und Ort klein und darunter der Titel, so wie in
-WinLaufen eingegeben; die Zeile scrollt mit. Die Startliste nimmt den
+steht über den Reitern eine Zeile mit Datum, Ort und Titel, so wie in WinLaufen
+eingegeben, der Titel fett. Sie bleibt beim Scrollen unter der Kopfzeile stehen
+und bricht bei langem Titel um. Die Startliste nimmt den
 Listenkopf „Startliste“, LIVE und Ergebnisse die „Ergebnisliste“; ist dieser
 leer, den ersten Listenkopf mit Angaben. Ohne Wettkampfdatei oder ohne Angaben
 erscheint nichts; der Live-Strom von WinLaufen enthält keinen
