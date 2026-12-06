@@ -535,7 +535,7 @@ genau diese Felder, aus dem WinLaufen-Export oder aus der Wettkampfdatei:
 | `gender` | Geschlecht |
 | `nation` | Nation |
 | `teamName`, `members` | Staffel, sonst `""` und `[]` |
-| `computed` | Felder, die die Bridge aus der Wettkampfdatei berechnet hat: `className`, `startTime`, `course`; `[]` für übernommene Werte |
+| `computed` | Felder, die die Bridge aus der Wettkampfdatei berechnet hat: `className`, `startTime`, `course`; `[]` für übernommene Werte. Eine im Startprotokoll erfasste Startzeit ist übernommen, nicht berechnet |
 
 - Leere Felder sind `""`, nicht `null`. Das gilt auch für eine Startzeit, die
   die Bridge aus der Wettkampfdatei nicht belegt berechnen kann. `teamName` und `members` sind nur

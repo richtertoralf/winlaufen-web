@@ -40,7 +40,8 @@ final class WtkFile {
             throw new StartListFormatException("Unbekannter Aufbau der Wettkampfdatei");
         }
         int current = currentCompetition();
-        if (current < 0 || FIRST_ASSIGNMENT + current >= objects.size()) {
+        if (current < 0 || current > lastCompetition()
+                || FIRST_ASSIGNMENT + current >= objects.size()) {
             throw new StartListFormatException("Aktueller Wettkampf fehlt in der Wettkampfdatei");
         }
     }
@@ -49,8 +50,16 @@ final class WtkFile {
         return list(objects.get(HEADER));
     }
 
-    /** The competition open in WinLaufen when the file was saved, from 0. */
+    /**
+     * The competition open in WinLaufen when the file was saved, from 0 (#173). In a series it
+     * need not be the last one.
+     */
     int currentCompetition() {
+        return intAt(header(), 2);
+    }
+
+    /** The last competition of the series, from 0: the number of competitions − 1. */
+    int lastCompetition() {
         return intAt(header(), 1);
     }
 

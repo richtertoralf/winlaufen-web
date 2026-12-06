@@ -846,7 +846,8 @@ jede berechnete Startliste Zeile für Zeile mit dem Export.
 
 | Position | Inhalt |
 |---|---|
-| `[0][1]` | `cur` |
+| `[0][1]` | Zahl der Wettkämpfe der Serie − 1 (0 bei einem einzelnen Wettkampf) |
+| `[0][2]` | `cur` (#173: in einer Serie nicht unbedingt der letzte Wettkampf) |
 | `[0][4]`, `[0][5]` | Saison (für die Altersklassen), Sportart |
 | `[0][10][w]` | Bezugswettkampf des Wettkampfs `w` für den Jagdstart („Wettkampf 1. Rennen“) |
 | `[0][20][w]` | Genauigkeit des Wettkampfs `w`: 0 Sekunden - Sekunden, 1 Zehntel - Zehntel, 2 Hundertstel - Zehntel, 3 Hundertstel - Hundertstel; 4 und 5 (Tausendstel) nicht belegt |
@@ -857,7 +858,7 @@ jede berechnete Startliste Zeile für Zeile mit dem Export.
 | `[3][w]` | Wettkampfart, etwa `Kombination 2. Rennen` |
 | `[4][w][k]` | Listenkopf der Liste `k` (Meldeliste, Startliste, Ergebnisliste, drei Wertungen, Schießfehlerauswertung): `[0]` Veranstalter, Verband; `[1]` Titel, Ort, Datum, zweite Datumszeile; `[2][0]` Listenbezeichnung. Nicht ausgefüllte Angaben fehlen ganz |
 | `[4][w][2][3]`…`[13]` | nur Ergebnisliste: Kampfgericht (Bezeichnungen `[3]`, Werte `[4]`), Technische Daten (`[5]`, `[6]`), „Für die Richtigkeit“ (`[9][0]`), Wettkampfdaten (`[10]`, `[11]`), Sonstige Daten (`[12]`, `[13]`) |
-| `[5][w][0]`, `[6][w][0]` | Start- und Zielprotokoll: `[0]` Startnummern, `[1]` Uhrzeiten (`HH:MM:SS.s`) oder `n`, `a`, `d` |
+| `[5][w][0]`, `[6][w][0]` | Start- und Zielprotokoll, je Zeile in Erfassungsreihenfolge: `[0]` Startnummer (`""` für eine aus der Wertung genommene Zeile), `[1]` Uhrzeit wie erfasst (`HH:MM:SS.s`, bei „Hundertstel“ `HH:MM:SS.ss`) oder `n`, `a`, `d` |
 | `[10][w][0]` | Startbereich „Alle Klassen“ |
 | `[11][w]` | Klassen, je Zeile: `[0]` Nr., Kategorie-Nr., Alter von, Alter bis; `[1]` Anzahl, von, bis; `[2]` Strafart, Strafsekunden; `[4]` Geschlecht, Name; `[5]` Startmodus, Abstand, erste Startzeit; `[11]` Strecke; `[22]` Faktor Jagdstart |
 | `[12][w]` | Wertungskategorien, gleicher Aufbau |
@@ -879,7 +880,15 @@ nach denselben, an WinLaufen belegten Regeln:
   „Alle Klassen“ mit dem Bereich „Alle Klassen“, nach Kategorien der Name der
   Kategorie der Klasse. Passt keine Zeile, zeigt WinLaufen keine Klasse; die
   Bridge übernimmt den Teilnehmer dann nicht.
-- **Startzeit:** erste Startzeit des Bereichs + k × Abstand. k ist beim
+- **Erfasste Startzeit (#175):** Steht eine Startnummer im Startprotokoll des
+  Wettkampfs, etwa beim Gundersen-, Wellen- oder Nachstart, zeigt WinLaufen
+  diese Zeit statt der geplanten, als Text wie erfasst. Eine Zeile ohne
+  Startnummer zählt nicht. Bei mehreren Zeiten zu einer Startnummer gilt die
+  erste Zeile, nicht die frühere Uhrzeit. `n`, `a` oder `d` nach einer Zeit
+  ändern nichts. Hat eine Startnummer nur `n`, `a` oder `d`, schreibt
+  WinLaufen den Buchstaben in die Spalte der Startzeit; die Bridge lässt die
+  Startzeit dann leer.
+- **Startzeit:** sonst erste Startzeit des Bereichs + k × Abstand. k ist beim
   Einzelstart Startnummer − von, beim Doppelstart die Hälfte davon, bei n-er
   Gruppen ein n-tel davon, jeweils abgerundet, beim Massenstart 0. „Bis“
   begrenzt nicht. Pausen setzt WinLaufen beim fortlaufenden Setzen bereits als
