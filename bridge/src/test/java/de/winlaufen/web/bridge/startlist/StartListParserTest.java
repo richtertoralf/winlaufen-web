@@ -443,6 +443,37 @@ class StartListParserTest {
                 StartListParser.parse(TestWorkbook.realShape(SHEET), "s.xlsx").entries());
     }
 
+    /** #172: WinLaufen 21.0 writes start number and year of birth as numeric cells. */
+    @Test
+    void aWholeNumberCellLosesItsZeroFractionAndOtherNumbersStay() {
+        List<List<String>> sheet = List.of(
+                List.of("StNr", "Klasse", "Jahrgang", "Strecke"),
+                List.of("1.0", "U9", "2018.0", "2.5"),
+                List.of("12.00", "U9", "2017", "10.0"));
+
+        List<StartListEntry> entries =
+                StartListParser.parse(TestWorkbook.realShape(sheet), "s.xlsx").entries();
+
+        assertEquals(List.of("1", "12"), entries.stream().map(StartListEntry::bib).toList());
+        assertEquals(List.of("2018", "2017"),
+                entries.stream().map(StartListEntry::birthYear).toList());
+        assertEquals(List.of("2.5", "10"), entries.stream().map(StartListEntry::course).toList());
+    }
+
+    /** #172: the XLSX and the CSV export of the same competition give the same entries. */
+    @Test
+    void aWinLaufenXlsxExportMatchesItsCsvExport() {
+        List<StartListEntry> xlsx = StartListParser.parse(resource("winlaufen21-einzelstart.xlsx"),
+                "f1b.xlsx").entries();
+        List<StartListEntry> csv = StartListParser.parse(resource("winlaufen21-einzelstart.csv"),
+                "f1b.csv").entries();
+
+        assertEquals(168, xlsx.size());
+        assertEquals("1", xlsx.getFirst().bib());
+        assertEquals("2018", xlsx.getFirst().birthYear());
+        assertEquals(csv, xlsx);
+    }
+
     @Test
     void rejectsLegacyXls() {
         StartListFormatException ex = assertThrows(StartListFormatException.class,

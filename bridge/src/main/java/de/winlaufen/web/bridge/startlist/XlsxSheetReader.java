@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipInputStream;
@@ -25,7 +27,9 @@ import java.util.zip.ZipInputStream;
  * <p>The reader follows what real exports actually look like rather than a simplified example:
  * the main namespace may be prefixed, the worksheet relationship target may be absolute, and text
  * cells appear as {@code t="str"}, as shared strings or as inline strings. Numbers keep the text
- * the file contains — a bib is never converted into a number here.
+ * the file contains — a bib is never converted into a number here — except that a whole number
+ * loses a fraction of only zeros: WinLaufen writes start number and year of birth as {@code 1.0}
+ * and {@code 2018.0} (#172).
  */
 final class XlsxSheetReader {
 
@@ -41,6 +45,9 @@ final class XlsxSheetReader {
 
     /** Upper bound on everything unpacked from one workbook, so a zip bomb cannot exhaust memory. */
     private static final long MAX_UNCOMPRESSED_BYTES = 64L * 1024 * 1024;
+
+    /** A whole number as a numeric cell stores it, with a fraction of only zeros. */
+    private static final Pattern WHOLE_NUMBER = Pattern.compile("(-?\\d+)\\.0+");
 
     /** Upper bound on the rows of one worksheet, including the header row. */
     private static final int MAX_ROWS = CanonicalStartList.MAX_ENTRIES + 1_000;
@@ -241,9 +248,14 @@ final class XlsxSheetReader {
 
     /**
      * Shared strings are resolved; every other type keeps the literal text of the file. A numeric
-     * cell therefore stays exactly the digits the export wrote, which is what a bib needs.
+     * cell keeps its digits; only a whole number drops a fraction of only zeros ({@code 1.0}
+     * becomes {@code 1}), so that it reads like the same value in a CSV export (#172).
      */
     private static String cellText(String type, String raw, List<String> sharedStrings) {
+        if (type == null || "n".equals(type)) {
+            Matcher whole = WHOLE_NUMBER.matcher(raw);
+            return whole.matches() ? whole.group(1) : raw;
+        }
         if (!"s".equals(type)) {
             return raw;
         }
