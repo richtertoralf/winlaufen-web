@@ -1161,7 +1161,7 @@ mit `curl.exe` statt `curl` und ohne `>/dev/null && echo …` ausführen.
 
 Die Fußzeile von Bridge Control (`http://localhost:44442/`) und der
 Live-Ergebnisse (`http://localhost:44440/`) nennt die installierte Version,
-etwa `Sprecher-Web · Version 0.5.3 · Build <commit>`. Nach einem Upgrade die
+etwa `Sprecher-Web · Version 0.5.4 · Build <commit>`. Nach einem Upgrade die
 Seite neu laden. Unter Linux geht es auch im Terminal:
 
 ```sh

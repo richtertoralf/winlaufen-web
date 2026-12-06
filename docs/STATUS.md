@@ -1,12 +1,47 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 05.12.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 06.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
 
-**Version `0.5.3`.** Dieses Release liest die Wettkampfdatei von WinLaufen und
-trennt Wettkämpfe, die nacheinander mit derselben Installation laufen:
+**Version `0.5.4`.** Dieses Release behebt Fehler beim Import der Startliste und
+beim Klassennamen, gefunden bei der Prüfung vieler Wettkampfformen mit
+WinLaufen 21.0:
+
+- **Wettkampfdatei aus einer Serie** (#173): Die Bridge liest den Wettkampf, der
+  beim Speichern in WinLaufen offen war, nicht mehr den letzten der Serie.
+- **Erfasste Startzeiten** (#175): Im Startprotokoll erfasste Startzeiten, etwa
+  bei Gundersen oder Wellenstart, haben in der Wettkampfdatei Vorrang vor den
+  geplanten. Ein Bruchteil aus lauter Nullen entfällt (`12:00:45` statt
+  `12:00:45.0`), echte Zehntel und Hundertstel bleiben. Steht im Export statt
+  einer Startzeit nur `n`, `a` oder `d`, bleibt die Startzeit leer, statt dass
+  der Import die Liste ablehnt.
+- **Starts nach Mitternacht** (#174): Startzeiten nimmt der Import nur mit
+  Stunden, Minuten und Sekunden an. Die verkürzten Zeiten, die WinLaufen nach
+  Mitternacht exportiert (`1:00` für 00:01:00), lehnt er mit Hinweis auf die
+  Wettkampfdatei ab, statt sie still als Morgenzeit zu lesen.
+- **XLSX-Export** (#172): Startnummer und Jahrgang kommen ohne `.0`, wie bei
+  CSV und TXT.
+- **Klassenname** (#177): Leerzeichen am Rand entfallen schon beim Lesen des
+  Ergebnisblocks; Live-Stand, Einlaufhinweise, Ereignisstrom und Startliste
+  tragen denselben Text.
+- **Exportvariante** (#176): Meldung und Bedienerhandbuch nennen den passenden
+  Export „aus Startliste/Startboxenliste“; „für Livetiming“ wird abgelehnt.
+
+Der Vertrag zwischen Bridge und Live Server ist gegenüber 0.5.3 unverändert; die
+Reihenfolge beim Upgrade getrennter Rechner ist frei. Eine unter 0.5.3
+gespeicherte Startliste mit verkürzten Startzeiten lädt die Bridge nicht mehr;
+nach dem Update die Startliste neu importieren
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+Unter Windows ist 0.5.4 am 06.12.2026 vor dem Tag abgenommen, mit WinLaufen 21.0:
+Aktualisierung von 0.5.3 mit dem Verwaltungskommando, die Belegfälle zu allen
+sechs Korrekturen und ein Live-Ergebnisblock ([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-054-mit-winlaufen-210-06122026)).
+Der Klickweg aus Bridge Control von 0.5.3 auf 0.5.4 braucht das veröffentlichte
+Release und ist noch nicht geprüft.
+
+`0.5.3` las zuvor die Wettkampfdatei von WinLaufen und trennte Wettkämpfe, die
+nacheinander mit derselben Installation laufen:
 
 - **Startliste und Ausschreibungsdaten aus der Wettkampfdatei** (#158): Bridge
   Control nimmt neben dem Startlisten-Export (CSV, TXT, XLSX) die
@@ -211,7 +246,7 @@ Web Viewer — sowie die ersten fertigen Releasepakete für Linux amd64 und
 Windows x64.
 
 Die Grenzen aus [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) gelten für
-`0.5.3`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
+`0.5.4`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
 Bridge-Ingest verwendete ein bekanntes Default-Secret; beides ist mit `0.5.0`
 abgelöst (#56, #14, #34).
 
@@ -242,4 +277,4 @@ Ein `.msi` und eine Installation über `winget` sind nicht vorgesehen.
 |---|---|
 | Der `WinLaufenClient`-Test belegt lokal TCP 4444. | `./mvnw clean package` kann auf einem Rechner scheitern, auf dem WinLaufen mit aktiver Sprecher-PC-Verbindung läuft. Vor dem Bauen dort **Trennen** wählen. |
 | Windows PowerShell 5.1 stellte Umlaute in den Installerausgaben von **`v0.4.0`** falsch dar. | **Behoben in 0.4.1** ([Issue #5](https://github.com/richtertoralf/winlaufen-web/issues/5)). Das veröffentlichte `v0.4.0`-ZIP zeigt es weiterhin; nur die Anzeige war betroffen, Installation und Konfiguration waren korrekt. |
-| Installation und Upgrade bei laufender und verbundener Sprecher-PC-Schnittstelle sind unter Windows mit WinLaufen 21.0 abgenommen, auch die Aktualisierung von 0.5.1 auf 0.5.2 ([Protokoll 0.5.2](SMOKE_TESTS.md#protokoll-abnahme-052-mit-winlaufen-210-03122026)) und der Klickweg aus Bridge Control von 0.5.2 auf 0.5.3 ([Protokoll 0.5.3](SMOKE_TESTS.md#protokoll-abnahme-053-mit-winlaufen-210-05122026)). Unter Linux ist das nicht geprüft. | Aktualisiert wird weiter außerhalb des Wettkampfs, denn die Ergebnisanzeige ist dabei unterbrochen: vorher **Trennen**, danach **Verbinden**. |
+| Installation und Upgrade bei laufender und verbundener Sprecher-PC-Schnittstelle sind unter Windows mit WinLaufen 21.0 abgenommen, auch die Aktualisierung von 0.5.1 auf 0.5.2 ([Protokoll 0.5.2](SMOKE_TESTS.md#protokoll-abnahme-052-mit-winlaufen-210-03122026)) und der Klickweg aus Bridge Control von 0.5.2 auf 0.5.3 ([Protokoll 0.5.3](SMOKE_TESTS.md#protokoll-abnahme-053-mit-winlaufen-210-05122026)), von 0.5.3 auf 0.5.4 das Verwaltungskommando ([Protokoll 0.5.4](SMOKE_TESTS.md#protokoll-abnahme-054-mit-winlaufen-210-06122026)). Unter Linux ist das nicht geprüft. | Aktualisiert wird weiter außerhalb des Wettkampfs, denn die Ergebnisanzeige ist dabei unterbrochen: vorher **Trennen**, danach **Verbinden**. |

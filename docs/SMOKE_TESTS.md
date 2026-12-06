@@ -613,6 +613,35 @@ MEZ.
 - Die Startlisten kamen über die Schnittstelle von Bridge Control (`POST`, angemeldet), nicht über die Dateiauswahl im Browser.
 - Die Statusleiste zeigt eine neue Version spätestens 6 Stunden nach der Veröffentlichung, nach einem Neustart der Bridge sofort.
 
+### Protokoll: Abnahme 0.5.4 mit WinLaufen 21.0, 06.12.2026
+
+Windows 11 Pro x64. Ausgangsstand ist die installierte Version `0.5.3`. Die
+Setup-EXE `winlaufen-web-0.5.4-windows-x64-setup.exe` wurde lokal aus dem
+Release-Branch `release/0.5.4` (`6df1dde`) gebaut, mit denselben Schritten wie im
+Job `windows-package` (SHA-256 `2FD4D7FE215EC0C063091D9205219B9BD691600F33C9F2A468107662E028A2A4`).
+Der Release-Workflow läuft erst beim Tag. WinLaufen 21.0 lief mit Testdateien mit
+erfundenen Namen, Biathlon-Verfolgung; ein zweiter Bediener hat es bedient.
+Startlisten aus den fiktiven Testdateien unter `bridge/src/test/resources/`.
+Zeiten in MEZ.
+
+| Schritt | Ergebnis |
+|---|---|
+| Ausgangsstand: Wettkampfdatei als Startliste (gen 4, 20 Einträge), WinLaufen verbunden | Statusleiste „Version 0.5.3 · aktuell“ |
+| `winlaufen-web --upgrade <Setup-EXE> --yes`, WinLaufen verbunden | Benutzerkontensteuerung bestätigt. Das Setup bricht ab: „Abgebrochen, weil WinLaufen gerade Daten liefert. Bitte nach dem Wettkampf erneut starten.“ Installiert bleibt `0.5.3` |
+| Dasselbe nach „Sprecher-PC → Trennen“ in WinLaufen, ab etwa 12:14 | Erfolg. Die Bridge meldet `installed` `0.5.4`, Status `CURRENT`. Startliste gen 4 mit denselben 20 Einträgen, `sources` unverändert. Danach WinLaufen wieder verbunden |
+| Serie, beim Speichern Wettkampf 2 von 3 offen: `S3w2.wtk`, danach der Export `S3w2.csv` (#173) | je 27 Einträge, Startnummer, Klasse, Name und Startzeit gleich |
+| Erfasste Startzeiten (Wellenstart, Gundersen): `G1zeit`, `G1status`, `G1doppelt`, `G1hundertstel`, je `.wtk` und `.csv` (#175) | je 18 Einträge, gleich. Eine erfasste Startzeit steht nicht in `computed`. Bei nur einem Status bleibt die Startzeit leer (`G1status`: 3 Startzeiten leer). Hundertstel bleiben (`12:00:25.37`) |
+| XLSX-Export `winlaufen21-einzelstart.xlsx`, danach derselbe Export als CSV (#172) | je 168 Einträge in 36 Klassen, gleich; Startnummer und Jahrgang ohne `.0` |
+| Export nach Mitternacht mit verkürzten Startzeiten (`1:00`) (#174) | `400` „Zeile 2: Startzeit ohne Stunden oder Sekunden: 1:00. Erwartet wird HH:MM:SS. Nach Mitternacht kürzt WinLaufen die Startzeiten im Export; importieren Sie dann die Wettkampfdatei (.wtk)“. Die Startliste bleibt unverändert. Mit `00:01:00` importiert |
+| Export „aus Startliste für Livetiming“ mit der Spalte `Kategorie` (#176) | `400` „Unbekannte Spalte: Kategorie. Exportieren Sie die Startliste in WinLaufen mit „aus Startliste/Startboxenliste“ oder importieren Sie die Wettkampfdatei (.wtk)“ |
+| Live-Block (#177): Wettkampfdatei einer Biathlon-Verfolgung, deren Klasse „Jugend II weiblich – AK 18/19 “ in WinLaufen mit einem Leerzeichen endet, als Startliste importiert. Ab 12:18 drei Schießergebnisse, dann vier Einläufe dieser Klasse und zwei aus „Männer“ | Alle sechs Einläufe und die Schießergebnisse 1, 0, 2 kommen an. `state.competition.classes[].name`, `state.finishHistory.hints[].className` und `startlist.entries[].className` lauten gleich „Jugend II weiblich – AK 18/19“, ohne Leerzeichen; jeder Klassenname der Einlaufhinweise steht so auch in der Startliste. Im Ereignisstrom (99 Ereignisse) kein Klassenname mit Leerzeichen am Ende |
+
+**Grenzen:**
+- Den Klickweg aus Bridge Control gibt es erst nach der Veröffentlichung, denn er lädt das Setup aus dem neuesten GitHub Release. Aktualisiert wurde deshalb mit dem Verwaltungskommando und der lokal gebauten Setup-EXE. Die Datei `VERSION` im Paket zeigt ohne Tag `v0.5.3-8-g6df1dde`; der Windows-Installer wertet sie nicht aus.
+- Die Tests wurden für dieses Paket unter Windows nicht ausgeführt (`-DskipTests`), weil ein Test TCP 4444 belegt und WinLaufen verbunden war. Auf demselben Stand liefen sie unter Linux.
+- Die Startlisten kamen über die Schnittstelle von Bridge Control (`POST`, angemeldet), nicht über die Dateiauswahl im Browser.
+- Nicht geprüft: Bridge und Live Server auf getrennten Rechnern; Linux.
+
 ---
 
 ## E — Fan-out

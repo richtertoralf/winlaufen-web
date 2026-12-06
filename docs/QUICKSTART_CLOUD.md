@@ -59,12 +59,12 @@ folgenden Befehlen `sudo` weg.
 
 Das Releasepaket ist eine fertig gebaute Version mit eigener Java-Umgebung.
 Eine zusätzliche Java-Installation ist nicht erforderlich. Die Befehle holen
-Version 0.5.3; für eine neuere Version ändern Sie nur die erste Zeile. Die
+Version 0.5.4; für eine neuere Version ändern Sie nur die erste Zeile. Die
 aktuelle Version steht auf der
 [Releases-Seite](https://github.com/richtertoralf/winlaufen-web/releases).
 
 ```sh
-VERSION=0.5.3
+VERSION=0.5.4
 curl -LO https://github.com/richtertoralf/winlaufen-web/releases/download/v$VERSION/winlaufen-web-$VERSION-linux-amd64.tar.gz
 tar -xzf winlaufen-web-$VERSION-linux-amd64.tar.gz
 cd winlaufen-web-$VERSION-linux-amd64
