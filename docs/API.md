@@ -527,7 +527,7 @@ genau diese Felder, aus dem WinLaufen-Export oder aus der Wettkampfdatei:
 |---|---|
 | `bib` | Startnummer als Zeichenkette: `0012`, `12` und `A12` sind verschiedene Startnummern |
 | `className` | Klasse |
-| `startTime` | Startzeit als Tageszeit `H:MM:SS` oder `HH:MM:SS`, wie geliefert. Zehntel nur, wenn die Quelle echte Zehntel liefert (`12:00:45.3`); Zehntel aus lauter Nullen entfallen (`12:00:45.0` wird `12:00:45`) |
+| `startTime` | Startzeit als Tageszeit `H:MM:SS` oder `HH:MM:SS`, wie geliefert. Bruchteile der Sekunde nur, wenn die Quelle echte liefert, etwa Zehntel (`12:00:45.3`) oder Hundertstel (`12:00:25.37`); ein Bruchteil aus lauter Nullen entfällt (`12:00:45.0` wird `12:00:45`) |
 | `lastName`, `firstName` | Name |
 | `club`, `association` | Verein, Verband |
 | `course` | Strecke |

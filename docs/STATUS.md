@@ -14,9 +14,9 @@ WinLaufen 21.0:
 - **Erfasste Startzeiten** (#175): Im Startprotokoll erfasste Startzeiten, etwa
   bei Gundersen oder Wellenstart, haben in der Wettkampfdatei Vorrang vor den
   geplanten. Ein Bruchteil aus lauter Nullen entfällt (`12:00:45` statt
-  `12:00:45.0`), echte Zehntel bleiben. Steht im Export statt einer Startzeit
-  nur `n`, `a` oder `d`, bleibt die Startzeit leer, statt dass der Import die
-  Liste ablehnt.
+  `12:00:45.0`), echte Zehntel und Hundertstel bleiben. Steht im Export statt
+  einer Startzeit nur `n`, `a` oder `d`, bleibt die Startzeit leer, statt dass
+  der Import die Liste ablehnt.
 - **Starts nach Mitternacht** (#174): Startzeiten nimmt der Import nur mit
   Stunden, Minuten und Sekunden an. Die verkürzten Zeiten, die WinLaufen nach
   Mitternacht exportiert (`1:00` für 00:01:00), lehnt er mit Hinweis auf die
