@@ -122,6 +122,44 @@ Das Bedienkonzept ist ein Ziel, nicht der Stand jeder Version. Den Stand vor
 Reihenfolge der Umsetzung steht in [PRIORITAETEN.md](PRIORITAETEN.md). Heute
 ist zum Beispiel die Installationsdauer nicht gemessen.
 
+### Wettkampfdaten vor Technik, auf jeder Bildschirmgröße
+
+Zwei verbindliche Produktgrundsätze, festgelegt vom Produktverantwortlichen am
+06.12.2026 ([#188](https://github.com/richtertoralf/winlaufen-web/issues/188)), im Wortlaut:
+
+> **1. Minimale Bildschirmfläche für technische Statusanzeigen**
+>
+> Verbindungszustände durch kleine, verständliche Statussymbole darstellen.
+> Ausführliche Informationen bei Bedarf durch Antippen zugänglich machen.
+> Störungen müssen weiterhin eindeutig erkennbar sein. Die Wettkampfdaten
+> haben Vorrang vor technischen Informationen.
+>
+> **2. Responsive Darstellung ohne Informationsverlust**
+>
+> Eine kleinere Bildschirmfläche darf den Zugang zu öffentlich
+> bereitgestellten Wettkampfdaten nicht einschränken.
+>
+> Race Result (my.raceresult.com) dient als funktionaler Maßstab:
+>
+> - Kompakte Tabellenstruktur beibehalten.
+> - Spalten abhängig vom verfügbaren Platz und ihrer fachlichen Bedeutung priorisieren.
+> - Bei Bedarf wichtige Informationen mehrzeilig darstellen.
+> - Ausgeblendete Informationen durch aufklappbare Teilnehmerdetails zugänglich machen.
+> - Kein erzwungenes Querformat oder horizontales Scrollen.
+> - Möglichst viele Teilnehmer gleichzeitig sichtbar halten.
+> - Geöffnete Details bei Live-Aktualisierungen erhalten.
+>
+> Beide Grundsätze gelten für Startliste, LIVE und Ergebnisse bei sämtlichen
+> Wettkampfformen.
+>
+> Wir wollen Race Result hinsichtlich Funktionalität und Bedienbarkeit
+> mindestens erreichen, möglichst übertreffen, dabei unser eigenes Design
+> beibehalten.
+
+Die Grundsätze sind ein Ziel, nicht der Stand dieser Version. Die Umsetzung in
+der Web View verfolgt [#188](https://github.com/richtertoralf/winlaufen-web/issues/188); den heutigen Stand beschreiben
+[§10](#10-web-view) und [§13](#13-verbindungszustand).
+
 ## 3. Unterstützte Deployment-Topologie
 
 Die Bridge muss beide normalen Deployment-Varianten unterstützen.
