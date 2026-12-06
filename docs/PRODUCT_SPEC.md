@@ -397,7 +397,9 @@ Auf breiten Bildschirmen bleibt meist Stufe 0. Die Spaltenköpfe bleiben beim
 Scrollen unter den Reitern stehen. In LIVE und Ergebnisse bleibt darunter auch
 die erste Zeile der Tabelle stehen, wie WinLaufen sie liefert, also der
 Führende. Sie ist hellgold hinterlegt und fett; ist sie zugleich der aktuelle
-Einlauf, gilt dessen Blau. Auf schmalen Bildschirmen bis 700 px entfällt
+Einlauf, gilt dessen Blau. Die schmale Fußzeile mit der Version steht bei
+kurzen Listen am unteren Bildschirmrand und rutscht nicht mit jedem Einlauf
+nach; bei langen folgt sie nach dem letzten Teilnehmer. Auf schmalen Bildschirmen bis 700 px entfällt
 sichtbar die Überschrift über der Tabelle, die schon der Reiter nennt;
 Klassenauswahl und Blättern teilen sich eine Zeile.
 

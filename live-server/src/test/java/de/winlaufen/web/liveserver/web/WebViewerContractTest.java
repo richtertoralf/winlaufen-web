@@ -335,7 +335,10 @@ class WebViewerContractTest {
         assertFalse(html.contains("${"), "no unresolved build placeholder reaches the browser");
         assertTrue(html.indexOf("<footer") > html.indexOf("</main>"),
                 "the version stays below the content and never takes header space");
-        assertTrue(css.contains("footer.version{"), "the footer keeps its own discreet rule");
+        assertTrue(css.contains("footer.version{flex-shrink:0;"), "the footer keeps its own discreet rule");
+        assertTrue(css.contains("body{display:flex;flex-direction:column;min-height:100vh;")
+                        && css.contains("main{flex:1 0 auto;"),
+                "with a short list the footer stands at the bottom instead of moving with every finish");
     }
 
     @Test
