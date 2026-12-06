@@ -71,7 +71,10 @@ Aushangs. Am Rechner mit Sprecher-Web geht es auch über das Startmenü:
 
 Die Seite hat drei Ansichten: **Startliste**, **LIVE** und **Ergebnisse**.
 LIVE folgt automatisch der Klasse, aus der WinLaufen zuletzt ein Ergebnis
-gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Der aktuelle
+gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Liefert
+WinLaufen mehrere Durchgänge, etwa die Heats eines Techniksprints, die Läufer
+einer Staffel oder Zwischenzeiten, wählen Sie unter Ergebnisse daneben auch den
+Durchgang; LIVE zeigt immer den zuletzt gemeldeten. Der aktuelle
 Einlauf ist in den Tabellen blau hinterlegt; LIVE scrollt bei jedem neuen
 Einlauf zu dieser Zeile. Hat der Veranstalter die Wettkampfdatei importiert
 oder Titel, Ort und Datum in Bridge Control eingetragen, stehen über den Reitern Datum, Ort und Titel der Veranstaltung; die Zeile
@@ -351,9 +354,9 @@ So importieren Sie:
    Starten Teilnehmer nach Mitternacht, importieren Sie die Wettkampfdatei: Der
    Export kürzt Startzeiten nach Mitternacht, und Sprecher-Web lehnt ihn dann ab.
    Beim Techniksprint übernimmt Sprecher-Web die Startzeiten aller Heats, aus
-   dem Export wie aus der Wettkampfdatei. Die Ergebnisanzeige zeigt in der
-   Startliste je Heat eine Spalte; auf dem Smartphone stehen weitere Heats in
-   den Teilnehmerdetails.
+   dem Export wie aus der Wettkampfdatei. In der Ergebnisanzeige wählen
+   Zuschauer den Heat neben der Klasse; LIVE zeigt immer den zuletzt
+   gemeldeten Heat.
 2. In Bridge Control zum Abschnitt **Startliste** blättern.
 3. **Datei auswählen** und **Startliste importieren** anklicken.
 4. Bei Erfolg erscheint „Startliste erfolgreich importiert“ mit Teilnehmerzahl,

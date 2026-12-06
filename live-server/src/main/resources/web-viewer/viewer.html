@@ -45,6 +45,8 @@
       <button type="button" id="startlist-next" aria-label="Nächste Klasse">→</button>
       <span id="startlist-position" role="status"></span>
     </div>
+    <!-- #189: nur wenn die Startliste Heat-Startzeiten liefert; die Tabelle zeigt die des gewaehlten Heats. -->
+    <label class="class-picker round-picker" for="startlist-heat" hidden><span class="picker-label">Heat</span><select id="startlist-heat"></select></label>
   </div>
   <div id="startlist-table" class="table-wrap"></div>
 </section>
@@ -53,7 +55,7 @@
   <div id="live-table" class="table-wrap"></div>
 </section>
 <section id="results" class="view">
-  <div class="context"><h1 class="context-title">Ergebnisse</h1><label class="class-picker" for="class-select"><span class="picker-label">Klasse</span><select id="class-select"></select></label></div>
+  <div class="context"><h1 class="context-title">Ergebnisse</h1><label class="class-picker" for="class-select"><span class="picker-label">Klasse</span><select id="class-select"></select></label><label class="class-picker round-picker" for="round-select" hidden><span class="picker-label" id="round-label">Runde/Durchgang</span><select id="round-select"></select></label></div>
   <div id="results-table" class="table-wrap"></div>
 </section>
 </main>

@@ -68,6 +68,8 @@ footer.version{position:sticky;bottom:0;z-index:5;flex-shrink:0;background:var(-
 .label{color:var(--accent)}
 .class-picker{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .class-picker[hidden]{display:none}
+/* #189: Auswahl der Runde bzw. des Heats neben der Klasse, so schmal wie ihr Inhalt. */
+.round-picker select{max-width:none}
 .class-picker select{max-width:52vw;min-height:40px;padding:6px 8px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);font:inherit}
 /* Klassenblaetterung der Startliste: an den Raendern deaktiviert statt zyklisch. */
 .class-nav{display:flex;align-items:center;gap:6px}
@@ -122,6 +124,6 @@ tr.details dt{color:var(--muted)}
 tr.details dd{margin:0}
 /* Telefone und schmale Fenster: Ueberschrift und Beschriftung, die schon Reiter und Auswahl
    sagen, entfallen sichtbar; Klassenauswahl und Blaettern teilen sich eine Zeile. */
-@media(max-width:700px){.context-title,.picker-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.context{min-height:0;padding:5px 0}.class-picker,.class-nav{flex:1}.class-picker select{flex:1;width:100%;max-width:none}.class-nav{flex-wrap:wrap;row-gap:2px}.class-nav span[role="status"]{flex-basis:100%;text-align:center;font-size:12px}}
+@media(max-width:700px){.context-title,.picker-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.context{min-height:0;padding:5px 0}.class-picker,.class-nav{flex:1}.class-picker select{flex:1;width:100%;max-width:none}.class-nav{flex-wrap:wrap;row-gap:2px}.class-nav span[role="status"]{flex-basis:100%;text-align:center;font-size:12px}.class-picker.round-picker{flex:0 0 auto}.round-picker select{width:auto}}
 @media(max-width:520px){:root{--tabs-height:50px}.tabs{padding:5px 0}.tabs button{min-height:40px}#live .context{min-height:0;padding:4px 0}header{min-height:44px;padding-block:2px}.brand{font-size:15px}.brand span,.clock small{display:none}.clock strong{font-size:15px}table{font-size:13px}th,td{padding:4px 5px}th{font-size:11px}.context h1{font-size:14px}tr.details dl{font-size:13px}}
 @media(prefers-reduced-motion:reduce){tbody tr.current{animation:none}*{scroll-behavior:auto!important}}

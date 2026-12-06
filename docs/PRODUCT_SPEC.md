@@ -449,12 +449,31 @@ Wenn ein neuer Finish-/Ergebnissnapshot eintrifft:
 
 Der Current-Finish-Index ist nicht der Rang des Sportlers.
 
+LIVE zeigt immer die zuletzt gelieferte Tabelle der Klasse, also die Runde,
+die WinLaufen zuletzt gemeldet hat, und nennt sie neben der Klasse
+(„Runde/Durchgang 2“, beim Techniksprint „Heat 2“). Mit dem ersten Ergebnis
+einer neuen Runde wechselt LIVE von selbst; eine Auswahl der Runde gibt es
+dort nicht (#189).
+
 ### Ergebnisse
 
 Die Klasse wird manuell ausgewählt.
 
 Die ausgewählte Klasse bleibt ausgewählt, auch wenn andere Klassen neue
 Ergebnisse erhalten.
+
+Liegen für eine Klasse mehrere Tabellen vor, erscheint neben der Klasse eine
+Auswahl der Runde (#189). Das gilt für jede Wettkampfform gleich, denn
+WinLaufen nummeriert in demselben Feld die Heats eines Techniksprints, die
+Läufer einer Staffel und die Zeitnahmen eines Standardwettkampfs:
+
+- Angeboten werden nur Runden mit Ergebnissen. Rang, Zeit und Rückstand der
+  gewählten Runde stehen unverändert, wie WinLaufen sie liefert.
+- Die gewählte Runde bleibt gewählt, während neue Ergebnisse eintreffen. Ohne
+  Wahl, oder wenn die gewählte Runde in einer Klasse fehlt, gilt die zuletzt
+  gelieferte Tabelle.
+- Die Runden heißen „Runde/Durchgang 1, 2, …“; liefert die Startliste
+  Heat-Startzeiten, heißen sie „Heat 1, 2, …“.
 
 ### Startliste
 
@@ -481,12 +500,13 @@ liefert, erscheint nicht. Bei einer Staffel steht in der Spalte Name der
 Mannschaftsname; die Mitglieder zeigt die Ansicht nicht, sie stehen in der
 [Read API](API.md#staffeln).
 
-Beim Techniksprint (#189) ersetzen die Spalten `Startzeit Heat 1` bis
-`Startzeit Heat n` die Startzeit, je gelieferter Heat eine, benannt wie im
-WinLaufen-Export und mit den Werten wie geliefert, auch die Vorgabezeiten
-ungenutzter Heats. Heat 1 steht wie die Startzeit vorn. Was auf einem schmalen
-Bildschirm nicht passt, steht wie jede andere Spalte in den aufklappbaren
-Teilnehmerdetails, so dass alle Heat-Startzeiten zugänglich bleiben.
+Liefert die Startliste Heat-Startzeiten (#189, heute beim Techniksprint),
+steht neben der Klassenauswahl eine Auswahl des Heats. Die Spalte Startzeit
+zeigt dann die Startzeiten des gewählten Heats. Angeboten wird jeder gelieferte
+Heat, bei WinLaufen 21.0 immer vier, auch ungenutzte mit ihren Vorgabezeiten.
+Ohne eigene Wahl zeigt die Ansicht den Heat, den WinLaufen zuletzt gemeldet
+hat, vor dem ersten Ergebnis Heat 1. Ohne Heat-Startzeiten gibt es keine
+Auswahl, und die Spalte zeigt wie bisher die Startzeit.
 
 Ist keine Startliste vorhanden, zeigt die Ansicht einen klaren Hinweis.
 
