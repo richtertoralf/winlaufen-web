@@ -467,9 +467,9 @@ sie übernehmen oder ignorieren.
 
 `event` (#193) ist die Veranstaltung, wie die Ergebnisanzeige sie über den
 Reitern zeigt: `title`, `place` und `date` als Text, so wie eingegeben, ohne
-Prüfung. Auch `date` ist Anzeigetext, kein Datumswert; eine Anwendung kann ihn
-nicht umformatieren. Ein nicht gesetzter Wert ist `""`. `origins` nennt je Wert
-die Herkunft:
+Leerzeichen am Rand und ohne weitere Prüfung. Auch `date` ist Anzeigetext, kein
+Datumswert; eine Anwendung kann ihn nicht umformatieren. Ein nicht gesetzter
+Wert ist `""`. `origins` nennt je Wert die Herkunft:
 
 - `OPERATOR`: vom Bediener in Bridge Control eingetragen; geht vor.
 - `IMPORT_WTK`: aus der importierten Wettkampfdatei, aus dem Listenkopf
