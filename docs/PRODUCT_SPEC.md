@@ -394,7 +394,11 @@ beginnt und die Seite dadurch kürzer wird, rückt der Browser nach oben. Was di
 abschaltet, erscheint auch in den Details nicht.
 
 Auf breiten Bildschirmen bleibt meist Stufe 0. Die Spaltenköpfe bleiben beim
-Scrollen unter den Reitern stehen. Auf schmalen Bildschirmen bis 700 px entfällt
+Scrollen unter den Reitern stehen. In LIVE und Ergebnisse bleibt darunter auch
+die erste Zeile der Tabelle stehen, wie WinLaufen sie liefert, also der
+Führende. Sie ist hellgold hinterlegt und fett; ist sie zugleich der aktuelle
+Einlauf, gilt dessen Blau. Die schmale Fußzeile mit der Version steht immer
+dezent am unteren Bildschirmrand und rutscht nicht mit jedem Einlauf nach. Auf schmalen Bildschirmen bis 700 px entfällt
 sichtbar die Überschrift über der Tabelle, die schon der Reiter nennt;
 Klassenauswahl und Blättern teilen sich eine Zeile.
 
@@ -411,7 +415,10 @@ Wenn ein neuer Finish-/Ergebnissnapshot eintrifft:
   kennzeichnen,
 - diese Zeile blau hervorheben wie der WinLaufen-Sprecher-PC; ein kurzes
   Aufleuchten klingt aus und entfällt, wenn der Betrachter reduzierte Bewegung
-  bevorzugt. Grün bleibt dem Verbindungszustand vorbehalten.
+  bevorzugt. Grün bleibt dem Verbindungszustand vorbehalten,
+- diese Zeile in die Mitte des sichtbaren Bereichs holen, wenn ein neuer
+  Einlauf eintrifft oder der Betrachter LIVE öffnet. Ergebnisse und Startliste
+  bleiben, wo der Betrachter sie hingescrollt hat (#188).
 
 Der Current-Finish-Index ist nicht der Rang des Sportlers.
 
@@ -563,8 +570,8 @@ Zustand zeigt dort ein kleines Symbol neben der Wettkampfzeit, ohne Wort. Normal
 ist es ein grüner Punkt, eine Warnung ein gelbes Dreieck, ein Fehler ein rotes
 Kreuz; Form und Farbe unterscheiden sich. Bildschirmleser hören das Wort aus der
 Tabelle oben. Antippen öffnet eine Tafel mit dem Wort, der Herkunft der
-Wettkampfzeit, der Verbindung dieses Geräts zum Live Server und dem Umschalter
-Hell/Dunkel. Eine Störung bleibt eindeutig: Unter der Kopfzeile steht dann eine
+Wettkampfzeit und der Verbindung dieses Geräts zum Live Server. Den Umschalter
+Hell/Dunkel zeigt die Kopfzeile daneben als eigenes Symbol, Mond bzw. Sonne. Eine Störung bleibt eindeutig: Unter der Kopfzeile steht dann eine
 einzeilige rote Leiste, „WinLaufen: Keine Verbindung“ bzw. „WinLaufen: Keine
 aktuellen Daten“, oder, wenn dieses Gerät den Live Server nicht erreicht,
 „Keine Verbindung zum Live-Server · Daten nicht aktuell“; die letzten Daten

@@ -145,13 +145,17 @@ class WebViewerContractTest {
             assertTrue(script.contains("header === '" + header + "'"), "missing column rule " + header);
         }
         assertTrue(script.indexOf("node.createTHead()") < script.indexOf("node.createTBody()"));
-        assertTrue(css.contains("th{position:sticky;top:var(--tabs-height);"),
-                "column heads stay visible below the tabs while the page scrolls");
+        assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--tabs-height) + var(--sticky-context,0px));"),
+                "column heads stay visible below header, tabs and, in LIVE, the class line while the page scrolls");
+        assertTrue(css.contains("header{position:sticky;top:0;"), "the header with time and status stays visible");
+        assertTrue(css.contains(".tabs{position:sticky;top:var(--header-height,0px);"));
+        assertTrue(css.contains("#live .context{position:sticky;top:calc(var(--header-height,0px) + var(--tabs-height));"),
+                "LIVE keeps the shown class and round visible");
         assertTrue(css.contains(".table-wrap{width:100%;overflow:visible"),
                 "no scroll area of its own: the table fits, and the sticky heads follow the page");
         assertTrue(css.contains("table{width:100%;border-collapse:collapse;font-size:16px;"),
                 "table content stays readable on the standard display");
-        assertTrue(css.contains("th{position:sticky;top:var(--tabs-height);z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;"),
+        assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;"),
                 "headers remain smaller than table content");
         assertTrue(css.contains("th.numeric-cell,td.numeric-cell{text-align:right}"),
                 "numeric cells are right aligned semantically");
@@ -240,6 +244,38 @@ class WebViewerContractTest {
         assertTrue(script.contains("detail.textContent = value;"), "details are written as text");
     }
 
+    /**
+     * #188, PRODUCT_SPEC §10: LIVE follows WinLaufen on screen too. A new finish and opening LIVE
+     * bring the current finisher into view; the leader stays visible below the column heads.
+     */
+    @Test
+    void liveKeepsTheCurrentFinisherAndTheLeaderInView() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+        String css = resource("/web-viewer/viewer.css");
+
+        assertTrue(script.contains("if (!view.classList.contains('active') || !row || (!opened && key === shownFinish)) return;"),
+                "only LIVE scrolls, and only for a new finish or when LIVE is opened");
+        assertTrue(script.contains("const view = document.querySelector('#live');"));
+        assertEquals(3, occurrences(script, "showCurrentFinish("),
+                "one definition, one call after LIVE is drawn, one when LIVE is opened");
+        assertTrue(script.contains("+ (leader && leader !== row ? leader.getBoundingClientRect().height : 0);"),
+                "the current finisher never hides below the pinned leader");
+        assertTrue(script.contains("const covered = ['header', '.tabs', '#live .context', '#live thead']"),
+                "nor below the rows that stay at the top");
+        assertTrue(script.contains("snapshot.rows.map(row => columns.map(column => row[column.index] ?? '')), highlighted, true);"),
+                "result tables pin their first row");
+        assertTrue(script.contains("item.entries.map(entry => columns.map(column => column.value(entry) || '')), -1);"),
+                "the start list has no leader and pins nothing");
+        assertTrue(css.contains(".pin-leader tbody tr:first-child td{position:sticky;top:calc(var(--header-height,0px) + var(--tabs-height) + var(--sticky-context,0px) + var(--head-height,0px));z-index:1;background:var(--leader);font-weight:700;"),
+                "the leader is pale gold, bold and stays below the column heads");
+        assertTrue(css.contains(".pin-leader tbody tr.current:first-child td{background:inherit;"),
+                "if the leader is the current finish, its blue wins");
+        assertTrue(css.contains("--leader:#3a3217;") && css.contains("--leader:#f8ebb8;"),
+                "the leader colour is a domain colour for both modes");
+        assertTrue(css.contains("box-shadow:inset 0 -2px var(--line)}"),
+                "sticky heads draw their own separator, collapsed borders would not stay with them");
+    }
+
     /** #188, PRODUCT_SPEC §2: technical status takes a symbol; the details open on a tap. */
     @Test
     void technicalStatusTakesOnlyASymbolAndKeepsDisturbancesUnmistakable() throws Exception {
@@ -250,8 +286,12 @@ class WebViewerContractTest {
         assertTrue(html.contains("<button type=\"button\" id=\"status-button\" class=\"status-button\" aria-expanded=\"false\" aria-controls=\"status-panel\""),
                 "the symbol is a real button that opens the panel");
         assertTrue(html.contains("<div id=\"status-panel\" class=\"status-panel\" hidden>"));
-        assertTrue(html.indexOf("id=\"mode-toggle\"") > html.indexOf("id=\"status-panel\""),
-                "the light/dark switch lives in the panel");
+        assertTrue(html.indexOf("id=\"mode-toggle\"") < html.indexOf("id=\"status-button\"")
+                        && html.indexOf("id=\"mode-toggle\"") < html.indexOf("id=\"status-panel\""),
+                "the light/dark switch stands visibly in the header, next to the status symbol");
+        assertTrue(css.contains(".mode-toggle:before{content:\"\\263E\\FE0E\";")
+                        && css.contains("[data-mode=\"dark\"] .mode-toggle:before{content:\"\\2600\\FE0E\"}"),
+                "a moon switches to dark, a sun to light; the word stays for screen readers");
         assertTrue(css.contains(".status-button .pill{font-size:0;gap:0}"), "no word next to the symbol");
         assertTrue(css.contains(".status-button .stale:before{width:15px;height:13px;border-radius:0;clip-path:polygon("),
                 "a warning differs in shape, not only in colour");
@@ -295,7 +335,11 @@ class WebViewerContractTest {
         assertFalse(html.contains("${"), "no unresolved build placeholder reaches the browser");
         assertTrue(html.indexOf("<footer") > html.indexOf("</main>"),
                 "the version stays below the content and never takes header space");
-        assertTrue(css.contains("footer.version{"), "the footer keeps its own discreet rule");
+        assertTrue(css.contains("footer.version{position:sticky;bottom:0;"),
+                "the narrow footer stays discreetly visible at the bottom");
+        assertTrue(css.contains("body{display:flex;flex-direction:column;min-height:100vh;")
+                        && css.contains("main{flex:1 0 auto;"),
+                "the footer never moves with every finish");
     }
 
     @Test
@@ -404,8 +448,8 @@ class WebViewerContractTest {
         String css = resource("/web-viewer/viewer.css");
         String script = resource("/web-viewer/viewer.js");
 
-        assertTrue(html.contains("<div id=\"status-bar\" class=\"status-bar\" role=\"status\" hidden></div>"),
-                "the bar starts hidden and is announced to assistive technology");
+        assertTrue(html.contains("<div id=\"status-bar\" class=\"status-bar\" role=\"status\" hidden></div>\n</header>"),
+                "the bar starts hidden, is announced to assistive technology and stays visible with the header");
         assertTrue(script.contains("'Keine Verbindung zum Live-Server · Daten nicht aktuell'"),
                 "the bar says plainly that there is no connection and the data is not current");
         assertTrue(script.contains("'Keine Verbindung zum Live-Server, es wird automatisch neu verbunden'"),
