@@ -22,6 +22,31 @@ class BridgeConfigStoreTest {
     @TempDir
     Path temp;
 
+    /** #193: the operator's event entries survive a save and a load; values from a file are not stored. */
+    @Test
+    void storesOnlyTheOperatorsEventEntries() throws Exception {
+        Path path = temp.resolve("config.properties");
+        Files.writeString(path, "source.host=127.0.0.1\noutputs.count=0\n");
+        BridgeConfigStore store = new BridgeConfigStore(path);
+        BridgeConfig loaded = store.load();
+        assertNull(loaded.presentation().event(), "a file without entries has no operator event");
+
+        var mixed = new de.winlaufen.web.contract.EventInfo("Stadtlauf", "Musterberg", "21.11.2031",
+                new de.winlaufen.web.contract.EventInfo.Origins("OPERATOR", "IMPORT_WTK", "OPERATOR"));
+        store.save(new BridgeConfig(loaded.sourceType(), loaded.sourceHost(), loaded.controlBindAddress(),
+                loaded.controlPort(), loaded.targets(), loaded.presentation().withEvent(mixed),
+                loaded.competitionTimeZone()));
+
+        String file = Files.readString(path);
+        assertTrue(file.contains("presentation.eventTitle=Stadtlauf"), file);
+        assertTrue(file.contains("presentation.eventDate=21.11.2031"), file);
+        assertFalse(file.contains("presentation.eventPlace"), "a value from the competition file is not configuration");
+        var reloaded = store.load().presentation().event();
+        assertEquals("Stadtlauf", reloaded.title());
+        assertEquals("", reloaded.place());
+        assertEquals("OPERATOR", reloaded.origins().date());
+    }
+
     @Test
     void migratesLegacyConfigToLocalTarget() throws Exception {
         Path path = temp.resolve("config.properties");

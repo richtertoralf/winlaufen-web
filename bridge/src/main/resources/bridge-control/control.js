@@ -593,8 +593,9 @@ function showConfig(config, includeSourceAndPresentation = true) {
     showSourceHost(config.sourceHost);
     form.elements.competitionTimeZone.value = config.competitionTimeZone || '';
     for (const [name, checked] of Object.entries(config.presentation)) {
-      form.elements[name].checked = checked;
+      if (name !== 'event') form.elements[name].checked = checked;
     }
+    showOperatorEvent(config.presentation.event);
   }
   targets.replaceChildren();
   localTargets.replaceChildren();
@@ -822,6 +823,7 @@ function showStatus(status) {
   showCompetitionTimeZone(status.competitionTimeZone);
   showConfigNotices(status.notices);
   showStartList(status.startList);
+  followOperatorEvent(status.startList);
 
   targetNodes().forEach(node => {
     const id = node.querySelector('[data-name=id]').value;
@@ -914,9 +916,58 @@ function localTime(iso) {
   return iso && !Number.isNaN(date.getTime()) ? date.toLocaleString('de-DE') : '';
 }
 
+/** #193: In der Konfiguration stehen nur die Einträge des Bedieners. */
+function showOperatorEvent(event) {
+  form.elements.eventTitle.value = (event && event.title) || '';
+  form.elements.eventPlace.value = (event && event.place) || '';
+  form.elements.eventDate.value = (event && event.date) || '';
+}
+
+/**
+ * #193: Eine neue Wettkampfdatei und „Neuer Wettkampf“ löschen die Einträge des Bedieners, auch
+ * wenn der Import aus einem anderen Fenster kam. Die Felder holen sich deshalb nach jeder neuen
+ * Startliste den gespeicherten Stand; sonst legte das nächste „Speichern“ die alten Einträge wieder an.
+ */
+let shownStartList;
+async function followOperatorEvent(startList) {
+  const key = startList ? `${startList.generation}|${startList.importedAt}` : '';
+  if (shownStartList === undefined) { shownStartList = key; return; }
+  if (key === shownStartList) return;
+  try {
+    showOperatorEvent((await fetch('/api/v1/config').then(json)).presentation.event);
+    shownStartList = key;
+  } catch (error) {
+    // Der nächste Statusabruf versucht es wieder.
+  }
+}
+
+/**
+ * #193: Die Werte der Wettkampfdatei stehen als Platzhalter in den Feldern der Veranstaltung und
+ * darunter mit Dateiname; so sieht der Bediener, was ein leeres Feld anzeigt.
+ */
+function showFileEvent(startList) {
+  const file = startList && startList.competitionInfo;
+  const event = (file && file.event) || {};
+  form.elements.eventTitle.placeholder = event.title || '';
+  form.elements.eventPlace.placeholder = event.place || '';
+  form.elements.eventDate.placeholder = event.date || '';
+  const hint = document.querySelector('#event-file');
+  const values = [event.date, event.place, event.title].filter(Boolean);
+  hint.hidden = !values.length;
+  // Dateiname und Werte kommen vom Server; textContent verhindert jede Auswertung als Markup.
+  hint.textContent = values.length ? `Aus der Wettkampfdatei ${file.sourceLabel}: ${values.join(' · ')}` : '';
+}
+document.querySelector('#event-from-file').addEventListener('click', () => {
+  form.elements.eventTitle.value = '';
+  form.elements.eventPlace.value = '';
+  form.elements.eventDate.value = '';
+  document.querySelector('#message').textContent = 'Felder geleert. Mit „Speichern“ gelten die Werte der Wettkampfdatei.';
+});
+
 function showStartList(startList) {
   const status = document.querySelector('#startlist-status');
   status.replaceChildren();
+  showFileEvent(startList);
   showChanges(startList);
   if (!startList || !startList.generation) {
     const note = document.createElement('dd');

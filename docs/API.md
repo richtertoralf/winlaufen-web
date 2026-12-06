@@ -43,7 +43,7 @@ leer; nichts wird ergänzt oder geschätzt.
 | Teilnehmer | `entries` in `/startlist` | Startnummer, Name, Verein, Verband, Nation, Klasse, Strecke, Jahrgang, Geschlecht, Startzeit |
 | Staffeln | `entries` in `/startlist` | Mannschaftsname und Mitglieder |
 | Verbindungszustand | `connection` | ob die Kette WinLaufen → Bridge → Live Server gerade steht |
-| Anzeigeeinstellungen | `presentation` | Spaltenauswahl der Ergebnisanzeige im Browser |
+| Anzeigeeinstellungen | `presentation` | Spaltenauswahl der Ergebnisanzeige im Browser und Veranstaltung |
 
 Nicht enthalten sind eine Teilnehmer-ID, denn WinLaufen liefert keine, und
 Zwischenzeiten als eigene Felder: Sie stehen in der Tabelle der jeweiligen
@@ -273,7 +273,9 @@ charset=utf-8`, `Cache-Control: no-store`. Beispiel, gekürzt auf eine Klasse:
     "showAssociation" : true,
     "showNation" : false,
     "showShooting" : true,
-    "showPublicMessages" : false
+    "showPublicMessages" : false,
+    "event" : { "title" : "Beispiellauf", "place" : "Musterberg", "date" : "21.11.2031",
+                "origins" : { "title" : "OPERATOR", "place" : "IMPORT_WTK", "date" : "IMPORT_WTK" } }
   }
 }
 ```
@@ -462,6 +464,24 @@ Folge kommen:
 `showPublicMessages` steuern, welche Spalten und Nachrichten die
 Ergebnisanzeige im Browser zeigt. Sie filtern keine Daten; eine Anwendung kann
 sie übernehmen oder ignorieren.
+
+`event` (#193) ist die Veranstaltung, wie die Ergebnisanzeige sie über den
+Reitern zeigt: `title`, `place` und `date` als Text, so wie eingegeben, ohne
+Prüfung. Auch `date` ist Anzeigetext, kein Datumswert; eine Anwendung kann ihn
+nicht umformatieren. Ein nicht gesetzter Wert ist `""`. `origins` nennt je Wert
+die Herkunft:
+
+- `OPERATOR`: vom Bediener in Bridge Control eingetragen; geht vor.
+- `IMPORT_WTK`: aus der importierten Wettkampfdatei, aus dem Listenkopf
+  „Ergebnisliste“, ist der leer, aus „Startliste“
+  ([Ausschreibungsdaten](#wettkampfdatei-und-ausschreibungsdaten)).
+- `null`: der Wert ist nicht gesetzt.
+
+Die Bridge löst beide Quellen auf; eine Anwendung übernimmt das Ergebnis. Ist
+keiner der drei Werte gesetzt, ist `event` `null`; fehlt der Schlüssel, kennt
+der Live Server das Feld nicht. Eine neue Wettkampfdatei bringt ihre Werte und
+löscht die Einträge des Bedieners, ebenso „Neuer Wettkampf“. Ein
+Startlisten-Export enthält keine Veranstaltung und lässt sie stehen.
 
 ## GET /api/v1/startlist
 

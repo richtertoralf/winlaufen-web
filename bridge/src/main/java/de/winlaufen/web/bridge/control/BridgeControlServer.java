@@ -17,6 +17,9 @@ import de.winlaufen.web.bridge.startlist.StartListImport;
 import de.winlaufen.web.bridge.startlist.StartListParser;
 import de.winlaufen.web.bridge.startlist.StartListStore;
 import de.winlaufen.web.bridge.state.CanonicalStateStore;
+import de.winlaufen.web.contract.EventInfo;
+import de.winlaufen.web.contract.ContractLimits;
+import de.winlaufen.web.bridge.startlist.PublicEvent;
 import de.winlaufen.web.contract.PresentationConfig;
 
 import java.io.IOException;
@@ -384,7 +387,7 @@ public final class BridgeControlServer implements AutoCloseable {
                 outputsOnly ? old.presentation()
                         : new PresentationConfig(on(form, "showClub"), on(form, "showAssociation"),
                         on(form, "showNation"), on(form, "showShooting"),
-                        on(form, "showPublicMessages")),
+                        on(form, "showPublicMessages"), event(form, old)),
                 // A client without the field (older page, outputs-only save) keeps the stored zone:
                 // the whole configuration is rewritten from what is passed here.
                 outputsOnly || !form.containsKey("competitionTimeZone") ? old.competitionTimeZone()
@@ -393,6 +396,24 @@ public final class BridgeControlServer implements AutoCloseable {
         changed.accept(next);
         logWarnings(next);
         json(exchange, 200, BridgeControlJson.config(next));
+    }
+
+    /**
+     * #193: the operator's event entries. A client without the fields (an older page) keeps the
+     * stored ones, like the competition time zone; an empty field means "from the competition file".
+     */
+    private static EventInfo event(Map<String, String> form, BridgeConfig old) {
+        if (!form.containsKey("eventTitle") && !form.containsKey("eventPlace")
+                && !form.containsKey("eventDate")) {
+            return old.presentation().event();
+        }
+        for (String field : new String[]{"eventTitle", "eventPlace", "eventDate"}) {
+            if (form.getOrDefault(field, "").length() > ContractLimits.MAX_START_LIST_VALUE_CHARS) {
+                throw new IllegalArgumentException("Veranstaltung: höchstens "
+                        + ContractLimits.MAX_START_LIST_VALUE_CHARS + " Zeichen je Feld");
+            }
+        }
+        return PublicEvent.operator(form.get("eventTitle"), form.get("eventPlace"), form.get("eventDate"));
     }
 
     /**

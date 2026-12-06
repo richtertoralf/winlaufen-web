@@ -2,6 +2,8 @@ package de.winlaufen.web.bridge.config;
 
 import de.winlaufen.web.contract.BridgeKey;
 import de.winlaufen.web.contract.CompetitionTimeZoneSource;
+import de.winlaufen.web.bridge.startlist.PublicEvent;
+import de.winlaufen.web.contract.EventInfo;
 import de.winlaufen.web.contract.PresentationConfig;
 
 import java.io.IOException;
@@ -41,6 +43,11 @@ public final class BridgeConfigStore {
     public static final String COMPETITION_TIMEZONE_PROPERTY = "winlaufen.competition.timezone";
 
     public static final int DEFAULT_CONTROL_PORT = 44442;
+
+    /** #193: the event entered by the operator in Bridge Control. */
+    static final String EVENT_TITLE_KEY = "presentation.eventTitle";
+    static final String EVENT_PLACE_KEY = "presentation.eventPlace";
+    static final String EVENT_DATE_KEY = "presentation.eventDate";
     public static final String DEFAULT_CONTROL_BIND = "0.0.0.0";
 
     private static final int FORMER_DEFAULT_LIVE_HTTP_PORT = 8080;
@@ -246,7 +253,18 @@ public final class BridgeConfigStore {
                 bool(values, "presentation.showAssociation", bool(values, "public.showAssociation", true)),
                 bool(values, "presentation.showNation", bool(values, "public.showNation", false)),
                 bool(values, "presentation.showShooting", bool(values, "public.showShooting", true)),
-                bool(values, "presentation.showMessages", bool(values, "public.showMessages", false)));
+                bool(values, "presentation.showMessages", bool(values, "public.showMessages", false)),
+                // #193: only what the operator entered; the bridge adds the competition file's
+                // values when it publishes (PublicEvent).
+                PublicEvent.operator(values.getProperty(EVENT_TITLE_KEY),
+                        values.getProperty(EVENT_PLACE_KEY), values.getProperty(EVENT_DATE_KEY)));
+    }
+
+    /** #193: only an operator entry is stored; a value from the competition file is not configuration. */
+    private static void setOperatorValue(Properties values, String key, String value, String origin) {
+        if (EventInfo.OPERATOR.equals(origin) && !value.isEmpty()) {
+            values.setProperty(key, value);
+        }
     }
 
     public void save(BridgeConfig config) throws IOException {
@@ -277,6 +295,12 @@ public final class BridgeConfigStore {
         values.setProperty("presentation.showNation", Boolean.toString(presentation.showNation()));
         values.setProperty("presentation.showShooting", Boolean.toString(presentation.showShooting()));
         values.setProperty("presentation.showMessages", Boolean.toString(presentation.showPublicMessages()));
+        EventInfo event = presentation.event();
+        if (event != null) {
+            setOperatorValue(values, EVENT_TITLE_KEY, event.title(), event.origins().title());
+            setOperatorValue(values, EVENT_PLACE_KEY, event.place(), event.origins().place());
+            setOperatorValue(values, EVENT_DATE_KEY, event.date(), event.origins().date());
+        }
         keepOperatorKeys(values);
         writeAtomically(values);
     }

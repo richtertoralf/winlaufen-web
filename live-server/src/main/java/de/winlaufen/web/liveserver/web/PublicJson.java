@@ -268,12 +268,11 @@ public final class PublicJson {
                 + ",\"generation\":" + published.generation()
                 + ",\"source\":" + quote(published.source())
                 + ",\"sourceLabel\":" + quote(published.sourceLabel())
-                + ",\"competitionInfo\":" + competitionInfo(published)
                 + ",\"entries\":" + startListEntries(published)
                 + "}";
     }
 
-    /** #158, #188: the tender data of the competition file, the same for read API and browser. */
+    /** #158: the tender data of the competition file, as the read API publishes them. */
     private static String competitionInfo(PublishedStartList startList) {
         return startList.present() && startList.competitionInfo() != null
                 ? ContractJson.write(startList.competitionInfo()) : "null";
@@ -405,6 +404,10 @@ public final class PublicJson {
                 + ",\"showNation\":" + config.showNation()
                 + ",\"showShooting\":" + config.showShooting()
                 + ",\"showPublicMessages\":" + config.showPublicMessages()
+                // #193: the event as the bridge resolved it; null when none of its values is set, so a
+                // reader can tell "nothing set" from a live server that does not know the field.
+                + ",\"event\":" + (config.event() == null ? "null"
+                        : de.winlaufen.web.contract.ContractJson.write(config.event()))
                 + "}";
     }
 
