@@ -241,10 +241,87 @@ class StartListParserTest {
     @Test
     void startTimeStaysTheDeliveredTimeOfDay() {
         StartListImport parsed = parseCsv("StNr,Klasse,Startzeit\r\n7,U16,10:00:15\r\n"
-                + "8,U16,23:59:59\r\n9,U16,10:00\r\n10,U16,10:00:15.7\r\n");
+                + "8,U16,23:59:59\r\n9,U16,9:30:00\r\n10,U16,10:00:15.7\r\n");
 
-        assertEquals(List.of("10:00:15", "23:59:59", "10:00", "10:00:15.7"),
+        assertEquals(List.of("10:00:15", "23:59:59", "9:30:00", "10:00:15.7"),
                 parsed.entries().stream().map(StartListEntry::startTime).toList());
+    }
+
+    @Test
+    void aFractionOfOnlyZerosIsDroppedAndARealTenthStays() {
+        StartListImport parsed = parseCsv("StNr;Klasse;Startzeit\r\n1;U16;12:00:45.0\r\n"
+                + "2;U16;12:00:46.00\r\n3;U16;12:00:47.3\r\n4;U16;12:00:48,0\r\n");
+
+        assertEquals(List.of("12:00:45", "12:00:46", "12:00:47.3", "12:00:48"),
+                parsed.entries().stream().map(StartListEntry::startTime).toList());
+    }
+
+    /**
+     * #175: a start number with only n, a or d in the start protocol has that letter as its start
+     * time in the export. The start time is unknown; any other text is still refused.
+     */
+    @Test
+    void aStatusLetterInTheStartTimeColumnMeansNoStartTime() {
+        StartListImport parsed = parseCsv("StNr;Klasse;Startzeit\r\n1;H21;12:00:45.0\r\n"
+                + "2;H21;n\r\n3;H21;a\r\n4;H21;d\r\n");
+
+        assertEquals(List.of("12:00:45", "", "", ""),
+                parsed.entries().stream().map(StartListEntry::startTime).toList());
+        for (String other : List.of("x", "N", "dns")) {
+            assertThrows(StartListFormatException.class,
+                    () -> parseCsv("StNr;Klasse;Startzeit\r\n1;H21;" + other + "\r\n"), other);
+        }
+    }
+
+    /** #175: WinLaufen writes a start time recorded in the start protocol with a tenth. */
+    @Test
+    void recordedStartTimesFromAWinLaufenExportCarryWholeSeconds() {
+        List<String> times = StartListParser.parse(resource("winlaufen21-erfasste-startzeiten.csv"),
+                "f4b.csv").entries().stream().map(StartListEntry::startTime).toList();
+
+        assertEquals(18, times.size());
+        assertEquals("12:00:45", times.getFirst());
+        assertTrue(times.stream().allMatch(time -> time.matches("\\d{2}:\\d{2}:\\d{2}")),
+                times.toString());
+    }
+
+    /**
+     * #174: after midnight the WinLaufen export writes 00:01:00 as {@code 1:00}. It must never
+     * become a morning time; the import is refused and names the competition file.
+     */
+    @Test
+    void aWinLaufenExportAfterMidnightIsRefusedInsteadOfReadAsMorningTimes() {
+        StartListFormatException ex = assertThrows(StartListFormatException.class,
+                () -> StartListParser.parse(resource("winlaufen21-nach-mitternacht.csv"),
+                        "fmid.csv"));
+
+        assertTrue(ex.getMessage().startsWith("Zeile 2: Startzeit ohne Stunden oder Sekunden: 1:00"),
+                ex.getMessage());
+        assertTrue(ex.getMessage().contains("Wettkampfdatei"), ex.getMessage());
+    }
+
+    @Test
+    void everyShortenedFormIsRefused() {
+        for (String time : List.of("30", "1:00", "10:30", "44:30", "0:00")) {
+            StartListFormatException ex = assertThrows(StartListFormatException.class,
+                    () -> parseCsv("StNr;Klasse;Startzeit\r\n1;H21;23:59:30\r\n2;H21;" + time
+                            + "\r\n"), time);
+
+            assertTrue(ex.getMessage().startsWith("Zeile 3: Startzeit ohne Stunden oder Sekunden: "
+                    + time + "."), ex.getMessage());
+        }
+    }
+
+    private static byte[] resource(String name) {
+        try (java.io.InputStream input =
+                     StartListParserTest.class.getResourceAsStream("/startlist/" + name)) {
+            if (input == null) {
+                throw new IllegalStateException("Testdatei fehlt: " + name);
+            }
+            return input.readAllBytes();
+        } catch (java.io.IOException ex) {
+            throw new java.io.UncheckedIOException(ex);
+        }
     }
 
     @Test
@@ -274,7 +351,9 @@ class StartListParserTest {
         assertFalse(StartListEntry.isValidStartTime("24:00:00"));
         assertFalse(StartListEntry.isValidStartTime("10:60:00"));
         assertFalse(StartListEntry.isValidStartTime("2026-09-09T10:00:15Z"));
-        assertTrue(StartListEntry.isValidStartTime("0:00"));
+        assertFalse(StartListEntry.isValidStartTime("0:00"));
+        assertFalse(StartListEntry.isValidStartTime("10:30"));
+        assertTrue(StartListEntry.isValidStartTime("0:00:30"));
         assertTrue(StartListEntry.isValidStartTime("23:59:59,9"));
     }
 

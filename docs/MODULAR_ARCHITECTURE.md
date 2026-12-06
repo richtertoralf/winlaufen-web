@@ -1005,6 +1005,15 @@ wäre, ist nicht belegt. Ein Wert hat wie alle Startlistenwerte höchstens 1 024
 Zeichen. Was daraus in der Read API wird:
 [Staffeln](API.md#staffeln).
 
+Eine Startzeit braucht Stunden, Minuten und Sekunden (`H:MM:SS` oder
+`HH:MM:SS`), optional mit Bruchteil nach Punkt oder Komma; Stunden höchstens 23.
+Ein Bruchteil aus lauter Nullen entfällt (#175). Steht statt der Zeit nur `n`,
+`a` oder `d`, bleibt die Startzeit leer (#175). Ohne Sekunden lehnt der Import
+ab (#174): Nach Mitternacht kürzt WinLaufen die Startzeiten im Export, `1:00`
+ist dort 00:01:00 und nicht 01:00, und 00:00:00 bleibt leer
+([Startlisten-Export](WINLAUFEN_PROTOCOL.md#startlisten-export)). Die Meldung
+verweist auf die Wettkampfdatei, die die vollständige Zeit trägt.
+
 **Ein fehlgeschlagener Import ändert nichts.** Erst eine vollständig geprüfte
 Liste ersetzt den Bestand, und nur dann steigt die `generation` — auch bei einem
 inhaltlich identischen Import.

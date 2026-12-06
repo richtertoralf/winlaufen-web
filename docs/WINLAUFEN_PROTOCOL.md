@@ -793,6 +793,27 @@ Es darf keines erfunden werden. Die Startliste kommt deshalb aus einer Datei,
 die der Bediener importiert: dem Startlisten-Export oder der
 [Wettkampfdatei](#wettkampfdatei-wtk).
 
+### Startlisten-Export
+
+Belegt von der Referenzumgebung mit WinLaufen 21.0 und fiktiven Teilnehmern
+(05.12.2026), *Optionen → Exportieren → aus Startliste/Startboxenliste*, als
+CSV, TXT und XLSX gleich:
+
+- Startzeiten bis 23:59:59 stehen als `HH:MM:SS`.
+- Nach Mitternacht kürzt WinLaufen die Startzeit wie eine Dauer: 00:00:30 als
+  `30`, 00:01:00 als `1:00`, 00:10:30 als `10:30`; 00:00:00 bleibt leer. Die
+  Wettkampfdatei desselben Wettkampfs ergibt die vollständigen Zeiten. Der
+  Import nimmt deshalb nur Startzeiten mit Sekunden an (#174).
+- Eine im Startprotokoll erfasste Startzeit (Gundersen, Wellenstart) ersetzt im
+  Export die geplante und steht mit Zehnteln, `12:00:45.0`; geplante stehen
+  ohne. Ein Bruchteil aus lauter Nullen entfällt beim Import (#175).
+- Hat eine Startnummer im Startprotokoll nur `n`, `a` oder `d`, steht dieser
+  Buchstabe in der Spalte `Startzeit`. Der Import lässt die Startzeit dann leer,
+  wie beim Import der Wettkampfdatei (#175).
+
+Zwei dieser Exporte liegen unter `bridge/src/test/resources/startlist/`;
+`StartListParserTest` prüft sie.
+
 ## Wettkampfdatei (WTK)
 
 Seit #158 liest die Bridge die Wettkampfdatei von WinLaufen (`.wtk`), die der
