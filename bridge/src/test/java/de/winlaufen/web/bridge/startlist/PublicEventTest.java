@@ -53,6 +53,19 @@ class PublicEventTest {
         assertNull(PublicEvent.fromFile(null));
     }
 
+    /** WinLaufen keeps blanks at the edges (#177); a title of blanks only is no title. */
+    @Test
+    void theFileValuesAreTrimmedLikeTheOperatorsEntries() {
+        EventInfo event = PublicEvent.fromFile(file(head("Ergebnisliste", "  Beispiellauf ", "   ", "21.11.2031 ")));
+        assertEquals("Beispiellauf", event.title());
+        assertEquals("", event.place());
+        assertEquals("21.11.2031", event.date());
+        assertNull(event.origins().place(), "a place of blanks only is not set");
+
+        assertNull(PublicEvent.fromFile(file(head("Ergebnisliste", "   ", " ", ""))),
+                "blanks only: no event and no empty line above the tabs");
+    }
+
     @Test
     void withoutAnyValueThePresentationHasNoEvent() {
         assertNull(PublicEvent.published(PresentationConfig.defaults(), null).event());

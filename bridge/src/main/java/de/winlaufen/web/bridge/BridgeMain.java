@@ -63,7 +63,8 @@ public final class BridgeMain {
         CanonicalStateStore state = new CanonicalStateStore(
                 PublicEvent.published(config.get().presentation(), startLists.current().competitionInfo()),
                 config.get().competitionTimeZone());
-        startLists.addListener(eventFollowsStartList(configStore, config, state));
+        Consumer<CanonicalStartList> publishEvent = eventFollowsStartList(configStore, config, state);
+        startLists.addListener(publishEvent);
         WinLaufenClient source = new WinLaufenClient(config.get().sourceHost(), state);
         String streamId = UUID.randomUUID().toString();
         OutputTargetManager outputs = new OutputTargetManager(config.get().targets(), streamId,
@@ -97,8 +98,10 @@ public final class BridgeMain {
                     },
                     notices::get, source::protocolVariant, accounts, source::diagnostics,
                     new ResultAddresses(), new UpdateCheck(),
-                    parsed -> newCompetition(outputs, startLists, state, parsed,
-                            () -> forgetOperatorEvent(configStore, config)));
+                    parsed -> newCompetition(outputs, startLists, state, parsed, () -> {
+                        dropOperatorEvent(configStore, config);
+                        publishEvent.accept(startLists.current());
+                    }));
             control[0].start();
             outputs.start();
             source.start();
@@ -127,27 +130,22 @@ public final class BridgeMain {
     }
 
     /**
-     * {@code forgetEvent} (#193) removes the operator's event entries; it runs before the start list
-     * is replaced, so the presentation published with the new start list no longer carries them.
+     * {@code afterRestart} (#193) removes the operator's event entries and publishes the
+     * presentation without them. It runs only after the start list was persisted: if that fails,
+     * nothing else changes, the entries included (#166).
      */
     static CanonicalStartList newCompetition(OutputTargetManager outputs, StartListStore startLists,
                                              CanonicalStateStore state, StartListImport parsed,
-                                             IoAction forgetEvent) throws IOException {
+                                             Runnable afterRestart) throws IOException {
         CanonicalStartList[] adopted = new CanonicalStartList[1];
         String streamId = UUID.randomUUID().toString();
         outputs.newStream(streamId, () -> {
-            forgetEvent.run();
             adopted[0] = startLists.restart(parsed);
+            afterRestart.run();
             state.newCompetition();
         });
         System.out.printf("Neuer Wettkampf: Stream %s%n", streamId);
         return adopted[0];
-    }
-
-    /** An action that may fail with an {@link IOException}. */
-    @FunctionalInterface
-    interface IoAction {
-        void run() throws IOException;
     }
 
     /**
@@ -172,26 +170,31 @@ public final class BridgeMain {
     }
 
     /**
+     * #193: discards the operator's event entries once the new start list is in force. Should the
+     * configuration not be writable, they are still dropped for this run, so the file's values are
+     * shown, and the failure is reported; the start list is not taken back for it.
+     */
+    static void dropOperatorEvent(BridgeConfigStore configStore, AtomicReference<BridgeConfig> config) {
+        try {
+            forgetOperatorEvent(configStore, config);
+        } catch (IOException ex) {
+            config.set(withoutEvent(config.get()));
+            System.out.println("WARNUNG: Einträge zur Veranstaltung nicht gelöscht ("
+                    + configStore.path() + "): " + ex.getMessage());
+        }
+    }
+
+    /**
      * #193: the presentation after a start list was adopted. A competition file brings the event's
      * values from the file and replaces the operator's entries; an export carries no event and
      * leaves them alone.
-     *
-     * <p>The start list is already in force when this runs. Should the configuration not be
-     * writable, the entries are still dropped for this run, so the file's values are shown, and
-     * the failure is reported.
      */
     static Consumer<CanonicalStartList> eventFollowsStartList(BridgeConfigStore configStore,
                                                               AtomicReference<BridgeConfig> config,
                                                               CanonicalStateStore state) {
         return list -> {
             if (list.source() == StartListSource.IMPORT_WTK) {
-                try {
-                    forgetOperatorEvent(configStore, config);
-                } catch (IOException ex) {
-                    config.set(withoutEvent(config.get()));
-                    System.out.println("WARNUNG: Einträge zur Veranstaltung nicht gelöscht ("
-                            + configStore.path() + "): " + ex.getMessage());
-                }
+                dropOperatorEvent(configStore, config);
             }
             state.presentation(PublicEvent.published(config.get().presentation(), list.competitionInfo()));
         };

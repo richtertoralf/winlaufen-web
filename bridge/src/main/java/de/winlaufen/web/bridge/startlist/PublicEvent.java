@@ -37,7 +37,11 @@ public final class PublicEvent {
                         origin(operator == null ? "" : operator.date(), file == null ? "" : file.date()))));
     }
 
-    /** The values of the competition file, {@code null} if it carries none. */
+    /**
+     * The values of the competition file, trimmed like the operator's entries; {@code null} if it
+     * carries none. WinLaufen keeps blanks at the edges (#177), and a title of blanks only must
+     * not produce an empty line above the tabs.
+     */
     public static EventInfo fromFile(CompetitionInfo info) {
         if (info == null || info.listHeads() == null) {
             return null;
@@ -47,9 +51,11 @@ public final class PublicEvent {
                 if (!list.equals(head.list())) {
                     continue;
                 }
-                EventInfo event = new EventInfo(head.title(), head.place(), head.date(),
-                        new EventInfo.Origins(origin("", head.title()), origin("", head.place()),
-                                origin("", head.date())));
+                String title = trim(head.title());
+                String place = trim(head.place());
+                String date = trim(head.date());
+                EventInfo event = new EventInfo(title, place, date,
+                        new EventInfo.Origins(origin("", title), origin("", place), origin("", date)));
                 if (!event.empty()) {
                     return event;
                 }
