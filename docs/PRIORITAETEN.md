@@ -30,7 +30,7 @@
 
 ## P1 – nächste Arbeiten
 
-**Release 0.5.4** (Fehlerbehebung, Entscheidung vom 06.12.2026, vor allen anderen Punkten; Umfang unter „Entschieden“): alle sechs Korrekturen am 06.12.2026 gemergt, [#172](https://github.com/richtertoralf/winlaufen-web/issues/172) bis [#176](https://github.com/richtertoralf/winlaufen-web/issues/176) unter „Abgeschlossen“. Release-PR vorbereitet; vor dem Tag ein Abnahmelauf unter Windows mit diesem Stand.
+**Release 0.5.4** (Fehlerbehebung, Entscheidung vom 06.12.2026, vor allen anderen Punkten; Umfang unter „Entschieden“): alle sechs Korrekturen am 06.12.2026 gemergt, [#172](https://github.com/richtertoralf/winlaufen-web/issues/172) bis [#176](https://github.com/richtertoralf/winlaufen-web/issues/176) unter „Abgeschlossen“. Release-PR [#183](https://github.com/richtertoralf/winlaufen-web/pull/183) vorbereitet; vor dem Tag ein Abnahmelauf unter Windows mit diesem Stand.
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
