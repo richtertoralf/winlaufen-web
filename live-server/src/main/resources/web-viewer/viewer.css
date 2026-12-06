@@ -69,7 +69,7 @@ footer.version{position:sticky;bottom:0;z-index:5;flex-shrink:0;background:var(-
 .class-picker{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .class-picker[hidden]{display:none}
 /* #189: Auswahl der Runde bzw. des Heats neben der Klasse, so schmal wie ihr Inhalt. */
-.round-picker select{max-width:none}
+.class-picker.round-picker select{max-width:none}
 .class-picker select{max-width:52vw;min-height:40px;padding:6px 8px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);font:inherit}
 /* Klassenblaetterung der Startliste: an den Raendern deaktiviert statt zyklisch. */
 .class-nav{display:flex;align-items:center;gap:6px}
