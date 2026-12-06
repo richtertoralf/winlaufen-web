@@ -373,7 +373,7 @@ deshalb das Alter von `lastUpdateAt`.
 | `classCount` | Anzahl der Klassen |
 | `winSpringenPosition` | Wert von WinLaufen, unverändert |
 | `roundOrHeat` | Runde des zuletzt empfangenen Blocks, gleich welcher Klasse |
-| `classes[]` | je Klasse `index`, `name`, `roundsOrTeamSize`, `snapshot` und `rounds` |
+| `classes[]` | je Klasse `index`, `name`, `roundsOrTeamSize`, `snapshot` und `rounds`. `name` steht ohne Leerzeichen am Rand, wie `className` in den Einlaufhinweisen und in der Startliste (#177) |
 | `classes[].snapshot` | jüngste Tabelle dieser Klasse: `revision`, `roundOrHeat`, `headers`, `rows` |
 | `classes[].rounds` | je gelieferter Runde die jüngste Tabelle derselben Form, aufsteigend nach `roundOrHeat`; `[]`, solange kein Block vorliegt |
 
