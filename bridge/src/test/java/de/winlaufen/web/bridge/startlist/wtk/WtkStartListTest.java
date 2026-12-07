@@ -196,7 +196,7 @@ class WtkStartListTest {
      * first start of the heat; a recorded one replaces it in its heat only.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"Techniksprint", "Alpine Fahrformen"})
+    @ValueSource(strings = {"Techniksprint", "Alpine Fahrformen", "Target Sprint"})
     void aCompetitionWithHeatsHasTheStartTimesOfAllHeats(String type) throws Exception {
         List<Object> objects = objects(resource("R01.wtk"));
         @SuppressWarnings("unchecked")

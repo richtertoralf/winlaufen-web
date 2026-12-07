@@ -648,8 +648,8 @@ wie die Startliste ohne Anmeldung lesbar
 
 ### Techniksprint
 
-WinLaufen führt einen Techniksprint und „Alpine Fahrformen“ in bis zu vier
-Heats durch, jeden mit eigenen Startzeiten (#189). `heatStartTimes` nennt sie
+WinLaufen führt einen Techniksprint, „Alpine Fahrformen“ und „Target Sprint“
+in bis zu vier Heats durch, jeden mit eigenen Startzeiten (#189). `heatStartTimes` nennt sie
 je Eintrag:
 
 ```json
@@ -674,7 +674,7 @@ je Eintrag:
   `[startTime]`. Das gilt für jede andere Wettkampfart.
 
 In den Ergebnistabellen gilt bei diesen Wettkampfarten (`state.competition.type`
-gleich `"Techniksprint"` oder `"Alpine Fahrformen"`):
+gleich `"Techniksprint"`, `"Alpine Fahrformen"` oder `"Target Sprint"`):
 
 - `roundOrHeat` ist der Heat, bei 0 beginnend. Jede Heat-Tabelle ist ein
   eigenes Ergebnis.

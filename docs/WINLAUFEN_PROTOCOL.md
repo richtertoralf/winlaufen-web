@@ -826,7 +826,7 @@ CSV, TXT und XLSX gleich. Kopfzeile:
 - Hat eine Startnummer im Startprotokoll nur `n`, `a` oder `d`, steht dieser
   Buchstabe in der Spalte `Startzeit`. Der Import lässt die Startzeit dann leer,
   wie beim Import der Wettkampfdatei (#175).
-- Beim Techniksprint und bei „Alpine Fahrformen“ stehen statt `Startzeit` vier Spalten `Startzeit Heat 1`
+- Beim Techniksprint, bei „Alpine Fahrformen“ und bei „Target Sprint“ stehen statt `Startzeit` vier Spalten `Startzeit Heat 1`
   bis `Startzeit Heat 4`, immer alle vier, auch wenn weniger Heats laufen;
   ungenutzte Heats tragen die Vorgabezeiten aus den Startoptionen. Eine im
   Startprotokoll erfasste Startzeit steht in der Spalte ihres Heats mit
@@ -916,16 +916,19 @@ nach denselben, an WinLaufen belegten Regeln:
   Gruppen ein n-tel davon, jeweils abgerundet, beim Massenstart 0. „Bis“
   begrenzt nicht. Pausen setzt WinLaufen beim fortlaufenden Setzen bereits als
   Bereichswerte.
-- **Heats (#189):** Nur bei den Wettkampfarten `Techniksprint` und
-  `Alpine Fahrformen` hat jeder Eintrag eine Startzeit je Heat. Heat 1 beginnt mit der ersten
+- **Heats (#189):** Nur bei den Wettkampfarten `Techniksprint`,
+  `Alpine Fahrformen` und `Target Sprint` hat jeder Eintrag eine Startzeit je
+  Heat. Heat 1 beginnt mit der ersten
   Startzeit aus `[5]`, Heat 2 bis 4 mit den Werten aus `[21]`; Startmodus und
   Abstand gelten für jeden Heat gleich, die Startzeitregel ebenso. Eine im
   Startprotokoll erfasste Zeit ersetzt die geplante nur in dem Heat aus ihrer
   Spalte `[3]`; die Regeln für erfasste Startzeiten gelten je Heat. Die
   Startzeit des Eintrags ist die von Heat 1. Geplante Zeiten sind gegen die
   Exporte geprüft, mit 16 Teilnehmern in vier Heats (`TS1`, `TS3`), bei
-  „Alpine Fahrformen“ mit einer weiteren Versuchsreihe (gleiche Positionen,
-  Zielprotokoll mit Heat-Spalte `[3]`). Erfasste
+  „Alpine Fahrformen“ und „Target Sprint“ (Massenstart) mit einer weiteren
+  Versuchsreihe (gleiche Positionen, Zielprotokoll mit Heat-Spalte `[3]`).
+  Die Heats der Finalrunden eines DSV-Sprints (`[27]`) und die Finalzeiten
+  eines KO-Sprints (`[18]`) stehen nicht im Export und gehören nicht dazu. Erfasste
   Zeiten in Heat 1 und 2 stammen aus einer weiteren Versuchsreihe mit
   WinLaufen 21.0; `WtkStartListTest` bildet sie nach. `[21]` steht auch in
   jeder anderen Datei, dort ohne Bedeutung für die Startliste. Die Werte

@@ -46,10 +46,10 @@ public final class WtkStartList {
     private static final String CLASS_WISE = "klassenweise";
     /**
      * #189: the competition types with heats, each with its own start times, as WinLaufen 21.0
-     * stores them (verified against exports for both). Position [21] is in every file with default
+     * stores them (verified against exports for each). Position [21] is in every file with default
      * times and is read only for these.
      */
-    private static final Set<String> HEAT_COMPETITIONS = Set.of("Techniksprint", "Alpine Fahrformen");
+    private static final Set<String> HEAT_COMPETITIONS = Set.of("Techniksprint", "Alpine Fahrformen", "Target Sprint");
     private static final Pattern GROUPS = Pattern.compile("(\\d+)er Gruppen");
     private static final Pattern CLOCK = Pattern.compile("(\\d{1,2}):(\\d{2}):(\\d{2})(?:\\.(\\d{1,3}))?");
 
