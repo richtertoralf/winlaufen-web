@@ -202,6 +202,11 @@ public final class CanonicalStateStore {
                 && prior.classes().size() == block.classNames().length
                 && Arrays.equals(prior.classes().stream().map(CompetitionClass::name).toArray(String[]::new),
                         block.classNames());
+        ClassSnapshot incoming = new ClassSnapshot(revision, block.headers(), block.rows(), block.roundOrHeat());
+        if (sameCompetition && isCorrection(prior.classes().get(block.classIndex()), incoming)) {
+            correction(old, prior, block.classIndex(), incoming);
+            return;
+        }
 
         List<CompetitionClass> classes = new ArrayList<>(block.classNames().length);
         for (int index = 0; index < block.classNames().length; index++) {
@@ -209,7 +214,7 @@ public final class CanonicalStateStore {
             ClassSnapshot snapshot = previous == null ? null : previous.snapshot();
             List<ClassSnapshot> rounds = previous == null ? List.of() : previous.rounds();
             if (index == block.classIndex()) {
-                snapshot = new ClassSnapshot(revision, block.headers(), block.rows(), block.roundOrHeat());
+                snapshot = incoming;
                 rounds = withRound(rounds, snapshot);
             }
             classes.add(new CompetitionClass(index, block.classNames()[index],
@@ -246,6 +251,44 @@ public final class CanonicalStateStore {
                 new CanonicalState(old.state().sourceHealth(), old.state().clock(), competition,
                         new CurrentFinish(block.classIndex(), block.currentFinishIndex(), revision),
                         old.state().message(), old.state().clockSample(), history),
+                old.presentation());
+    }
+
+    /**
+     * #206: a block for an earlier round of a class that brings no new start number corrects that
+     * round, for example a time of heat 1 while heat 2 runs. Without a usable start number column
+     * nothing counts as a correction, and the block is handled as before.
+     */
+    static boolean isCorrection(CompetitionClass item, ClassSnapshot incoming) {
+        ClassSnapshot latest = item.snapshot();
+        if (latest == null || latest.roundOrHeat() == null || incoming.roundOrHeat() >= latest.roundOrHeat()) {
+            return false;
+        }
+        ClassSnapshot before = roundTable(item.rounds(), incoming.roundOrHeat());
+        if (before == null) {
+            return false;
+        }
+        Set<String> known = startNumbers(before);
+        Set<String> current = startNumbers(incoming);
+        return known != null && current != null && known.containsAll(current);
+    }
+
+    /**
+     * #206: the corrected table replaces only its round. The class keeps showing the table of the
+     * running round, the competition keeps its round, and neither the current finish nor the
+     * finish hints change, because a correction is no new finish.
+     */
+    private void correction(CanonicalSnapshot old, Competition prior, int classIndex, ClassSnapshot incoming) {
+        List<CompetitionClass> classes = new ArrayList<>(prior.classes());
+        CompetitionClass item = classes.get(classIndex);
+        classes.set(classIndex, new CompetitionClass(item.index(), item.name(), item.roundsOrTeamSize(),
+                item.snapshot(), withRound(item.rounds(), incoming)));
+        Competition competition = new Competition(prior.type(), prior.evaluationMode(), prior.classCount(),
+                prior.winSpringenPosition(), prior.roundOrHeat(), classes);
+        publish(incoming.sourceRevision(),
+                new CanonicalState(old.state().sourceHealth(), old.state().clock(), competition,
+                        old.state().currentFinish(), old.state().message(), old.state().clockSample(),
+                        old.state().finishHistory()),
                 old.presentation());
     }
 
