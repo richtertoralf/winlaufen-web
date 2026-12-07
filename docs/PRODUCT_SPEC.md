@@ -84,6 +84,42 @@ Startlistenansicht, werden die Startzeiten eines Heats erst, wenn er freigegeben
 ist ([#199](https://github.com/richtertoralf/winlaufen-web/issues/199),
 [Startlistenfreigabe](#startlistenfreigabe)).
 
+### Datenwege
+
+Verbindlich nach [#201](https://github.com/richtertoralf/winlaufen-web/issues/201)
+und [#204](https://github.com/richtertoralf/winlaufen-web/issues/204)
+(Produktverantwortlicher, 07.12.2026):
+
+- **Priorität 1 ist die Sprecher-PC-Schnittstelle.**
+  - LIVE-Daten, Ergebnisse und Korrekturen gelten mit dem Empfang.
+  - Sie brauchen keine Freigabe und hängen nicht von einer Startliste ab.
+  - Ein aktueller Stand ist kein offizielles Endergebnis, solange die Quelle das
+    nicht liefert.
+- **Startlisten sind eine optionale Ergänzung**, aus Startlisten-Export oder
+  Wettkampfdatei.
+  - Sie sind Momentaufnahmen und beschreiben den Sollzustand, nicht die
+    tatsächlichen Starts.
+  - Geplante und erfasste Startzeiten sind fachlich verschieden. Eine geplante
+    Startzeit wird nie als gemessener Start ausgegeben.
+- **Normale Wettkämpfe:** Der Import veröffentlicht die Startliste ohne weiteren
+  Schritt.
+  - Angaben des Bedieners braucht es nur bei mehrdeutigen Daten
+    ([Startlistenfreigabe](#startlistenfreigabe)).
+  - Nicht freigegebene Planungsdaten erreichen weder den Live Server noch die
+    Read API. Sie lösen keine automatische Produktion aus.
+- **Kein Weg verdrängt einen anderen.**
+  - Fehlen, Änderung oder Rücknahme einer Startliste beeinträchtigt LIVE und
+    Ergebnisse nicht.
+  - Ergänzende Daten überschreiben den Stand der Sprecher-PC-Schnittstelle
+    nicht.
+  - Mehrere Wege erzeugen keine doppelten Teilnehmer, Starts oder Einläufe.
+- **Weitere Wege von WinLaufen** (RaceControl, FIS Live Results) sind optional.
+  - Abnehmer brauchen keine eigene Logik je Weg.
+  - Vollständige Wettkampfdateien und nicht veröffentlichte personenbezogene
+    Daten gehen nicht an den Live Server.
+  - Die Grundsätze gelten für Ergebnisanzeige, Read API, gfx-engine, LPE und
+    externe Abnehmer.
+
 ### Minimale Komplexität für den Veranstalter
 
 Verbindlicher Produktgrundsatz, festgelegt vom Produktverantwortlichen am
@@ -170,7 +206,7 @@ Zwei verbindliche Produktgrundsätze, festgelegt vom Produktverantwortlichen am
 
 Wie die Web View sie umsetzt, beschreiben [§10](#10-web-view) und
 [§13](#13-verbindungszustand) ([#188](https://github.com/richtertoralf/winlaufen-web/issues/188)). Ob Zuschauer sie ohne Anleitung bedienen,
-zeigt erst ein Versuch mit echten Personen ([#129](https://github.com/richtertoralf/winlaufen-web/issues/129)).
+zeigt erst ein Versuch mit echten Personen ([#208](https://github.com/richtertoralf/winlaufen-web/issues/208)).
 
 ## 3. Unterstützte Deployment-Topologie
 

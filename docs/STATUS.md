@@ -260,16 +260,10 @@ vollständige Abnahme der aktuellen Version.
 
 Ein `.msi` und eine Installation über `winget` sind nicht vorgesehen.
 
-### Noch offen
-
-- Linux-Releasepaket für ARM64 (Raspberry Pi); veröffentlicht wird derzeit nur
-  AMD64
-- Installation aus dem Releasepaket auf einem völlig neu aufgesetzten
-  Windows-PC ohne vorhandenes Java; geprüft ist bisher der reale WinLaufen-PC,
-  auf dem System-Java aus anderen Gründen installiert bleiben musste
-- vollständige Reboot-, Reinstall- und Profilwechsel-Abnahmen
-- Richter-Projects-Pairing
-- bekannte P2-/P3-Punkte aus den Reviews
+Offene Aufgaben und Ideen stehen in [PRIORITAETEN.md](PRIORITAETEN.md). Das
+Releasepaket für Linux gibt es derzeit nur für AMD64. Unter Windows ist die
+Installation bisher nur auf dem realen WinLaufen-PC geprüft, auf dem ohnehin ein
+System-Java installiert ist.
 
 ### Bekannte technische Punkte für den nächsten Arbeitsblock
 
