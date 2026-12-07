@@ -773,11 +773,11 @@ Rolle, auch nicht auf einem Server, der auf UTC steht.
 Die Angabe betrifft ausschließlich die Zeitmessungen der Read API: Sie legt fest,
 in welcher Zone die WinLaufen-Wettkampfzeit gelesen wird, wenn die Differenz zur
 Systemzeit bestimmt wird. Für Uhr, Ergebnisse, Startliste und Web Viewer ist sie
-ohne Bedeutung. Bridge Control zeigt die verwendete Zone im Abschnitt WinLaufen
-an.
+ohne Bedeutung. Bridge Control zeigt die verwendete Zone im Schritt „WinLaufen
+verbinden“ an.
 
 **Nur für eine Veranstaltung in einer anderen Zeitzone** wird sie in Bridge
-Control im Abschnitt „WinLaufen“ unter **Wettkampf-Zeitzone ändern** eingetragen,
+Control im Schritt „WinLaufen verbinden“ unter **Wettkampf-Zeitzone ändern** eingetragen,
 etwa `America/New_York`. Leer bedeutet `Europe/Berlin`. Eine unbekannte Kennung
 lehnt Bridge Control beim Speichern ab. Die Änderung gilt ab der nächsten
 Wettkampfzeit, ohne Neustart.
@@ -835,7 +835,7 @@ Die Bedeutung für externe Anwendungen beschreibt der [Zeitblock der Read API](A
 | Was | Weg |
 |---|---|
 | WinLaufen-Adresse, Output Targets, öffentliche Darstellung | Bridge Control, Bedienung im [Bedienerhandbuch](BEDIENERHANDBUCH.md#für-veranstalter-startliste-anzeige-und-bereitstellung) und unter [Weitere Übertragung](#weitere-übertragung-in-bridge-control) |
-| Wettkampf-Zeitzone | Bridge Control, Abschnitt „WinLaufen“, siehe [Wettkampf-Zeitzone](#wettkampf-zeitzone) |
+| Wettkampf-Zeitzone | Bridge Control, Schritt „WinLaufen verbinden“, siehe [Wettkampf-Zeitzone](#wettkampf-zeitzone) |
 | Adresse/Port von Bridge Control | `bridge.properties` bearbeiten, Bridge neu starten |
 | Live-Server-Werte, eigenes Ingest-Secret | Live-Server-Datei bearbeiten, wirksam machen wie in 6; danach dasselbe Secret im Target der Bridge eintragen |
 | Rolle | Installer mit anderem `--profile` erneut ausführen; Dienste der nicht mehr gewählten Rolle werden entfernt, ihre Dateien bleiben |
@@ -1353,7 +1353,7 @@ die manuellen Abnahmetests und ihre protokollierten Nachweise in
 
 ## Ergebnisadressen in Bridge Control
 
-Oben in Bridge Control stehen unter „Live-Ergebnisse im Browser“ die Adressen, die
+Im letzten Schritt von Bridge Control, „Live-Ergebnisse weitergeben“, stehen die Adressen, die
 der Veranstalter an Sprecher und Zuschauer weitergibt (#126). Die Bridge ermittelt
 sie selbst, unabhängig davon, wie Bridge Control geöffnet wurde:
 

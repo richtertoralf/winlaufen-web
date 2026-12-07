@@ -409,8 +409,8 @@ Vier Dinge sind wichtig:
 - **Ein abgelehnter Import ändert nichts.** Meldet Sprecher-Web einen Fehler,
   gilt weiterhin die zuletzt erfolgreich importierte Startliste.
 
-**Heats freigeben** (Techniksprint, Alpine Fahrformen, Target Sprint): Unter
-**Öffentliche Startzeiten** haken Sie die Heats an, die stattfinden, und
+**Heats freigeben** (Techniksprint, Alpine Fahrformen, Target Sprint): Im
+Schritt **Startzeiten der Heats freigeben** haken Sie die Heats an, die stattfinden, und
 klicken **Freigabe speichern**. Erst dann sehen Zuschauer, Sprecher und
 angeschlossene Grafiken deren Startzeiten. Ein Heat mit Ergebnissen oder mit in
 WinLaufen erfassten Startzeiten ist von selbst freigegeben. Die Freigabe bleibt
@@ -459,8 +459,8 @@ sein eigenes **Speichern**:
 
 ### Ergebnisse bereitstellen
 
-Ganz oben in Bridge Control stehen unter **Live-Ergebnisse im Browser** die
-Adressen zum Weitergeben. Dieselbe Adresse gilt für Sprecher, Trainer, Sportler
+Im letzten Schritt von Bridge Control, **Live-Ergebnisse weitergeben**, stehen
+die Adressen zum Weitergeben. Dieselbe Adresse gilt für Sprecher, Trainer, Sportler
 und Zuschauer:
 
 - **Für andere Geräte im Netzwerk**, zum Beispiel `http://192.168.1.30:44440/`:
@@ -469,7 +469,7 @@ und Zuschauer:
 - **Im Internet**, wenn zusätzlich ein Server im Internet beliefert wird.
 - **Nur auf diesem Computer**: `http://localhost:44440/`.
 
-<img src="images/bridge-control-ergebnisadressen.png" alt="Bridge Control: Live-Ergebnisse im Browser mit der Adresse für andere Geräte im Netzwerk (unkenntlich gemacht), den Schaltflächen Kopieren und QR-Code und darunter http://localhost:44440/" width="600">
+<img src="images/bridge-control-ergebnisadressen.png" alt="Bridge Control: Live-Ergebnisse weitergeben mit der Adresse für andere Geräte im Netzwerk (unkenntlich gemacht), den Schaltflächen Kopieren und QR-Code und darunter http://localhost:44440/" width="443">
 
 Je Adresse für andere Geräte gibt es zwei Schaltflächen:
 

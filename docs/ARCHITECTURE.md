@@ -14,7 +14,7 @@ und Sicherheitsregeln stehen ausschließlich dort — hier keine Duplikate.
 - Technisch (Kompatibilität): `winlaufen-web-*`, Java-Packages,
   Installationspfade bleiben unverändert
 - Keine Web-Version von WinLaufen — nutzt nur dessen Sprecher-PC-Schnittstelle
-- Bridge Control zeigt LOCAL vereinfacht als „Live-Ergebnisse im Browser"
+- Bridge Control zeigt LOCAL vereinfacht im Schritt „Live-Ergebnisse weitergeben"
   (ID/Typ/Endpoint/Channel/Secret verborgen); intern ein normales Output
   Target
 

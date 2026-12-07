@@ -76,7 +76,7 @@ nacheinander mit derselben Installation laufen:
 
 - **Startliste und Ausschreibungsdaten aus der Wettkampfdatei** (#158): Bridge
   Control nimmt neben dem Startlisten-Export (CSV, TXT, XLSX) die
-  WinLaufen-Wettkampfdatei (`.wtk`) an, im Abschnitt Startliste und im Dialog
+  WinLaufen-Wettkampfdatei (`.wtk`) an, im Schritt „Startliste oder Wettkampfdatei importieren“ und im Dialog
   „Neuer Wettkampf“. Klasse, Startzeit und Strecke berechnet die Bridge nach den
   an WinLaufen belegten Regeln, auch die Startzeit eines Jagdstarts; was nicht
   belegt ist, bleibt leer. Berechnete Werte stehen in `computed`. Die
