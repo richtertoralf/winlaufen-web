@@ -1061,7 +1061,7 @@ write_bridge_unit() {
     cat > "$(staged "$SYSTEMD_DIR/$BRIDGE_UNIT")" <<EOF
 [Unit]
 Description=$WINLAUFEN_PRODUCT_NAME Bridge
-Documentation=file://$INSTALL_PREFIX/README.md
+Documentation=$WINLAUFEN_DOCUMENTATION_URL
 After=network-online.target
 Wants=network-online.target
 
@@ -1092,7 +1092,7 @@ write_live_unit() {
     cat > "$(staged "$SYSTEMD_DIR/$LIVE_UNIT")" <<EOF
 [Unit]
 Description=$WINLAUFEN_PRODUCT_NAME Live Server
-Documentation=file://$INSTALL_PREFIX/README.md
+Documentation=$WINLAUFEN_DOCUMENTATION_URL
 After=network-online.target
 Wants=network-online.target
 
@@ -1137,7 +1137,7 @@ write_instance_template() {
     cat > "$(staged "$SYSTEMD_DIR/$INSTANCE_TEMPLATE")" <<EOF
 [Unit]
 Description=$WINLAUFEN_PRODUCT_NAME Live Server, Instanz %i
-Documentation=file://$INSTALL_PREFIX/README.md
+Documentation=$WINLAUFEN_DOCUMENTATION_URL
 After=network-online.target
 Wants=network-online.target
 

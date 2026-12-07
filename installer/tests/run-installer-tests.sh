@@ -459,6 +459,10 @@ if run_install all-in-one "$root"; then
     for unit in winlaufen-bridge.service winlaufen-live-server.service; do
         assert_contains "$root/etc/systemd/system/$unit" "SuccessExitStatus=143" \
             "$unit wertet den regulären Stopp nicht als Fehler"
+        # #209: Das Paket enthält keine README; die Unit zeigt auf die Anleitung im Repository.
+        assert_contains "$root/etc/systemd/system/$unit" "Documentation=$WINLAUFEN_DOCUMENTATION_URL" \
+            "$unit zeigt auf eine vorhandene Anleitung"
+        assert_absent "$root/etc/systemd/system/$unit" "README.md" "$unit verweist nicht auf eine fehlende README"
     done
 
     config="$root/etc/winlaufen-web/bridge.properties"
