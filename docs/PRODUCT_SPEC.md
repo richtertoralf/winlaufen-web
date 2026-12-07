@@ -327,19 +327,25 @@ Private-/Domain-Netze an; der Uninstaller entfernt nur diese eigenen Regeln.
 
 Bridge Control konfiguriert und zeigt den Bridge-Zustand.
 
-Die Seite folgt dem Wettkampftag (#133, Entscheidung vom 07.12.2026): zuerst
-der Bereich **Wettkampf** mit Startliste (Import und Heat-Freigabe),
-Veranstaltung und „Neuer Wettkampf“, daneben auf breiten Bildschirmen, sonst
-darunter, **Ergebnisse und Verbindungen**, zuletzt **Wartung**. Die Kopfzeile
-mit Zustand von WinLaufen, Wettkampfzeit und Version bleibt beim Blättern
+Die Seite folgt dem Ablauf aus Sicht des Bedieners (#133, Entscheidung vom
+07.12.2026). Fortlaufend nummeriert steht, was für einen Wettkampf in dieser
+Reihenfolge zu tun ist, je mit einem Satz, warum: WinLaufen verbinden, Neuer
+Wettkampf (nur beim Wechsel), Startliste oder Wettkampfdatei importieren,
+Startzeiten der Heats freigeben (nur bei Heats; sonst rücken die Nummern
+auf), Veranstaltung prüfen (mit dem, was gerade angezeigt wird), Darstellung
+prüfen, Live-Ergebnisse weitergeben. Getrennt steht, was nur bei Bedarf
+gebraucht wird: weitere Übertragung und Wartung. Ein geänderter Abschnitt
+zeigt „Nicht gespeichert“, bis er gespeichert ist. Die Bereiche stehen
+nebeneinander, sobald die Breite reicht; ein 16:9-Bildschirm mit Full HD zeigt
+die Seite ohne Scrollen. Die Version steht einmal, in der Statusleiste. Die
+Kopfzeile mit Zustand von WinLaufen und Wettkampfzeit bleibt beim Blättern
 stehen. Jeder Abschnitt speichert für sich und ändert nur seine eigenen
 Felder. „Neuer Wettkampf …“ ist nach dem UI-Standard eine kritische Handlung:
 rot umrandet, mit der Rückfrage in derselben Kachel.
 
 Mindestens vorhanden:
 
-- die Adressen der Live-Ergebnisse zum Weitergeben, auf breiten Bildschirmen
-  oben neben der Startliste, von der Bridge
+- die Adressen der Live-Ergebnisse zum Weitergeben (letzter Schritt), von der Bridge
   ermittelt, mit Kopieren, QR-Code, Speichern, Drucken und Hinweisen zur
   Erreichbarkeit (#126; Ableitung in
   [INSTALLATION.md](INSTALLATION.md#ergebnisadressen-in-bridge-control)),

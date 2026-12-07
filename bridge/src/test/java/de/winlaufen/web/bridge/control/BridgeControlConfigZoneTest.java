@@ -116,7 +116,7 @@ class BridgeControlConfigZoneTest {
     @Test
     void theWinLaufenSectionOffersTheZone() throws Exception {
         String page = get("/").body();
-        int section = page.indexOf("<h1>WinLaufen</h1>");
+        int section = page.indexOf("<section id=\"source\">");
         int field = page.indexOf("name=\"competitionTimeZone\"");
         assertTrue(section > 0 && field > section && field < page.indexOf("</section>", section),
                 "the field sits in the section WinLaufen, not in a section of its own");

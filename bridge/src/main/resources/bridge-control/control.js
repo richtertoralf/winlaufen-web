@@ -926,10 +926,33 @@ function localTime(iso) {
 }
 
 /** #193: In der Konfiguration stehen nur die Einträge des Bedieners. */
+let savedOperatorEvent = null;
+let fileEvent = null;
 function showOperatorEvent(event) {
+  savedOperatorEvent = event || null;
   form.elements.eventTitle.value = (event && event.title) || '';
   form.elements.eventPlace.value = (event && event.place) || '';
   form.elements.eventDate.value = (event && event.date) || '';
+  showEventShown();
+}
+
+/**
+ * #133: Was jetzt über der Ergebnisanzeige steht, je Feld der gespeicherte Eintrag des Bedieners oder
+ * sonst der Wert der Wettkampfdatei, wie die Bridge es auflöst. So sieht der Bediener ohne Knopf, dass
+ * die Werte der Datei schon gelten.
+ */
+function showEventShown() {
+  const pick = field => (savedOperatorEvent && savedOperatorEvent[field]) || (fileEvent && fileEvent[field]) || '';
+  const values = [pick('date'), pick('place'), pick('title')].filter(Boolean);
+  const own = Boolean(savedOperatorEvent && (savedOperatorEvent.title || savedOperatorEvent.place
+    || savedOperatorEvent.date));
+  // Werte kommen vom Server; textContent verhindert jede Auswertung als Markup.
+  document.querySelector('#event-shown').textContent = values.length
+    ? `Jetzt über der Ergebnisanzeige: ${values.join(' · ')}`
+    : fileEvent ? 'Jetzt über der Ergebnisanzeige: nichts, die Wettkampfdatei nennt weder Titel noch Ort noch Datum'
+      : 'Jetzt über der Ergebnisanzeige: nichts, es ist weder eine Wettkampfdatei importiert noch etwas eingetragen';
+  // Nur eigene Einträge lassen sich entfernen; ohne Wettkampfdatei gäbe es danach nichts anzuzeigen.
+  document.querySelector('#event-from-file').hidden = !(fileEvent && own);
 }
 
 /**
@@ -957,6 +980,8 @@ async function followOperatorEvent(startList) {
 function showFileEvent(startList) {
   const file = startList && startList.competitionInfo;
   const event = (file && file.event) || {};
+  fileEvent = file ? event : null;
+  showEventShown();
   form.elements.eventTitle.placeholder = event.title || '';
   form.elements.eventPlace.placeholder = event.place || '';
   form.elements.eventDate.placeholder = event.date || '';
@@ -965,15 +990,35 @@ function showFileEvent(startList) {
   hint.hidden = !values.length;
   // Dateiname und Werte kommen vom Server; textContent verhindert jede Auswertung als Markup.
   hint.textContent = values.length ? `Aus der Wettkampfdatei ${file.sourceLabel}: ${values.join(' · ')}` : '';
-  // #133: Ohne Wettkampfdatei gibt es keine Werte, die der Knopf wiederherstellen könnte.
-  document.querySelector('#event-from-file').hidden = !file;
 }
 document.querySelector('#event-from-file').addEventListener('click', () => {
   form.elements.eventTitle.value = '';
   form.elements.eventPlace.value = '';
   form.elements.eventDate.value = '';
-  document.querySelector('#event .save-message').textContent = 'Felder geleert. Mit „Speichern“ gelten die Werte der Wettkampfdatei.';
+  const note = document.querySelector('#event .save-message');
+  note.textContent = 'Nicht gespeichert: Mit „Speichern“ gelten wieder die Werte der Wettkampfdatei.';
+  note.className = 'save-message warn';
 });
+
+/**
+ * #133: Wer in einem Abschnitt etwas ändert, sieht dort sofort „Nicht gespeichert“, bis er speichert.
+ * Gilt für die Felder der Konfiguration und für die Häkchen der Heat-Freigabe; Dateiauswahl und
+ * Passwort haben eigene Knöpfe und Meldungen.
+ */
+function markUnsaved(event) {
+  const field = event.target;
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) return;
+  if (field.type === 'file' || field.type === 'password') return;
+  const release = field.closest('#heat-release');
+  if (!release && field.form !== form && !field.closest('#targets, #local-targets')) return;
+  const note = release ? document.querySelector('#heat-release-message')
+    : field.closest('section')?.querySelector('.save-message');
+  if (!note) return;
+  note.textContent = 'Nicht gespeichert';
+  note.className = release ? 'warn' : 'save-message warn';
+}
+document.addEventListener('input', markUnsaved);
+document.addEventListener('change', markUnsaved);
 
 /**
  * #199: Häkchen je Heat einer Startliste mit Heats. Durch Ergebnisse oder erfasste Startzeiten
@@ -1277,6 +1322,7 @@ form.onsubmit = async event => {
     }).then(json);
     persisted = true;
     sectionMessage.textContent = `${SAVED_TEXT[scope] || 'Gespeichert'} · ${timeOfDay(new Date())}`;
+    sectionMessage.className = 'save-message';
     showConfig(savedConfig, scope);
     showSourceConfigWarning();
     showStatus(await fetch('/api/v1/status').then(json));

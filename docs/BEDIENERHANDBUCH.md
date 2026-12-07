@@ -299,13 +299,27 @@ Bridge Control gehört nicht ins öffentliche Internet: Es läuft über `http`, 
 ansehen kann es jeder, der den Port erreicht. Die Ergebnisanzeige ist davon
 unabhängig.
 
-Die Seite ist nach dem Wettkampftag geordnet. Links steht **Wettkampf**:
-Startliste mit Import und Freigabe der Heats, Veranstaltung und **Neuer
-Wettkampf …**. Rechts stehen **Ergebnisse und Verbindungen**: die Adresse zum
-Weitergeben, WinLaufen, weitere Übertragung und öffentliche Darstellung. Auf
-schmalen Bildschirmen steht beides untereinander, der Wettkampf zuerst. Unten
-folgt **Wartung** mit Passwort und Hinweisen zum Aktualisieren. Jeder
-Abschnitt hat sein eigenes **Speichern**; es speichert nur diesen Abschnitt.
+Die Seite folgt dem Ablauf. Nummeriert steht, was Sie für einen Wettkampf in
+dieser Reihenfolge tun, und bei jedem Schritt ein Satz, warum:
+
+1. **WinLaufen verbinden**: Ohne diese Verbindung kommen keine Ergebnisse an.
+   Steht dort „Daten aktuell“, ist alles bereit.
+2. **Neuer Wettkampf …**: nur, wenn vorher ein anderer Wettkampf lief.
+3. **Startliste oder Wettkampfdatei importieren**: damit Sprecher und
+   Zuschauer vor dem Start sehen, wer wann startet. Die Wettkampfdatei bringt
+   auch Titel, Ort und Datum mit.
+4. **Startzeiten der Heats freigeben**: nur bei Wettkämpfen mit Heats; ohne
+   Heats entfällt der Schritt, und die Nummern rücken auf.
+5. **Veranstaltung prüfen**: zeigt, was jetzt über der Ergebnisanzeige steht.
+6. **Darstellung prüfen**: welche Spalten die Zuschauer sehen.
+7. **Live-Ergebnisse weitergeben**: Adresse oder QR-Code.
+
+Unter **Bei Bedarf** stehen die **weitere Übertragung** und die **Wartung** mit
+Passwort und Hinweisen zum Aktualisieren. Auf einem breiten Bildschirm steht
+alles nebeneinander, ohne Scrollen; schmal untereinander in dieser
+Reihenfolge. Jeder Abschnitt hat sein eigenes **Speichern** und speichert nur
+diesen Abschnitt. Haben Sie etwas geändert, steht dort **Nicht gespeichert**,
+bis Sie speichern.
 
 Ansehen können Sie Bridge Control ohne Anmeldung. **Zum Speichern fragt der
 Browser einmal nach Benutzer und Passwort:** Benutzer `admin` und das Passwort,
@@ -367,7 +381,7 @@ So importieren Sie:
    der Wettkampfdatei. Weil WinLaufen auch ungenutzte Heats mit Startzeiten
    füllt, erscheinen die Teilnehmer sofort, die Startzeiten aber erst, wenn Sie
    die Heats freigeben (siehe unten).
-2. In Bridge Control steht der Abschnitt **Startliste** links oben.
+2. In Bridge Control ist das Schritt **Startliste oder Wettkampfdatei importieren**.
 3. **Datei auswählen** und **Startliste importieren** anklicken.
 4. Bei Erfolg erscheint „Startliste erfolgreich importiert“ mit Teilnehmerzahl,
    Klassenzahl und Generation. Darüber steht der neue Bestand in einer Zeile:
@@ -421,7 +435,7 @@ Zuschauer sehen: Verein, Verband, Nation, Schießen sowie
 WinLaufen-Nachrichten. Nach **Speichern** wirken Änderungen sofort in allen
 Browsern.
 
-Im Abschnitt **Veranstaltung**, links unter der Startliste, stehen **Titel**,
+Im Schritt **Veranstaltung prüfen** stehen **Titel**,
 **Ort** und **Datum**, die die Ergebnisanzeige über den Reitern zeigt. Er hat
 sein eigenes **Speichern**:
 
@@ -431,9 +445,11 @@ sein eigenes **Speichern**:
 - Ein Eintrag hier geht vor, etwa wenn der Titel in WinLaufen fehlt oder für
   die Zuschauer anders lauten soll. Ohne Wettkampfdatei tragen Sie die Werte
   einfach selbst ein.
-- **Werte der Wettkampfdatei verwenden** erscheint, wenn eine Wettkampfdatei
-  importiert ist. Es leert die Felder; nach **Speichern** gelten wieder die
-  Werte aus der Datei.
+- Darüber steht, was jetzt über der Ergebnisanzeige steht. Die Werte der
+  Wettkampfdatei gelten sofort nach dem Import, ohne weiteren Knopf.
+- **Eigene Einträge entfernen** erscheint, wenn Sie etwas eingetragen haben und
+  eine Wettkampfdatei importiert ist. Es leert die Felder; nach **Speichern**
+  gelten wieder die Werte aus der Datei.
 - Eine neu importierte Wettkampfdatei und **Neuer Wettkampf** löschen Ihre
   Einträge; danach gelten die Werte der Datei. So steht kein Titel des vorigen
   Wettkampfs über dem nächsten. Korrigieren Sie Titel, Ort oder Datum deshalb
