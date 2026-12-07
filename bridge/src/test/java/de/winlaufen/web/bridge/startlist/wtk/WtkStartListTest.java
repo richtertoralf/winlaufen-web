@@ -237,6 +237,8 @@ class WtkStartListTest {
         assertEquals(exported.get("4"), actual.get("4").startTime(),
                 "a status in heat 2 does not touch heat 1");
         assertEquals("", actual.get("4").heatStartTimes().get(1), "a status only: no start time");
+        assertEquals(java.util.Set.of(0, 1), parsed.recordedHeats(),
+                "#199: heats with a recorded start time have taken place and are released");
     }
 
     /** The top-level objects of a fictive test file, for building a variant of it. */

@@ -693,7 +693,7 @@ class WebViewerContractTest {
      * one table (heats of a technique sprint, legs of a relay, timings of a standard competition),
      * for every competition form alike. Only rounds with results are offered; the choice stays while
      * results update; without a choice or if the class lacks that round, the newest table is shown.
-     * LIVE always shows the newest table and names it; "Heat" only where the start list delivers heats.
+     * LIVE always shows the newest table and names it; "Heat" for the competition types with heats (#200).
      */
     @Test
     void resultsOfferTheDeliveredRoundsAndLiveNamesTheReportedOne() throws Exception {
@@ -706,8 +706,9 @@ class WebViewerContractTest {
                 "the chosen round, else the newest table");
         assertTrue(script.contains("if (signature !== roundSelect.dataset.signature) {"),
                 "an update does not rebuild, and so does not close, the picker");
-        assertTrue(script.contains("function roundLabel() { return startListHeatCount ? 'Heat' : 'Runde/Durchgang'; }"),
-                "named after the delivered data, not the competition type");
+        assertTrue(script.contains("const HEAT_COMPETITIONS = new Set(['Techniksprint', 'Alpine Fahrformen', 'Target Sprint']);"));
+        assertTrue(script.contains("function roundLabel() { return HEAT_COMPETITIONS.has(state?.competition?.type?.trim()) ? 'Heat' : 'Runde/Durchgang'; }"),
+                "#200: named after the competition type WinLaufen delivers, not after the start list");
         assertTrue(script.contains("const round = state.competition ? ` · ${roundLabel()} ${displayRoundOrHeat(state.competition.roundOrHeat)}` : '';"),
                 "LIVE names the reported round and has no picker of its own");
         assertFalse(html.contains("id=\"live-round\""), "no manual round choice in LIVE");

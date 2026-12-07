@@ -1,5 +1,6 @@
 package de.winlaufen.web.bridge.startlist.wtk;
 
+import de.winlaufen.web.bridge.startlist.HeatResults;
 import de.winlaufen.web.bridge.startlist.StartListEntry;
 import de.winlaufen.web.bridge.startlist.StartListFormatException;
 import de.winlaufen.web.bridge.startlist.StartListImport;
@@ -44,12 +45,6 @@ public final class WtkStartList {
     private static final String ALL_CLASSES = "Alle Klassen";
     private static final String PURSUIT = "Jagdstart";
     private static final String CLASS_WISE = "klassenweise";
-    /**
-     * #189: the competition types with heats, each with its own start times, as WinLaufen 21.0
-     * stores them (verified against exports for each). Position [21] is in every file with default
-     * times and is read only for these.
-     */
-    private static final Set<String> HEAT_COMPETITIONS = Set.of("Techniksprint", "Alpine Fahrformen", "Target Sprint");
     private static final Pattern GROUPS = Pattern.compile("(\\d+)er Gruppen");
     private static final Pattern CLOCK = Pattern.compile("(\\d{1,2}):(\\d{2}):(\\d{2})(?:\\.(\\d{1,3}))?");
 
@@ -71,7 +66,9 @@ public final class WtkStartList {
     private WtkStartList(WtkFile file) {
         this.file = file;
         this.current = file.currentCompetition();
-        this.heats = HEAT_COMPETITIONS.contains(file.competitionType(current));
+        // #189: position [21] is in every file with default times and is read only for the
+        // competition types with heats (verified against exports for each).
+        this.heats = HeatResults.HEAT_COMPETITIONS.contains(file.competitionType(current));
         if (heats) {
             for (int heat = 1; heat <= ContractLimits.MAX_HEATS; heat++) {
                 recordedHeats.put(heat, recordedStarts(file.startProtocol(current), heat));
@@ -96,7 +93,19 @@ public final class WtkStartList {
                     + (builder.notes.isEmpty() ? "" : " (" + String.join(" ", builder.notes) + ")"));
         }
         return new StartListImport(StartListSource.IMPORT_WTK, fileName == null ? "" : fileName,
-                entries, "WTK", WtkCompetitionInfo.read(file), builder.notes);
+                entries, "WTK", WtkCompetitionInfo.read(file), builder.notes,
+                builder.recordedHeats());
+    }
+
+    /** #199: the heats, from 0, with at least one recorded start time; empty without heats. */
+    private Set<Integer> recordedHeats() {
+        Set<Integer> heats = new HashSet<>();
+        recordedHeats.forEach((heat, times) -> {
+            if (times.values().stream().anyMatch(time -> !time.isEmpty())) {
+                heats.add(heat - 1);
+            }
+        });
+        return heats;
     }
 
     // --- Entries -------------------------------------------------------------------------------

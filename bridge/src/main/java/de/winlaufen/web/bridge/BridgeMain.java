@@ -9,15 +9,18 @@ import de.winlaufen.web.bridge.control.UpdateCheck;
 import de.winlaufen.web.bridge.output.OutputTargetManager;
 import de.winlaufen.web.bridge.source.winlaufen.WinLaufenClient;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
+import de.winlaufen.web.bridge.startlist.HeatResults;
 import de.winlaufen.web.bridge.startlist.StartListImport;
 import de.winlaufen.web.bridge.startlist.StartListSource;
 import de.winlaufen.web.bridge.startlist.PublicEvent;
 import de.winlaufen.web.bridge.startlist.StartListStore;
+import de.winlaufen.web.bridge.state.CanonicalSnapshot;
 import de.winlaufen.web.bridge.state.CanonicalStateStore;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -65,6 +68,9 @@ public final class BridgeMain {
                 config.get().competitionTimeZone());
         Consumer<CanonicalStartList> publishEvent = eventFollowsStartList(configStore, config, state);
         startLists.addListener(publishEvent);
+        // #199: results of a heat release it in the start list; the store writes only when this
+        // adds a heat.
+        state.addListener(snapshot -> releaseHeatsByResults(startLists, snapshot));
         WinLaufenClient source = new WinLaufenClient(config.get().sourceHost(), state);
         String streamId = UUID.randomUUID().toString();
         OutputTargetManager outputs = new OutputTargetManager(config.get().targets(), streamId,
@@ -198,6 +204,20 @@ public final class BridgeMain {
             }
             state.presentation(PublicEvent.published(config.get().presentation(), list.competitionInfo()));
         };
+    }
+
+    /** #199: releases the heats WinLaufen delivered results for; a failure is logged only. */
+    static void releaseHeatsByResults(StartListStore startLists, CanonicalSnapshot snapshot) {
+        Set<Integer> heats = HeatResults.heats(snapshot.state().competition(), startLists.current());
+        if (heats.isEmpty() || startLists.current().release().results().containsAll(heats)) {
+            return;
+        }
+        try {
+            startLists.releaseByResults(heats);
+        } catch (IOException ex) {
+            System.out.println("WARNUNG: Freigabe der Heats mit Ergebnissen nicht gespeichert: "
+                    + ex.getMessage());
+        }
     }
 
     /**

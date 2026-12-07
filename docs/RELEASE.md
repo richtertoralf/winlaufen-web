@@ -300,7 +300,12 @@ Bridge nichts mehr, auch keine Ergebnisse. **Wer bei getrennten Rechnern einen
 Techniksprint importiert, aktualisiert deshalb zuerst den Live Server**; das
 gehört in die Versionshinweise. Eine Startliste, die die Bridge vor dem Update
 gespeichert hat, hat keine Heats; nach dem Update den Techniksprint deshalb
-neu importieren. Mit #189 sinkt außerdem die Grenze einer Startliste von
+neu importieren. **Verhaltensänderung (#199):** Bei einer Startliste mit Heats
+veröffentlicht die Bridge Startzeiten nur für freigegebene Heats, auch für
+Heat 1. Bis 0.5.4 erschien beim Import der Wettkampfdatei eines Techniksprints
+die Startzeit von Heat 1 sofort; ab 0.5.5 erscheinen die Teilnehmer sofort und
+die Startzeiten nach der Freigabe in Bridge Control, durch Ergebnisse oder
+durch erfasste Startzeiten. Das gehört in die Versionshinweise. Mit #189 sinkt außerdem die Grenze einer Startliste von
 20 000 auf 10 000 Einträge, für Import und Vertrag. Eine Bridge bis 0.5.4 darf
 größere Listen senden, die ein neuer Live Server ablehnt; praktisch ohne
 Belang, denn WinLaufen nimmt höchstens 2 000 Teilnehmer je Wettkampf an.

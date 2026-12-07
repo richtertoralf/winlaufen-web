@@ -98,7 +98,7 @@ function receive(message) {
   // currentFinish carries the class index of the most recent result telegram.
   if (state.currentFinish) liveClassIndex = state.currentFinish.classIndex;
   // #189: Ohne eigene Wahl folgt die Startliste dem zuletzt gemeldeten Heat.
-  if (startListHeatCount && startListHeat === null && shownHeat() !== renderedStartListHeat) renderStartList();
+  if (startListHeats.length && startListHeat === null && shownHeat() !== renderedStartListHeat) renderStartList();
   renderChrome();
   if (message.type === 'snapshot' || !hadState) renderTables();
 }
@@ -153,9 +153,10 @@ function linkTimedOut() {
   if (socket) socket.close();
 }
 function displayRoundOrHeat(rawRoundOrHeat) { return rawRoundOrHeat + 1; }
-// #189: "Heat" heisst eine Runde dort, wo die Startliste Heat-Startzeiten liefert; sonst bleibt die
-// neutrale Bezeichnung. Entscheidend sind die gelieferten Daten, nicht die Wettkampfart.
-function roundLabel() { return startListHeatCount ? 'Heat' : 'Runde/Durchgang'; }
+// #200: "Heat" heisst eine Runde bei den Wettkampfarten mit Heats, wie WinLaufen sie selbst
+// mitliefert; sonst bleibt die neutrale Bezeichnung, auch bei einer stehengebliebenen Startliste.
+const HEAT_COMPETITIONS = new Set(['Techniksprint', 'Alpine Fahrformen', 'Target Sprint']);
+function roundLabel() { return HEAT_COMPETITIONS.has(state?.competition?.type?.trim()) ? 'Heat' : 'Runde/Durchgang'; }
 function renderTables() {
   const classes = state.competition?.classes || [];
   // Ein Uhrtelegramm laesst die Klassenliste unveraendert. Die Auswahl wird deshalb nur
@@ -502,9 +503,10 @@ function emptyNote(text) {
 let startListClasses = [];
 let startListClassIndex = 0;
 let startListColumns = [];
-// #189: Zahl der gelieferten Heat-Startzeiten (0 ohne Heats) und der gewaehlte Heat, bei 0
-// beginnend wie roundOrHeat; null heisst der zuletzt gemeldete.
-let startListHeatCount = 0;
+// #199: die Heats, bei 0 beginnend wie roundOrHeat, fuer die die Startliste Startzeiten
+// veroeffentlicht; nicht freigegebene liefert der Live Server leer. Dazu der gewaehlte Heat;
+// null heisst der zuletzt gemeldete.
+let startListHeats = [];
 let startListHeat = null;
 let renderedStartListHeat = null;
 let startListPublicationRevision = -1;
@@ -518,7 +520,7 @@ const startListNext = document.querySelector('#startlist-next');
 /** Spalte, Ueberschrift und der Wert je Eintrag. Reihenfolge = Anzeigereihenfolge. */
 const STARTLIST_FIELDS = [
   // #189: Mit Heats die Startzeit des gewaehlten Heats; ein Eintrag ohne Heats behaelt seine.
-  {header: 'Startzeit', value: entry => startListHeatCount && entry.heatStartTimes?.length
+  {header: 'Startzeit', value: entry => startListHeats.length && entry.heatStartTimes?.length
     ? (entry.heatStartTimes[shownHeat()] ?? '') : entry.startTime},
   {header: 'StNr', value: entry => entry.bib},
   // Bei einer Staffel steht der Mannschaftsname in teamName, Vor- und Nachname sind leer (#74).
@@ -539,11 +541,11 @@ startListHeatSelect.addEventListener('change', () => {
   startListHeat = Number(startListHeatSelect.value);
   renderStartList();
 });
-/** Der angezeigte Heat: die Wahl des Betrachters, sonst der zuletzt gemeldete, sonst Heat 1. */
+/** Der angezeigte Heat: die Wahl des Betrachters, sonst der zuletzt gemeldete, sonst der erste. */
 function shownHeat() {
-  if (startListHeat !== null && startListHeat < startListHeatCount) return startListHeat;
+  if (startListHeats.includes(startListHeat)) return startListHeat;
   const reported = state?.competition?.roundOrHeat;
-  return Number.isInteger(reported) && reported >= 0 && reported < startListHeatCount ? reported : 0;
+  return startListHeats.includes(reported) ? reported : (startListHeats[0] ?? 0);
 }
 startListPrevious.addEventListener('click', () => stepStartListClass(-1));
 startListNext.addEventListener('click', () => stepStartListClass(1));
@@ -561,10 +563,12 @@ function receiveStartList(message) {
   startListPublicationRevision = message.publicationRevision;
   const previousName = startListClasses[startListClassIndex]?.name;
   startListClasses = groupByClass(message.entries || []);
-  const hadHeats = startListHeatCount > 0;
-  startListHeatCount = (message.entries || []).reduce((most, entry) => Math.max(most, entry.heatStartTimes?.length || 0), 0);
-  // Die Bezeichnung der Runden in LIVE und Ergebnisse haengt davon ab, ob es Heats gibt.
-  if (state && hadHeats !== startListHeatCount > 0) renderTables();
+  // #199: angeboten werden nur Heats mit veroeffentlichten Startzeiten; ohne sie erscheinen die
+  // Teilnehmer ohne Startzeit.
+  const entries = message.entries || [];
+  const longest = entries.reduce((most, entry) => Math.max(most, entry.heatStartTimes?.length || 0), 0);
+  startListHeats = Array.from({length: longest}, (_, heat) => heat)
+    .filter(heat => entries.some(entry => entry.heatStartTimes?.[heat]));
   // Eine Spalte erscheint nur, wenn irgendein Eintrag sie fuellt. Das haelt die Tabelle schmal
   // und ueber alle Klassen hinweg gleich aufgebaut.
   startListColumns = STARTLIST_FIELDS.filter(field =>
@@ -614,15 +618,16 @@ function renderStartList() {
   const total = startListClasses.length;
   startListNav.hidden = total === 0;
   const heatPicker = startListHeatSelect.parentElement;
-  heatPicker.hidden = total === 0 || startListHeatCount === 0;
+  heatPicker.hidden = total === 0 || startListHeats.length === 0;
   if (!heatPicker.hidden) {
-    if (startListHeatSelect.options.length !== startListHeatCount) {
-      startListHeatSelect.replaceChildren(...Array.from({length: startListHeatCount},
-        (_, index) => new Option(`Heat ${index + 1}`, index)));
+    const signature = JSON.stringify(startListHeats);
+    if (signature !== startListHeatSelect.dataset.signature) {
+      startListHeatSelect.dataset.signature = signature;
+      startListHeatSelect.replaceChildren(...startListHeats.map(heat => new Option(`Heat ${heat + 1}`, heat)));
     }
     startListHeatSelect.value = String(shownHeat());
   }
-  renderedStartListHeat = startListHeatCount ? shownHeat() : null;
+  renderedStartListHeat = startListHeats.length ? shownHeat() : null;
   startListSelect.parentElement.hidden = total === 0;
   if (total === 0) {
     startListSelect.replaceChildren();

@@ -353,10 +353,11 @@ So importieren Sie:
    an (**Listen → Startliste**); sonst fehlen im Export die Startzeiten.
    Starten Teilnehmer nach Mitternacht, importieren Sie die Wettkampfdatei: Der
    Export kürzt Startzeiten nach Mitternacht, und Sprecher-Web lehnt ihn dann ab.
-   Beim Techniksprint übernimmt Sprecher-Web die Startzeiten aller Heats, aus
-   dem Export wie aus der Wettkampfdatei. In der Ergebnisanzeige wählen
-   Zuschauer den Heat neben der Klasse; LIVE zeigt immer den zuletzt
-   gemeldeten Heat.
+   Beim Techniksprint, bei Alpinen Fahrformen und beim Target Sprint
+   übernimmt Sprecher-Web die Startzeiten aller Heats, aus dem Export wie aus
+   der Wettkampfdatei. Weil WinLaufen auch ungenutzte Heats mit Startzeiten
+   füllt, erscheinen die Teilnehmer sofort, die Startzeiten aber erst, wenn Sie
+   die Heats freigeben (siehe unten).
 2. In Bridge Control zum Abschnitt **Startliste** blättern.
 3. **Datei auswählen** und **Startliste importieren** anklicken.
 4. Bei Erfolg erscheint „Startliste erfolgreich importiert“ mit Teilnehmerzahl,
@@ -383,6 +384,14 @@ Vier Dinge sind wichtig:
   hat.
 - **Ein abgelehnter Import ändert nichts.** Meldet Sprecher-Web einen Fehler,
   gilt weiterhin die zuletzt erfolgreich importierte Startliste.
+
+**Heats freigeben** (Techniksprint, Alpine Fahrformen, Target Sprint): Unter
+**Öffentliche Startzeiten** haken Sie die Heats an, die stattfinden, und
+klicken **Freigabe speichern**. Erst dann sehen Zuschauer, Sprecher und
+angeschlossene Grafiken deren Startzeiten. Ein Heat mit Ergebnissen oder mit in
+WinLaufen erfassten Startzeiten ist von selbst freigegeben. Die Freigabe bleibt
+bei jedem neuen Import und endet mit **Neuer Wettkampf**. Haben Sie in WinLaufen
+Startzeiten geändert, importieren Sie neu.
 
 Teilnehmer, für die WinLaufen keine Klasse findet (etwa ohne Geschlecht oder
 mit einem Jahrgang außerhalb aller Klassen), übernimmt Sprecher-Web aus der

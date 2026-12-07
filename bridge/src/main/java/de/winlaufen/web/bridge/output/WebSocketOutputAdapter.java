@@ -4,6 +4,7 @@ import de.winlaufen.web.contract.BridgeKey;
 
 import de.winlaufen.web.bridge.config.OutputTargetConfig;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
+import de.winlaufen.web.bridge.startlist.HeatRelease;
 import de.winlaufen.web.bridge.startlist.StartListEntry;
 import de.winlaufen.web.bridge.state.CanonicalSnapshot;
 import de.winlaufen.web.contract.AckEnvelope;
@@ -331,7 +332,7 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
 
     private StartListEnvelope envelope(CanonicalStartList value) {
         List<StartListRow> rows = value.entries().stream()
-                .map(WebSocketOutputAdapter::row)
+                .map(entry -> row(entry, value.release()))
                 .toList();
         if (!value.hasCompetitionFile()) {
             // An export alone keeps the wire form of before #158, so an older live server can
@@ -354,14 +355,38 @@ public final class WebSocketOutputAdapter implements LiveOutputAdapter {
                 value.competitionInfo());
     }
 
-    /** The canonical entry as the wire carries it; every value stays the text the source gave. */
-    private static StartListRow row(StartListEntry entry) {
-        return new StartListRow(entry.bib(), entry.className(), entry.startTime(),
+    /**
+     * The canonical entry as the wire carries it; every value stays the text the source gave.
+     *
+     * <p>#199: of an entry with heat start times only released heats are published. A heat that is
+     * not released stays in its place as {@code ""}, so the index remains {@code roundOrHeat}, and
+     * {@code startTime} is {@code ""} while heat 1 is not released. Participant, bib and class are
+     * always published. A start list without heats is not affected.
+     */
+    static StartListRow row(StartListEntry entry, HeatRelease release) {
+        List<String> heats = entry.heatStartTimes();
+        String startTime = entry.startTime();
+        List<String> computed = new ArrayList<>(entry.computed());
+        if (!heats.isEmpty()) {
+            List<String> published = new ArrayList<>(heats.size());
+            for (int heat = 0; heat < heats.size(); heat++) {
+                published.add(release.isReleased(heat) ? heats.get(heat) : "");
+            }
+            heats = published;
+            if (!release.isReleased(0)) {
+                startTime = "";
+                computed.remove("startTime");
+            }
+            if (published.stream().allMatch(String::isEmpty)) {
+                computed.remove("heatStartTimes");
+            }
+        }
+        return new StartListRow(entry.bib(), entry.className(), startTime,
                 entry.lastName(), entry.firstName(), entry.club(), entry.association(),
                 entry.course(), entry.birthYear(), entry.gender(), entry.nation(),
                 entry.teamName(), entry.members(),
-                entry.computed().isEmpty() ? null : entry.computed(),
-                entry.heatStartTimes().isEmpty() ? null : entry.heatStartTimes());
+                computed.isEmpty() ? null : computed,
+                heats.isEmpty() ? null : heats);
     }
 
     private void evaluateAckLiveness() {

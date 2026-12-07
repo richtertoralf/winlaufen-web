@@ -61,11 +61,19 @@ public final class BridgeControlJson {
      *
      * <p>{@code classCount} is derived from the entries on the way out and is deliberately not
      * part of the stored model.
+     *
+     * <p>{@code heats} (#199) is the number of heats the start list has start times for, 0 without
+     * heats; then {@code release} is {@code null}. Otherwise it says which heats, from 0, are
+     * released and why.
      */
     public record StartListView(long generation, String source, String sourceLabel,
                                 int entryCount, int classCount, String importedAt,
                                 CompetitionInfoView competitionInfo, int changeCount,
-                                int emptiedStartTimes, List<StartListChange> changes) { }
+                                int emptiedStartTimes, List<StartListChange> changes,
+                                int heats, HeatReleaseView release) { }
+
+    /** #199: the released heats, from 0, by the operator, by results and by recorded starts. */
+    public record HeatReleaseView(List<Integer> manual, List<Integer> results, List<Integer> recorded) { }
 
     /**
      * #158: where the tender data come from; {@code importedAt} in ISO-8601 UTC. {@code event}
@@ -187,7 +195,15 @@ public final class BridgeControlJson {
                         : new CompetitionInfoView(origin.sourceLabel(), origin.importedAt().toString(),
                                 PublicEvent.fromFile(startList.competitionInfo())),
                 changes.count(), changes.emptiedStartTimes(),
-                changes.changes().subList(0, Math.min(changes.changes().size(), MAX_CHANGES_SHOWN)));
+                changes.changes().subList(0, Math.min(changes.changes().size(), MAX_CHANGES_SHOWN)),
+                startList.heatCount(),
+                startList.heatCount() == 0 ? null : new HeatReleaseView(
+                        sorted(startList.release().manual()), sorted(startList.release().results()),
+                        sorted(startList.release().recorded())));
+    }
+
+    private static List<Integer> sorted(java.util.Set<Integer> heats) {
+        return heats.stream().sorted().toList();
     }
 
     private static int classCount(CanonicalStartList startList) {

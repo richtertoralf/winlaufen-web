@@ -97,11 +97,15 @@ public final class StartListParser {
         return switch (extension(label)) {
             case "csv", "txt" -> {
                 Decoded text = decode(data);
-                yield new StartListImport(StartListSource.IMPORT_CSV, label,
-                        entries(csvRows(text.text())), text.encoding());
+                List<List<String>> rows = csvRows(text.text());
+                yield new StartListImport(StartListSource.IMPORT_CSV, label, entries(rows),
+                        text.encoding(), null, List.of(), recordedHeats(rows));
             }
-            case "xlsx" -> new StartListImport(StartListSource.IMPORT_XLSX, label,
-                    entries(XlsxSheetReader.readFirstSheet(data)), "XLSX");
+            case "xlsx" -> {
+                List<List<String>> rows = XlsxSheetReader.readFirstSheet(data);
+                yield new StartListImport(StartListSource.IMPORT_XLSX, label, entries(rows),
+                        "XLSX", null, List.of(), recordedHeats(rows));
+            }
             case "wtk" -> WtkStartList.parse(data, label);
             case "xls" -> throw new StartListFormatException(
                     "Das alte Format .xls wird nicht unterstützt; bitte als CSV oder XLSX "
@@ -325,6 +329,33 @@ public final class StartListParser {
         }
         return columns;
     }
+
+    /**
+     * #199: the heats, from 0, with a recorded start time. WinLaufen writes a time recorded in the
+     * start protocol with a fraction ({@code 17:40:33.40}, also {@code 17:40:00.00}) and a planned
+     * one without; this is read before the start list drops a fraction of only zeros.
+     */
+    private static Set<Integer> recordedHeats(List<List<String>> rows) {
+        Set<Integer> heats = new TreeSet<>();
+        if (rows.isEmpty()) {
+            return heats;
+        }
+        Map<String, Integer> columns = header(rows.getFirst());
+        for (int heat = 1; heat <= heatCount(columns); heat++) {
+            int index = columns.get("Startzeit Heat " + heat);
+            for (List<String> row : rows.subList(1, rows.size())) {
+                String value = index < row.size() && row.get(index) != null ? row.get(index).strip() : "";
+                if (RECORDED_TIME.matcher(value).matches()) {
+                    heats.add(heat - 1);
+                    break;
+                }
+            }
+        }
+        return heats;
+    }
+
+    /** A time of day with a fraction, as WinLaufen exports a recorded start time. */
+    private static final Pattern RECORDED_TIME = Pattern.compile("\\d{1,2}:\\d{2}:\\d{2}[.,]\\d+");
 
     /** The heat of a {@code Startzeit Heat n} column, or 0 for any other column. */
     private static int heatNumber(String name) {

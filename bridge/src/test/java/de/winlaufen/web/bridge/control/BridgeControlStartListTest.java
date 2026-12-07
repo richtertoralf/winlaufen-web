@@ -345,6 +345,51 @@ class BridgeControlStartListTest {
         assertEquals("A.csv", startLists.current().sourceLabel());
     }
 
+    // --- Release of heats (#199) ---------------------------------------------------------------
+
+    private static final String HEATS = """
+            StNr;Klasse;Startzeit Heat 1;Startzeit Heat 2;Startzeit Heat 3;Startzeit Heat 4
+            1;Herren 21;17:40:00;18:00:00;11:00:00;11:30:00
+            """;
+
+    private HttpResponse<String> release(String heats) throws Exception {
+        return send(HttpRequest.newBuilder(URI.create(base() + "/api/v1/startlist/release"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .header("Origin", base())
+                .POST(HttpRequest.BodyPublishers.ofString("heats=" + URLEncoder.encode(heats, StandardCharsets.UTF_8))));
+    }
+
+    @Test
+    void theOperatorReleasesHeatsOfAStartListWithHeats() throws Exception {
+        assertEquals(200, upload("TS.csv", HEATS.getBytes(StandardCharsets.UTF_8)).statusCode());
+        JsonNode before = MAPPER.readTree(get("/api/v1/status").body()).get("startList");
+        assertEquals(4, before.get("heats").asInt());
+        assertEquals(0, before.get("release").get("manual").size());
+
+        HttpResponse<String> response = release("0,1");
+
+        assertEquals(200, response.statusCode(), response.body());
+        JsonNode after = MAPPER.readTree(response.body());
+        assertEquals(2, after.get("generation").asLong(), "a new release is a new publication");
+        assertEquals("[0,1]", after.get("release").get("manual").toString());
+        assertEquals(java.util.Set.of(0, 1), startLists.current().release().manual());
+        assertEquals(200, release("").statusCode(), "releasing none by hand is allowed");
+        assertEquals(java.util.Set.of(), startLists.current().release().manual());
+    }
+
+    @Test
+    void aReleaseOutsideTheHeatsOrWithoutHeatsIsRefused() throws Exception {
+        assertEquals(200, upload("Startliste.csv", PROLOGUE.getBytes(StandardCharsets.UTF_8)).statusCode());
+        assertEquals(400, release("0").statusCode(), "a start list without heats needs no release");
+        JsonNode release = MAPPER.readTree(get("/api/v1/status").body()).get("startList").get("release");
+        assertTrue(release == null || release.isNull(), "no release without heats");
+
+        assertEquals(200, upload("TS.csv", HEATS.getBytes(StandardCharsets.UTF_8)).statusCode());
+        assertEquals(400, release("4").statusCode());
+        assertEquals(400, release("x").statusCode());
+        assertEquals(java.util.Set.of(), startLists.current().release().manual(), "nothing changed");
+    }
+
     private HttpResponse<String> upload(String name, byte[] data) throws Exception {
         return send(HttpRequest.newBuilder(URI.create(base() + "/api/v1/startlist?name="
                         + URLEncoder.encode(name, StandardCharsets.UTF_8)))

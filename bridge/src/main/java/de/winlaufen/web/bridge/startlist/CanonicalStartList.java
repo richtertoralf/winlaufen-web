@@ -36,12 +36,17 @@ import java.util.Set;
  * go only with a new competition file or a new competition. {@code importedAt} is the time of the
  * import of the entries; {@code changes} lists what the last import changed against the previous
  * start list, for the operator and not persisted.
+ *
+ * <p>{@code release} (#199) says which heats of a start list with heat start times may be
+ * published. It does not change the entries, which always keep every imported value; the output
+ * leaves the start times of heats that are not released empty. A change of the release is a new
+ * generation, because it changes what is published.
  */
 public record CanonicalStartList(long generation, StartListSource source, String sourceLabel,
                                  List<StartListEntry> entries, Instant importedAt,
                                  CompetitionInfo competitionInfo,
                                  StartListOrigin competitionInfoOrigin,
-                                 StartListChanges.Result changes) {
+                                 StartListChanges.Result changes, HeatRelease release) {
 
     /**
      * Defensive bound on one start list. The largest observed real export has about 3 100 rows.
@@ -68,6 +73,7 @@ public record CanonicalStartList(long generation, StartListSource source, String
         }
         entries = List.copyOf(entries);
         changes = changes == null ? StartListChanges.Result.NONE : changes;
+        release = release == null ? HeatRelease.NONE : release;
         if ((competitionInfo == null) != (competitionInfoOrigin == null)) {
             throw new IllegalArgumentException("Ausschreibungsdaten ohne Herkunft");
         }
@@ -84,6 +90,27 @@ public record CanonicalStartList(long generation, StartListSource source, String
                         + " kommt in Klasse \"" + entry.className() + "\" mehrfach vor");
             }
         }
+    }
+
+    /** A start list without a release of heats. */
+    public CanonicalStartList(long generation, StartListSource source, String sourceLabel,
+                              List<StartListEntry> entries, Instant importedAt,
+                              CompetitionInfo competitionInfo, StartListOrigin competitionInfoOrigin,
+                              StartListChanges.Result changes) {
+        this(generation, source, sourceLabel, entries, importedAt, competitionInfo,
+                competitionInfoOrigin, changes, HeatRelease.NONE);
+    }
+
+    /**
+     * #199: the number of heats the entries carry start times for, 0 for a start list without heats.
+     * Only such a start list is ambiguous and needs a release.
+     */
+    public int heatCount() {
+        int heats = 0;
+        for (StartListEntry entry : entries) {
+            heats = Math.max(heats, entry.heatStartTimes().size());
+        }
+        return heats;
     }
 
     /** A start list from a single export, as before #158. */

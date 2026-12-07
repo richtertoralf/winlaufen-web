@@ -454,7 +454,7 @@ Folge kommen:
 |---|---|
 | `present` | ob eine Startliste vorliegt |
 | `originStreamId` | Lauf der Bridge, aus dem diese Startliste stammt; kann kurz nach einem Neustart der Bridge vom äußeren `streamId` abweichen |
-| `generation` | Importzähler der Bridge, steigt mit jedem Import, auch bei gleichem Inhalt; nur zusammen mit `originStreamId` vergleichbar; `0` ohne Liste |
+| `generation` | Zähler der Bridge, steigt mit jedem Import, auch bei gleichem Inhalt, und mit jeder Änderung der Freigabe von Heats ([Techniksprint](#techniksprint)); nur zusammen mit `originStreamId` vergleichbar; `0` ohne Liste |
 | `source` | Art des letzten Imports: `IMPORT_CSV` (CSV oder TXT), `IMPORT_XLSX` oder `IMPORT_WTK` (Wettkampfdatei); `null` ohne Liste |
 | `sourceLabel` | Dateiname des letzten Imports; `null` ohne Liste |
 | `entryCount`, `classCount` | Anzahl der Einträge und der Klassen |
@@ -556,7 +556,7 @@ genau diese Felder, aus dem WinLaufen-Export oder aus der Wettkampfdatei:
 | `gender` | Geschlecht |
 | `nation` | Nation |
 | `teamName`, `members` | Staffel, sonst `""` und `[]` |
-| `heatStartTimes` | Startzeiten je Heat beim Techniksprint, Index = `roundOrHeat`; sonst `[]` ([Techniksprint](#techniksprint)) |
+| `heatStartTimes` | veröffentlichte Startzeiten je Heat bei Wettkampfarten mit Heats, Index = `roundOrHeat`, nicht freigegebene als `""`; sonst `[]` ([Techniksprint](#techniksprint)) |
 | `computed` | Felder, die die Bridge aus der Wettkampfdatei berechnet hat: `className`, `startTime`, `course`, `heatStartTimes`; `[]` für übernommene Werte. Eine im Startprotokoll erfasste Startzeit ist übernommen, nicht berechnet; `heatStartTimes` steht dort, sobald mindestens eine Heat-Startzeit berechnet ist |
 
 - Leere Felder sind `""`, nicht `null`. Das gilt auch für eine Startzeit, die
@@ -649,29 +649,42 @@ wie die Startliste ohne Anmeldung lesbar
 ### Techniksprint
 
 WinLaufen führt einen Techniksprint, „Alpine Fahrformen“ und „Target Sprint“
-in bis zu vier Heats durch, jeden mit eigenen Startzeiten (#189). `heatStartTimes` nennt sie
-je Eintrag:
+in bis zu vier Heats durch, jeden mit eigenen Startzeiten (#189). `heatStartTimes`
+nennt je Eintrag die **veröffentlichten** Startzeiten der Heats (#199):
 
 ```json
 "startTime" : "17:40:00",
-"heatStartTimes" : [ "17:40:00", "18:00:01.20", "11:00:00", "11:30:00" ]
+"heatStartTimes" : [ "17:40:00", "18:00:01.20", "", "" ]
 ```
 
 - Der Index ist `roundOrHeat` der Ergebnistabellen: `[0]` ist Heat 1, `[1]`
-  Heat 2. `startTime` ist immer die Zeit von Heat 1.
-- Die Liste hat die volle gelieferte Länge, bei WinLaufen 21.0 immer vier
-  Heats. Ein leerer Wert steht als `""` an seiner Stelle, nie `null`.
-- **Ungenutzte Heats** tragen die Werkseinstellung von WinLaufen: Jeder neue
-  Wettkampf hat für Heat n die erste Startzeit 10:00 + (n − 1) × 30 min, im
-  Export je Startnummer im Startintervall fortgezählt (im Beispiel Heat 3 und
-  4). Eine Zahl der Heats speichert WinLaufen nicht, weder im Export noch in
-  der Wettkampfdatei; an der Sprecher-PC-Schnittstelle stehen keine
-  Startzeiten. Die Bridge markiert und filtert ungenutzte Heats nicht.
+  Heat 2. `startTime` ist die Zeit von Heat 1.
+- **Jede nicht leere Zeit ist ein veröffentlichter Start.** Ein Heat, der nicht
+  freigegeben ist, steht als `""` an seiner Stelle; der Index bleibt
+  `roundOrHeat`, auch bei einer Lücke (`["17:40:00", "", "19:00:00", ""]`).
+  `startTime` ist `""`, solange Heat 1 nicht freigegeben ist.
+- **Teilnehmer, Startnummern und Klassen** erscheinen sofort mit dem Import,
+  auch ohne freigegebenen Heat, dann ohne Startzeiten.
+- **Warum eine Freigabe:** WinLaufen füllt jeden Heat mit Startzeiten, auch
+  ungenutzte, mit seiner Werkseinstellung (Heat n beginnt um 10:00 + (n − 1)
+  × 30 min). Eine Zahl der Heats speichert WinLaufen nicht, weder im Export
+  noch in der Wettkampfdatei; an der Sprecher-PC-Schnittstelle stehen keine
+  Startzeiten. Welche Heats stattfinden, ist aus den Daten allein nicht zu
+  erkennen, und die Bridge schätzt es nicht aus den Werkseinstellungen.
+- **Freigegeben** ist ein Heat, wenn der Bediener ihn in Bridge Control
+  freigibt, wenn WinLaufen Ergebnisse für ihn liefert (bei diesen
+  Wettkampfarten und einer Klasse der Startliste) oder wenn die importierte
+  Datei eine erfasste Startzeit in ihm enthält. Die Freigabe bleibt bei jedem
+  Reimport und endet mit „Neuer Wettkampf“. Eine geänderte Freigabe ist eine
+  neue `generation`; eine zurückgenommene steht als `""` am weiter gelieferten
+  Eintrag.
 - Eine im Startprotokoll erfasste Startzeit ersetzt die geplante nur in ihrem
-  Heat, mit Hundertsteln wie erfasst. Aus dem Export übernimmt die Bridge die
-  Spalten `Startzeit Heat 1` bis `Startzeit Heat 4` unverändert.
-- Ohne Heat-Startzeiten in der Quelle ist die Liste `[]`, nicht
-  `[startTime]`. Das gilt für jede andere Wettkampfart.
+  Heat, mit Hundertsteln wie erfasst.
+- Ohne Heat-Startzeiten in der Quelle ist die Liste `[]` und keine Freigabe
+  nötig; die Startliste erscheint wie bei jeder anderen Wettkampfart sofort
+  vollständig.
+- Ergebnisse brauchen keine Freigabe. Sie stehen immer vollständig in
+  `state`, auch für einen Heat ohne veröffentlichte Startzeiten.
 
 In den Ergebnistabellen gilt bei diesen Wettkampfarten (`state.competition.type`
 gleich `"Techniksprint"`, `"Alpine Fahrformen"` oder `"Target Sprint"`):

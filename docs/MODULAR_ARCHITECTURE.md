@@ -201,8 +201,8 @@ Die Startliste ist ein eigener, von A–D getrennter Bestand in der Bridge.
 |---|---|
 | Herkunft | manueller Import in Bridge Control: Startlisten-Export aus WinLaufen (CSV, TXT, XLSX) und/oder die Wettkampfdatei (`.wtk`, #158) |
 | Autorität | der Veranstalter, nicht WinLaufen. Ein verifiziertes Startlisten-Wireformat existiert nicht und wird nicht erfunden. |
-| Ablage | `startlist.properties` neben der Organisationskonfiguration, geschrieben über Temporärdatei und atomares Ersetzen. Seit #158 zusätzlich Importzeitpunkt, `computed` je Eintrag und die Ausschreibungsdaten mit eigener Herkunft (Dateiname, Importzeitpunkt der Wettkampfdatei); seit #189 die Startzeiten je Heat, ein Schlüssel je Heat |
-| Version | eigene `generation`, steigt genau einmal je angenommenem Import; „Neuer Wettkampf“ beginnt mit dem neuen Datenstrom bei 0 oder, mit Datei, bei 1 (#166) |
+| Ablage | `startlist.properties` neben der Organisationskonfiguration, geschrieben über Temporärdatei und atomares Ersetzen. Seit #158 zusätzlich Importzeitpunkt, `computed` je Eintrag und die Ausschreibungsdaten mit eigener Herkunft (Dateiname, Importzeitpunkt der Wettkampfdatei); seit #189 die Startzeiten je Heat, ein Schlüssel je Heat; seit #199 die Freigabe der Heats (Bediener, Ergebnisse, erfasste Startzeiten) |
+| Version | eigene `generation`, steigt genau einmal je angenommenem Import und je geänderter Freigabe von Heats (#199); „Neuer Wettkampf“ beginnt mit dem neuen Datenstrom bei 0 oder, mit Datei, bei 1 (#166) |
 | Ersetzung | ein erfolgreicher Import ersetzt den **vollständigen** Bestand, ob Export oder Wettkampfdatei; kein Merge, kein Patch. Alte Startnummern-, Klassen- und Startzeitzuordnungen sind danach weg. Nur die Ausschreibungsdaten der letzten Wettkampfdatei überstehen den Import eines Exports (#158). „Neuer Wettkampf“ löscht den Bestand samt Ausschreibungsdaten oder ersetzt ihn durch die mitgegebene Datei (#166). |
 | Prüfhilfe (#158) | Bridge Control zeigt nach jedem Import die Änderungen gegenüber dem vorigen Bestand (neu, entfallen, geändert, verglichen über `(className, bib)`) und warnt bei leer gewordenen Startzeiten. Sie ändert am Ersetzen nichts, wird nicht veröffentlicht und nicht gespeichert |
 | Berechnete Werte (#158) | Klasse, Startzeit, Strecke und beim Techniksprint die Startzeiten je Heat (#189) aus der Wettkampfdatei berechnet die Bridge nach den an WinLaufen belegten Regeln ([Wettkampfdatei](WINLAUFEN_PROTOCOL.md#wettkampfdatei-wtk)), gekennzeichnet in `computed`. Nur belegte Fälle, sonst bleibt der Wert leer. Laufzeiten des Bezugswettkampfs dienen allein der Jagdstartzeit; die Bridge berechnet keine Ergebnisse und Ränge |
@@ -366,11 +366,13 @@ und ohne dessen Resync-Pflicht zu ersetzen. `schemaVersion` bleibt 1.
   sind verschiedene Startnummern. `startTime` bleibt eine
   WinLaufen-Tageszeit ohne Datum und ohne Zeitzone. Es gibt keine
   Teilnehmerkennung; die Quelle liefert keine.
-- Beim Techniksprint trägt ein Eintrag `heatStartTimes`, die Startzeiten je
-  Heat mit dem Index `roundOrHeat`; `startTime` ist die von Heat 1. Ohne Heats
+- Bei Wettkampfarten mit Heats trägt ein Eintrag `heatStartTimes`, die
+  Startzeiten je Heat mit dem Index `roundOrHeat`; `startTime` ist die von
+  Heat 1. Die Bridge sendet nur freigegebene Heats, nicht freigegebene als
+  `""` an ihrer Stelle; der interne Bestand behält alle (#199). Ohne Heats
   fehlt das Feld (#189, [Techniksprint](API.md#techniksprint)).
 - Die Reihenfolge der Einträge ist die des Imports und wird nicht verändert.
-- `generation` zählt die Importe **einer** Bridge und ist deshalb nur
+- `generation` zählt die Importe und Änderungen der Heat-Freigabe **einer** Bridge und ist deshalb nur
   innerhalb derselben `streamId` vergleichbar. Innerhalb eines Streams ist
   eine kleinere Generation veraltet und wird abgelehnt; bei neuer `streamId`
   ist eine kleinere Generation normal — eine neu gestartete Bridge zählt

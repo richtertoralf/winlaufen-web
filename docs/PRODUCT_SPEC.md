@@ -78,8 +78,11 @@ Empfangene Ergebnisse und nachträgliche Änderungen gelten als maßgeblicher
 Stand, sobald WinLaufen sie sendet. Sprecher-Web rechnet keine eigenen
 Strafzeiten und keine Gesamtwertung, auch keine Summe über die Heats eines
 Techniksprints und keine Zielzeit aus Startzeit und `Gesamtzeit`. Alle
-gelieferten Startzeiten, beim Techniksprint die aller Heats, stehen in der Read
-API und in der öffentlichen Startlistenansicht.
+gelieferten Startzeiten, beim Techniksprint die aller Heats, bleiben in Bridge
+Control erhalten. Veröffentlicht, in der Read API wie in der öffentlichen
+Startlistenansicht, werden die Startzeiten eines Heats erst, wenn er freigegeben
+ist ([#199](https://github.com/richtertoralf/winlaufen-web/issues/199),
+[Startlistenfreigabe](#startlistenfreigabe)).
 
 ### Minimale Komplexität für den Veranstalter
 
@@ -472,8 +475,9 @@ Läufer einer Staffel und die Zeitnahmen eines Standardwettkampfs:
 - Die gewählte Runde bleibt gewählt, während neue Ergebnisse eintreffen. Ohne
   Wahl, oder wenn die gewählte Runde in einer Klasse fehlt, gilt die zuletzt
   gelieferte Tabelle.
-- Die Runden heißen „Runde/Durchgang 1, 2, …“; liefert die Startliste
-  Heat-Startzeiten, heißen sie „Heat 1, 2, …“.
+- Die Runden heißen „Runde/Durchgang 1, 2, …“; bei den Wettkampfarten mit
+  Heats, wie WinLaufen sie mitliefert (Techniksprint, Alpine Fahrformen,
+  Target Sprint), heißen sie „Heat 1, 2, …“ (#200).
 
 ### Startliste
 
@@ -500,14 +504,38 @@ liefert, erscheint nicht. Bei einer Staffel steht in der Spalte Name der
 Mannschaftsname; die Mitglieder zeigt die Ansicht nicht, sie stehen in der
 [Read API](API.md#staffeln).
 
-Liefert die Startliste Heat-Startzeiten (#189, heute beim Techniksprint, bei
-„Alpine Fahrformen“ und „Target Sprint“),
-steht neben der Klassenauswahl eine Auswahl des Heats. Die Spalte Startzeit
-zeigt dann die Startzeiten des gewählten Heats. Angeboten wird jeder gelieferte
-Heat, bei WinLaufen 21.0 immer vier, auch ungenutzte mit ihren Vorgabezeiten.
-Ohne eigene Wahl zeigt die Ansicht den Heat, den WinLaufen zuletzt gemeldet
-hat, vor dem ersten Ergebnis Heat 1. Ohne Heat-Startzeiten gibt es keine
-Auswahl, und die Spalte zeigt wie bisher die Startzeit.
+Veröffentlicht die Startliste Heat-Startzeiten (#189, beim Techniksprint, bei
+„Alpine Fahrformen“ und „Target Sprint“), steht neben der Klassenauswahl eine
+Auswahl des Heats. Die Spalte Startzeit zeigt dann die Startzeiten des
+gewählten Heats. Angeboten werden nur Heats mit veröffentlichten Startzeiten
+([Startlistenfreigabe](#startlistenfreigabe)). Ohne eigene Wahl zeigt die
+Ansicht den Heat, den WinLaufen zuletzt gemeldet hat, sonst den ersten
+angebotenen. Ist noch kein Heat freigegeben, erscheinen die Teilnehmer ohne
+Startzeit und ohne Auswahl. Ohne Heats zeigt die Spalte wie bisher die
+Startzeit.
+
+#### Startlistenfreigabe
+
+Festgelegt vom Produktverantwortlichen am 07.12.2026
+([#199](https://github.com/richtertoralf/winlaufen-web/issues/199)):
+
+- **Normale Wettkämpfe:** Die Startliste wird mit dem Import veröffentlicht,
+  ohne zusätzlichen Schritt.
+- **Startlisten mit Heats:** Liefert die Quelle Heat-Startzeiten, ist die
+  Startliste mehrdeutig. WinLaufen füllt jeden Heat mit Startzeiten, ungenutzte
+  mit seiner Werkseinstellung, und speichert keine Zahl der Heats. Teilnehmer,
+  Startnummern und Klassen erscheinen sofort; Startzeiten nur für
+  freigegebene Heats, auch für Heat 1.
+- **Freigegeben** ist ein Heat, wenn der Bediener ihn in Bridge Control
+  freigibt, wenn WinLaufen Ergebnisse für ihn liefert (bei einer Wettkampfart
+  mit Heats und einer Klasse der Startliste) oder wenn die importierte Datei
+  eine erfasste Startzeit in ihm enthält. Keine Schätzung aus
+  Werkseinstellungen.
+- Die Freigabe gilt je Heat für den ganzen Wettkampf, bleibt bei jedem
+  Reimport und endet mit „Neuer Wettkampf“; der Bediener kann sie
+  zurücknehmen. Read API, öffentliche Ansicht und alle Abnehmer erhalten
+  denselben freigegebenen Bestand.
+- Ergebnisse und Live-Daten brauchen nie eine Freigabe.
 
 Ist keine Startliste vorhanden, zeigt die Ansicht einen klaren Hinweis.
 
