@@ -15,7 +15,7 @@
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem Feldtest |
 | [#204](https://github.com/richtertoralf/winlaufen-web/issues/204) | WinLaufen-Datenwege vergleichen: Startlisten und Status | Geplant | – |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Blockiert | – |
-| [#208](https://github.com/richtertoralf/winlaufen-web/issues/208) | Ergebnisanzeige: Usability bewerten | Geplant | – |
+| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Design und Usability prüfen: Ergebnisanzeige, Gestaltung | In Umsetzung | – |
 
 ## Blocker und Entscheidungen des Betreibers
 
