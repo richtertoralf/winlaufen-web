@@ -6,7 +6,7 @@
 
 | Issue | Aufgabe | Status |
 |---|---|---|
-| [#219](https://github.com/richtertoralf/winlaufen-web/issues/219) | Wettkampfdatei: FIS-Code erscheint als Nation | In Prüfung |
+| [#219](https://github.com/richtertoralf/winlaufen-web/issues/219) | Wettkampfdatei: FIS-Code erscheint als Nation | Bereit zur Abnahme |
 
 ## Danach, in dieser Reihenfolge
 
