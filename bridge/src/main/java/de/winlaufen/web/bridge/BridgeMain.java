@@ -146,9 +146,10 @@ public final class BridgeMain {
         CanonicalStartList[] adopted = new CanonicalStartList[1];
         String streamId = UUID.randomUUID().toString();
         outputs.newStream(streamId, () -> {
-            adopted[0] = startLists.restart(parsed);
+            // #199: the state is cleared once the start list is persisted and before its listeners
+            // run, so the results of the previous competition release no heat of the new one.
+            adopted[0] = startLists.restart(parsed, state::newCompetition);
             afterRestart.run();
-            state.newCompetition();
         });
         System.out.printf("Neuer Wettkampf: Stream %s%n", streamId);
         return adopted[0];

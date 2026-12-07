@@ -390,7 +390,9 @@ Vier Dinge sind wichtig:
 klicken **Freigabe speichern**. Erst dann sehen Zuschauer, Sprecher und
 angeschlossene Grafiken deren Startzeiten. Ein Heat mit Ergebnissen oder mit in
 WinLaufen erfassten Startzeiten ist von selbst freigegeben. Die Freigabe bleibt
-bei jedem neuen Import und endet mit **Neuer Wettkampf**. Haben Sie in WinLaufen
+beim Import eines neuen Exports. Eine neue Wettkampfdatei und **Neuer
+Wettkampf** setzen sie zurück; Heats mit Ergebnissen gibt Sprecher-Web danach
+wieder frei, Ihre Häkchen setzen Sie neu. Haben Sie in WinLaufen
 Startzeiten geändert, importieren Sie neu.
 
 Teilnehmer, für die WinLaufen keine Klasse findet (etwa ohne Geschlecht oder

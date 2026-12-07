@@ -23,8 +23,9 @@ import java.util.TreeSet;
  *   <li>{@code recorded}: the imported file carries a recorded start time in it.</li>
  * </ul>
  *
- * <p>{@code manual} and {@code results} survive every re-import and end with "Neuer Wettkampf";
- * {@code recorded} belongs to the imported file and is replaced with it. Factory defaults are never
+ * <p>{@code manual} and {@code results} survive the import of an export and end with the import of
+ * a competition file or "Neuer Wettkampf"; heats with results in the current state are then released
+ * again. {@code recorded} belongs to the imported file and is replaced with it. Factory defaults are never
  * used to guess a heat.
  */
 public record HeatRelease(Set<Integer> manual, Set<Integer> results, Set<Integer> recorded) {

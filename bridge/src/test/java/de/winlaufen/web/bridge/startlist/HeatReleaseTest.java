@@ -85,6 +85,20 @@ class HeatReleaseTest {
         assertEquals(HeatRelease.NONE, store().current().release());
     }
 
+    /** A competition file is imported only for a good reason and starts without release. */
+    @Test
+    void aCompetitionFileResetsTheReleaseAndAnExportDoesNot() throws Exception {
+        StartListStore store = store();
+        store.replace(parse(PLANNED));
+        store.releaseHeats(Set.of(0));
+        store.releaseByResults(Set.of(1));
+
+        CanonicalStartList file = store.replace(new StartListImport(StartListSource.IMPORT_WTK,
+                "ts.wtk", parse(PLANNED).entries(), "WTK", null, List.of(), Set.of(2)));
+
+        assertEquals(HeatRelease.NONE.withRecorded(Set.of(2)), file.release());
+    }
+
     @Test
     void resultsReleaseOnlyNewHeatsAndWriteOnlyThen() throws Exception {
         StartListStore store = store();

@@ -991,6 +991,7 @@ function showHeatRelease(startList) {
     const automatic = release.results.includes(heat) ? 'Ergebnisse liegen vor'
       : release.recorded.includes(heat) ? 'Startzeiten erfasst' : '';
     box.checked = Boolean(automatic) || release.manual.includes(heat);
+    box.dataset.manual = String(release.manual.includes(heat));
     box.disabled = Boolean(automatic);
     label.append(box, ` Heat ${heat + 1}` + (automatic ? ` (${automatic})` : ''));
     return label;
@@ -999,7 +1000,10 @@ function showHeatRelease(startList) {
 document.querySelector('#heat-release-save').addEventListener('click', async event => {
   const button = event.currentTarget;
   const message = document.querySelector('#heat-release-message');
-  const heats = [...heatReleaseBoxes.querySelectorAll('input:checked:not(:disabled)')].map(box => box.value);
+  // Ein gesperrtes Häkchen bleibt Teil der eigenen Freigabe, wenn es schon dazugehörte; sonst
+  // nähme ein späterer Import ohne Ergebnisse oder erfasste Zeiten sie unbemerkt zurück.
+  const heats = [...heatReleaseBoxes.querySelectorAll('input:checked')]
+    .filter(box => !box.disabled || box.dataset.manual === 'true').map(box => box.value);
   button.disabled = true;
   try {
     const result = await fetch('/api/v1/startlist/release', {

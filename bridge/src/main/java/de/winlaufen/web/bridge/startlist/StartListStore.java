@@ -167,9 +167,12 @@ public final class StartListStore {
                 previous.isPresent()
                         ? StartListChanges.between(previous.entries(), parsed.entries())
                         : StartListChanges.Result.NONE,
-                // #199: the operator's release and the one by results stay; recorded heats come
-                // with the file.
-                previous.release().withRecorded(parsed.recordedHeats()));
+                // #199: an export keeps the operator's release and the one by results; a
+                // competition file, imported only for a good reason, starts without them.
+                // Recorded heats always come with the file.
+                parsed.source() == StartListSource.IMPORT_WTK
+                        ? HeatRelease.NONE.withRecorded(parsed.recordedHeats())
+                        : previous.release().withRecorded(parsed.recordedHeats()));
         write(next);
         current.set(next);
         listeners.forEach(listener -> listener.accept(next));
@@ -234,6 +237,16 @@ public final class StartListStore {
      * @throws IOException if it could not be persisted; the previous start list stays in force
      */
     public synchronized CanonicalStartList restart(StartListImport parsed) throws IOException {
+        return restart(parsed, () -> { });
+    }
+
+    /**
+     * As above; {@code beforePublish} runs after the start list was persisted and before any
+     * listener sees it. "Neuer Wettkampf" clears the competition state there, so that no listener
+     * combines the new start list with the results of the previous competition (#199).
+     */
+    public synchronized CanonicalStartList restart(StartListImport parsed, Runnable beforePublish)
+            throws IOException {
         CanonicalStartList next;
         if (parsed == null) {
             next = CanonicalStartList.empty();
@@ -251,6 +264,7 @@ public final class StartListStore {
             write(next);
         }
         current.set(next);
+        beforePublish.run();
         listeners.forEach(listener -> listener.accept(next));
         return next;
     }

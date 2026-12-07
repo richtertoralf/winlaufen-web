@@ -674,8 +674,9 @@ nennt je Eintrag die **veröffentlichten** Startzeiten der Heats (#199):
 - **Freigegeben** ist ein Heat, wenn der Bediener ihn in Bridge Control
   freigibt, wenn WinLaufen Ergebnisse für ihn liefert (bei diesen
   Wettkampfarten und einer Klasse der Startliste) oder wenn die importierte
-  Datei eine erfasste Startzeit in ihm enthält. Die Freigabe bleibt bei jedem
-  Reimport und endet mit „Neuer Wettkampf“. Eine geänderte Freigabe ist eine
+  Datei eine erfasste Startzeit in ihm enthält. Die Freigabe bleibt beim
+  Import eines Exports; der Import einer Wettkampfdatei und „Neuer Wettkampf“
+  setzen sie zurück, Heats mit Ergebnissen gibt die Bridge danach wieder frei. Eine geänderte Freigabe ist eine
   neue `generation`; eine zurückgenommene steht als `""` am weiter gelieferten
   Eintrag.
 - Eine im Startprotokoll erfasste Startzeit ersetzt die geplante nur in ihrem

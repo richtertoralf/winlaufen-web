@@ -531,8 +531,10 @@ Festgelegt vom Produktverantwortlichen am 07.12.2026
   mit Heats und einer Klasse der Startliste) oder wenn die importierte Datei
   eine erfasste Startzeit in ihm enthält. Keine Schätzung aus
   Werkseinstellungen.
-- Die Freigabe gilt je Heat für den ganzen Wettkampf, bleibt bei jedem
-  Reimport und endet mit „Neuer Wettkampf“; der Bediener kann sie
+- Die Freigabe gilt je Heat für den ganzen Wettkampf. Sie bleibt beim Import
+  eines Exports; der Import einer Wettkampfdatei, den der Bediener nur aus
+  wichtigem Grund vornimmt, und „Neuer Wettkampf“ setzen sie zurück. Heats mit
+  Ergebnissen gibt die Bridge danach wieder frei. Der Bediener kann sie
   zurücknehmen. Read API, öffentliche Ansicht und alle Abnehmer erhalten
   denselben freigegebenen Bestand.
 - Ergebnisse und Live-Daten brauchen nie eine Freigabe.
