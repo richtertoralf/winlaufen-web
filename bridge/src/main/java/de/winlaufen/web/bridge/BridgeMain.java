@@ -9,6 +9,7 @@ import de.winlaufen.web.bridge.control.UpdateCheck;
 import de.winlaufen.web.bridge.output.OutputTargetManager;
 import de.winlaufen.web.bridge.source.winlaufen.WinLaufenClient;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
+import de.winlaufen.web.bridge.startlist.HeatResults;
 import de.winlaufen.web.bridge.startlist.StartListImport;
 import de.winlaufen.web.bridge.startlist.StartListSource;
 import de.winlaufen.web.bridge.startlist.PublicEvent;
@@ -18,8 +19,11 @@ import de.winlaufen.web.bridge.state.CanonicalStateStore;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -65,6 +69,8 @@ public final class BridgeMain {
                 config.get().competitionTimeZone());
         Consumer<CanonicalStartList> publishEvent = eventFollowsStartList(configStore, config, state);
         startLists.addListener(publishEvent);
+        // #199: results of a heat release it in the start list, on a thread of its own.
+        releaseHeatsOnResults(state, startLists, heatReleaseThread());
         WinLaufenClient source = new WinLaufenClient(config.get().sourceHost(), state);
         String streamId = UUID.randomUUID().toString();
         OutputTargetManager outputs = new OutputTargetManager(config.get().targets(), streamId,
@@ -140,9 +146,10 @@ public final class BridgeMain {
         CanonicalStartList[] adopted = new CanonicalStartList[1];
         String streamId = UUID.randomUUID().toString();
         outputs.newStream(streamId, () -> {
-            adopted[0] = startLists.restart(parsed);
+            // #199: the state is cleared once the start list is persisted and before its listeners
+            // run, so the results of the previous competition release no heat of the new one.
+            adopted[0] = startLists.restart(parsed, state::newCompetition);
             afterRestart.run();
-            state.newCompetition();
         });
         System.out.printf("Neuer Wettkampf: Stream %s%n", streamId);
         return adopted[0];
@@ -198,6 +205,44 @@ public final class BridgeMain {
             }
             state.presentation(PublicEvent.published(config.get().presentation(), list.competitionInfo()));
         };
+    }
+
+    /**
+     * #199: releases the heats WinLaufen delivers results for. The competition state calls its
+     * listeners under its own lock, and import, release and "Neuer Wettkampf" take the start list's
+     * lock before the state's. The release therefore never runs in the listener: it is handed to
+     * {@code executor}, a thread of its own in the bridge, and determines the heats under the start
+     * list's lock from the state current then. Only a snapshot with a heat to add is handed on.
+     *
+     * @return a handle that removes the listener again
+     */
+    static AutoCloseable releaseHeatsOnResults(CanonicalStateStore state, StartListStore startLists,
+                                               Executor executor) {
+        return state.addListener(snapshot -> {
+            Set<Integer> heats = HeatResults.heats(snapshot.state().competition(), startLists.current());
+            if (!heats.isEmpty() && !startLists.current().release().results().containsAll(heats)) {
+                executor.execute(() -> releaseHeatsByResults(state, startLists));
+            }
+        });
+    }
+
+    /** #199: the release itself, on the release thread; a failure is logged only. */
+    static void releaseHeatsByResults(CanonicalStateStore state, StartListStore startLists) {
+        try {
+            startLists.releaseByResults(list -> HeatResults.heats(state.get().state().competition(), list));
+        } catch (IOException ex) {
+            System.out.println("WARNUNG: Freigabe der Heats mit Ergebnissen nicht gespeichert: "
+                    + ex.getMessage());
+        }
+    }
+
+    /** The one daemon thread that releases heats by results, in order. */
+    static Executor heatReleaseThread() {
+        return Executors.newSingleThreadExecutor(task -> {
+            Thread thread = new Thread(task, "heat-release");
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 
     /**

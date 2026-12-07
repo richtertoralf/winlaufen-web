@@ -136,6 +136,17 @@
     <summary></summary>
     <ul></ul>
   </details>
+  <!-- #199: nur bei einer Startliste mit Heats. WinLaufen füllt jeden Heat mit Startzeiten, auch
+       ungenutzte mit Werkseinstellungen; veröffentlicht werden nur freigegebene Heats. -->
+  <fieldset id="heat-release" hidden>
+    <legend>Öffentliche Startzeiten</legend>
+    <p class="hint">WinLaufen liefert Startzeiten für alle Heats, auch für solche, die nicht
+    stattfinden. Teilnehmer erscheinen sofort, Startzeiten nur für die hier angehakten Heats.
+    Heats mit Ergebnissen oder erfassten Startzeiten sind von selbst freigegeben.</p>
+    <div id="heat-release-boxes" class="heat-release"></div>
+    <button type="button" id="heat-release-save">Freigabe speichern</button>
+    <p id="heat-release-message" role="status"></p>
+  </fieldset>
   <label>Wettkampf- oder Startlistendatei<input type="file" id="startlist-file" accept=".wtk,.csv,.txt,.xlsx"></label>
   <button type="button" id="startlist-import">Startliste importieren</button>
   <p id="startlist-message" role="status"></p>

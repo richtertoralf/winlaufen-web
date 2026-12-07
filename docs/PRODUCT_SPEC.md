@@ -72,6 +72,18 @@ Verbände, Tabellenheader, Zellen oder Current-Finish-Werte anhand fachlicher
 Plausibilität. Protokollstruktur, Java-Typen, Marker und technische
 Ressourcensicherheit werden weiterhin geprüft.
 
+WinLaufen behält die sportfachliche Datenhoheit (Produktverantwortlicher,
+06.12.2026, [#189](https://github.com/richtertoralf/winlaufen-web/issues/189)).
+Empfangene Ergebnisse und nachträgliche Änderungen gelten als maßgeblicher
+Stand, sobald WinLaufen sie sendet. Sprecher-Web rechnet keine eigenen
+Strafzeiten und keine Gesamtwertung, auch keine Summe über die Heats eines
+Techniksprints und keine Zielzeit aus Startzeit und `Gesamtzeit`. Alle
+gelieferten Startzeiten, beim Techniksprint die aller Heats, bleiben in Bridge
+Control erhalten. Veröffentlicht, in der Read API wie in der öffentlichen
+Startlistenansicht, werden die Startzeiten eines Heats erst, wenn er freigegeben
+ist ([#199](https://github.com/richtertoralf/winlaufen-web/issues/199),
+[Startlistenfreigabe](#startlistenfreigabe)).
+
 ### Minimale Komplexität für den Veranstalter
 
 Verbindlicher Produktgrundsatz, festgelegt vom Produktverantwortlichen am
@@ -440,12 +452,32 @@ Wenn ein neuer Finish-/Ergebnissnapshot eintrifft:
 
 Der Current-Finish-Index ist nicht der Rang des Sportlers.
 
+LIVE zeigt immer die zuletzt gelieferte Tabelle der Klasse, also die Runde,
+die WinLaufen zuletzt gemeldet hat, und nennt sie neben der Klasse
+(„Runde/Durchgang 2“, beim Techniksprint „Heat 2“). Mit dem ersten Ergebnis
+einer neuen Runde wechselt LIVE von selbst; eine Auswahl der Runde gibt es
+dort nicht (#189).
+
 ### Ergebnisse
 
 Die Klasse wird manuell ausgewählt.
 
 Die ausgewählte Klasse bleibt ausgewählt, auch wenn andere Klassen neue
 Ergebnisse erhalten.
+
+Liegen für eine Klasse mehrere Tabellen vor, erscheint neben der Klasse eine
+Auswahl der Runde (#189). Das gilt für jede Wettkampfform gleich, denn
+WinLaufen nummeriert in demselben Feld die Heats eines Techniksprints, die
+Läufer einer Staffel und die Zeitnahmen eines Standardwettkampfs:
+
+- Angeboten werden nur Runden mit Ergebnissen. Rang, Zeit und Rückstand der
+  gewählten Runde stehen unverändert, wie WinLaufen sie liefert.
+- Die gewählte Runde bleibt gewählt, während neue Ergebnisse eintreffen. Ohne
+  Wahl, oder wenn die gewählte Runde in einer Klasse fehlt, gilt die zuletzt
+  gelieferte Tabelle.
+- Die Runden heißen „Runde/Durchgang 1, 2, …“; bei den Wettkampfarten mit
+  Heats, wie WinLaufen sie mitliefert (Techniksprint, Alpine Fahrformen,
+  Target Sprint), heißen sie „Heat 1, 2, …“ (#200).
 
 ### Startliste
 
@@ -471,6 +503,41 @@ die Startliste sie enthält. Eine Spalte, zu der kein Eintrag einen Wert
 liefert, erscheint nicht. Bei einer Staffel steht in der Spalte Name der
 Mannschaftsname; die Mitglieder zeigt die Ansicht nicht, sie stehen in der
 [Read API](API.md#staffeln).
+
+Veröffentlicht die Startliste Heat-Startzeiten (#189, beim Techniksprint, bei
+„Alpine Fahrformen“ und „Target Sprint“), steht neben der Klassenauswahl eine
+Auswahl des Heats. Die Spalte Startzeit zeigt dann die Startzeiten des
+gewählten Heats. Angeboten werden nur Heats mit veröffentlichten Startzeiten
+([Startlistenfreigabe](#startlistenfreigabe)). Ohne eigene Wahl zeigt die
+Ansicht den Heat, den WinLaufen zuletzt gemeldet hat, sonst den ersten
+angebotenen. Ist noch kein Heat freigegeben, erscheinen die Teilnehmer ohne
+Startzeit und ohne Auswahl. Ohne Heats zeigt die Spalte wie bisher die
+Startzeit.
+
+#### Startlistenfreigabe
+
+Festgelegt vom Produktverantwortlichen am 07.12.2026
+([#199](https://github.com/richtertoralf/winlaufen-web/issues/199)):
+
+- **Normale Wettkämpfe:** Die Startliste wird mit dem Import veröffentlicht,
+  ohne zusätzlichen Schritt.
+- **Startlisten mit Heats:** Liefert die Quelle Heat-Startzeiten, ist die
+  Startliste mehrdeutig. WinLaufen füllt jeden Heat mit Startzeiten, ungenutzte
+  mit seiner Werkseinstellung, und speichert keine Zahl der Heats. Teilnehmer,
+  Startnummern und Klassen erscheinen sofort; Startzeiten nur für
+  freigegebene Heats, auch für Heat 1.
+- **Freigegeben** ist ein Heat, wenn der Bediener ihn in Bridge Control
+  freigibt, wenn WinLaufen Ergebnisse für ihn liefert (bei einer Wettkampfart
+  mit Heats und einer Klasse der Startliste) oder wenn die importierte Datei
+  eine erfasste Startzeit in ihm enthält. Keine Schätzung aus
+  Werkseinstellungen.
+- Die Freigabe gilt je Heat für den ganzen Wettkampf. Sie bleibt beim Import
+  eines Exports; der Import einer Wettkampfdatei, den der Bediener nur aus
+  wichtigem Grund vornimmt, und „Neuer Wettkampf“ setzen sie zurück. Heats mit
+  Ergebnissen gibt die Bridge danach wieder frei. Der Bediener kann sie
+  zurücknehmen. Read API, öffentliche Ansicht und alle Abnehmer erhalten
+  denselben freigegebenen Bestand.
+- Ergebnisse und Live-Daten brauchen nie eine Freigabe.
 
 Ist keine Startliste vorhanden, zeigt die Ansicht einen klaren Hinweis.
 

@@ -6,6 +6,7 @@ import de.winlaufen.web.contract.StartListMember;
 import java.lang.reflect.RecordComponent;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -286,6 +287,101 @@ class StartListParserTest {
         assertTrue(ex.getMessage().contains("Wettkampfdatei"), ex.getMessage());
     }
 
+    // --- Technique sprint (#189) ---------------------------------------------------------------
+
+    /**
+     * The export of a technique sprint as WinLaufen 21.0 writes it: four columns
+     * {@code Startzeit Heat n} instead of {@code Startzeit}, unused heats with default times, a
+     * recorded start time with hundredths.
+     */
+    private static final String HEATS = "Name;Vorname;Verein;Verband;StNr;Klasse;Strecke;"
+            + "Startzeit Heat 1;Startzeit Heat 2;Startzeit Heat 3;Startzeit Heat 4;Jahrgang;"
+            + "Geschlecht;Nation;\r\n"
+            + "MUSTER;Max;SC Test;TSV;1;Herren 21;10.0;17:40:00.00;18:00:01.20;11:00:00;11:30:00;"
+            + "2000;m;;\r\n"
+            + "PROBE;Ole;SC Test;TSV;2;Herren 21;10.0;17:40:30;;11:00:30;11:30:30;1999;m;;\r\n";
+
+    @Test
+    void aTechniqueSprintExportKeepsTheStartTimesOfAllHeats() {
+        List<StartListEntry> entries = parseCsv(HEATS).entries();
+
+        assertEquals("17:40:00", entries.get(0).startTime(), "heat 1, a zero fraction dropped");
+        assertEquals(List.of("17:40:00", "18:00:01.20", "11:00:00", "11:30:00"),
+                entries.get(0).heatStartTimes());
+        assertEquals(List.of("17:40:30", "", "11:00:30", "11:30:30"),
+                entries.get(1).heatStartTimes(), "an empty value keeps its place");
+        assertEquals(List.of(), entries.get(0).computed(), "taken over, not computed");
+    }
+
+    @Test
+    void aTechniqueSprintExportAsXlsxReadsTheSame() {
+        List<List<String>> rows = new ArrayList<>();
+        for (String line : HEATS.split("\r\n")) {
+            rows.add(List.of(line.split(";", -1)));
+        }
+        StartListImport parsed = StartListParser.parse(TestWorkbook.realShape(rows), "ts.xlsx");
+
+        List<StartListEntry> csv = parseCsv(HEATS).entries();
+        for (int index = 0; index < csv.size(); index++) {
+            assertEquals(csv.get(index).startTime(), parsed.entries().get(index).startTime());
+            assertEquals(csv.get(index).heatStartTimes(), parsed.entries().get(index).heatStartTimes());
+        }
+    }
+
+    /** The real export of a fictive technique sprint, as TXT and XLSX ("aus Startliste/Startboxenliste"). */
+    @Test
+    void theWinLaufenTechniqueSprintExportIsAccepted() {
+        for (String name : List.of("winlaufen21-techniksprint.txt", "winlaufen21-techniksprint.xlsx")) {
+            List<StartListEntry> entries = StartListParser.parse(resource(name), name).entries();
+
+            assertEquals(16, entries.size(), name);
+            assertEquals("17:40:00", entries.getFirst().startTime(), name);
+            assertEquals(List.of("17:40:00", "18:00:00", "11:00:00", "11:30:00"),
+                    entries.getFirst().heatStartTimes(), name);
+        }
+    }
+
+    /**
+     * The export "für Livetiming" of a technique sprint has the heat columns too; it is still
+     * refused for its column Kategorie (#176), now naming that column and not a heat.
+     */
+    @Test
+    void theTechniqueSprintLivetimingExportIsRefusedForKategorieOnly() {
+        StartListFormatException ex = assertThrows(StartListFormatException.class,
+                () -> StartListParser.parse(resource("winlaufen21-techniksprint-livetiming.csv"),
+                        "lt.csv"));
+        assertTrue(ex.getMessage().startsWith("Unbekannte Spalte: Kategorie."), ex.getMessage());
+    }
+
+    @Test
+    void anExportWithoutHeatsHasNoHeatStartTimes() {
+        assertEquals(List.of(), parseCsv(HEADER + "\nMUSTER,Max,,,1,U16,,10:00:00,,,,\n")
+                .entries().getFirst().heatStartTimes());
+    }
+
+    @Test
+    void heatColumnsWithAGapOrNextToStartzeitAreRefused() {
+        StartListFormatException gap = assertThrows(StartListFormatException.class,
+                () -> parseCsv("StNr;Klasse;Startzeit Heat 1;Startzeit Heat 3;\r\n1;U16;10:00:00;11:00:00;\r\n"));
+        assertTrue(gap.getMessage().contains("Startzeit Heat 2 fehlt"), gap.getMessage());
+
+        StartListFormatException both = assertThrows(StartListFormatException.class,
+                () -> parseCsv("StNr;Klasse;Startzeit;Startzeit Heat 1;\r\n1;U16;10:00:00;10:00:00;\r\n"));
+        assertTrue(both.getMessage().contains("Startzeit neben"), both.getMessage());
+
+        StartListFormatException fifth = assertThrows(StartListFormatException.class,
+                () -> parseCsv("StNr;Klasse;Startzeit Heat 5;\r\n1;U16;10:00:00;\r\n"));
+        assertTrue(fifth.getMessage().startsWith("Unbekannte Spalte: Startzeit Heat 5"),
+                fifth.getMessage());
+    }
+
+    @Test
+    void anInvalidHeatStartTimeIsRefusedWithItsLine() {
+        StartListFormatException ex = assertThrows(StartListFormatException.class,
+                () -> parseCsv("StNr;Klasse;Startzeit Heat 1;Startzeit Heat 2;\r\n1;U16;10:00:00;1:00;\r\n"));
+        assertTrue(ex.getMessage().startsWith("Zeile 2: Startzeit ohne Stunden"), ex.getMessage());
+    }
+
     /** #175: WinLaufen writes a start time recorded in the start protocol with a tenth. */
     @Test
     void recordedStartTimesFromAWinLaufenExportCarryWholeSeconds() {
@@ -345,6 +441,12 @@ class StartListParserTest {
             }
             if (component.getName().equals("computed")) {
                 assertEquals(List.class, component.getType(), "#158: names of computed fields");
+                continue;
+            }
+            if (component.getName().equals("heatStartTimes")) {
+                // #189: a list of start times as text, one per heat
+                assertEquals("java.util.List<java.lang.String>",
+                        component.getGenericType().getTypeName(), "#189: heat start times");
                 continue;
             }
             assertEquals(String.class, component.getType(),

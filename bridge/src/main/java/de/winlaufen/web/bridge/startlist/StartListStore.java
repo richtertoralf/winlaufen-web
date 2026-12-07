@@ -19,6 +19,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -165,7 +166,68 @@ public final class StartListStore {
                 parsed.source(), parsed.sourceLabel(), parsed.entries(), now, info, infoOrigin,
                 previous.isPresent()
                         ? StartListChanges.between(previous.entries(), parsed.entries())
-                        : StartListChanges.Result.NONE);
+                        : StartListChanges.Result.NONE,
+                // #199: an export keeps the operator's release and the one by results; a
+                // competition file, imported only for a good reason, starts without them.
+                // Recorded heats always come with the file.
+                parsed.source() == StartListSource.IMPORT_WTK
+                        ? HeatRelease.NONE.withRecorded(parsed.recordedHeats())
+                        : previous.release().withRecorded(parsed.recordedHeats()));
+        write(next);
+        current.set(next);
+        listeners.forEach(listener -> listener.accept(next));
+        return next;
+    }
+
+    /**
+     * #199: the heats the operator releases in Bridge Control, from 0; replaces the previous choice.
+     * A changed release changes what is published and is therefore a new generation.
+     *
+     * @throws IOException if it could not be persisted; the previous release stays in force
+     */
+    public synchronized CanonicalStartList releaseHeats(Set<Integer> heats) throws IOException {
+        CanonicalStartList previous = current.get();
+        if (!previous.isPresent()) {
+            throw new IllegalArgumentException("Keine Startliste importiert");
+        }
+        return adopt(previous, previous.release().withManual(heats));
+    }
+
+    /**
+     * #199: WinLaufen delivered results for these heats, from 0, so they have taken place and are
+     * released. Nothing happens, and nothing is written, if they add no heat.
+     */
+    public synchronized CanonicalStartList releaseByResults(Set<Integer> heats) throws IOException {
+        return releaseByResults(list -> heats);
+    }
+
+    /**
+     * As above, with the heats determined under this store's lock from the start list then in
+     * force. The bridge passes the heats with results in the current competition state, read
+     * without a lock: so a release never combines the results of a previous competition with the
+     * start list of the next one, and this store's lock is never taken while the competition
+     * state's lock is held (#199).
+     */
+    public synchronized CanonicalStartList releaseByResults(
+            java.util.function.Function<CanonicalStartList, Set<Integer>> heatsWithResults)
+            throws IOException {
+        CanonicalStartList previous = current.get();
+        HeatRelease release = previous.release().withResults(heatsWithResults.apply(previous));
+        if (!previous.isPresent() || release == previous.release()) {
+            return previous;
+        }
+        return adopt(previous, release);
+    }
+
+    private CanonicalStartList adopt(CanonicalStartList previous, HeatRelease release)
+            throws IOException {
+        if (release.equals(previous.release())) {
+            return previous;
+        }
+        CanonicalStartList next = new CanonicalStartList(previous.generation() + 1,
+                previous.source(), previous.sourceLabel(), previous.entries(),
+                previous.importedAt(), previous.competitionInfo(), previous.competitionInfoOrigin(),
+                previous.changes(), release);
         write(next);
         current.set(next);
         listeners.forEach(listener -> listener.accept(next));
@@ -188,6 +250,16 @@ public final class StartListStore {
      * @throws IOException if it could not be persisted; the previous start list stays in force
      */
     public synchronized CanonicalStartList restart(StartListImport parsed) throws IOException {
+        return restart(parsed, () -> { });
+    }
+
+    /**
+     * As above; {@code beforePublish} runs after the start list was persisted and before any
+     * listener sees it. "Neuer Wettkampf" clears the competition state there, so that no listener
+     * combines the new start list with the results of the previous competition (#199).
+     */
+    public synchronized CanonicalStartList restart(StartListImport parsed, Runnable beforePublish)
+            throws IOException {
         CanonicalStartList next;
         if (parsed == null) {
             next = CanonicalStartList.empty();
@@ -199,10 +271,13 @@ public final class StartListStore {
             next = new CanonicalStartList(1, parsed.source(), parsed.sourceLabel(),
                     parsed.entries(), now, info,
                     info == null ? null : new StartListOrigin(parsed.source(), parsed.sourceLabel(), now),
-                    StartListChanges.Result.NONE);
+                    StartListChanges.Result.NONE,
+                    // #199: a new competition begins without any release.
+                    HeatRelease.NONE.withRecorded(parsed.recordedHeats()));
             write(next);
         }
         current.set(next);
+        beforePublish.run();
         listeners.forEach(listener -> listener.accept(next));
         return next;
     }
@@ -231,6 +306,10 @@ public final class StartListStore {
             values.setProperty("competitionInfo.sourceLabel", origin.sourceLabel());
             values.setProperty("competitionInfo.importedAt", origin.importedAt().toString());
         }
+        // #199: the release of heats, from 0, one key per reason.
+        put(values, "release.manual", heats(list.release().manual()));
+        put(values, "release.results", heats(list.release().results()));
+        put(values, "release.recorded", heats(list.release().recorded()));
         writeEntries(values, list.entries());
         writeAtomically(values);
     }
@@ -253,6 +332,14 @@ public final class StartListStore {
             put(values, prefix + "nation", entry.nation());
             put(values, prefix + "teamName", entry.teamName());
             put(values, prefix + "computed", String.join(",", entry.computed()));
+            // #189: one key per heat, so an empty value keeps its place.
+            if (!entry.heatStartTimes().isEmpty()) {
+                values.setProperty(prefix + "heatStartTimes.count",
+                        Integer.toString(entry.heatStartTimes().size()));
+            }
+            for (int heat = 0; heat < entry.heatStartTimes().size(); heat++) {
+                put(values, prefix + "heatStartTimes." + heat, entry.heatStartTimes().get(heat));
+            }
             if (!entry.members().isEmpty()) {
                 values.setProperty(prefix + "members.count",
                         Integer.toString(entry.members().size()));
@@ -331,14 +418,32 @@ public final class StartListStore {
                         values.getProperty("competitionInfo.sourceLabel", ""),
                         Instant.parse(required(values, "competitionInfo.importedAt")));
             }
+            // A file written before #199 has no release, which is what it was.
+            HeatRelease release = new HeatRelease(heats(values.getProperty("release.manual", "")),
+                    heats(values.getProperty("release.results", "")),
+                    heats(values.getProperty("release.recorded", "")));
             return new CanonicalStartList(generation, source, sourceLabel,
                     readEntries(values), importedAt == null ? null : Instant.parse(importedAt),
-                    info, origin, StartListChanges.Result.NONE);
+                    info, origin, StartListChanges.Result.NONE, release);
         } catch (IllegalArgumentException | DateTimeParseException
                  | com.fasterxml.jackson.core.JsonProcessingException ex) {
             throw new IOException("Gespeicherte Startliste in " + path + " ist unbrauchbar: "
                     + ex.getMessage(), ex);
         }
+    }
+
+    private static String heats(Set<Integer> heats) {
+        return String.join(",", heats.stream().sorted().map(String::valueOf).toList());
+    }
+
+    private static Set<Integer> heats(String text) {
+        Set<Integer> heats = new java.util.TreeSet<>();
+        for (String part : text.split(",")) {
+            if (!part.isBlank()) {
+                heats.add(Integer.parseInt(part.strip()));
+            }
+        }
+        return heats;
     }
 
     private static List<StartListEntry> readEntries(Properties values) {
@@ -364,9 +469,23 @@ public final class StartListStore {
                     values.getProperty(prefix + "nation", ""),
                     values.getProperty(prefix + "teamName", ""),
                     members(values, prefix),
-                    computed.isEmpty() ? List.of() : List.of(computed.split(","))));
+                    computed.isEmpty() ? List.of() : List.of(computed.split(",")),
+                    heatStartTimes(values, prefix)));
         }
         return entries;
+    }
+
+    /** #189: the heat start times of one entry; a file written before has none. */
+    private static List<String> heatStartTimes(Properties values, String prefix) {
+        int count = Integer.parseInt(values.getProperty(prefix + "heatStartTimes.count", "0"));
+        if (count < 0 || count > ContractLimits.MAX_HEATS) {
+            throw new IllegalArgumentException("Ungültige Zahl der Heat-Startzeiten: " + count);
+        }
+        List<String> times = new ArrayList<>(count);
+        for (int heat = 0; heat < count; heat++) {
+            times.add(values.getProperty(prefix + "heatStartTimes." + heat, ""));
+        }
+        return times;
     }
 
     /**

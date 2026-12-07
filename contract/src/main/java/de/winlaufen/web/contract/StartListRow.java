@@ -2,6 +2,8 @@ package de.winlaufen.web.contract;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -26,21 +28,42 @@ import java.util.List;
  *
  * <p>{@code computed} names the fields the bridge calculated from a WinLaufen competition file
  * instead of taking them from an export (#158): {@code className}, {@code startTime},
- * {@code course}. A bridge leaves it out ({@code null}) when nothing was computed, so an entry from an
- * export alone looks exactly as before #158.
+ * {@code course}, {@code heatStartTimes}. A bridge leaves it out ({@code null}) when nothing was
+ * computed, so an entry from an export alone looks exactly as before #158.
+ *
+ * <p>{@code heatStartTimes} are the start times of a technique sprint per heat (#189), index =
+ * {@code roundOrHeat}, in the full length the source delivered and with {@code ""} for an empty
+ * value. {@code startTime} stays the time of heat 1. A bridge leaves the field out when the source
+ * has no heat start times; {@code null} therefore means no heat start times, from an older bridge
+ * as from a start list without heats.
  */
 public record StartListRow(String bib, String className, String startTime, String lastName,
                            String firstName, String club, String association, String course,
                            String birthYear, String gender, String nation, String teamName,
                            List<StartListMember> members,
-                           @JsonInclude(JsonInclude.Include.NON_NULL) List<String> computed) {
+                           @JsonInclude(JsonInclude.Include.NON_NULL) List<String> computed,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) List<String> heatStartTimes) {
 
     /** The field names {@code computed} may contain. */
-    public static final List<String> COMPUTABLE_FIELDS = List.of("className", "startTime", "course");
+    public static final List<String> COMPUTABLE_FIELDS =
+            List.of("className", "startTime", "course", "heatStartTimes");
 
     public StartListRow {
         members = members == null ? null : List.copyOf(members);
         computed = computed == null ? null : List.copyOf(computed);
+        // An empty list and no list mean the same: no heat start times. A null value inside stays
+        // for the validation to reject instead of failing here.
+        heatStartTimes = heatStartTimes == null || heatStartTimes.isEmpty() ? null
+                : Collections.unmodifiableList(new ArrayList<>(heatStartTimes));
+    }
+
+    /** An entry without heat start times, as a bridge before #189 sends it. */
+    public StartListRow(String bib, String className, String startTime, String lastName,
+                        String firstName, String club, String association, String course,
+                        String birthYear, String gender, String nation, String teamName,
+                        List<StartListMember> members, List<String> computed) {
+        this(bib, className, startTime, lastName, firstName, club, association, course, birthYear,
+                gender, nation, teamName, members, computed, null);
     }
 
     /** An entry without {@code computed}, as a bridge before #158 sends it. */
@@ -49,7 +72,7 @@ public record StartListRow(String bib, String className, String startTime, Strin
                         String birthYear, String gender, String nation, String teamName,
                         List<StartListMember> members) {
         this(bib, className, startTime, lastName, firstName, club, association, course, birthYear,
-                gender, nation, teamName, members, null);
+                gender, nation, teamName, members, null, null);
     }
 
     /** An entry without the team fields, as an older bridge sends it. */
@@ -57,6 +80,6 @@ public record StartListRow(String bib, String className, String startTime, Strin
                         String firstName, String club, String association, String course,
                         String birthYear, String gender, String nation) {
         this(bib, className, startTime, lastName, firstName, club, association, course, birthYear,
-                gender, nation, null, null, null);
+                gender, nation, null, null, null, null);
     }
 }

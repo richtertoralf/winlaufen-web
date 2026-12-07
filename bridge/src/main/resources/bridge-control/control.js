@@ -909,7 +909,8 @@ function showConfigNotices(notices) {
 const SOURCE_NAMES = {IMPORT_CSV: 'Export (CSV/TXT)', IMPORT_XLSX: 'Export (XLSX)', IMPORT_WTK: 'Wettkampfdatei'};
 const FIELD_NAMES = {startTime: 'Startzeit', course: 'Strecke', lastName: 'Name',
   firstName: 'Vorname', club: 'Verein', association: 'Verband', birthYear: 'Jahrgang',
-  gender: 'Geschlecht', nation: 'Nation', teamName: 'Mannschaft', members: 'Mitglieder'};
+  gender: 'Geschlecht', nation: 'Nation', teamName: 'Mannschaft', members: 'Mitglieder',
+  heatStartTimes: 'Startzeiten der Heats'};
 
 function localTime(iso) {
   const date = new Date(iso);
@@ -964,11 +965,69 @@ document.querySelector('#event-from-file').addEventListener('click', () => {
   document.querySelector('#message').textContent = 'Felder geleert. Mit „Speichern“ gelten die Werte der Wettkampfdatei.';
 });
 
+/**
+ * #199: Häkchen je Heat einer Startliste mit Heats. Durch Ergebnisse oder erfasste Startzeiten
+ * freigegebene Heats sind angehakt und gesperrt; gespeichert wird nur die Wahl des Bedieners.
+ * Nur ein geänderter Stand baut die Häkchen neu auf, sonst ginge eine offene Wahl verloren.
+ */
+const heatRelease = document.querySelector('#heat-release');
+const heatReleaseBoxes = document.querySelector('#heat-release-boxes');
+function showHeatRelease(startList) {
+  const heats = startList && startList.generation && Array.isArray(startList.release?.manual) ? startList.heats : 0;
+  heatRelease.hidden = !heats;
+  if (!heats) {
+    heatReleaseBoxes.dataset.signature = '';
+    return;
+  }
+  const release = startList.release;
+  const signature = JSON.stringify([startList.generation, heats, release]);
+  if (signature === heatReleaseBoxes.dataset.signature) return;
+  heatReleaseBoxes.dataset.signature = signature;
+  heatReleaseBoxes.replaceChildren(...Array.from({length: heats}, (_, heat) => {
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = String(heat);
+    const automatic = release.results.includes(heat) ? 'Ergebnisse liegen vor'
+      : release.recorded.includes(heat) ? 'Startzeiten erfasst' : '';
+    box.checked = Boolean(automatic) || release.manual.includes(heat);
+    box.dataset.manual = String(release.manual.includes(heat));
+    box.disabled = Boolean(automatic);
+    label.append(box, ` Heat ${heat + 1}` + (automatic ? ` (${automatic})` : ''));
+    return label;
+  }));
+}
+document.querySelector('#heat-release-save').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  const message = document.querySelector('#heat-release-message');
+  // Ein gesperrtes Häkchen bleibt Teil der eigenen Freigabe, wenn es schon dazugehörte; sonst
+  // nähme ein späterer Import ohne Ergebnisse oder erfasste Zeiten sie unbemerkt zurück.
+  const heats = [...heatReleaseBoxes.querySelectorAll('input:checked')]
+    .filter(box => !box.disabled || box.dataset.manual === 'true').map(box => box.value);
+  button.disabled = true;
+  try {
+    const result = await fetch('/api/v1/startlist/release', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({heats: heats.join(',')})
+    }).then(json);
+    message.textContent = `Freigabe gespeichert, Generation ${result.generation}`;
+    message.className = 'ok';
+    showStartList(result);
+  } catch (error) {
+    message.textContent = `Freigabe fehlgeschlagen: ${error.message}`;
+    message.className = 'warn';
+  } finally {
+    button.disabled = false;
+  }
+});
+
 function showStartList(startList) {
   const status = document.querySelector('#startlist-status');
   status.replaceChildren();
   showFileEvent(startList);
   showChanges(startList);
+  showHeatRelease(startList);
   if (!startList || !startList.generation) {
     const note = document.createElement('dd');
     note.className = 'hint';

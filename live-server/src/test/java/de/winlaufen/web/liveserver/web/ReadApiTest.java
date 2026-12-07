@@ -266,6 +266,38 @@ class ReadApiTest {
         assertEquals("IMPORT_CSV", state.get("source").asText());
     }
 
+    /**
+     * #189: the start times of a technique sprint per heat, index = roundOrHeat, with an empty
+     * value in place; an entry without heats and one from an older bridge read as {@code []}.
+     */
+    @Test
+    void startListCarriesTheStartTimesPerHeat() throws Exception {
+        states.ingestConnected();
+        publishClockAndResults("10:00:01");
+        startLists.accept(new StartListEnvelope("local", STREAM, 3, "IMPORT_WTK", "TS.wtk",
+                List.of(new StartListRow("1", "Herren 21", "17:40:00", "MUSTER", "Max", "", "",
+                                "10.0", "2000", "m", "", "", List.of(),
+                                List.of("className", "startTime", "heatStartTimes"),
+                                List.of("17:40:00", "", "11:00:00", "11:30:00")),
+                        new StartListRow("2", "Herren 21", "17:40:30", "PROBE", "Ole", "", "",
+                                "10.0", "1999", "m", "", "", List.of(), null),
+                        new StartListRow("3", "Herren 21", "17:41:00", "ALT", "Eva", "", "", "",
+                                "", "w", "")),
+                List.of(new StartListSourceInfo("IMPORT_WTK", "TS.wtk", "2031-11-21T08:00:01Z")),
+                null));
+
+        JsonNode entries = json("/api/v1/startlist").get("entries");
+        JsonNode heats = entries.get(0).get("heatStartTimes");
+        assertEquals(4, heats.size());
+        assertEquals("17:40:00", heats.get(0).asText());
+        assertEquals("", heats.get(1).asText());
+        assertEquals("11:30:00", heats.get(3).asText());
+        assertEquals("17:40:00", entries.get(0).get("startTime").asText(), "heat 1");
+        assertEquals("heatStartTimes", entries.get(0).get("computed").get(2).asText());
+        assertEquals(0, entries.get(1).get("heatStartTimes").size());
+        assertEquals(0, entries.get(2).get("heatStartTimes").size());
+    }
+
     /** #158: an export alone, as an older bridge sends it, still reads with one source. */
     @Test
     void startListFromAnExportAloneHasOneSourceAndNoTenderData() throws Exception {

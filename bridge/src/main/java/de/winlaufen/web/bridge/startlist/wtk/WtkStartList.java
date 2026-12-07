@@ -1,9 +1,11 @@
 package de.winlaufen.web.bridge.startlist.wtk;
 
+import de.winlaufen.web.bridge.startlist.HeatResults;
 import de.winlaufen.web.bridge.startlist.StartListEntry;
 import de.winlaufen.web.bridge.startlist.StartListFormatException;
 import de.winlaufen.web.bridge.startlist.StartListImport;
 import de.winlaufen.web.bridge.startlist.StartListSource;
+import de.winlaufen.web.contract.ContractLimits;
 import de.winlaufen.web.contract.StartListMember;
 
 import java.math.BigDecimal;
@@ -56,10 +58,22 @@ public final class WtkStartList {
     private final WtkFile file;
     private final int current;
     private final List<String> notes = new ArrayList<>();
+    /** #189: a competition with heats (technique sprint, alpine forms). */
+    private final boolean heats;
+    /** Recorded start times per heat (1 to 4) of a competition with heats; empty otherwise. */
+    private final Map<Integer, Map<Integer, String>> recordedHeats = new TreeMap<>();
 
     private WtkStartList(WtkFile file) {
         this.file = file;
         this.current = file.currentCompetition();
+        // #189: position [21] is in every file with default times and is read only for the
+        // competition types with heats (verified against exports for each).
+        this.heats = HeatResults.HEAT_COMPETITIONS.contains(file.competitionType(current));
+        if (heats) {
+            for (int heat = 1; heat <= ContractLimits.MAX_HEATS; heat++) {
+                recordedHeats.put(heat, recordedStarts(file.startProtocol(current), heat));
+            }
+        }
     }
 
     /**
@@ -79,7 +93,19 @@ public final class WtkStartList {
                     + (builder.notes.isEmpty() ? "" : " (" + String.join(" ", builder.notes) + ")"));
         }
         return new StartListImport(StartListSource.IMPORT_WTK, fileName == null ? "" : fileName,
-                entries, "WTK", WtkCompetitionInfo.read(file), builder.notes);
+                entries, "WTK", WtkCompetitionInfo.read(file), builder.notes,
+                builder.recordedHeats());
+    }
+
+    /** #199: the heats, from 0, with at least one recorded start time; empty without heats. */
+    private Set<Integer> recordedHeats() {
+        Set<Integer> heats = new HashSet<>();
+        recordedHeats.forEach((heat, times) -> {
+            if (times.values().stream().anyMatch(time -> !time.isEmpty())) {
+                heats.add(heat - 1);
+            }
+        });
+        return heats;
     }
 
     // --- Entries -------------------------------------------------------------------------------
@@ -90,7 +116,9 @@ public final class WtkStartList {
         List<StartListEntry> entries = new ArrayList<>();
         int withoutClass = 0;
         Map<String, Long> pursuitTimes = pursuitStartTimes(people, assignment);
-        Map<Integer, String> recorded = recordedStarts(file.startProtocol(current));
+        // #189: in a competition with heats, startTime is the one of heat 1.
+        Map<Integer, String> recorded = heats ? recordedHeats.get(1)
+                : recordedStarts(file.startProtocol(current));
         for (Map.Entry<Object, List<Object>> person : people.entrySet()) {
             List<Object> slot = assignment.get(person.getKey());
             if (slot == null || isTeamMember(slot)) {
@@ -151,8 +179,42 @@ public final class WtkStartList {
         if (!course.isEmpty()) {
             computed.add("course");
         }
+        List<String> heatStartTimes = new ArrayList<>();
+        boolean heatComputed = false;
+        if (heats) {
+            int number = Integer.parseInt(bib);
+            for (int heat = 1; heat <= ContractLimits.MAX_HEATS; heat++) {
+                Map<Integer, String> recorded = recordedHeats.get(heat);
+                if (recorded.containsKey(number)) {
+                    heatStartTimes.add(recorded.get(number));
+                } else {
+                    Long seconds = plannedStartSeconds(area.row(), number, heatFirstStart(area.row(), heat));
+                    heatStartTimes.add(seconds == null ? "" : clock(seconds));
+                    heatComputed |= seconds != null;
+                }
+            }
+            if (heatStartTimes.stream().allMatch(String::isEmpty)) {
+                heatStartTimes.clear();
+            }
+        }
+        if (heatComputed && !heatStartTimes.isEmpty()) {
+            computed.add("heatStartTimes");
+        }
         return new StartListEntry(bib, area.className(), startTime, lastName, firstName, club,
-                association, course, birthYear, gender, nation, teamName, members, computed);
+                association, course, birthYear, gender, nation, teamName, members, computed,
+                heatStartTimes);
+    }
+
+    /**
+     * The first start of a heat in a start area (#189): heat 1 from {@code [5][2]} as for every
+     * competition, heats 2 to 4 from {@code [21]}. {@code [21]} is in every competition file with
+     * default times and is read only for a competition with heats.
+     */
+    private static String heatFirstStart(List<Object> row, int heat) {
+        if (heat == 1) {
+            return WtkFile.text(WtkFile.list(WtkFile.at(row, 5)), 2);
+        }
+        return WtkFile.text(WtkFile.list(WtkFile.at(row, 21)), heat - 2);
     }
 
     /** A relay member belongs to a team; its slot names the team instead of 0. */
@@ -293,9 +355,14 @@ public final class WtkStartList {
     }
 
     private static Long plannedStartSeconds(List<Object> row, int bib) {
+        return plannedStartSeconds(row, bib, WtkFile.text(WtkFile.list(WtkFile.at(row, 5)), 2));
+    }
+
+    /** As above with {@code firstStart} as the first start, for the heats of #189. */
+    private static Long plannedStartSeconds(List<Object> row, int bib, String firstStart) {
         List<Object> start = WtkFile.list(WtkFile.at(row, 5));
         String mode = WtkFile.text(start, 0);
-        Long first = seconds(WtkFile.text(start, 2));
+        Long first = seconds(firstStart);
         if (first == null) {
             return null;
         }
@@ -456,11 +523,24 @@ public final class WtkStartList {
      * the text of the protocol, with tenths or hundredths as recorded.
      */
     static Map<Integer, String> recordedStarts(List<Object> protocol) {
+        return recordedStarts(protocol, 0);
+    }
+
+    /**
+     * As above, for one heat of a competition with heats (#189): only the lines whose heat column
+     * {@code [3]} is {@code heat}. As observed with WinLaufen 21.0, every heat has its own lines,
+     * so one start number has one line per heat. {@code heat} 0 takes every line.
+     */
+    static Map<Integer, String> recordedStarts(List<Object> protocol, int heat) {
         Map<Integer, String> times = new LinkedHashMap<>();
         Set<Integer> statusOnly = new HashSet<>();
         List<Object> bibs = WtkFile.list(WtkFile.at(protocol, 0));
         List<Object> values = WtkFile.list(WtkFile.at(protocol, 1));
+        List<Object> lineHeats = WtkFile.list(WtkFile.at(protocol, 3));
         for (int index = 0; index < bibs.size(); index++) {
+            if (heat > 0 && !Integer.toString(heat).equals(WtkFile.text(lineHeats, index).strip())) {
+                continue;
+            }
             int bib;
             try {
                 bib = Integer.parseInt(WtkFile.text(bibs, index).strip());

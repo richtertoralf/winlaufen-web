@@ -687,4 +687,30 @@ class WebViewerContractTest {
         assertTrue(script.contains("socket = new WebSocket(webSocketUrl(runtime));"));
     }
 
+
+    /**
+     * #189: Results offer a picker for the delivered rounds of a class as soon as there is more than
+     * one table (heats of a technique sprint, legs of a relay, timings of a standard competition),
+     * for every competition form alike. Only rounds with results are offered; the choice stays while
+     * results update; without a choice or if the class lacks that round, the newest table is shown.
+     * LIVE always shows the newest table and names it; "Heat" for the competition types with heats (#200).
+     */
+    @Test
+    void resultsOfferTheDeliveredRoundsAndLiveNamesTheReportedOne() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+        String html = resource("/web-viewer/viewer.html");
+
+        assertTrue(html.contains("for=\"round-select\" hidden><span class=\"picker-label\" id=\"round-label\">Runde/Durchgang</span>"));
+        assertTrue(script.contains("picker.hidden = rounds.length < 2;"), "a picker only with more than one table");
+        assertTrue(script.contains("const shown = (resultsRound !== null && rounds.find(round => round.roundOrHeat === resultsRound)) || item?.snapshot;"),
+                "the chosen round, else the newest table");
+        assertTrue(script.contains("if (signature !== roundSelect.dataset.signature) {"),
+                "an update does not rebuild, and so does not close, the picker");
+        assertTrue(script.contains("const HEAT_COMPETITIONS = new Set(['Techniksprint', 'Alpine Fahrformen', 'Target Sprint']);"));
+        assertTrue(script.contains("function roundLabel() { return HEAT_COMPETITIONS.has(state?.competition?.type?.trim()) ? 'Heat' : 'Runde/Durchgang'; }"),
+                "#200: named after the competition type WinLaufen delivers, not after the start list");
+        assertTrue(script.contains("const round = state.competition ? ` · ${roundLabel()} ${displayRoundOrHeat(state.competition.roundOrHeat)}` : '';"),
+                "LIVE names the reported round and has no picker of its own");
+        assertFalse(html.contains("id=\"live-round\""), "no manual round choice in LIVE");
+    }
 }

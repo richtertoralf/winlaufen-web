@@ -17,6 +17,7 @@ import de.winlaufen.web.bridge.startlist.StartListImport;
 import de.winlaufen.web.bridge.startlist.StartListParser;
 import de.winlaufen.web.bridge.startlist.StartListStore;
 import de.winlaufen.web.bridge.state.CanonicalStateStore;
+import de.winlaufen.web.contract.ContractJson;
 import de.winlaufen.web.contract.EventInfo;
 import de.winlaufen.web.contract.ContractLimits;
 import de.winlaufen.web.bridge.startlist.PublicEvent;
@@ -33,6 +34,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -208,6 +211,9 @@ public final class BridgeControlServer implements AutoCloseable {
             } else if ("POST".equals(exchange.getRequestMethod())
                     && "/api/v1/startlist".equals(path)) {
                 importStartList(exchange);
+            } else if ("POST".equals(exchange.getRequestMethod())
+                    && "/api/v1/startlist/release".equals(path)) {
+                releaseHeats(exchange);
             } else if ("POST".equals(exchange.getRequestMethod()) && "/api/v1/password".equals(path)) {
                 changePassword(exchange);
             } else if ("POST".equals(exchange.getRequestMethod()) && "/api/v1/update/request".equals(path)) {
@@ -475,6 +481,51 @@ public final class BridgeControlServer implements AutoCloseable {
                 adopted.sourceLabel(), adopted.entries().size(), adopted.generation(), parsed.encoding());
         json(exchange, 200, BridgeControlJson.startListResult(adopted, parsed.encoding(),
                 parsed.notes()));
+    }
+
+    /**
+     * #199: the operator releases heats of a start list with heat start times. The form field
+     * {@code heats} lists them from 0, comma separated; empty releases none by hand. Heats with
+     * results or recorded start times stay released regardless.
+     */
+    private void releaseHeats(HttpExchange exchange) throws IOException {
+        Map<String, String> form = pageForm(exchange);
+        if (form == null) {
+            return;
+        }
+        Set<Integer> heats = new TreeSet<>();
+        int count = startLists.current().heatCount();
+        if (count == 0) {
+            throw new IllegalArgumentException("Die Startliste hat keine Heats");
+        }
+        for (String part : form.getOrDefault("heats", "").split(",")) {
+            if (part.isBlank()) {
+                continue;
+            }
+            int heat;
+            try {
+                heat = Integer.parseInt(part.strip());
+            } catch (NumberFormatException ex) {
+                throw new IllegalArgumentException("Ungültiger Heat: " + part.strip());
+            }
+            if (heat < 0 || heat >= count) {
+                throw new IllegalArgumentException("Ungültiger Heat: " + part.strip());
+            }
+            heats.add(heat);
+        }
+        CanonicalStartList adopted;
+        try {
+            adopted = startLists.releaseHeats(heats);
+        } catch (IOException ex) {
+            System.out.println("WARNUNG: Freigabe der Heats konnte nicht gespeichert werden: "
+                    + ex.getMessage());
+            json(exchange, 500, BridgeControlJson.error(
+                    "Freigabe konnte nicht gespeichert werden. Bisherige Freigabe bleibt gültig."));
+            return;
+        }
+        System.out.printf("Heats freigegeben: %s, Generation %d%n", adopted.release().released(),
+                adopted.generation());
+        json(exchange, 200, ContractJson.write(BridgeControlJson.startList(adopted)));
     }
 
     /** #166: what the bridge does for the operator's new competition. */

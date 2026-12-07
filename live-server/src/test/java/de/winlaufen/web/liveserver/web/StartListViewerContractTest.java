@@ -248,4 +248,32 @@ class StartListViewerContractTest {
     private static int occurrences(String value, String needle) {
         return (value.length() - value.replace(needle, "").length()) / needle.length();
     }
+
+    /**
+     * #189, #199: When the start list publishes heat start times, a heat picker next to the class
+     * shows the start times of the chosen heat in the existing column. Only heats with published
+     * start times are offered; the live server sends a heat that is not released as {@code ""}, so
+     * without any released heat there is no picker and the participants appear without start time.
+     * Without a choice the view follows the heat WinLaufen reported last.
+     */
+    @Test
+    void aStartListWithHeatsOffersAHeatPickerInsteadOfMoreColumns() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+        String html = resource("/web-viewer/viewer.html");
+
+        assertTrue(html.contains("<label class=\"class-picker round-picker\" for=\"startlist-heat\" hidden>"),
+                "hidden until heats are delivered");
+        assertTrue(script.contains(".filter(heat => entries.some(entry => entry.heatStartTimes?.[heat]));"),
+                "only heats with a published start time are offered");
+        assertTrue(script.contains("heatPicker.hidden = total === 0 || startListHeats.length === 0;"));
+        assertTrue(script.contains("? (entry.heatStartTimes[shownHeat()] ?? '') : entry.startTime},"),
+                "the start time column shows the chosen heat; an entry without heats keeps its time");
+        assertTrue(script.contains("return startListHeats.includes(reported) ? reported : (startListHeats[0] ?? 0);"),
+                "without a choice the reported heat is shown, else the first offered one");
+        assertTrue(script.contains("if (startListHeats.length && startListHeat === null && shownHeat() !== renderedStartListHeat) renderStartList();"),
+                "it follows a new heat, and redraws only then");
+        assertFalse(script.contains("Startzeit Heat"), "no parallel columns per heat");
+        assertFalse(script.substring(script.indexOf("--- Startliste ---")).contains("Techniksprint"),
+                "the start list decides by the published data, not by the competition type");
+    }
 }

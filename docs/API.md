@@ -169,6 +169,7 @@ zuletzt gelieferte, gleich welcher Runde. Beobachtet in Staffel und
 Standardwettkampf: `roundOrHeat` ist die Position der Zeitnahme, bei 0
 beginnend, und `roundsOrTeamSize` die Zahl der Zeitnahmen minus 1. Ob eine
 Tabelle das Ziel oder eine Zwischenzeit zeigt, leitet Sprecher-Web nicht ab.
+Beim Techniksprint ist `roundOrHeat` der Heat ([Techniksprint](#techniksprint)).
 
 ## GET /api/v1/state
 
@@ -453,7 +454,7 @@ Folge kommen:
 |---|---|
 | `present` | ob eine Startliste vorliegt |
 | `originStreamId` | Lauf der Bridge, aus dem diese Startliste stammt; kann kurz nach einem Neustart der Bridge vom äußeren `streamId` abweichen |
-| `generation` | Importzähler der Bridge, steigt mit jedem Import, auch bei gleichem Inhalt; nur zusammen mit `originStreamId` vergleichbar; `0` ohne Liste |
+| `generation` | Zähler der Bridge, steigt mit jedem Import, auch bei gleichem Inhalt, und mit jeder Änderung der Freigabe von Heats ([Techniksprint](#techniksprint)); nur zusammen mit `originStreamId` vergleichbar; `0` ohne Liste |
 | `source` | Art des letzten Imports: `IMPORT_CSV` (CSV oder TXT), `IMPORT_XLSX` oder `IMPORT_WTK` (Wettkampfdatei); `null` ohne Liste |
 | `sourceLabel` | Dateiname des letzten Imports; `null` ohne Liste |
 | `entryCount`, `classCount` | Anzahl der Einträge und der Klassen |
@@ -555,7 +556,8 @@ genau diese Felder, aus dem WinLaufen-Export oder aus der Wettkampfdatei:
 | `gender` | Geschlecht |
 | `nation` | Nation |
 | `teamName`, `members` | Staffel, sonst `""` und `[]` |
-| `computed` | Felder, die die Bridge aus der Wettkampfdatei berechnet hat: `className`, `startTime`, `course`; `[]` für übernommene Werte. Eine im Startprotokoll erfasste Startzeit ist übernommen, nicht berechnet |
+| `heatStartTimes` | veröffentlichte Startzeiten je Heat bei Wettkampfarten mit Heats, Index = `roundOrHeat`, nicht freigegebene als `""`; sonst `[]` ([Techniksprint](#techniksprint)) |
+| `computed` | Felder, die die Bridge aus der Wettkampfdatei berechnet hat: `className`, `startTime`, `course`, `heatStartTimes`; `[]` für übernommene Werte. Eine im Startprotokoll erfasste Startzeit ist übernommen, nicht berechnet; `heatStartTimes` steht dort, sobald mindestens eine Heat-Startzeit berechnet ist |
 
 - Leere Felder sind `""`, nicht `null`. Das gilt auch für eine Startzeit, die
   die Bridge aus der Wettkampfdatei nicht belegt berechnen kann. `teamName` und `members` sind nur
@@ -644,6 +646,64 @@ Die Ausschreibungsdaten enthalten Namen aus Kampfgericht und Jury. Sie sind
 wie die Startliste ohne Anmeldung lesbar
 ([Einsatzgrenzen](INSTALLATION.md#web-view-und-read-api-sind-ohne-anmeldung-lesbar)).
 
+### Techniksprint
+
+WinLaufen führt einen Techniksprint, „Alpine Fahrformen“ und „Target Sprint“
+in bis zu vier Heats durch, jeden mit eigenen Startzeiten (#189). `heatStartTimes`
+nennt je Eintrag die **veröffentlichten** Startzeiten der Heats (#199):
+
+```json
+"startTime" : "17:40:00",
+"heatStartTimes" : [ "17:40:00", "18:00:01.20", "", "" ]
+```
+
+- Der Index ist `roundOrHeat` der Ergebnistabellen: `[0]` ist Heat 1, `[1]`
+  Heat 2. `startTime` ist die Zeit von Heat 1.
+- **Jede nicht leere Zeit ist ein veröffentlichter Start.** Ein Heat, der nicht
+  freigegeben ist, steht als `""` an seiner Stelle; der Index bleibt
+  `roundOrHeat`, auch bei einer Lücke (`["17:40:00", "", "19:00:00", ""]`).
+  `startTime` ist `""`, solange Heat 1 nicht freigegeben ist.
+- **Teilnehmer, Startnummern und Klassen** erscheinen sofort mit dem Import,
+  auch ohne freigegebenen Heat, dann ohne Startzeiten.
+- **Warum eine Freigabe:** WinLaufen füllt jeden Heat mit Startzeiten, auch
+  ungenutzte, mit seiner Werkseinstellung (Heat n beginnt um 10:00 + (n − 1)
+  × 30 min). Eine Zahl der Heats speichert WinLaufen nicht, weder im Export
+  noch in der Wettkampfdatei; an der Sprecher-PC-Schnittstelle stehen keine
+  Startzeiten. Welche Heats stattfinden, ist aus den Daten allein nicht zu
+  erkennen, und die Bridge schätzt es nicht aus den Werkseinstellungen.
+- **Freigegeben** ist ein Heat, wenn der Bediener ihn in Bridge Control
+  freigibt, wenn WinLaufen Ergebnisse für ihn liefert (bei diesen
+  Wettkampfarten und einer Klasse der Startliste) oder wenn die importierte
+  Datei eine erfasste Startzeit in ihm enthält. Die Freigabe bleibt beim
+  Import eines Exports; der Import einer Wettkampfdatei und „Neuer Wettkampf“
+  setzen sie zurück, Heats mit Ergebnissen gibt die Bridge danach wieder frei. Eine geänderte Freigabe ist eine
+  neue `generation`; eine zurückgenommene steht als `""` am weiter gelieferten
+  Eintrag.
+- Eine im Startprotokoll erfasste Startzeit ersetzt die geplante nur in ihrem
+  Heat, mit Hundertsteln wie erfasst.
+- Ohne Heat-Startzeiten in der Quelle ist die Liste `[]` und keine Freigabe
+  nötig; die Startliste erscheint wie bei jeder anderen Wettkampfart sofort
+  vollständig.
+- Ergebnisse brauchen keine Freigabe. Sie stehen immer vollständig in
+  `state`, auch für einen Heat ohne veröffentlichte Startzeiten.
+
+In den Ergebnistabellen gilt bei diesen Wettkampfarten (`state.competition.type`
+gleich `"Techniksprint"`, `"Alpine Fahrformen"` oder `"Target Sprint"`):
+
+- `roundOrHeat` ist der Heat, bei 0 beginnend. Jede Heat-Tabelle ist ein
+  eigenes Ergebnis.
+- `Gesamtzeit` ist die Laufzeit des Heats ab dessen Startzeit, der erfassten,
+  sonst der geplanten, plus die Strafzeit für die Fahrfehler dieses Heats,
+  wenn in WinLaufen eine Zeit je Fehler eingestellt ist. Rang und Rückstand
+  rechnet WinLaufen danach. Nur ohne Strafzeit ist die Startzeit des Heats aus
+  `heatStartTimes` plus `Gesamtzeit` die Zielzeit als Uhrzeit.
+- Ein nachgetragener Fahrfehler kommt erst mit dem nächsten Ergebnisblock
+  derselben Klasse und desselben Heats an.
+- `roundsOrTeamSize` sagt nichts über die Zahl der Heats. WinLaufen liefert
+  weder die Zahl der Heats noch den laufenden Heat, weder die Zahl der
+  Fahrfehler noch die Strafzeit getrennt, und keine Wertung über mehrere
+  Heats; die steht nur in der Ergebnisliste von WinLaufen.
+
 ### Staffeln
 
 Eine Staffel ist **ein Eintrag je Mannschaft**. `teamName` ist der
@@ -696,7 +756,8 @@ werden ([HTTPS über einen Reverse Proxy](INSTALLATION.md#https-über-einen-reve
 | `/api/v1/state` ohne Ergebnisse | etwa 1,3 KB, unabhängig von der Größe der Startliste | 0.5.2 |
 | `/api/v1/state` mit Ergebnissen | 300 Teilnahmen in 10 Klassen mit 256 Einlaufhinweisen: etwa 136 000 Zeichen bei einer Zeitnahme je Läufer, etwa 197 000 bei drei | 0.5.0, ohne `origin` |
 | `/api/v1/startlist` | etwa 418 KB bei 1 978 Teilnehmern in 46 Klassen | vor 0.4.1, ohne `teamName` und `members` |
-| `/api/v1/startlist`, Zusatz aus der Wettkampfdatei | `computed` mit allen drei Feldern: 46 Zeichen je Eintrag, bei 20 000 Einträgen etwa 0,9 MB; `competitionInfo` vollständig ausgefüllt: etwa 4,5 KB | #158 |
+| `/api/v1/startlist`, Zusatz aus der Wettkampfdatei | `computed` mit allen drei Feldern: 46 Zeichen je Eintrag, bei 10 000 Einträgen etwa 0,46 MB; `competitionInfo` vollständig ausgefüllt: etwa 4,5 KB | #158 |
+| `/api/v1/startlist`, Techniksprint | `heatStartTimes` mit vier Heats: 63 Zeichen je Eintrag, mit Hundertsteln 75; dazu 17 in `computed` | #189 |
 
 Ein Abruf liest nur den Stand im Speicher des Live Servers, ohne Rückfrage bei
 Bridge oder WinLaufen und ohne Dateizugriff.
@@ -731,7 +792,8 @@ Server beliefert: `classes[].snapshot.roundOrHeat`, `classes[].rounds` und
 `hints[].roundOrHeat` vor 0.5.0, `finishHistory` vor 0.4.3, `origin` vor 0.5.1,
 `teamName` und `members` vor 0.5.0. `null` heißt dort „nicht geliefert“, nicht
 „leer“. Von einer Bridge vor #158 ist `computed` `[]`, `sources` nennt nur den
-letzten Import mit `importedAt: null`, und `competitionInfo` ist `null`. Welche Versionen von Bridge und Live Server zusammen laufen, steht
+letzten Import mit `importedAt: null`, und `competitionInfo` ist `null`. Von
+einer Bridge vor 0.5.5 ist `heatStartTimes` `[]` (#189). Welche Versionen von Bridge und Live Server zusammen laufen, steht
 unter [Upgrade-Reihenfolge](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern).
 
 ## Interne Endpunkte
