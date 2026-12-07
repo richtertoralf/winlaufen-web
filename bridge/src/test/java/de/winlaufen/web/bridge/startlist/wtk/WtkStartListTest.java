@@ -5,6 +5,7 @@ import de.winlaufen.web.bridge.startlist.StartListImport;
 import de.winlaufen.web.bridge.startlist.StartListParser;
 import de.winlaufen.web.bridge.startlist.StartListSource;
 import de.winlaufen.web.contract.StartListMember;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -26,6 +27,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -58,7 +60,9 @@ class WtkStartListTest {
             // first line counts; a status after a time changes nothing; hundredths as recorded
             "G1", "G1zeit", "G1doppelt", "G1hundertstel",
             // #175 in a pursuit of a series
-            "G2"})
+            "G2",
+            // #219: every participant field filled (nation, FIS code, special characters)
+            "A_Einzelstart", "A_Massenstart", "A_Jagdstart", "A_Staffel"})
     void equalsWinLaufenExport(String name) throws IOException {
         StartListImport parsed = StartListParser.parse(resource(name + ".wtk"), name + ".wtk");
         assertEquals(StartListSource.IMPORT_WTK, parsed.source());
@@ -164,7 +168,7 @@ class WtkStartListTest {
      * times, which are kept. No start time was recorded, so all of them are planned.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"TS1", "TS3"})
+    @ValueSource(strings = {"TS1", "TS3", "A_Techniksprint"})
     void aTechniqueSprintEqualsWinLaufenExportInEveryHeat(String name) throws IOException {
         StartListImport parsed = StartListParser.parse(resource(name + ".wtk"), name + ".wtk");
         Map<String, StartListEntry> actual = new LinkedHashMap<>();
@@ -239,6 +243,24 @@ class WtkStartListTest {
         assertEquals("", actual.get("4").heatStartTimes().get(1), "a status only: no start time");
         assertEquals(java.util.Set.of(0, 1), parsed.recordedHeats(),
                 "#199: heats with a recorded start time have taken place and are released");
+    }
+
+    /** The nation is {@code [24][13]}; {@code [8]} is the FIS code and stays out of the start list. */
+    @Test
+    void theNationIsNotTheFisCode() throws Exception {
+        List<Object> objects = objects(resource("R01.wtk"));
+        int code = 9900001;
+        for (Object item : (Vector<?>) objects.get(24)) {
+            @SuppressWarnings("unchecked")
+            Vector<Object> person = (Vector<Object>) item;
+            person.set(8, Integer.toString(code++));
+            person.set(WtkStartList.NATION, "GER");
+        }
+
+        StartListImport parsed = StartListParser.parse(wtk(objects), "R01.wtk");
+
+        assertFalse(parsed.entries().isEmpty());
+        parsed.entries().forEach(entry -> assertEquals("GER", entry.nation(), "StNr " + entry.bib()));
     }
 
     /** The top-level objects of a fictive test file, for building a variant of it. */

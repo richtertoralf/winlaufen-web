@@ -146,7 +146,7 @@ public final class WtkStartList {
             entries.add(entry(Integer.toString(bib), area, startTime, !recorded.containsKey(bib),
                     WtkFile.text(values, 0), WtkFile.text(values, 1), WtkFile.text(values, 3),
                     WtkFile.text(values, 2), WtkFile.text(values, 5), WtkFile.text(values, 4),
-                    WtkFile.text(values, 8), "", List.of()));
+                    WtkFile.text(values, NATION), "", List.of()));
         }
         entries.addAll(teams(people, assignment, recorded));
         if (withoutClass > 0) {
@@ -156,6 +156,12 @@ public final class WtkStartList {
         entries.sort(Comparator.comparingInt(entry -> bibOrder(entry.bib())));
         return entries;
     }
+
+    /**
+     * The nation of a participant in {@code [24]}. {@code [8]} is the FIS code, observed with
+     * WinLaufen 21.0 (a file with invented FIS codes and nation {@code GER}).
+     */
+    static final int NATION = 13;
 
     private static int bibOrder(String bib) {
         try {
