@@ -40,7 +40,7 @@ class NewCompetitionReleaseTest {
         StartListStore startLists = StartListStore.besideConfig(file);
         var publishEvent = BridgeMain.eventFollowsStartList(configStore, config, state);
         startLists.addListener(publishEvent);
-        state.addListener(snapshot -> BridgeMain.releaseHeatsByResults(startLists, snapshot));
+        BridgeMain.releaseHeatsOnResults(state, startLists, Runnable::run);
 
         startLists.replace(StartListParser.parse(csv("17:40:00;18:00:00"), "ts1.csv"));
         for (int heat = 0; heat < 2; heat++) {

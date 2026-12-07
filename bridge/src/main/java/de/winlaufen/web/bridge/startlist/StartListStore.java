@@ -198,8 +198,21 @@ public final class StartListStore {
      * released. Nothing happens, and nothing is written, if they add no heat.
      */
     public synchronized CanonicalStartList releaseByResults(Set<Integer> heats) throws IOException {
+        return releaseByResults(list -> heats);
+    }
+
+    /**
+     * As above, with the heats determined under this store's lock from the start list then in
+     * force. The bridge passes the heats with results in the current competition state, read
+     * without a lock: so a release never combines the results of a previous competition with the
+     * start list of the next one, and this store's lock is never taken while the competition
+     * state's lock is held (#199).
+     */
+    public synchronized CanonicalStartList releaseByResults(
+            java.util.function.Function<CanonicalStartList, Set<Integer>> heatsWithResults)
+            throws IOException {
         CanonicalStartList previous = current.get();
-        HeatRelease release = previous.release().withResults(heats);
+        HeatRelease release = previous.release().withResults(heatsWithResults.apply(previous));
         if (!previous.isPresent() || release == previous.release()) {
             return previous;
         }
