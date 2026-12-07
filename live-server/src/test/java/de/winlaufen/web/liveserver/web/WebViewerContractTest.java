@@ -707,8 +707,10 @@ class WebViewerContractTest {
         assertTrue(script.contains("if (signature !== roundSelect.dataset.signature) {"),
                 "an update does not rebuild, and so does not close, the picker");
         assertTrue(script.contains("const HEAT_COMPETITIONS = new Set(['Techniksprint', 'Alpine Fahrformen', 'Target Sprint']);"));
-        assertTrue(script.contains("function roundLabel() { return HEAT_COMPETITIONS.has(state?.competition?.type?.trim()) ? 'Heat' : 'Runde/Durchgang'; }"),
+        assertTrue(script.contains("if (HEAT_COMPETITIONS.has(type)) return 'Heat';"),
                 "#200: named after the competition type WinLaufen delivers, not after the start list");
+        assertTrue(script.contains("return type === 'Standardwettkampf' ? 'Runde' : 'Runde/Durchgang';"),
+                "#207: a timing position is a round, as WinLaufen calls it; other types stay neutral");
         assertTrue(script.contains("const round = state.competition ? ` · ${roundLabel()} ${displayRoundOrHeat(state.competition.roundOrHeat)}` : '';"),
                 "LIVE names the reported round and has no picker of its own");
         assertFalse(html.contains("id=\"live-round\""), "no manual round choice in LIVE");

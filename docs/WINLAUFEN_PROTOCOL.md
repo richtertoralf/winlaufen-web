@@ -467,8 +467,8 @@ Blocks. Je Klasse hält es die Tabelle des jüngsten Blocks (`snapshot`) und je
 gelieferter Runde die jüngste Tabelle dieser Runde (`rounds`,
 [API](API.md#wettkampfstand-state)). Eine spätere Eingabe in einer
 früheren Runde ersetzt damit nur deren Tabelle, nicht die der letzten Runde.
-Die Web-Ansicht zeigt `roundOrHeat + 1` als „Runde/Durchgang“, also die
-Position der Zeitnahme.
+Die Web-Ansicht zeigt `roundOrHeat + 1` als „Runde“, also die Position der
+Zeitnahme ([PRODUCT_SPEC](PRODUCT_SPEC.md#ergebnisse)).
 
 ## Auswertungsart
 

@@ -506,7 +506,7 @@ Der Current-Finish-Index ist nicht der Rang des Sportlers.
 
 LIVE zeigt immer die zuletzt gelieferte Tabelle der Klasse, also die Runde,
 die WinLaufen zuletzt gemeldet hat, und nennt sie neben der Klasse
-(„Runde/Durchgang 2“, beim Techniksprint „Heat 2“). Mit dem ersten Ergebnis
+(„Runde 2“, beim Techniksprint „Heat 2“). Mit dem ersten Ergebnis
 einer neuen Runde wechselt LIVE von selbst; eine Auswahl der Runde gibt es
 dort nicht (#189).
 
@@ -527,9 +527,13 @@ Läufer einer Staffel und die Zeitnahmen eines Standardwettkampfs:
 - Die gewählte Runde bleibt gewählt, während neue Ergebnisse eintreffen. Ohne
   Wahl, oder wenn die gewählte Runde in einer Klasse fehlt, gilt die zuletzt
   gelieferte Tabelle.
-- Die Runden heißen „Runde/Durchgang 1, 2, …“; bei den Wettkampfarten mit
-  Heats, wie WinLaufen sie mitliefert (Techniksprint, Alpine Fahrformen,
-  Target Sprint), heißen sie „Heat 1, 2, …“ (#200).
+- Die Bezeichnung richtet sich nach der Wettkampfart, die WinLaufen mitliefert:
+  - Techniksprint, Alpine Fahrformen und Target Sprint: „Heat 1, 2, …“ (#200).
+  - Standardwettkampf, auch Staffel und mehrere Zeitnahmen: „Runde 1, 2, …“.
+    Das ist die Position der Zeitnahme, wie WinLaufen sie nennt; Läufer einer
+    Staffel oder Zwischenzeit lassen sich daraus nicht ablesen (#207).
+  - Andere Wettkampfarten: „Runde/Durchgang 1, 2, …“, bis ihre Bedeutung
+    belegt ist.
 
 ### Startliste
 
