@@ -36,6 +36,8 @@ import java.util.function.Consumer;
  */
 public final class CanonicalStateStore {
 
+    private static final System.Logger LOG = System.getLogger(CanonicalStateStore.class.getName());
+
     /** Header of the start-number column, the key for new rows of a table (#104). */
     private static final String START_NUMBER = "StNr";
 
@@ -203,6 +205,12 @@ public final class CanonicalStateStore {
                 && Arrays.equals(prior.classes().stream().map(CompetitionClass::name).toArray(String[]::new),
                         block.classNames());
         ClassSnapshot incoming = new ClassSnapshot(revision, block.headers(), block.rows(), block.roundOrHeat());
+        if (sameCompetition && isTableOfAnotherClass(prior, block.classIndex(), incoming)) {
+            LOG.log(System.Logger.Level.WARNING, "Ergebnistabelle verworfen: Klasse " + block.classIndex()
+                    + " (" + block.classNames()[block.classIndex()] + "), Runde " + block.roundOrHeat()
+                    + ", die Startnummern gehören zu einer anderen Klasse (#222)");
+            return;
+        }
         if (sameCompetition && isCorrection(prior.classes().get(block.classIndex()), incoming)) {
             correction(old, prior, block.classIndex(), incoming);
             return;
@@ -258,6 +266,30 @@ public final class CanonicalStateStore {
                                 : old.state().currentFinish(),
                         old.state().message(), old.state().clockSample(), history),
                 old.presentation());
+    }
+
+    /**
+     * #222: WinSpringen once sent the table of another class under a class's index (after "n" in
+     * the second round). A table counts as such when none of its start numbers was ever in a table
+     * of the addressed class and all of them are in tables of other classes. A class without
+     * earlier tables, or a table without a usable start number column, is never rejected.
+     */
+    static boolean isTableOfAnotherClass(Competition prior, int classIndex, ClassSnapshot incoming) {
+        Set<String> current = startNumbers(incoming);
+        if (current == null || current.isEmpty()) {
+            return false;
+        }
+        Set<String> own = new HashSet<>();
+        Set<String> others = new HashSet<>();
+        for (CompetitionClass item : prior.classes()) {
+            for (ClassSnapshot table : item.rounds()) {
+                Set<String> numbers = startNumbers(table);
+                if (numbers != null) {
+                    (item.index() == classIndex ? own : others).addAll(numbers);
+                }
+            }
+        }
+        return !own.isEmpty() && current.stream().noneMatch(own::contains) && others.containsAll(current);
     }
 
     /**

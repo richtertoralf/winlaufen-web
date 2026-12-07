@@ -801,6 +801,25 @@ lizenzierte Sprecher-PC-Aufzeichnung vorliegt.
 
 WinSpringen-Verhalten darf nicht aus Lauf- oder Biathlondaten abgeleitet werden.
 
+Beobachtet am 07.12.2026 mit der Herstellerdemo von WinSpringen/NK mit
+Sprecher-PC-Schnittstelle (Stand 03.12.2026), erfundene Daten, Sprungwettkampf
+mit zwei Klassen und zwei Durchgängen:
+
+- **Protokoll:** gleiche Java-Serialisierung und gleicher Ergebnisblock wie bei
+  WinLaufen. Die Bridge liest den Strom ohne Änderung.
+- **Wettkampfart:** Feld 0 ist `Sprungwettkampf`; Feld 7 ist der Durchgang, bei 0
+  beginnend.
+- **Tabellenkopf:** Rang, StNr, Name, Vorname, Verein, Vbd, 1. Weite, 2. Weite,
+  Total, km/h, Wind, Luke. Ein nicht gesprungener Durchgang hat die Weite `0`.
+- **Uhr:** kein Uhrtelegramm.
+- **Falscher Klassenindex**
+  ([#222](https://github.com/richtertoralf/winlaufen-web/issues/222)): Nach „n“
+  im 2. Durchgang kam einmal die Tabelle einer anderen Klasse unter dem
+  Klassenindex der Klasse mit „n“. Die Bridge verwirft einen Block, dessen
+  Startnummern alle zu Tabellen anderer Klassen gehören und keine zu einer
+  früheren Tabelle der adressierten Klasse. Sie protokolliert ihn als Warnung.
+  Die erste Tabelle einer Klasse wird nie verworfen.
+
 ## Startlisten
 
 Eine künftige WinLaufen-Schnittstelle könnte vollständige Startlistendaten
