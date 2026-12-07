@@ -887,7 +887,7 @@ jede berechnete Startliste Zeile für Zeile mit dem Export.
 | `[12][w]` | Wertungskategorien, gleicher Aufbau |
 | `[13]` | Staffeln: `[0]` Name, `[1]` Verband, `[3]` Klasse, `[5]` Startnummer, `[10]` Mannschafts-Nr. |
 | `[14][w]` | Auslosung: `klassenweise`, `klassenunabhängig`, `klassenübergreifend` (nach Kategorien) |
-| `[24]` | Teilnehmer: `[0]` Name, `[1]` Vorname, `[2]` Verband, `[3]` Verein, `[4]` Geschlecht, `[5]` Jahrgang, `[7]` Id, `[8]` Nation |
+| `[24]` | Teilnehmer: `[0]` Name, `[1]` Vorname, `[2]` Verband, `[3]` Verein, `[4]` Geschlecht, `[5]` Jahrgang, `[7]` Id, `[8]` FIS-Code, `[13]` Nation |
 | `[25][w]` | je Teilnehmer-Id die Ergebnisdaten; `[12][0]` Fehler je Schießen |
 | `[26+w][0]` | je Teilnehmer-Id: `[0]` Mannschafts-Nr. (`0` für Einzelstarter), `[1]` Startnummer bzw. Position in der Staffel |
 

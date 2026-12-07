@@ -5,6 +5,7 @@ import de.winlaufen.web.bridge.startlist.StartListImport;
 import de.winlaufen.web.bridge.startlist.StartListParser;
 import de.winlaufen.web.bridge.startlist.StartListSource;
 import de.winlaufen.web.contract.StartListMember;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -26,6 +27,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -239,6 +241,24 @@ class WtkStartListTest {
         assertEquals("", actual.get("4").heatStartTimes().get(1), "a status only: no start time");
         assertEquals(java.util.Set.of(0, 1), parsed.recordedHeats(),
                 "#199: heats with a recorded start time have taken place and are released");
+    }
+
+    /** The nation is {@code [24][13]}; {@code [8]} is the FIS code and stays out of the start list. */
+    @Test
+    void theNationIsNotTheFisCode() throws Exception {
+        List<Object> objects = objects(resource("R01.wtk"));
+        int code = 9900001;
+        for (Object item : (Vector<?>) objects.get(24)) {
+            @SuppressWarnings("unchecked")
+            Vector<Object> person = (Vector<Object>) item;
+            person.set(8, Integer.toString(code++));
+            person.set(WtkStartList.NATION, "GER");
+        }
+
+        StartListImport parsed = StartListParser.parse(wtk(objects), "R01.wtk");
+
+        assertFalse(parsed.entries().isEmpty());
+        parsed.entries().forEach(entry -> assertEquals("GER", entry.nation(), "StNr " + entry.bib()));
     }
 
     /** The top-level objects of a fictive test file, for building a variant of it. */
