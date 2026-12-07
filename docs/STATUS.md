@@ -16,9 +16,10 @@ Ablauf durch den Wettkampf führt:
   freigegebener Heats, auch von Heat 1. Frei gibt der Bediener in Bridge
   Control, ein Ergebnis des Heats oder eine erfasste Startzeit. Eine
   Wettkampfdatei und „Neuer Wettkampf“ setzen die Freigaben zurück.
-- **Heats und Runden in der Ergebnisanzeige** (#200, teilweise): Auswahl des
-  Heats in der Startliste und der Runde in den Ergebnissen, Bezeichnung nach der
-  Wettkampfart aus WinLaufen.
+- **Heats und Runden in der Ergebnisanzeige** (#200, teilweise; #207): Auswahl
+  des Heats in der Startliste und der Runde in den Ergebnissen. Die Bezeichnung
+  folgt der Wettkampfart aus WinLaufen: „Heat“ bei Heats, „Runde n“ im
+  Standardwettkampf.
 - **Ergebnisanzeige auf jeder Bildschirmgröße** (#188, #192): ohne
   Informationsverlust und ohne seitliches Scrollen; LIVE folgt dem Einlauf,
   Kopfzeile und Führender bleiben stehen.
@@ -27,6 +28,8 @@ Ablauf durch den Wettkampf führt:
 - **Bridge Control** (#133): sieben nummerierte Schritte aus Sicht des
   Bedieners, je mit einem Satz, warum; Speichern je Abschnitt mit „Nicht
   gespeichert“; auf einem Full-HD-Bildschirm ohne Scrollen.
+- **Linux-Paket** (#209): Die systemd-Units zeigen auf die Anleitung; die
+  Hinweise zum früheren Standardschlüssel sind aktuell.
 
 Bei getrennten Rechnern zuerst den Live Server aktualisieren
 ([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).

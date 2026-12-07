@@ -712,7 +712,7 @@ Takt der WinLaufen-Uhr. Die Kurve ist: sofort, nach 2 s, nach 5 s, danach alle
 
 ## Sicherheitshinweis für alle Szenarien
 
-Diese Version ist ein Prototyp für kontrollierte Netze und verwendet ein
-bekanntes Ingest-Secret. Port 44441 darf während der Tests nicht aus einem nicht
-vertrauenswürdigen Netz erreichbar sein. Details in README.md, Abschnitt
-„Known prototype security limitation".
+Jede Bridge hat einen eigenen Schlüssel und schreibt erst nach der einmaligen
+Freigabe am Live Server ([Bridge am Live Server freigeben](INSTALLATION.md#bridge-am-live-server-freigeben)).
+Bridge Control (TCP 44442) läuft über `http` und gehört nicht in ein nicht
+vertrauenswürdiges Netz.
