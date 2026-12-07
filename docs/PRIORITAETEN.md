@@ -1,12 +1,12 @@
 # Prioritäten und Roadmap – winlaufen-web
 
-**Veröffentlicht:** [v0.5.5](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.5.5) · **Nächste Version:** 0.5.6 – Stabilität im Dauerbetrieb
+**Veröffentlicht:** [v0.5.5](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.5.5) · **Nächste Version:** 0.5.6 – Wettkampfdatei: alle Teilnehmerfelder richtig
 
 ## Release 0.5.6
 
 | Issue | Aufgabe | Status |
 |---|---|---|
-| [#191](https://github.com/richtertoralf/winlaufen-web/issues/191) | Live Server: Handle-Anstieg nach Wiederverbindungen klären | In Prüfung |
+| [#219](https://github.com/richtertoralf/winlaufen-web/issues/219) | Wettkampfdatei: FIS-Code erscheint als Nation | In Prüfung |
 
 ## Danach, in dieser Reihenfolge
 
