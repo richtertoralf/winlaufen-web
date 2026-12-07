@@ -12,7 +12,8 @@
 
 | Issue | Aufgabe | Status | Ziel |
 |---|---|---|---|
-| [#222](https://github.com/richtertoralf/winlaufen-web/issues/222) | WinSpringen integrieren; Herstellerfehler Klassenindex umgehen (PR #223) | In Prüfung | 0.6.0 |
+| [#225](https://github.com/richtertoralf/winlaufen-web/issues/225) | WinSpringen in Startliste, LIVE und Ergebnissen darstellen | Geplant | 0.6.0 |
+| [#222](https://github.com/richtertoralf/winlaufen-web/issues/222) | WinSpringen: falscher Klassenindex, Umgehung in PR #223 | Blockiert | 0.6.0 |
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem Feldtest |
 | [#204](https://github.com/richtertoralf/winlaufen-web/issues/204) | WinLaufen-Datenwege vergleichen: Startlisten und Status | Geplant | – |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Blockiert | – |
