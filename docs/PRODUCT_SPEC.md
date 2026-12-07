@@ -508,7 +508,9 @@ LIVE zeigt immer die zuletzt gelieferte Tabelle der Klasse, also die Runde,
 die WinLaufen zuletzt gemeldet hat, und nennt sie neben der Klasse
 („Runde 2“, beim Techniksprint „Heat 2“). Mit dem ersten Ergebnis
 einer neuen Runde wechselt LIVE von selbst; eine Auswahl der Runde gibt es
-dort nicht (#189).
+dort nicht (#189). Korrigiert WinLaufen eine frühere Runde, ohne dass ein neuer
+Läufer hinzukommt, bleibt LIVE bei der laufenden Runde; die Korrektur steht in
+den Ergebnissen dieser Runde (#206).
 
 ### Ergebnisse
 
