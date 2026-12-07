@@ -1,9 +1,40 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 06.12.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 07.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
+
+**Version `0.5.5`.** Dieses Release bringt Startlisten mit Heats, eine
+Ergebnisanzeige für jede Bildschirmgröße und eine Bridge Control, die als
+Ablauf durch den Wettkampf führt:
+
+- **Techniksprint, Alpine Fahrformen, Target Sprint** (#189): Die Startzeiten
+  aller Heats kommen aus Export und Wettkampfdatei; die Read API trägt sie je
+  Eintrag als `heatStartTimes`.
+- **Freigabe der Heats** (#199): Veröffentlicht werden nur Startzeiten
+  freigegebener Heats, auch von Heat 1. Frei gibt der Bediener in Bridge
+  Control, ein Ergebnis des Heats oder eine erfasste Startzeit. Eine
+  Wettkampfdatei und „Neuer Wettkampf“ setzen die Freigaben zurück.
+- **Heats und Runden in der Ergebnisanzeige** (#200, teilweise; #207): Auswahl
+  des Heats in der Startliste und der Runde in den Ergebnissen. Die Bezeichnung
+  folgt der Wettkampfart aus WinLaufen: „Heat“ bei Heats, „Runde n“ im
+  Standardwettkampf.
+- **Ergebnisanzeige auf jeder Bildschirmgröße** (#188, #192): ohne
+  Informationsverlust und ohne seitliches Scrollen; LIVE folgt dem Einlauf,
+  Kopfzeile und Führender bleiben stehen.
+- **Veranstaltung** (#193): Titel, Ort und Datum aus der Wettkampfdatei stehen
+  über den Reitern; in Bridge Control überschreibbar.
+- **Bridge Control** (#133): sieben nummerierte Schritte aus Sicht des
+  Bedieners, je mit einem Satz, warum; Speichern je Abschnitt mit „Nicht
+  gespeichert“; auf einem Full-HD-Bildschirm ohne Scrollen.
+- **Linux-Paket** (#209): Die systemd-Units zeigen auf die Anleitung; die
+  Hinweise zum früheren Standardschlüssel sind aktuell.
+
+Bei getrennten Rechnern zuerst den Live Server aktualisieren
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+<details><summary>Version 0.5.4</summary>
 
 **Version `0.5.4`.** Dieses Release behebt Fehler beim Import der Startliste und
 beim Klassennamen, gefunden bei der Prüfung vieler Wettkampfformen mit
@@ -45,7 +76,7 @@ nacheinander mit derselben Installation laufen:
 
 - **Startliste und Ausschreibungsdaten aus der Wettkampfdatei** (#158): Bridge
   Control nimmt neben dem Startlisten-Export (CSV, TXT, XLSX) die
-  WinLaufen-Wettkampfdatei (`.wtk`) an, im Abschnitt Startliste und im Dialog
+  WinLaufen-Wettkampfdatei (`.wtk`) an, im Schritt „Startliste oder Wettkampfdatei importieren“ und im Dialog
   „Neuer Wettkampf“. Klasse, Startzeit und Strecke berechnet die Bridge nach den
   an WinLaufen belegten Regeln, auch die Startzeit eines Jagdstarts; was nicht
   belegt ist, bleibt leer. Berechnete Werte stehen in `computed`. Die
@@ -249,6 +280,8 @@ Die Grenzen aus [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) gelten für
 `0.5.4`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
 Bridge-Ingest verwendete ein bekanntes Default-Secret; beides ist mit `0.5.0`
 abgelöst (#56, #14, #34).
+
+</details>
 
 ## Abnahmestand
 

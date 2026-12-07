@@ -3,7 +3,7 @@
 Zielgruppe: Entwickler und Integratoren sowie Maintainer.
 [Dokumentationsübersicht](INDEX.md) · [Schnittstellenreferenz](API.md).
 
-Aktuelle Version: `0.5.4`.
+Aktuelle Version: `0.5.5`.
 
 Ein Release wird ausschließlich aus einem Git-Tag im Format `vX.Y.Z` gebaut.
 Die Version im Root-POM und die Parent-Versionen aller dort aufgeführten Module
@@ -256,7 +256,16 @@ Ergebnisse. **Wer bei getrennten Rechnern eine Wettkampfdatei importiert,
 aktualisiert deshalb zuerst den Live Server**; das gehört in die
 Versionshinweise.
 
-**Nach `0.5.4`, noch unveröffentlicht (#193): Die Live-Ergebnisse stehen
+**Version `0.5.5` ändert den Vertrag zwischen Bridge und Live Server: zuerst
+den Live Server aktualisieren, danach die Bridge.** Zwei additive Felder kommen
+dazu, `presentation.event` (#193, unten) und `heatStartTimes` (#189, weiter
+unten). Ein Live Server bis 0.5.4 lehnt beide ab. Dazu kommen zwei
+Verhaltensänderungen bei Startlisten mit Heats (#199): Startzeiten erscheinen
+erst nach der Freigabe, auch die von Heat 1, und eine Wettkampfdatei setzt die
+Freigaben zurück. Die Grenze einer Startliste sinkt auf 10 000 Einträge. Alles
+das gehört in die Versionshinweise.
+
+**Version `0.5.5` (#193): Die Live-Ergebnisse stehen
 still, wenn die Bridge vor dem Live Server aktualisiert wird.** Die Darstellung
 reist mit jedem Snapshot und trägt `presentation.event`, sobald eine
 Veranstaltung gesetzt ist:
@@ -305,7 +314,9 @@ veröffentlicht die Bridge Startzeiten nur für freigegebene Heats, auch für
 Heat 1. Bis 0.5.4 erschien beim Import der Wettkampfdatei eines Techniksprints
 die Startzeit von Heat 1 sofort; ab 0.5.5 erscheinen die Teilnehmer sofort und
 die Startzeiten nach der Freigabe in Bridge Control, durch Ergebnisse oder
-durch erfasste Startzeiten. Das gehört in die Versionshinweise. Mit #189 sinkt außerdem die Grenze einer Startliste von
+durch erfasste Startzeiten. Eine Wettkampfdatei und „Neuer Wettkampf“ setzen
+die Freigaben zurück, ein Startlisten-Export nicht; Heats mit Ergebnissen gibt
+die Bridge danach selbst wieder frei. Das gehört in die Versionshinweise. Mit #189 sinkt außerdem die Grenze einer Startliste von
 20 000 auf 10 000 Einträge, für Import und Vertrag. Eine Bridge bis 0.5.4 darf
 größere Listen senden, die ein neuer Live Server ablehnt; praktisch ohne
 Belang, denn WinLaufen nimmt höchstens 2 000 Teilnehmer je Wettkampf an.

@@ -99,6 +99,9 @@ und Kapitel 4.3.4, Seite 60.
 Bridge Control ist die Einrichtungsseite von Sprecher-Web. Öffnen Sie sie am
 Rechner mit Sprecher-Web: Startmenü → **Sprecher-Web – Bridge Control öffnen**.
 
+Die Seite führt in nummerierten Schritten durch den Wettkampftag. Hier zählt
+Schritt **1 WinLaufen verbinden**.
+
 **Fall A:** Unter **Wo läuft WinLaufen?** ist **Auf diesem Computer** schon
 gewählt. Hier ist nichts einzutragen.
 
@@ -107,14 +110,14 @@ geändert hat:
 
 1. Unter **Wo läuft WinLaufen?** **Auf einem anderen Computer** wählen und die
    Adresse aus Schritt 2 eintragen, ohne `http://` und ohne Port.
-2. Auf **Speichern** klicken.
+2. In diesem Schritt auf **Speichern** klicken.
 3. Der Browser fragt nach Benutzer und Passwort: `admin` und das notierte Passwort.
 
 In beiden Fällen wechselt der Zustand nach wenigen Sekunden auf **Verbunden**.
 Liefert WinLaufen die Uhrzeit, steht dort **Daten aktuell**, und oben rechts
 läuft die Wettkampfzeit.
 
-   <img src="images/bridge-control-verbunden.png" alt="Bridge Control: Wo läuft WinLaufen, Zustand Daten aktuell, Live-Ergebnisse verbunden" width="600">
+   <img src="images/bridge-control-verbunden.png" alt="Bridge Control, Schritt 1 WinLaufen verbinden: Wo läuft WinLaufen, Zustand Daten aktuell" width="443">
 
 ### 5. Ergebnisse ansehen und weitergeben
 
@@ -123,13 +126,13 @@ läuft die Wettkampfzeit.
 
    <img src="images/ergebnisanzeige.png" alt="Ergebnisanzeige: LIVE-Tabelle einer Biathlon-Klasse mit Schießen, Gesamtzeit und Rückstand" width="600">
 
-3. Für andere Geräte im Netzwerk: In Bridge Control steht ganz oben unter
-   **Live-Ergebnisse im Browser** die Adresse **Für andere Geräte im Netzwerk**,
+3. Für andere Geräte im Netzwerk: In Bridge Control steht im letzten Schritt
+   **Live-Ergebnisse weitergeben** die Adresse **Für andere Geräte im Netzwerk**,
    zum Beispiel `http://192.168.1.30:44440/`. Mit **QR-Code** zeigen, speichern
    oder drucken Sie sie als Aushang; mit **Kopieren** übernehmen Sie sie, etwa
    für eine Nachricht.
 
-   <img src="images/bridge-control-ergebnisadressen.png" alt="Bridge Control: Live-Ergebnisse im Browser mit der Adresse für andere Geräte im Netzwerk (unkenntlich gemacht), den Schaltflächen Kopieren und QR-Code und darunter http://localhost:44440/" width="600">
+   <img src="images/bridge-control-ergebnisadressen.png" alt="Bridge Control: Live-Ergebnisse weitergeben mit der Adresse für andere Geräte im Netzwerk (unkenntlich gemacht), den Schaltflächen Kopieren und QR-Code und darunter http://localhost:44440/" width="443">
 
 Startliste importieren, Anzeige anpassen und den ganzen Wettkampftag
 beschreibt das [Bedienerhandbuch](BEDIENERHANDBUCH.md).

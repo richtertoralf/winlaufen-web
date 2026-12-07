@@ -7,7 +7,9 @@
 | Issue | Aufgabe | Status |
 |---|---|---|
 | [#189](https://github.com/richtertoralf/winlaufen-web/issues/189) | Techniksprint: Startzeiten aller Heats, Startlistenfreigabe | In Prüfung |
-| Release-PR | Release 0.5.5 bauen | Blockiert |
+| [#207](https://github.com/richtertoralf/winlaufen-web/issues/207) | Abschnitte von Staffel und Zwischenzeit richtig benennen | Gemergt |
+| [#209](https://github.com/richtertoralf/winlaufen-web/issues/209) | Linux-Paket ohne Anleitung, veralteter Sicherheitshinweis | Im Release-PR |
+| [#212](https://github.com/richtertoralf/winlaufen-web/pull/212) | Release-PR 0.5.5 | Abnahmelauf unter Windows offen |
 
 ## Danach, in dieser Reihenfolge
 
@@ -15,8 +17,6 @@
 |---|---|---|---|
 | [#191](https://github.com/richtertoralf/winlaufen-web/issues/191) | Live Server: Handle-Anstieg nach Wiederverbindungen klären | Geplant | 0.5.6 |
 | [#206](https://github.com/richtertoralf/winlaufen-web/issues/206) | LIVE springt bei Korrektur eines früheren Heats nicht zurück | Geplant | 0.5.6 |
-| [#207](https://github.com/richtertoralf/winlaufen-web/issues/207) | Abschnitte von Staffel und Zwischenzeit richtig benennen | Geplant | 0.5.6 |
-| [#209](https://github.com/richtertoralf/winlaufen-web/issues/209) | Linux-Paket ohne Anleitung, veralteter Sicherheitshinweis | Geplant | 0.5.6 |
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem Feldtest |
 | [#204](https://github.com/richtertoralf/winlaufen-web/issues/204) | WinLaufen-Datenwege vergleichen: Startlisten und Status | Geplant | – |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Blockiert | – |
@@ -24,7 +24,7 @@
 
 ## Blocker und Entscheidungen des Betreibers
 
-- **Release-PR 0.5.5:** Wartet auf den Auftrag des Betreibers. Danach folgen der Abnahmelauf unter Windows (#189), die Freigabe und der Tag.
+- **Release 0.5.5:** Der Release-PR steht. Nach dem Abnahmelauf unter Windows (#189) folgen die Freigabe und der Tag durch den Betreiber.
 - **#203:** Wartet auf die Befunde aus #204.
 
 ## Ideen ohne Issue

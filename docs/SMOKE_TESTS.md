@@ -642,6 +642,32 @@ Zeiten in MEZ.
 - Die Startlisten kamen über die Schnittstelle von Bridge Control (`POST`, angemeldet), nicht über die Dateiauswahl im Browser.
 - Nicht geprüft: Bridge und Live Server auf getrennten Rechnern; Linux.
 
+### Protokoll: Abnahme 0.5.5 mit WinLaufen 21.0, 07.12.2026
+
+Windows 11 Pro x64. Ausgangsstand ist die installierte Version `0.5.4`. Die
+Setup-EXE `winlaufen-web-0.5.5-windows-x64-setup.exe` wurde lokal aus dem
+Release-Branch `release/0.5.5` (`523bc92`) gebaut, mit denselben Schritten wie im
+Job `windows-package` (SHA-256 `A901A74F50C146F3CB640E63ADD3DA9F33CDBD25056D320BB1BC3DD437A882EE`).
+WinLaufen 21.0 lief mit Testdateien mit erfundenen Namen; ein zweiter Bediener
+hat es bedient. Zeiten in MEZ.
+
+| Schritt | Ergebnis |
+|---|---|
+| `winlaufen-web --upgrade <Setup-EXE> --yes`, WinLaufen getrennt | Benutzerkontensteuerung bestätigt, 21:03:06–21:03:34. `--version` meldet `0.5.5`, Bridge und Live Server laufen. Startliste (gen 41, 16 Einträge) und Darstellung unverändert |
+| Techniksprint `TS1.wtk`: Heat 1 mit erfassten Startzeiten und zwei Zielzeiten, ein Einlauf in Heat 2 | LIVE zeigt Heat 1, dann Heat 2. Je Einlauf ein Hinweis |
+| Korrektur in Heat 1 (StNr 2, 13:01:42.0 → 13:01:40.0), während Heat 2 läuft (#206) | Die Tabelle von Heat 1 hat die neue Rangfolge (StNr 2 0:01:09.8, StNr 1 0:01:10.0). LIVE bleibt bei Heat 2, `currentFinish` unverändert, kein neuer Einlaufhinweis |
+| `TS1.wtk` gespeichert und importiert (#189, #199) | Freigabe `results` [Heat 1, 2], `recorded` [Heat 1]. Veröffentlicht: Heat 1 mit erfassten Startzeiten (`13:00:00.4`), Heat 2 geplant (`14:00:00`), Heat 3 und 4 leer |
+| WinLaufen wechselt auf den Standardwettkampf `STD1.wtk`, drei Zielzeiten | LIVE „Herren 31 · Runde 1“ (#207), drei Einlaufhinweise. Die Freigabe der Techniksprint-Startliste bleibt unverändert, solange sie nicht ersetzt ist |
+| `STD1.wtk` importiert | 16 Einträge ohne Heats, Freigabe entfällt. Bridge Control zeigt keinen Schritt „Heats freigeben“; die Schritte rücken auf |
+| Speichern je Abschnitt (#133): nur Darstellung mit geänderter Nation, dazu ein fremdes Feld `sourceHost` | Nur die Darstellung ändert sich; Quelle und Ziele bleiben. Danach zurückgesetzt |
+
+**Grenzen:**
+- Zwei Aufrufe vor dem erfolgreichen endeten nach etwa zwei Minuten mit Code 2, weil die Benutzerkontensteuerung nicht bestätigt wurde. Installiert blieb `0.5.4`.
+- WinLaufen war um 21:03:04 beendet, vor dem Start des Setups. Das Setup beendet nur eigene Prozesse aus `C:\Program Files\WinLaufen Web` und läuft mit `CloseApplications=no`.
+- Den Klickweg aus Bridge Control gibt es erst nach der Veröffentlichung. Aktualisiert wurde mit dem Verwaltungskommando.
+- Die Startlisten und das Speichern je Abschnitt liefen über die Schnittstelle von Bridge Control (`POST`, angemeldet), nicht über den Browser. Die Seiten selbst sind ohne Browserfenster aufgenommen.
+- Nicht geprüft: getrennte Rechner; Linux.
+
 ---
 
 ## E — Fan-out
@@ -712,7 +738,7 @@ Takt der WinLaufen-Uhr. Die Kurve ist: sofort, nach 2 s, nach 5 s, danach alle
 
 ## Sicherheitshinweis für alle Szenarien
 
-Diese Version ist ein Prototyp für kontrollierte Netze und verwendet ein
-bekanntes Ingest-Secret. Port 44441 darf während der Tests nicht aus einem nicht
-vertrauenswürdigen Netz erreichbar sein. Details in README.md, Abschnitt
-„Known prototype security limitation".
+Jede Bridge hat einen eigenen Schlüssel und schreibt erst nach der einmaligen
+Freigabe am Live Server ([Bridge am Live Server freigeben](INSTALLATION.md#bridge-am-live-server-freigeben)).
+Bridge Control (TCP 44442) läuft über `http` und gehört nicht in ein nicht
+vertrauenswürdiges Netz.
