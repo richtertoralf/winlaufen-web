@@ -5,9 +5,14 @@
 /* Autorenregeln wie label{display:block} wuerden das hidden-Attribut sonst aushebeln. */
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.4}
+/* #133: Was per Fokus oder Sprung ins Bild kommt, verschwindet nicht unter der stehenden Kopfzeile. */
+html{scroll-padding-top:72px}
 :focus-visible{outline:2px solid var(--rp-focus);outline-offset:1px}
-/* Die Kopfzeile beginnt auf breiten Displays an derselben Kante wie das Formular. */
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:8px max(var(--pad),calc((100% - 932px)/2));background:var(--surface);border-bottom:1px solid var(--line-strong)}
+/* Die Kopfzeile beginnt auf breiten Displays an derselben Kante wie der Inhalt. #133: Sie bleibt beim
+   Scrollen stehen, damit Zustand von WinLaufen, Wettkampfzeit und Version immer sichtbar sind. */
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:8px max(var(--pad),calc((100% - 1320px)/2 + var(--pad)));background:var(--surface);border-bottom:1px solid var(--line-strong)}
+.brand{display:flex;flex-direction:column;gap:2px}
+.header-version{font-size:11px;color:var(--muted)}
 header strong{display:flex;flex-direction:column;font-size:16px;font-weight:800;line-height:1.15}
 header strong span{font-size:12px;font-weight:600;color:var(--muted)}
 .clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
@@ -21,15 +26,20 @@ header strong span{font-size:12px;font-weight:600;color:var(--muted)}
 #health.ok:before{background:var(--rp-ok)}
 .warn{color:var(--warn)}
 .muted{color:var(--muted)}
-main{max-width:900px;margin:0 auto;padding:16px var(--pad) 32px}
-/* Die Version steht bewusst nur hier unten und nimmt dem Header keinen Platz weg. */
+main{max-width:1320px;margin:0 auto;padding:16px var(--pad) 32px}
+/* #133: zwei Bereiche nebeneinander, sobald je 440 px Platz haben; schmal untereinander, Wettkampf zuerst. */
+.layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 16px;align-items:start}
+.area{min-width:0}
+.area-title{margin:4px 2px 8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.page-message:empty{display:none}
+.page-message{margin:0 0 10px;font-size:14px;color:var(--muted)}
 /* #13: Statusleiste, immer sichtbar am unteren Rand; die Ergebnisadressen oben bleiben das Wichtigste. */
 footer.version{position:sticky;bottom:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;padding:6px var(--pad);background:var(--surface);border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 footer.version button{min-height:28px;padding:2px 10px;font-size:12px}
 #update-status.available{color:var(--ink);font-weight:700}
 .update-facts{margin:8px 0;padding-left:18px;text-align:left;font-size:14px}
-#update-dialog,#competition-dialog{max-width:min(460px,92vw);padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius)}
-.maintenance{padding:8px var(--pad) 24px;color:var(--muted);font-size:11px;text-align:center}
+#update-dialog{max-width:min(460px,92vw);padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius)}
+.maintenance{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .maintenance p{margin:2px 0}
 section{margin-bottom:14px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 h1,h2{margin:0 0 10px;font-size:16px}
@@ -43,8 +53,22 @@ input[type=text],input:not([type]),input[type=password],select{width:100%;min-he
 input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--accent)}
 button{min-height:36px;padding:8px 14px;border:1px solid transparent;border-radius:var(--radius);background:var(--accent);color:var(--rp-on-accent);font:inherit;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6;cursor:default}
-/* Nur das Speichern ist die Hauptaktion. */
-#add,.remove,.mode-toggle{background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+/* Je Abschnitt ist nur sein Speichern oder Importieren die Hauptaktion; alles andere ist neutral. */
+#add,.remove,.mode-toggle,.neutral{background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+/* #133, UI-Standard: kritisch heißt rot umrandet mit „…“; der bestätigende zweite Schritt ist rot gefüllt. */
+.danger{background:var(--surface);border:2px solid var(--bad);color:var(--bad)}
+.armed{background:var(--bad);border-color:var(--bad);color:var(--rp-on-tally)}
+.confirm{margin-top:10px;padding:12px;border:1px solid var(--bad);border-radius:var(--radius)}
+.save-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px}
+.save-message{font-size:14px;color:var(--muted)}
+.file-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}
+.file-row label{margin:0}
+.startlist-summary{margin:0 0 10px;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.startlist-summary.empty{font-weight:400;color:var(--muted)}
+.startlist-summary small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted)}
+details.hints{margin-top:10px}
+details.hints summary{font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.password-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
 .mode-toggle{min-height:32px;padding:4px 10px;font-size:12px}
 .remove{color:var(--bad)}
 output{display:block;margin:6px 0;font-size:13px;color:var(--muted)}
@@ -64,7 +88,7 @@ input:disabled{background:var(--paper);color:var(--muted)}
 code{font-family:var(--rp-mono);font-size:.92em}
 /* Die Zustandsfarbe kommt aus der vom Skript gesetzten Klasse. */
 #source-status{margin:8px 0 0;font-size:14px}
-#message{margin-left:10px;font-size:14px;color:var(--muted)}
+
 /* #126: Adressen zum Weitergeben, ganz oben. Die Adresse selbst ist das Wichtigste. */
 .result-addresses{list-style:none;margin:10px 0 0;padding:0}
 .result-addresses li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}

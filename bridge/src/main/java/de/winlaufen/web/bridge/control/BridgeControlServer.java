@@ -49,6 +49,8 @@ public final class BridgeControlServer implements AutoCloseable {
 
     private static final int MAX_BODY_BYTES = 32_768;
     private static final int MAX_TARGETS = 32;
+    /** #133: what one save may change; "all" is the whole configuration as before. */
+    private static final Set<String> SAVE_SCOPES = Set.of("all", "source", "outputs", "presentation", "event");
 
     private final Supplier<ProtocolVariant> protocolVariant;
     private final BridgeControlAccounts accounts;
@@ -380,23 +382,33 @@ public final class BridgeControlServer implements AutoCloseable {
             return;
         }
         BridgeConfig old = config.get();
+        // #133: Bridge Control saves each section on its own. A scope takes only its own fields
+        // from the form and keeps everything else as stored; "all" is the former whole-page save.
         String scope = form.getOrDefault("scope", "all");
-        if (!"all".equals(scope) && !"outputs".equals(scope)) {
+        if (!SAVE_SCOPES.contains(scope)) {
             throw new IllegalArgumentException("Unbekannter Speicherbereich");
         }
-        boolean outputsOnly = "outputs".equals(scope);
+        boolean all = "all".equals(scope);
+        boolean source = all || "source".equals(scope);
+        boolean outputs = all || "outputs".equals(scope);
+        boolean display = all || "presentation".equals(scope);
+        boolean event = all || "event".equals(scope);
+        PresentationConfig stored = old.presentation();
         BridgeConfig next = new BridgeConfig("WINLAUFEN",
-                outputsOnly ? old.sourceHost()
-                        : BridgeConfigStore.validateConfiguredHost(required(form, "sourceHost")),
+                source ? BridgeConfigStore.validateConfiguredHost(required(form, "sourceHost"))
+                        : old.sourceHost(),
                 old.controlBindAddress(), old.controlPort(),
-                targets(form, old),
-                outputsOnly ? old.presentation()
-                        : new PresentationConfig(on(form, "showClub"), on(form, "showAssociation"),
-                        on(form, "showNation"), on(form, "showShooting"),
-                        on(form, "showPublicMessages"), event(form, old)),
-                // A client without the field (older page, outputs-only save) keeps the stored zone:
+                outputs ? targets(form, old) : old.targets(),
+                new PresentationConfig(
+                        display ? on(form, "showClub") : stored.showClub(),
+                        display ? on(form, "showAssociation") : stored.showAssociation(),
+                        display ? on(form, "showNation") : stored.showNation(),
+                        display ? on(form, "showShooting") : stored.showShooting(),
+                        display ? on(form, "showPublicMessages") : stored.showPublicMessages(),
+                        event ? event(form, old) : stored.event()),
+                // A client without the field (older page, another section) keeps the stored zone:
                 // the whole configuration is rewritten from what is passed here.
-                outputsOnly || !form.containsKey("competitionTimeZone") ? old.competitionTimeZone()
+                !source || !form.containsKey("competitionTimeZone") ? old.competitionTimeZone()
                         : BridgeConfigStore.validateCompetitionTimeZone(form.get("competitionTimeZone")));
         store.save(next);
         changed.accept(next);

@@ -49,7 +49,7 @@ Danach, in dieser Reihenfolge. Die Zeile zu #129 ist der Rest des Vorrangs nach 
 
 | Issue | Ziel | Hinweis |
 |---|---|---|
-| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Design, Softwareergonomie und Usability untersuchen und bewerten | unverbindlicher Prüf- und Konzeptauftrag nach 0.5.2; möglicher Umsetzungshorizont 0.5.3, über eine Umsetzung ist nicht entschieden |
+| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Design, Softwareergonomie und Usability untersuchen und bewerten | Bridge Control (Abschnitt 6.1) ist untersucht ([Befunde und Vorschlag](https://github.com/richtertoralf/winlaufen-web/issues/133#issuecomment-7489073482)) und wird für 0.5.5 nach dem Wettkampftag neu geordnet (Entscheidung vom 07.12.2026). Ergebnisanzeige (6.2) und übergreifende Grundsätze (6.3, 9) bleiben offen. |
 
 ## P3 – später und Wartung
 

@@ -962,14 +962,19 @@ Speichert die Konfiguration aus dem Formular der Oberfläche.
 - `Content-Type: application/x-www-form-urlencoded`, sonst `415`
 - `Origin` muss passen, sonst `403`
 - Body maximal 32 768 Byte, sonst `413`
-- Optionaler `scope`: `all` (Default) oder `outputs`; andere Werte ergeben `400`.
-  `outputs` validiert und ersetzt nur Targets und übernimmt die gespeicherte
-  Quelle und Darstellung unverändert.
-- Bei `all` ist `sourceHost` erforderlich. `""` speichert den Zustand
+- Optionaler `scope`, ein Abschnitt von Bridge Control (#133); andere Werte
+  ergeben `400`. Jeder Bereich validiert und ersetzt nur seine eigenen Felder
+  und übernimmt alles andere unverändert aus der gespeicherten Konfiguration:
+  - `all` (Default): alles wie bisher;
+  - `source`: `sourceHost` und `competitionTimeZone`;
+  - `outputs`: die Targets;
+  - `presentation`: die Schalter der öffentlichen Darstellung;
+  - `event`: Titel, Ort und Datum der Veranstaltung.
+- Bei `all` und `source` ist `sourceHost` erforderlich. `""` speichert den Zustand
   „Remote-Quelle noch nicht konfiguriert“. Nichtleere Hosts werden weiterhin
   validiert; fehlende oder ungültige Felder ergeben `400` mit
   `{"error": "..."}`
-- Optionales `competitionTimeZone` (nur bei `all`): IANA-Name der
+- Optionales `competitionTimeZone` (nur bei `all` und `source`): IANA-Name der
   Wettkampf-Zeitzone; `""` setzt den Standard `Europe/Berlin`. Eine unbekannte
   Kennung ergibt `400`, und nichts wird gespeichert. Fehlt das Feld, bleibt der
   gespeicherte Wert erhalten. Die Zone gilt ab dem nächsten Uhrtelegramm.

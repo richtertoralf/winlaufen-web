@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -266,6 +267,51 @@ class BridgeControlConfigZoneTest {
         assertEquals(saved, current.get());
         assertEquals(saved, store.load());
         assertEquals(400, post("scope=unknown&targetCount=0").statusCode());
+    }
+
+    /**
+     * #133: each section saves on its own. A scope takes only its own fields and keeps the rest as
+     * stored, even if the page sends the other fields along or leaves them out.
+     */
+    @Test
+    void eachSectionSavesOnlyItsOwnFields() throws Exception {
+        String target = "&targetCount=1&target.0.id=club&target.0.type=SELFHOST"
+                + "&target.0.enabled=on&target.0.endpoint="
+                + "wss://club.example/bridge/v1/channels/local&target.0.channelId=local";
+        assertEquals(200, post("sourceHost=192.168.95.20&competitionTimeZone=Europe/Vienna&showClub=on"
+                + "&eventTitle=Stadtlauf" + target).statusCode());
+        BridgeConfig before = current.get();
+
+        // Presentation: only the checkboxes; targets, source, zone and event stay.
+        assertEquals(200, post("scope=presentation&showNation=on&targetCount=0&sourceHost=").statusCode());
+        BridgeConfig afterPresentation = current.get();
+        assertEquals(before.targets(), afterPresentation.targets(), "the targets are not emptied");
+        assertEquals(before.sourceHost(), afterPresentation.sourceHost());
+        assertEquals(before.competitionTimeZone(), afterPresentation.competitionTimeZone());
+        assertEquals(before.presentation().event(), afterPresentation.presentation().event());
+        assertFalse(afterPresentation.presentation().showClub());
+        assertTrue(afterPresentation.presentation().showNation());
+
+        // Event: only title, place and date.
+        assertEquals(200, post("scope=event&eventTitle=Vereinsmeisterschaft&targetCount=0").statusCode());
+        BridgeConfig afterEvent = current.get();
+        assertEquals("Vereinsmeisterschaft", afterEvent.presentation().event().title());
+        assertEquals(afterPresentation.targets(), afterEvent.targets());
+        assertEquals(afterPresentation.sourceHost(), afterEvent.sourceHost());
+        assertTrue(afterEvent.presentation().showNation(), "the checkboxes stay");
+
+        // Source: only host and zone, without any target in the request.
+        assertEquals(200, post("scope=source&sourceHost=WINLAUFEN-PC&competitionTimeZone=").statusCode());
+        BridgeConfig afterSource = current.get();
+        assertEquals("WINLAUFEN-PC", afterSource.sourceHost());
+        assertEquals(afterEvent.targets(), afterSource.targets());
+        assertEquals(afterEvent.presentation(), afterSource.presentation());
+        assertEquals(afterSource, store.load(), "file and running configuration agree");
+
+        // A section with an invalid value changes nothing.
+        assertEquals(400, post("scope=source&sourceHost=http://invalid").statusCode());
+        assertEquals(afterSource, current.get());
+        assertEquals(afterSource, store.load());
     }
 
     @Test

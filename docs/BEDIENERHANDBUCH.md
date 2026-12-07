@@ -244,8 +244,9 @@ Ergebnisse kommen trotzdem an, nur die Wettkampfzeit bleibt leer (`--:--:--`).
 Bridge Control öffnen Sie am Rechner mit Sprecher-Web über das Startmenü:
 **Sprecher-Web – Bridge Control öffnen**, von einem anderen Gerät wie unter
 [Bridge Control öffnen](#bridge-control-öffnen-und-anmelden) beschrieben.
-Ansehen geht ohne Anmeldung. Oben im
-Abschnitt **WinLaufen** steht der Zustand der Verbindung:
+Ansehen geht ohne Anmeldung. Den Zustand der Verbindung zeigt die Kopfzeile,
+die beim Blättern stehen bleibt; ausführlich steht er im Abschnitt
+**WinLaufen**:
 
 | Zustand | Bedeutung |
 |---|---|
@@ -297,6 +298,14 @@ es auch über einen Tunnel: [Bridge Control über SSH](INSTALLATION.md#74-bridge
 Bridge Control gehört nicht ins öffentliche Internet: Es läuft über `http`, und
 ansehen kann es jeder, der den Port erreicht. Die Ergebnisanzeige ist davon
 unabhängig.
+
+Die Seite ist nach dem Wettkampftag geordnet. Links steht **Wettkampf**:
+Startliste mit Import und Freigabe der Heats, Veranstaltung und **Neuer
+Wettkampf …**. Rechts stehen **Ergebnisse und Verbindungen**: die Adresse zum
+Weitergeben, WinLaufen, weitere Übertragung und öffentliche Darstellung. Auf
+schmalen Bildschirmen steht beides untereinander, der Wettkampf zuerst. Unten
+folgt **Wartung** mit Passwort und Hinweisen zum Aktualisieren. Jeder
+Abschnitt hat sein eigenes **Speichern**; es speichert nur diesen Abschnitt.
 
 Ansehen können Sie Bridge Control ohne Anmeldung. **Zum Speichern fragt der
 Browser einmal nach Benutzer und Passwort:** Benutzer `admin` und das Passwort,
@@ -358,11 +367,12 @@ So importieren Sie:
    der Wettkampfdatei. Weil WinLaufen auch ungenutzte Heats mit Startzeiten
    füllt, erscheinen die Teilnehmer sofort, die Startzeiten aber erst, wenn Sie
    die Heats freigeben (siehe unten).
-2. In Bridge Control zum Abschnitt **Startliste** blättern.
+2. In Bridge Control steht der Abschnitt **Startliste** links oben.
 3. **Datei auswählen** und **Startliste importieren** anklicken.
 4. Bei Erfolg erscheint „Startliste erfolgreich importiert“ mit Teilnehmerzahl,
-   Klassenzahl und Generation; darüber steht der neue Bestand. Solange nichts
-   importiert wurde, steht dort **Keine Startliste importiert**.
+   Klassenzahl und Generation. Darüber steht der neue Bestand in einer Zeile:
+   Datei, Quelle, Teilnehmer und Klassen. Solange nichts importiert wurde,
+   steht dort **Keine Startliste importiert**.
 
 Vier Dinge sind wichtig:
 
@@ -411,8 +421,9 @@ Zuschauer sehen: Verein, Verband, Nation, Schießen sowie
 WinLaufen-Nachrichten. Nach **Speichern** wirken Änderungen sofort in allen
 Browsern.
 
-Unter **Veranstaltung** stehen **Titel**, **Ort** und **Datum**, die die
-Ergebnisanzeige über den Reitern zeigt:
+Im Abschnitt **Veranstaltung**, links unter der Startliste, stehen **Titel**,
+**Ort** und **Datum**, die die Ergebnisanzeige über den Reitern zeigt. Er hat
+sein eigenes **Speichern**:
 
 - Haben Sie eine Wettkampfdatei importiert, stehen ihre Werte grau in den
   Feldern und darunter mit dem Dateinamen. Lassen Sie ein Feld leer, gilt der
@@ -420,8 +431,9 @@ Ergebnisanzeige über den Reitern zeigt:
 - Ein Eintrag hier geht vor, etwa wenn der Titel in WinLaufen fehlt oder für
   die Zuschauer anders lauten soll. Ohne Wettkampfdatei tragen Sie die Werte
   einfach selbst ein.
-- **Werte der Wettkampfdatei verwenden** leert die Felder; nach **Speichern**
-  gelten wieder die Werte aus der Datei.
+- **Werte der Wettkampfdatei verwenden** erscheint, wenn eine Wettkampfdatei
+  importiert ist. Es leert die Felder; nach **Speichern** gelten wieder die
+  Werte aus der Datei.
 - Eine neu importierte Wettkampfdatei und **Neuer Wettkampf** löschen Ihre
   Einträge; danach gelten die Werte der Datei. So steht kein Titel des vorigen
   Wettkampfs über dem nächsten. Korrigieren Sie Titel, Ort oder Datum deshalb
@@ -555,7 +567,8 @@ Sauber trennen Sie die Wettkämpfe mit **Neuer Wettkampf …** in Bridge Control
 
 1. In WinLaufen den neuen Wettkampf öffnen.
 2. In Bridge Control **Neuer Wettkampf …** anklicken und anmelden, falls der
-   Browser fragt.
+   Browser fragt. Die Rückfrage erscheint im selben Abschnitt; **Abbrechen**
+   schließt sie, ohne etwas zu ändern.
 3. Optional die Startliste des neuen Wettkampfs auswählen.
 4. **Neuen Wettkampf beginnen** anklicken.
 

@@ -316,9 +316,14 @@ class BridgeControlUiContractTest {
         String html = resource("/bridge-control/index.html");
         String script = resource("/bridge-control/control.js");
         String section = between(html, "<section id=\"competition\">", "</section>");
-        String dialog = collapse(between(html, "<dialog id=\"competition-dialog\"", "</dialog>"));
-
-        assertTrue(section.contains("Neuer Wettkampf …"));
+        // #133, UI-Standard: a critical action is outlined red, ends with "…" and asks the second
+        // step in the same tile, not in a window of its own.
+        String dialog = collapse(between(html, "<div id=\"competition-confirm\" class=\"confirm\" hidden>",
+                "<p id=\"competition-result\""));
+        assertFalse(html.contains("<dialog id=\"competition-dialog\""), "no window of its own");
+        assertTrue(section.contains("<div id=\"competition-confirm\""), "the second step sits in the tile");
+        assertTrue(section.contains("id=\"competition-open\" class=\"danger\">Neuer Wettkampf …</button>"));
+        assertTrue(dialog.contains("id=\"competition-start\" class=\"armed\""), "the confirmation is filled red");
         assertTrue(dialog.contains("Ergebnisse, aktueller Einlauf, WinLaufen-Nachricht und Startliste des bisherigen "
                 + "Wettkampfs werden auf allen Live-Servern gelöscht."));
         assertTrue(dialog.contains("Einstellungen, Passwort und Verbindungen bleiben erhalten."));
@@ -567,7 +572,8 @@ class BridgeControlUiContractTest {
         String script = resource("/bridge-control/control.js");
         assertTrue(html.contains("id=\"save-outputs\" formnovalidate"));
         assertTrue(script.contains("input.reportValidity()"));
-        assertTrue(script.contains("body.set('scope', 'outputs')"));
+        assertTrue(script.contains("const scope = submitter?.dataset.scope || 'all';"));
+        assertTrue(script.contains("body.set('scope', scope);"));
         assertTrue(script.contains("node.dataset.saved === 'false'"));
         assertTrue(script.contains("Nicht gespeichert"));
         assertTrue(script.contains("Gespeichert · Noch kein Status"));
@@ -576,7 +582,7 @@ class BridgeControlUiContractTest {
         assertTrue(script.contains("die bisherige Quelle bleibt aktiv"));
         assertTrue(script.contains("Gespeichert; Aktualisieren der Anzeige fehlgeschlagen"));
         assertTrue(script.contains("persisted = true;"));
-        assertTrue(script.contains("showConfig(savedConfig, !outputsOnly)"));
+        assertTrue(script.contains("showConfig(savedConfig, scope)"));
         assertTrue(script.contains("addTarget(value, true)"));
     }
 
@@ -628,8 +634,10 @@ class BridgeControlUiContractTest {
     void keepsTheStartListImportOutOfTheConfigurationForm() throws Exception {
         String html = resource("/bridge-control/index.html");
 
-        assertTrue(html.indexOf("id=\"startlist\"") > html.indexOf("</form>"),
-                "the start list section stands after the configuration form, not inside it");
+        String configForm = between(html, "<form id=\"config\"", "</form>");
+        assertFalse(configForm.contains("id=\"startlist\""),
+                "the start list section stands outside the configuration form, not inside it");
+        assertFalse(configForm.contains("type=\"file\""), "no file input belongs to the configuration form");
         assertFalse(collapse(html).contains("type=\"file\" name="),
                 "the file input carries no form field name");
     }
@@ -653,11 +661,14 @@ class BridgeControlUiContractTest {
                 "the empty state is named instead of showing zero participants");
         assertTrue(script.contains("!startList.generation"),
                 "generation 0 decides the empty state, not the participant count");
-        for (String label : new String[] {"Datei:", "Quelle:", "Generation:", "Teilnehmer:",
-                "Klassen:"}) {
-            assertTrue(script.contains("['" + label + "'"), "missing status row " + label);
+        // #133: one line with file, source, participants and classes; the generation stays as a
+        // diagnostic in the title.
+        for (String part : new String[] {"startList.sourceLabel,", "SOURCE_NAMES[startList.source]",
+                "`${startList.entryCount} Teilnehmer`", "classesText(startList.classCount)"}) {
+            assertTrue(script.contains(part), "missing summary part " + part);
         }
-        assertTrue(script.contains("cell.textContent = value"),
+        assertTrue(script.contains("status.title = `Generation ${startList.generation}`"));
+        assertTrue(script.contains("status.textContent = parts.join(' · ');"),
                 "server values are written as text, never as markup");
         assertFalse(script.contains("innerHTML"), "the surface never assembles markup from data");
     }
@@ -753,6 +764,47 @@ class BridgeControlUiContractTest {
         assertFalse(css.contains("prefers-color-scheme"), "the operator decides, not the operating system");
         assertTrue(css.contains("#health.ok,#source-status.ok{color:var(--ink)}"),
                 "green is a dot, never the text of the normal source state");
+    }
+
+    /**
+     * #133: the page follows the competition day. The competition area with start list, event and
+     * "Neuer Wettkampf" comes first, then result address and connections, then maintenance; the
+     * header stays visible and names the version; every section saves on its own.
+     */
+    @Test
+    void followsTheCompetitionDayAndSavesEachSectionOnItsOwn() throws Exception {
+        String html = resource("/bridge-control/index.html");
+        String css = collapse(resource("/bridge-control/control.css"));
+
+        int competition = html.indexOf("<p class=\"area-title\">Wettkampf</p>");
+        int connections = html.indexOf("<p class=\"area-title\">Ergebnisse und Verbindungen</p>");
+        int maintenance = html.indexOf("<p class=\"area-title\">Wartung</p>");
+        assertTrue(competition > 0 && competition < connections && connections < maintenance,
+                "competition first, then results and connections, then maintenance");
+        assertTrue(html.indexOf("<section id=\"startlist\">") < html.indexOf("<section id=\"event\">")
+                && html.indexOf("<section id=\"event\">") < html.indexOf("<section id=\"competition\">"),
+                "start list, event, new competition");
+        assertTrue(html.indexOf("id=\"startlist-import\"") < html.indexOf("id=\"heat-release\""),
+                "the import stands right under the summary, the heat release below it");
+        assertTrue(css.contains("header{position:sticky;top:0;"), "the header stays visible");
+        assertTrue(html.contains("<small id=\"header-version\" class=\"header-version\">Version "),
+                "the header names the version");
+        assertTrue(css.contains("grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))"),
+                "two areas side by side where there is room, one below the other otherwise");
+
+        for (String scope : new String[]{"source", "outputs", "presentation", "event"}) {
+            assertEquals(1, occurrences(html, "data-scope=\"" + scope + "\""), "one save for " + scope);
+        }
+        assertEquals(4, occurrences(html, "formnovalidate data-scope="),
+                "every save checks only its own fields");
+        assertFalse(html.contains("<button type=\"submit\">Speichern</button>"),
+                "no save for the whole page any more");
+        assertTrue(between(html, "<section id=\"password\">", "</section>").contains("<div id=\"maintenance\""),
+                "update and password hints sit under maintenance");
+        assertTrue(html.contains("id=\"event-from-file\" class=\"neutral\" hidden"),
+                "restoring the file values is a neutral button, shown only with a competition file");
+        assertTrue(resource("/bridge-control/control.js")
+                .contains("document.querySelector('#event-from-file').hidden = !file;"));
     }
 
     /** #38: the import result says how the file was read. */

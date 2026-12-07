@@ -114,13 +114,18 @@ class BridgeControlEventTest {
     }
 
     @Test
-    void theFieldsSitInThePublicPresentationSectionAndTheFileValuesShowAsHints() throws Exception {
+    void theFieldsSitInTheirOwnSectionOfTheConfigurationFormAndTheFileValuesShowAsHints() throws Exception {
         String page = get("/").body();
-        int section = page.indexOf("<h2>Öffentliche Darstellung</h2>");
-        for (String field : new String[]{"name=\"eventTitle\"", "name=\"eventPlace\"", "name=\"eventDate\""}) {
+        // #133: the event has its own section in the competition area; the fields still belong to
+        // the configuration form through form="config" and save as the scope "event".
+        int section = page.indexOf("<section id=\"event\">");
+        for (String field : new String[]{"name=\"eventTitle\" form=\"config\"",
+                "name=\"eventPlace\" form=\"config\"", "name=\"eventDate\" form=\"config\""}) {
             int at = page.indexOf(field);
             assertTrue(section > 0 && at > section && at < page.indexOf("</section>", section), field);
         }
+        assertTrue(page.substring(section, page.indexOf("</section>", section))
+                .contains("data-scope=\"event\""), "the section saves on its own");
         assertTrue(page.contains("id=\"event-from-file\""));
         String js = get("/assets/control.js").body();
         assertTrue(js.contains("if (name !== 'event') form.elements[name].checked = checked;"),

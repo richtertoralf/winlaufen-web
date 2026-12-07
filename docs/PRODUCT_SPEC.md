@@ -327,9 +327,19 @@ Private-/Domain-Netze an; der Uninstaller entfernt nur diese eigenen Regeln.
 
 Bridge Control konfiguriert und zeigt den Bridge-Zustand.
 
+Die Seite folgt dem Wettkampftag (#133, Entscheidung vom 07.12.2026): zuerst
+der Bereich **Wettkampf** mit Startliste (Import und Heat-Freigabe),
+Veranstaltung und „Neuer Wettkampf“, daneben auf breiten Bildschirmen, sonst
+darunter, **Ergebnisse und Verbindungen**, zuletzt **Wartung**. Die Kopfzeile
+mit Zustand von WinLaufen, Wettkampfzeit und Version bleibt beim Blättern
+stehen. Jeder Abschnitt speichert für sich und ändert nur seine eigenen
+Felder. „Neuer Wettkampf …“ ist nach dem UI-Standard eine kritische Handlung:
+rot umrandet, mit der Rückfrage in derselben Kachel.
+
 Mindestens vorhanden:
 
-- ganz oben die Adressen der Live-Ergebnisse zum Weitergeben, von der Bridge
+- die Adressen der Live-Ergebnisse zum Weitergeben, auf breiten Bildschirmen
+  oben neben der Startliste, von der Bridge
   ermittelt, mit Kopieren, QR-Code, Speichern, Drucken und Hinweisen zur
   Erreichbarkeit (#126; Ableitung in
   [INSTALLATION.md](INSTALLATION.md#ergebnisadressen-in-bridge-control)),
