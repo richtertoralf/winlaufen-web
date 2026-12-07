@@ -1,9 +1,37 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 06.12.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 07.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
+
+**Version `0.5.5`.** Dieses Release bringt Startlisten mit Heats, eine
+Ergebnisanzeige für jede Bildschirmgröße und eine Bridge Control, die als
+Ablauf durch den Wettkampf führt:
+
+- **Techniksprint, Alpine Fahrformen, Target Sprint** (#189): Die Startzeiten
+  aller Heats kommen aus Export und Wettkampfdatei; die Read API trägt sie je
+  Eintrag als `heatStartTimes`.
+- **Freigabe der Heats** (#199): Veröffentlicht werden nur Startzeiten
+  freigegebener Heats, auch von Heat 1. Frei gibt der Bediener in Bridge
+  Control, ein Ergebnis des Heats oder eine erfasste Startzeit. Eine
+  Wettkampfdatei und „Neuer Wettkampf“ setzen die Freigaben zurück.
+- **Heats und Runden in der Ergebnisanzeige** (#200, teilweise): Auswahl des
+  Heats in der Startliste und der Runde in den Ergebnissen, Bezeichnung nach der
+  Wettkampfart aus WinLaufen.
+- **Ergebnisanzeige auf jeder Bildschirmgröße** (#188, #192): ohne
+  Informationsverlust und ohne seitliches Scrollen; LIVE folgt dem Einlauf,
+  Kopfzeile und Führender bleiben stehen.
+- **Veranstaltung** (#193): Titel, Ort und Datum aus der Wettkampfdatei stehen
+  über den Reitern; in Bridge Control überschreibbar.
+- **Bridge Control** (#133): sieben nummerierte Schritte aus Sicht des
+  Bedieners, je mit einem Satz, warum; Speichern je Abschnitt mit „Nicht
+  gespeichert“; auf einem Full-HD-Bildschirm ohne Scrollen.
+
+Bei getrennten Rechnern zuerst den Live Server aktualisieren
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+<details><summary>Version 0.5.4</summary>
 
 **Version `0.5.4`.** Dieses Release behebt Fehler beim Import der Startliste und
 beim Klassennamen, gefunden bei der Prüfung vieler Wettkampfformen mit
@@ -249,6 +277,8 @@ Die Grenzen aus [Einsatzgrenzen](INSTALLATION.md#einsatzgrenzen) gelten für
 `0.5.4`. In `0.4.5` hatte Bridge Control noch keine Anmeldung, und der
 Bridge-Ingest verwendete ein bekanntes Default-Secret; beides ist mit `0.5.0`
 abgelöst (#56, #14, #34).
+
+</details>
 
 ## Abnahmestand
 
