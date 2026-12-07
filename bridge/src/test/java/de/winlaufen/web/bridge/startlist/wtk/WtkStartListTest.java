@@ -60,7 +60,9 @@ class WtkStartListTest {
             // first line counts; a status after a time changes nothing; hundredths as recorded
             "G1", "G1zeit", "G1doppelt", "G1hundertstel",
             // #175 in a pursuit of a series
-            "G2"})
+            "G2",
+            // #219: every participant field filled (nation, FIS code, special characters)
+            "A_Einzelstart", "A_Massenstart", "A_Jagdstart", "A_Staffel"})
     void equalsWinLaufenExport(String name) throws IOException {
         StartListImport parsed = StartListParser.parse(resource(name + ".wtk"), name + ".wtk");
         assertEquals(StartListSource.IMPORT_WTK, parsed.source());
@@ -166,7 +168,7 @@ class WtkStartListTest {
      * times, which are kept. No start time was recorded, so all of them are planned.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"TS1", "TS3"})
+    @ValueSource(strings = {"TS1", "TS3", "A_Techniksprint"})
     void aTechniqueSprintEqualsWinLaufenExportInEveryHeat(String name) throws IOException {
         StartListImport parsed = StartListParser.parse(resource(name + ".wtk"), name + ".wtk");
         Map<String, StartListEntry> actual = new LinkedHashMap<>();
