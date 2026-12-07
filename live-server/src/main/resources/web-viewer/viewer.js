@@ -156,7 +156,13 @@ function displayRoundOrHeat(rawRoundOrHeat) { return rawRoundOrHeat + 1; }
 // #200: "Heat" heisst eine Runde bei den Wettkampfarten mit Heats, wie WinLaufen sie selbst
 // mitliefert; sonst bleibt die neutrale Bezeichnung, auch bei einer stehengebliebenen Startliste.
 const HEAT_COMPETITIONS = new Set(['Techniksprint', 'Alpine Fahrformen', 'Target Sprint']);
-function roundLabel() { return HEAT_COMPETITIONS.has(state?.competition?.type?.trim()) ? 'Heat' : 'Runde/Durchgang'; }
+// #207: Im Standardwettkampf, auch bei Staffel und mehreren Zeitnahmen, ist der Abschnitt die
+// Position der Zeitnahme; WinLaufen nennt sie selbst "Runde".
+function roundLabel() {
+  const type = state?.competition?.type?.trim();
+  if (HEAT_COMPETITIONS.has(type)) return 'Heat';
+  return type === 'Standardwettkampf' ? 'Runde' : 'Runde/Durchgang';
+}
 function renderTables() {
   const classes = state.competition?.classes || [];
   // Ein Uhrtelegramm laesst die Klassenliste unveraendert. Die Auswahl wird deshalb nur
