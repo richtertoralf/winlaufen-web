@@ -588,15 +588,23 @@ async function load() {
   showStatus(status);
 }
 
-function showConfig(config, includeSourceAndPresentation = true) {
-  if (includeSourceAndPresentation) {
+/**
+ * #133: Nach dem Speichern eines Abschnitts zeigt nur dieser Abschnitt den gespeicherten Stand; offene
+ * Eingaben in den anderen Abschnitten bleiben stehen. Beim Laden ist der Bereich „all“.
+ */
+function showConfig(config, scope = 'all') {
+  const all = scope === 'all';
+  if (all || scope === 'source') {
     showSourceHost(config.sourceHost);
     form.elements.competitionTimeZone.value = config.competitionTimeZone || '';
+  }
+  if (all || scope === 'presentation') {
     for (const [name, checked] of Object.entries(config.presentation)) {
       if (name !== 'event') form.elements[name].checked = checked;
     }
-    showOperatorEvent(config.presentation.event);
   }
+  if (all || scope === 'event') showOperatorEvent(config.presentation.event);
+  if (!all && scope !== 'outputs') return;
   targets.replaceChildren();
   localTargets.replaceChildren();
   nextTargetOrder = 0;
@@ -918,10 +926,33 @@ function localTime(iso) {
 }
 
 /** #193: In der Konfiguration stehen nur die Einträge des Bedieners. */
+let savedOperatorEvent = null;
+let fileEvent = null;
 function showOperatorEvent(event) {
+  savedOperatorEvent = event || null;
   form.elements.eventTitle.value = (event && event.title) || '';
   form.elements.eventPlace.value = (event && event.place) || '';
   form.elements.eventDate.value = (event && event.date) || '';
+  showEventShown();
+}
+
+/**
+ * #133: Was jetzt über der Ergebnisanzeige steht, je Feld der gespeicherte Eintrag des Bedieners oder
+ * sonst der Wert der Wettkampfdatei, wie die Bridge es auflöst. So sieht der Bediener ohne Knopf, dass
+ * die Werte der Datei schon gelten.
+ */
+function showEventShown() {
+  const pick = field => (savedOperatorEvent && savedOperatorEvent[field]) || (fileEvent && fileEvent[field]) || '';
+  const values = [pick('date'), pick('place'), pick('title')].filter(Boolean);
+  const own = Boolean(savedOperatorEvent && (savedOperatorEvent.title || savedOperatorEvent.place
+    || savedOperatorEvent.date));
+  // Werte kommen vom Server; textContent verhindert jede Auswertung als Markup.
+  document.querySelector('#event-shown').textContent = values.length
+    ? `Jetzt über der Ergebnisanzeige: ${values.join(' · ')}`
+    : fileEvent ? 'Jetzt über der Ergebnisanzeige: nichts, die Wettkampfdatei nennt weder Titel noch Ort noch Datum'
+      : 'Jetzt über der Ergebnisanzeige: nichts, es ist weder eine Wettkampfdatei importiert noch etwas eingetragen';
+  // Nur eigene Einträge lassen sich entfernen; ohne Wettkampfdatei gäbe es danach nichts anzuzeigen.
+  document.querySelector('#event-from-file').hidden = !(fileEvent && own);
 }
 
 /**
@@ -949,6 +980,8 @@ async function followOperatorEvent(startList) {
 function showFileEvent(startList) {
   const file = startList && startList.competitionInfo;
   const event = (file && file.event) || {};
+  fileEvent = file ? event : null;
+  showEventShown();
   form.elements.eventTitle.placeholder = event.title || '';
   form.elements.eventPlace.placeholder = event.place || '';
   form.elements.eventDate.placeholder = event.date || '';
@@ -962,8 +995,30 @@ document.querySelector('#event-from-file').addEventListener('click', () => {
   form.elements.eventTitle.value = '';
   form.elements.eventPlace.value = '';
   form.elements.eventDate.value = '';
-  document.querySelector('#message').textContent = 'Felder geleert. Mit „Speichern“ gelten die Werte der Wettkampfdatei.';
+  const note = document.querySelector('#event .save-message');
+  note.textContent = 'Nicht gespeichert: Mit „Speichern“ gelten wieder die Werte der Wettkampfdatei.';
+  note.className = 'save-message warn';
 });
+
+/**
+ * #133: Wer in einem Abschnitt etwas ändert, sieht dort sofort „Nicht gespeichert“, bis er speichert.
+ * Gilt für die Felder der Konfiguration und für die Häkchen der Heat-Freigabe; Dateiauswahl und
+ * Passwort haben eigene Knöpfe und Meldungen.
+ */
+function markUnsaved(event) {
+  const field = event.target;
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) return;
+  if (field.type === 'file' || field.type === 'password') return;
+  const release = field.closest('#heat-release');
+  if (!release && field.form !== form && !field.closest('#targets, #local-targets')) return;
+  const note = release ? document.querySelector('#heat-release-message')
+    : field.closest('section')?.querySelector('.save-message');
+  if (!note) return;
+  note.textContent = 'Nicht gespeichert';
+  note.className = release ? 'warn' : 'save-message warn';
+}
+document.addEventListener('input', markUnsaved);
+document.addEventListener('change', markUnsaved);
 
 /**
  * #199: Häkchen je Heat einer Startliste mit Heats. Durch Ergebnisse oder erfasste Startzeiten
@@ -1025,35 +1080,37 @@ document.querySelector('#heat-release-save').addEventListener('click', async eve
 function showStartList(startList) {
   const status = document.querySelector('#startlist-status');
   status.replaceChildren();
+  status.removeAttribute('title');
   showFileEvent(startList);
   showChanges(startList);
   showHeatRelease(startList);
   if (!startList || !startList.generation) {
-    const note = document.createElement('dd');
-    note.className = 'hint';
-    note.textContent = 'Keine Startliste importiert';
-    status.append(note);
+    status.className = 'startlist-summary empty';
+    status.textContent = 'Keine Startliste importiert';
     return;
   }
+  // #133: eine Zeile statt einer Liste; die Generation bleibt als Diagnose im Titel.
+  status.className = 'startlist-summary';
   const imported = localTime(startList.importedAt);
-  const rows = [
-    ['Datei:', startList.sourceLabel + (imported ? ` (${imported})` : '')],
-    ['Quelle:', SOURCE_NAMES[startList.source] || startList.source],
-    ['Generation:', String(startList.generation)],
-    ['Teilnehmer:', String(startList.entryCount)],
-    ['Klassen:', String(startList.classCount)]
+  const parts = [
+    startList.sourceLabel,
+    SOURCE_NAMES[startList.source] || startList.source,
+    `${startList.entryCount} Teilnehmer`,
+    classesText(startList.classCount)
   ];
-  if (startList.competitionInfo) {
-    rows.push(['Ausschreibungsdaten:', `${startList.competitionInfo.sourceLabel} `
-      + `(${localTime(startList.competitionInfo.importedAt)})`]);
+  // Dateiname und Quelle kommen vom Server; textContent verhindert jede Auswertung als Markup.
+  status.textContent = parts.join(' · ');
+  status.title = `Generation ${startList.generation}` + (imported ? `, importiert ${imported}` : '');
+  const details = [];
+  if (imported) details.push(`Importiert ${imported}`);
+  const info = startList.competitionInfo;
+  if (info && info.sourceLabel !== startList.sourceLabel) {
+    details.push(`Ausschreibungsdaten aus ${info.sourceLabel} (${localTime(info.importedAt)})`);
   }
-  for (const [label, value] of rows) {
-    const term = document.createElement('dt');
-    term.textContent = label;
-    const cell = document.createElement('dd');
-    // Dateiname und Quelle kommen vom Server; textContent verhindert jede Auswertung als Markup.
-    cell.textContent = value;
-    status.append(term, cell);
+  if (details.length) {
+    const line = document.createElement('small');
+    line.textContent = details.join(' · ');
+    status.append(line);
   }
 }
 
@@ -1136,18 +1193,27 @@ document.querySelector('#startlist-import').onclick = async () => {
 
 // #166: Neuer Wettkampf. Ohne Datei ein leerer Body ohne Namen; mit Datei wie beim Import der Name
 // in der Query und der Inhalt roh im Body. Die Bridge prüft die Datei, bevor sie etwas löscht.
-const competitionDialog = document.querySelector('#competition-dialog');
+const competitionConfirm = document.querySelector('#competition-confirm');
+const competitionOpen = document.querySelector('#competition-open');
 const competitionFile = document.querySelector('#competition-file');
 const competitionMessage = document.querySelector('#competition-message');
 const competitionResult = document.querySelector('#competition-result');
 
-document.querySelector('#competition-open').onclick = () => {
+// #133, UI-Standard: der zweite Schritt steht in derselben Kachel, nicht in einem eigenen Fenster.
+function closeCompetitionConfirm() {
+  competitionConfirm.hidden = true;
+  competitionOpen.hidden = false;
+}
+competitionOpen.onclick = () => {
   competitionFile.value = '';
   competitionMessage.textContent = '';
   competitionMessage.className = 'hint';
-  if (typeof competitionDialog.showModal === 'function') competitionDialog.showModal();
+  competitionResult.textContent = '';
+  competitionOpen.hidden = true;
+  competitionConfirm.hidden = false;
+  document.querySelector('#competition-start').focus();
 };
-document.querySelector('#competition-close').onclick = () => competitionDialog.close();
+document.querySelector('#competition-close').onclick = closeCompetitionConfirm;
 
 function classesText(count) {
   return count === 1 ? '1 Klasse' : `${count} Klassen`;
@@ -1173,7 +1239,7 @@ document.querySelector('#competition-start').onclick = async () => {
       : 'Neuer Wettkampf begonnen. Ergebnisse und Startliste sind gelöscht.';
     competitionResult.className = 'ok';
     showStartList(result);
-    competitionDialog.close();
+    closeCompetitionConfirm();
   } catch (error) {
     competitionMessage.textContent = `Nicht ausgeführt: ${error.message}. Der bisherige Wettkampf `
       + 'und die Startliste bleiben unverändert.';
@@ -1224,16 +1290,29 @@ document.querySelector('#password-change').onclick = async () => {
 document.querySelector('#add').onclick =
   () => addTarget({type: 'SELFHOST', channelId: DEFAULT_CHANNEL, enabled: true});
 
+/**
+ * #133: Jeder Abschnitt speichert für sich. Der Knopf nennt seinen Bereich (data-scope); der Server
+ * übernimmt nur dessen Felder und lässt alles andere, wie es gespeichert ist. Geprüft werden nur die
+ * Felder dieses Abschnitts, deshalb tragen alle Speichern-Knöpfe formnovalidate.
+ */
+const SAVED_TEXT = {source: 'Gespeichert', outputs: 'Übertragungsziele gespeichert',
+  presentation: 'Gespeichert, gilt sofort', event: 'Gespeichert, gilt sofort'};
 form.onsubmit = async event => {
   event.preventDefault();
-  const outputsOnly = event.submitter?.id === 'save-outputs';
+  const submitter = event.submitter;
+  const scope = submitter?.dataset.scope || 'all';
+  const outputsOnly = scope === 'outputs';
+  const sectionMessage = submitter?.closest('section')?.querySelector('.save-message') || message;
   if (outputsOnly && targetNodes().some(node =>
     [...node.querySelectorAll('input, select')].some(input => !input.reportValidity()))) return;
+  if (scope === 'source' && !hostInput.reportValidity()) return;
+  if (scope === 'event' && ['eventTitle', 'eventPlace', 'eventDate']
+    .some(name => !form.elements[name].reportValidity())) return;
   const body = values();
-  if (outputsOnly) body.set('scope', 'outputs');
-  const buttons = form.querySelectorAll('button[type="submit"]');
+  body.set('scope', scope);
+  const buttons = document.querySelectorAll('button[type="submit"][data-scope]');
   buttons.forEach(button => { button.disabled = true; });
-  message.textContent = 'Speichere …';
+  sectionMessage.textContent = 'Speichere …';
   let persisted = false;
   try {
     const savedConfig = await fetch('/api/v1/config', {
@@ -1242,12 +1321,13 @@ form.onsubmit = async event => {
       body
     }).then(json);
     persisted = true;
-    message.textContent = outputsOnly ? 'Übertragungsziele gespeichert' : 'Gespeichert';
-    showConfig(savedConfig, !outputsOnly);
+    sectionMessage.textContent = `${SAVED_TEXT[scope] || 'Gespeichert'} · ${timeOfDay(new Date())}`;
+    sectionMessage.className = 'save-message';
+    showConfig(savedConfig, scope);
     showSourceConfigWarning();
     showStatus(await fetch('/api/v1/status').then(json));
   } catch (error) {
-    message.textContent = persisted
+    sectionMessage.textContent = persisted
       ? `Gespeichert; Aktualisieren der Anzeige fehlgeschlagen: ${error.message}`
       : `Speichern fehlgeschlagen: ${error.message}`;
   } finally {

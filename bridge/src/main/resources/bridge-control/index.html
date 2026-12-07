@@ -21,29 +21,28 @@
 <!-- Erscheint, wenn diese Seite die Bridge selbst nicht mehr erreicht. Dann sind
      alle angezeigten Zustände unbekannt, nicht mehr der zuletzt gesehene Wert. -->
 <p id="control-link" class="warn" role="alert" hidden></p>
-<form id="config">
-  <!-- #126: Die Adressen zum Weitergeben stehen ganz oben. Die Bridge ermittelt sie selbst,
-       unabhängig davon, wie diese Seite geöffnet wurde; control.js füllt sie nach /api/v1/status. -->
-  <section id="browser-view" hidden>
-    <h2>Live-Ergebnisse im Browser</h2>
-    <p class="hint">Diese Adresse geben Sie an Sprecher, Trainer, Sportler und Zuschauer weiter.
-    Sie öffnen sie im Browser, ohne App und ohne Anmeldung.</p>
-    <ul id="result-addresses" class="result-addresses"></ul>
-    <div id="result-hints" class="warn" role="status" hidden></div>
-    <div id="local-targets"></div>
-  </section>
-  <section>
-    <h1>WinLaufen</h1>
-    <p class="hint" data-role="effect">Eine geänderte Adresse verbindet beim Speichern neu mit WinLaufen.</p>
+<p id="message" class="page-message" role="status"></p>
+<!-- #133: Die Seite folgt dem Ablauf aus Sicht des Bedieners. Die Schritte sind fortlaufend nummeriert
+     (CSS-Zähler; ein ausgeblendeter Schritt wie die Heat-Freigabe zählt nicht mit), jeder sagt in einem
+     Satz, warum er nötig ist. Was nur bei Bedarf gebraucht wird, steht getrennt. Das Formular ist leer;
+     seine Felder gehören über form="config" dazu, damit jeder Abschnitt dort stehen kann, wo er im
+     Ablauf hingehört. Jeder Abschnitt speichert für sich (scope), nur seine eigenen Felder. -->
+<form id="config"></form>
+<div class="layout">
+<div class="area" id="area-connect">
+  <section id="source">
+    <h2 class="step-title">WinLaufen verbinden</h2>
+    <p class="why">Ohne diese Verbindung kommen keine Ergebnisse an. Steht hier „Daten aktuell“, ist
+    alles bereit; sonst zeigt die Seite, was in WinLaufen zu tun ist.</p>
     <fieldset class="choice">
       <legend>Wo läuft WinLaufen?</legend>
-      <label><input type="radio" name="sourceLocation" value="local"> Auf diesem Computer</label>
-      <label><input type="radio" name="sourceLocation" value="remote"> Auf einem anderen Computer</label>
+      <label><input type="radio" name="sourceLocation" form="config" value="local"> Auf diesem Computer</label>
+      <label><input type="radio" name="sourceLocation" form="config" value="remote"> Auf einem anderen Computer</label>
     </fieldset>
     <label id="source-host-field" hidden>WinLaufen-Computer<input id="source-host" autocomplete="off">
       <span class="hint">Hostname oder IPv4-Adresse, z. B. WINLAUFEN-PC oder 192.168.95.20</span></label>
     <!-- Der POST-Vertrag bleibt unverändert: gesendet wird weiterhin genau sourceHost. -->
-    <input type="hidden" name="sourceHost">
+    <input type="hidden" name="sourceHost" form="config">
     <p class="hint">Sprecher-PC-Schnittstelle · TCP 4444</p>
     <p id="source-config-warning" class="warn" hidden></p>
     <p id="source-status"></p>
@@ -54,7 +53,6 @@
     <p id="protocol-warning" class="warn" hidden></p>
     <div id="source-help" class="hint" hidden>So verbinden Sie WinLaufen:
       <ol>
-        <li>In WinLaufen die Wettkampfdatei öffnen.</li>
         <li>Abwicklung → Sprecher-PC… → Verbinden wählen.</li>
         <li>Das Abwicklungsfenster öffnen (Abwicklung → Zeitenprotokolle); von dort sendet
         WinLaufen die Ergebnisse.</li>
@@ -70,7 +68,7 @@
     <p id="competition-timezone" class="hint"></p>
     <details data-role="advanced" id="timezone-settings">
       <summary>Wettkampf-Zeitzone ändern</summary>
-      <label>Wettkampf-Zeitzone<input name="competitionTimeZone" list="timezones" placeholder="Europe/Berlin" autocomplete="off">
+      <label>Wettkampf-Zeitzone<input name="competitionTimeZone" form="config" list="timezones" placeholder="Europe/Berlin" autocomplete="off">
         <span class="hint">Nur ändern, wenn der Wettkampf nicht in der Zeitzone Europe/Berlin stattfindet.
         Leer bedeutet Europe/Berlin, der Standard für WinLaufen. Gilt nach dem Speichern ab der
         nächsten Wettkampfzeit, ohne Neustart.</span></label>
@@ -79,90 +77,162 @@
     <!-- Hinweise aus der Konfigurationsdatei, etwa eine unbrauchbare Wettkampf-Zeitzone,
          die von Hand eingetragen wurde. Nach dem Speichern gilt die Datei, wie sie dann ist. -->
     <p id="config-notices" class="warn" hidden></p>
+    <p class="hint" data-role="effect">Eine geänderte Adresse verbindet beim Speichern neu mit WinLaufen.</p>
+    <div class="save-row">
+      <button type="submit" form="config" formnovalidate data-scope="source">Speichern</button>
+      <span class="save-message" role="status"></span>
+    </div>
   </section>
-  <section>
-    <h2>Weitere Übertragung</h2>
-    <p class="hint" data-role="effect">Speichern verbindet nur geänderte Ziele neu; die übrigen bleiben verbunden.</p>
-    <p class="hint">Zusätzliche Live Server, an die dieselben Ergebnisse übertragen werden.</p>
-    <div id="targets"></div>
-    <button type="button" id="add">Weiteren Live-Server verbinden</button>
-    <p class="hint">Im Normalfall genügt die IP-Adresse des Live-Servers. Bei einer IP-Adresse wird
-    unverschlüsselt übertragen; ein Hostname wird verschlüsselt über <code>wss://</code> verbunden.
-    Alle technischen Werte stehen unter Erweiterte Einstellungen.</p>
-  </section>
-  <section>
-    <h2>Öffentliche Darstellung</h2>
-    <p class="hint" data-role="effect">Wirkt nach dem Speichern sofort in allen Browsern.</p>
-    <label><input type="checkbox" name="showClub"> Verein anzeigen</label>
-    <label><input type="checkbox" name="showAssociation"> Verband anzeigen</label>
-    <label><input type="checkbox" name="showNation"> Nation anzeigen</label>
-    <label><input type="checkbox" name="showShooting"> Schießen anzeigen</label>
-    <label><input type="checkbox" name="showPublicMessages"> WinLaufen-Nachrichten anzeigen</label>
-    <!-- #193: Der Bediener darf Titel, Ort und Datum der Wettkampfdatei überschreiben oder ohne
-         Wettkampfdatei selbst eintragen. Ein leeres Feld heißt: Wert aus der Wettkampfdatei. -->
-    <h3>Veranstaltung</h3>
-    <p class="hint">Titel, Ort und Datum stehen in der Ergebnisanzeige über den Reitern. Ein leeres
-    Feld übernimmt den Wert aus der Wettkampfdatei, sofern eine importiert ist; ein Eintrag hier geht
-    vor. Eine neue Wettkampfdatei und „Neuer Wettkampf“ löschen die Einträge.</p>
-    <label>Titel<input name="eventTitle" maxlength="1024" autocomplete="off"></label>
-    <label>Ort<input name="eventPlace" maxlength="1024" autocomplete="off"></label>
-    <label>Datum<input name="eventDate" maxlength="1024" autocomplete="off"></label>
-    <p id="event-file" class="hint" hidden></p>
-    <button type="button" id="event-from-file">Werte der Wettkampfdatei verwenden</button>
-  </section>
-  <button type="submit">Speichern</button>
-  <button type="submit" id="save-outputs" formnovalidate>Übertragungsziele speichern</button>
-  <span id="message" role="status"></span>
-</form>
 <!-- #166: Eine eigene Aktion wie der Import. WinLaufen meldet einen neuen Wettkampf nicht; nur der
-     Bediener kann sagen, dass Ergebnisse und Startliste des bisherigen vorbei sind. -->
+     Bediener kann sagen, dass Ergebnisse und Startliste des bisherigen vorbei sind. #133: kritische
+     Handlung nach dem UI-Standard, mit dem zweiten Schritt in derselben Kachel. Die Startliste ist
+     optional; mit Datei wird erst gelöscht, dann importiert. Eine ungültige Datei ändert nichts. -->
 <section id="competition">
-  <h2>Neuer Wettkampf</h2>
-  <p class="hint">Vor dem nächsten Wettkampf: löscht Ergebnisse und Startliste auf allen Live-Servern.</p>
-  <button type="button" id="competition-open">Neuer Wettkampf …</button>
+  <h2 class="step-title">Neuer Wettkampf</h2>
+  <p class="why">Nur wenn vorher ein anderer Wettkampf lief: Sonst sehen die Zuschauer noch dessen Ergebnisse und Startliste. Löscht beides auf allen Live-Servern.</p>
+  <button type="button" id="competition-open" class="danger">Neuer Wettkampf …</button>
+  <div id="competition-confirm" class="confirm" hidden>
+    <ul class="update-facts">
+      <li>Ergebnisse, aktueller Einlauf, WinLaufen-Nachricht und Startliste des bisherigen Wettkampfs
+      werden auf allen Live-Servern gelöscht.</li>
+      <li>Einstellungen, Passwort und Verbindungen bleiben erhalten.</li>
+      <li>Ergebnisse erscheinen wieder mit der ersten Zeitnahme in WinLaufen.</li>
+    </ul>
+    <p class="warn">Erst auslösen, wenn in WinLaufen der neue Wettkampf geöffnet ist. Sonst bringt die
+    nächste Zeitnahme wieder Ergebnisse des bisherigen Wettkampfs.</p>
+    <label>Startliste des neuen Wettkampfs (optional)<input type="file" id="competition-file" accept=".wtk,.csv,.txt,.xlsx"></label>
+    <div class="save-row">
+      <button type="button" id="competition-start" class="armed">Neuen Wettkampf beginnen</button>
+      <button type="button" id="competition-close" class="neutral">Abbrechen</button>
+    </div>
+    <p id="competition-message" class="hint" role="status"></p>
+  </div>
   <p id="competition-result" role="status"></p>
 </section>
+</div>
+<div class="area" id="area-startlist">
 <!-- Bewusst außerhalb von #config: der Import ist eine eigene Aktion und darf nie
      Teil des Konfigurations-POST werden. -->
 <section id="startlist">
-  <h2>Startliste</h2>
-  <p class="hint">Die Wettkampfdatei von WinLaufen (.wtk) oder einen Startlisten-Export (CSV, TXT,
-  XLSX) importieren. Jeder Import ersetzt die bisherige Startliste vollständig. Die
-  Ausschreibungsdaten der zuletzt importierten Wettkampfdatei bleiben dabei erhalten.</p>
-  <p class="hint">Jagdstart: Vor einem Export in WinLaufen die Startliste einmal anzeigen, sonst
-  fehlen im Export die Startzeiten.</p>
-  <dl id="startlist-status" class="addresses"></dl>
+  <h2 class="step-title">Startliste oder Wettkampfdatei importieren</h2>
+  <p class="why">Damit Sprecher und Zuschauer schon vor dem Start sehen, wer wann startet. Die Wettkampfdatei (.wtk) bringt auch Titel, Ort und Datum der Veranstaltung mit. Ohne Import kommen die Ergebnisse trotzdem.</p>
+  <p id="startlist-status" class="startlist-summary"></p>
+  <div class="file-row">
+    <label>Wettkampf- oder Startlistendatei<input type="file" id="startlist-file" accept=".wtk,.csv,.txt,.xlsx"></label>
+    <button type="button" id="startlist-import">Startliste importieren</button>
+  </div>
+  <p id="startlist-message" role="status"></p>
   <details id="startlist-changes" hidden>
     <summary></summary>
     <ul></ul>
   </details>
-  <!-- #199: nur bei einer Startliste mit Heats. WinLaufen füllt jeden Heat mit Startzeiten, auch
-       ungenutzte mit Werkseinstellungen; veröffentlicht werden nur freigegebene Heats. -->
-  <fieldset id="heat-release" hidden>
-    <legend>Öffentliche Startzeiten</legend>
-    <p class="hint">WinLaufen liefert Startzeiten für alle Heats, auch für solche, die nicht
-    stattfinden. Teilnehmer erscheinen sofort, Startzeiten nur für die hier angehakten Heats.
-    Heats mit Ergebnissen oder erfassten Startzeiten sind von selbst freigegeben.</p>
-    <div id="heat-release-boxes" class="heat-release"></div>
-    <button type="button" id="heat-release-save">Freigabe speichern</button>
-    <p id="heat-release-message" role="status"></p>
-  </fieldset>
-  <label>Wettkampf- oder Startlistendatei<input type="file" id="startlist-file" accept=".wtk,.csv,.txt,.xlsx"></label>
-  <button type="button" id="startlist-import">Startliste importieren</button>
-  <p id="startlist-message" role="status"></p>
+  <details class="hints">
+    <summary>Hinweise zum Import</summary>
+    <p class="hint">Die Wettkampfdatei von WinLaufen (.wtk) oder einen Startlisten-Export (CSV, TXT,
+    XLSX) importieren. Jeder Import ersetzt die bisherige Startliste vollständig. Die
+    Ausschreibungsdaten der zuletzt importierten Wettkampfdatei bleiben dabei erhalten.</p>
+    <p class="hint">Jagdstart: Vor einem Export in WinLaufen die Startliste einmal anzeigen, sonst
+    fehlen im Export die Startzeiten.</p>
+  </details>
+</section>
+<!-- #199: nur bei einer Startliste mit Heats. WinLaufen füllt jeden Heat mit Startzeiten, auch
+     ungenutzte mit Werkseinstellungen; veröffentlicht werden nur freigegebene Heats. -->
+<section id="heat-release" hidden>
+  <h2 class="step-title">Startzeiten der Heats freigeben</h2>
+  <p class="why">WinLaufen trägt für jeden der vier Heats Startzeiten ein, auch für Heats, die gar nicht
+  gelaufen werden. Damit Zuschauer und TV-Grafik keine falschen Startzeiten sehen, haken Sie an, welche
+  Heats stattfinden. Heats mit Ergebnissen gibt Sprecher-Web von selbst frei.</p>
+  <div id="heat-release-boxes" class="heat-release"></div>
+  <button type="button" id="heat-release-save">Freigabe speichern</button>
+  <p id="heat-release-message" role="status"></p>
+</section>
+</div>
+<div class="area" id="area-viewers">
+<!-- #193: Der Bediener darf Titel, Ort und Datum der Wettkampfdatei überschreiben oder ohne
+     Wettkampfdatei selbst eintragen. Ein leeres Feld heißt: Wert aus der Wettkampfdatei. Die Felder
+     gehören über form="config" zum Konfigurationsformular und speichern als Bereich "event". -->
+<section id="event">
+  <h2 class="step-title">Veranstaltung prüfen</h2>
+  <p class="why">Titel, Ort und Datum stehen über der Ergebnisanzeige. Aus der Wettkampfdatei kommen sie
+  von selbst; tragen Sie hier nur ein, was anders lauten soll.</p>
+  <p id="event-shown" class="event-shown"></p>
+  <div class="event-fields">
+    <label class="wide">Titel<input name="eventTitle" form="config" maxlength="1024" autocomplete="off"></label>
+    <label>Ort<input name="eventPlace" form="config" maxlength="1024" autocomplete="off"></label>
+    <label>Datum<input name="eventDate" form="config" maxlength="1024" autocomplete="off"></label>
+  </div>
+  <p id="event-file" class="hint" hidden></p>
+  <div class="save-row">
+    <button type="submit" form="config" formnovalidate data-scope="event">Speichern</button>
+    <button type="button" id="event-from-file" class="neutral" hidden>Eigene Einträge entfernen</button>
+    <span class="save-message" role="status"></span>
+  </div>
+</section>
+<section>
+  <h2 class="step-title">Darstellung prüfen</h2>
+  <p class="why">Welche Spalten die Zuschauer sehen. Meist bleibt es, wie es ist.</p>
+  <div class="checks">
+    <label><input type="checkbox" name="showClub" form="config"> Verein anzeigen</label>
+    <label><input type="checkbox" name="showAssociation" form="config"> Verband anzeigen</label>
+    <label><input type="checkbox" name="showNation" form="config"> Nation anzeigen</label>
+    <label><input type="checkbox" name="showShooting" form="config"> Schießen anzeigen</label>
+    <label><input type="checkbox" name="showPublicMessages" form="config"> WinLaufen-Nachrichten anzeigen</label>
+  </div>
+  <p class="hint" data-role="effect">Wirkt nach dem Speichern sofort in allen Browsern.</p>
+  <div class="save-row">
+    <button type="submit" form="config" formnovalidate data-scope="presentation">Speichern</button>
+    <span class="save-message" role="status"></span>
+  </div>
+</section>
+</div>
+<div class="area" id="area-share">
+<!-- #126: Die Adressen zum Weitergeben. Die Bridge ermittelt sie selbst,
+     unabhängig davon, wie diese Seite geöffnet wurde; control.js füllt sie nach /api/v1/status. -->
+<section id="browser-view" hidden>
+  <h2 class="step-title">Live-Ergebnisse weitergeben</h2>
+  <p class="why">Damit alle die Ergebnisse sehen: Diese Adresse oder den QR-Code geben Sie an
+  Sprecher, Trainer, Sportler und Zuschauer weiter. Sie öffnen sie im Browser, ohne App und ohne Anmeldung.</p>
+  <ul id="result-addresses" class="result-addresses"></ul>
+  <div id="result-hints" class="warn" role="status" hidden></div>
+  <div id="local-targets"></div>
+</section>
+</div>
+<div class="area" id="area-extra">
+<p class="area-title">Bei Bedarf</p>
+  <section>
+  <h2>Weitere Übertragung</h2>
+  <p class="why">Nur wenn die Ergebnisse zusätzlich an einen Live Server im Internet gehen sollen.</p>
+  <div id="targets"></div>
+  <p class="hint" data-role="effect">Speichern verbindet nur geänderte Ziele neu; die übrigen bleiben verbunden.</p>
+  <div class="save-row">
+    <button type="button" id="add">Weiteren Live-Server verbinden</button>
+    <button type="submit" id="save-outputs" form="config" formnovalidate data-scope="outputs">Speichern</button>
+    <span class="save-message" role="status"></span>
+  </div>
 </section>
 <!-- Eigene Aktion wie der Import (#98): ändert nur das Passwort des angemeldeten Benutzers.
-     Ein vergessenes Passwort wird am Rechner zurückgesetzt, nie hier. -->
+     Ein vergessenes Passwort wird am Rechner zurückgesetzt, nie hier. Selten gebraucht, deshalb
+     aufklappbar; die Hinweise zum Aktualisieren stehen offen darunter. -->
 <section id="password">
-  <h2>Passwort ändern</h2>
-  <p class="hint">Ändert das Passwort, mit dem Sie angemeldet sind. Ein vergessenes Passwort setzen Sie
-  am Rechner der Bridge zurück, siehe den Hinweis am Fuß der Seite.</p>
-  <label>Bisheriges Passwort<input type="password" id="password-old" autocomplete="current-password"></label>
-  <label>Neues Passwort<input type="password" id="password-new" autocomplete="new-password"></label>
-  <label>Neues Passwort wiederholen<input type="password" id="password-repeat" autocomplete="new-password"></label>
-  <button type="button" id="password-change">Passwort ändern</button>
-  <p id="password-message" role="status"></p>
+  <h2>Wartung</h2>
+  <details id="password-settings">
+    <summary>Passwort ändern</summary>
+    <p class="hint">Ändert das Passwort, mit dem Sie angemeldet sind. Ein vergessenes Passwort setzen Sie
+    am Rechner der Bridge zurück, siehe unten.</p>
+    <div class="password-fields">
+      <label>Bisheriges Passwort<input type="password" id="password-old" autocomplete="current-password"></label>
+      <label>Neues Passwort<input type="password" id="password-new" autocomplete="new-password"></label>
+      <label>Neues Passwort wiederholen<input type="password" id="password-repeat" autocomplete="new-password"></label>
+    </div>
+    <button type="button" id="password-change">Passwort ändern</button>
+    <p id="password-message" role="status"></p>
+  </details>
+  <!-- Feste Hinweise für die Plattform dieser Bridge (#13): Aktualisieren und vergessenes Passwort.
+       control.js füllt sie nach /api/v1/status aus. -->
+  <div id="maintenance" class="maintenance" hidden></div>
 </section>
+</div>
+</div>
 </main>
 <!-- #126: QR-Code einer Ergebnisadresse. Die Bridge erzeugt ihn selbst (/api/v1/qr), ohne
      Online-Dienst; dasselbe Bild dient zum Anzeigen, Speichern und Drucken. -->
@@ -192,8 +262,6 @@
 <footer class="version"><span id="installed-version" title="Build ${git.commit.id.describe}">Sprecher-Web · Version ${project.version}</span>
   <span id="update-status" class="muted"></span>
   <button type="button" id="update-open" hidden>Jetzt aktualisieren</button></footer>
-<!-- Feste Hinweise für die Plattform dieser Bridge (#13). control.js füllt sie nach /api/v1/status aus. -->
-<div id="maintenance" class="maintenance" hidden></div>
 <!-- #13: Dialog vor einer Aktualisierung. Die Bridge selbst lädt und installiert nichts; die Arbeit
      erledigt das vorhandene Upgrade (winlaufen-web --upgrade, Installer). -->
 <dialog id="update-dialog" aria-labelledby="update-title">
@@ -213,25 +281,6 @@
     <button type="button" id="update-close">Abbrechen</button>
   </div>
   <p id="update-message" class="hint" role="status"></p>
-</dialog>
-<!-- #166: Rückfrage vor dem neuen Wettkampf. Die Startliste ist optional; mit Datei wird erst
-     gelöscht, dann importiert. Eine ungültige Datei ändert nichts. -->
-<dialog id="competition-dialog" aria-labelledby="competition-title">
-  <h2 id="competition-title">Neuen Wettkampf beginnen</h2>
-  <ul class="update-facts">
-    <li>Ergebnisse, aktueller Einlauf, WinLaufen-Nachricht und Startliste des bisherigen Wettkampfs
-    werden auf allen Live-Servern gelöscht.</li>
-    <li>Einstellungen, Passwort und Verbindungen bleiben erhalten.</li>
-    <li>Ergebnisse erscheinen wieder mit der ersten Zeitnahme in WinLaufen.</li>
-  </ul>
-  <p class="warn">Erst auslösen, wenn in WinLaufen der neue Wettkampf geöffnet ist. Sonst bringt die
-  nächste Zeitnahme wieder Ergebnisse des bisherigen Wettkampfs.</p>
-  <label>Startliste des neuen Wettkampfs (optional)<input type="file" id="competition-file" accept=".wtk,.csv,.txt,.xlsx"></label>
-  <div class="qr-actions">
-    <button type="button" id="competition-start">Neuen Wettkampf beginnen</button>
-    <button type="button" id="competition-close">Abbrechen</button>
-  </div>
-  <p id="competition-message" class="hint" role="status"></p>
 </dialog>
 <template id="local-target-template">
   <fieldset class="local-target">
