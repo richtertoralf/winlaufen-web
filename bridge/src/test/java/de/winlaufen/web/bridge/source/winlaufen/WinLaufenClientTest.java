@@ -221,6 +221,31 @@ class WinLaufenClientTest {
      * stream header on, also before the first result and through a pause longer than the clock
      * timeout; results arrive, no competition time is made up, and the client sends nothing.
      */
+    /**
+     * A source that accepts the connection but writes the stream header only later keeps the one
+     * connection. Observed with WinSpringen: after giving up such a connection within 0.5 s the bridge
+     * left it behind as a receiver, and the source then skipped packets of other receivers.
+     */
+    @Test @Timeout(20)
+    void aLateStreamHeaderKeepsTheFirstConnection() throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            server.setSoTimeout(5_000);
+            CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+            try (WinLaufenClient client = new WinLaufenClient("localhost", server.getLocalPort(), store);
+                 var connection = acceptAfterStart(client, server)) {
+                Thread.sleep(2_000);
+                var output = new ObjectOutputStream(connection.getOutputStream());
+                writeBlock(output);
+                awaitHealth(store, SourceHealth.CONNECTED);
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+                while (store.get().state().competition() == null && System.nanoTime() < deadline) Thread.sleep(10);
+                assertEquals(1, store.get().state().competition().classes().size(), "the first result arrives");
+                server.setSoTimeout(200);
+                assertThrows(SocketTimeoutException.class, server::accept, "no second connection");
+            }
+        }
+    }
+
     @Test @Timeout(20)
     void withoutAnyClockTheConnectionIsConnectedThroughAPauseAndResultsArrive() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
