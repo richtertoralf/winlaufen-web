@@ -25,6 +25,9 @@ public final class WinLaufenClient implements AutoCloseable {
     /** The port WinLaufen serves its Sprecher-PC interface on. Never configurable. */
     private static final int WINLAUFEN_PORT = 4444;
 
+    /** How long a new connection may take to deliver the stream header. */
+    static final int HEADER_TIMEOUT_MS = 10_000;
+
     private static final System.Logger LOG = System.getLogger(WinLaufenClient.class.getName());
     private final AtomicReference<ProtocolVariant> protocolVariant =
             new AtomicReference<>(ProtocolVariant.UNKNOWN);
@@ -181,9 +184,12 @@ public final class WinLaufenClient implements AutoCloseable {
         }
         connection.connect(new InetSocketAddress(targetHost, port), 5_000);
         connections.incrementAndGet();
-        connection.setSoTimeout(500);
+        // Wait for the stream header in one piece: a connection given up after a short wait is
+        // still a receiver for the source, and WinSpringen then skips packets of other receivers.
+        connection.setSoTimeout(HEADER_TIMEOUT_MS);
         keepAlive(connection);
         ObjectInputStream objects = new ObjectInputStream(connection.getInputStream());
+        connection.setSoTimeout(500);
         // #115: the stream header arrived, so WinLaufen is connected, with or without a clock.
         store.health(SourceHealth.CONNECTED);
         Heartbeat heartbeat = new Heartbeat(System.nanoTime());

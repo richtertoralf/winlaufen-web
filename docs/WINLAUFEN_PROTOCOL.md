@@ -54,6 +54,16 @@ Verifiziert:
 In den aufgezeichneten Sitzungen wurde keine Anwendungsnutzlast vom Client zum
 Server beobachtet.
 
+Abgebrochene Verbindungen (beobachtet mit WinSpringen am 08.12.2026):
+
+- Gibt ein Client eine Verbindung auf, bevor der Stream-Kopf da ist, bleibt sie
+  beim Server im Zustand CloseWait stehen.
+- Danach fehlten anderen, verbundenen Clients einzelne der nächsten Pakete.
+- Die Bridge wartet deshalb bis zu 10 s auf den Stream-Kopf und gibt die
+  Verbindung nicht nach 0,5 s auf.
+- Mit dieser Wartezeit kamen in zwei Abläufen alle Pakete an. Vorher fehlten
+  regelmäßig eines bis drei der ersten Pakete nach dem Verbinden.
+
 ## Autorität und Validierungsgrenze
 
 WinLaufen ist die alleinige Autorität für dokumentierte Wire-Werte. WinLaufen
