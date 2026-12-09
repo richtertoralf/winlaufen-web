@@ -15,14 +15,14 @@
 <body>
 <header>
   <span class="brand">Sprecher-Web<span>Live-Ergebnisse aus WinLaufen</span></span>
-  <div class="status"><span class="clock" title="Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts"><small>Wettkampfzeit (WinLaufen)</small><strong id="clock">--:--:--</strong></span><button type="button" id="mode-toggle" class="mode-toggle">Dunkel</button><button type="button" id="status-button" class="status-button" aria-expanded="false" aria-controls="status-panel" aria-label="Verbindung: Keine Verbindung"><span id="health" class="pill disconnected" title="DISCONNECTED">Keine Verbindung</span></button></div>
+  <div class="status"><span class="clock" id="clock-box" title="Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts" hidden><small>Wettkampfzeit (WinLaufen)</small><strong id="clock"></strong></span><button type="button" id="mode-toggle" class="mode-toggle">Dunkel</button><button type="button" id="status-button" class="status-button" aria-expanded="false" aria-controls="status-panel" aria-label="Verbindung: Keine Verbindung"><span id="health" class="pill disconnected" title="DISCONNECTED">Keine Verbindung</span></button></div>
   <!-- Technik nimmt nur ein Symbol ein; die Einzelheiten stehen hier und erscheinen auf Antippen
        (#188, PRODUCT_SPEC §2 und §13). -->
   <div id="status-panel" class="status-panel" hidden>
     <dl>
       <dt>WinLaufen</dt><dd id="status-source">Keine Verbindung</dd>
-      <dt>Wettkampfzeit</dt><dd>aus WinLaufen, keine Uhr dieses Geräts</dd>
-      <dt>Dieses Gerät</dt><dd id="status-link">Keine Verbindung zum Live-Server</dd>
+      <dt>Wettkampfzeit</dt><dd id="status-clock">von WinLaufen gerade nicht geliefert</dd>
+      <dt>Dieses Gerät</dt><dd id="status-link">Keine Verbindung</dd>
     </dl>
   </div>
   <div id="status-bar" class="status-bar" role="status" hidden></div>

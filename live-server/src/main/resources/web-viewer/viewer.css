@@ -40,6 +40,7 @@ header{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:c
 .status-bar{flex-basis:100%;margin:2px 0 4px;padding:4px 10px;background:var(--surface);border:1px solid var(--bad);border-radius:var(--radius);color:var(--bad);font-size:13px;font-weight:700}
 .status-bar[hidden]{display:none}
 .clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.clock[hidden]{display:none}
 .clock small{font-size:10px;font-weight:600;color:var(--muted)}
 .clock strong{font-size:16px}
 /* Umschalter Hell/Dunkel als Symbol: Mond schaltet auf Dunkel, Sonne auf Hell; das Wort lesen Bildschirmleser (#188). */
@@ -54,7 +55,7 @@ footer.version{position:sticky;bottom:0;z-index:5;flex-shrink:0;background:var(-
 .tabs button.active{background:var(--accent);border-color:var(--accent);color:var(--rp-on-accent)}
 .view{display:none}
 .view.active{display:block}
-.context{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 0}
+.context{display:flex;align-items:center;justify-content:flex-start;gap:12px 20px;min-height:44px;padding:4px 0}
 .context h1{margin:0;font-size:15px}
 /* Veranstaltung aus der Wettkampfdatei in einer fliessenden Zeile, Datum · Ort · Titel; sie bleibt beim Scrollen
    unter der Kopfzeile stehen und bricht bei langem Titel um, statt abzuschneiden. */
@@ -101,10 +102,12 @@ tbody tr:nth-child(even){background:var(--surface-alt)}
 .pin-leader tbody tr.current:first-child td:first-child{box-shadow:inset 4px 0 var(--current-bar),inset 0 -2px var(--current-line)}
 tbody tr.current{background:var(--current);box-shadow:inset 4px 0 var(--current-bar);animation:arrival 8s ease-out}
 tbody tr.current td{font-weight:700;border-bottom-color:var(--current-line)}
+/* Die zweite Zeile im aktuellen Einlauf in Schriftfarbe, denn Grau erreicht auf Blau und beim Aufleuchten kein Kontrastverhaeltnis von 4,5 zu 1 (#133). */
+tbody tr.current .sub{color:var(--ink)}
 @keyframes arrival{0%,55%{background:var(--current-flash)}100%{background:var(--current)}}
 /* Stufen der Spaltenwahl (viewer.js, PRODUCT_SPEC §10): 1 Stammdaten in die Details; 2 Paare
    in einer zweiten Zeile; 3 StNr und 4 Schiessen in die Details. */
-.sub{display:none;font-size:11px;font-weight:400;color:var(--muted)}
+.sub{display:none;font-size:12px;font-weight:400;color:var(--muted)}
 .l1 .c-master,.l1 .c-origin{display:none}
 .l2 .c-gap,.l2 .c-bib-paired,.l2 .c-runner{display:none}
 .l2 .sub{display:block}
@@ -125,5 +128,5 @@ tr.details dd{margin:0}
 /* Telefone und schmale Fenster: Ueberschrift und Beschriftung, die schon Reiter und Auswahl
    sagen, entfallen sichtbar; Klassenauswahl und Blaettern teilen sich eine Zeile. */
 @media(max-width:700px){.context-title,.picker-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.context{min-height:0;padding:5px 0}.class-picker,.class-nav{flex:1}.class-picker select{flex:1;width:100%;max-width:none}.class-nav{flex-wrap:wrap;row-gap:2px}.class-nav span[role="status"]{flex-basis:100%;text-align:center;font-size:12px}.class-picker.round-picker{flex:0 0 auto}.round-picker select{width:auto}}
-@media(max-width:520px){:root{--tabs-height:50px}.tabs{padding:5px 0}.tabs button{min-height:40px}#live .context{min-height:0;padding:4px 0}header{min-height:44px;padding-block:2px}.brand{font-size:15px}.brand span,.clock small{display:none}.clock strong{font-size:15px}table{font-size:13px}th,td{padding:4px 5px}th{font-size:11px}.context h1{font-size:14px}tr.details dl{font-size:13px}}
+@media(max-width:520px){:root{--tabs-height:50px}.tabs{padding:5px 0}.tabs button{min-height:40px}#live .context{min-height:0;padding:4px 0}header{min-height:44px;padding-block:2px}.brand{font-size:15px}.brand span,.clock small{display:none}.clock strong{font-size:15px}table{font-size:13px}th,td{padding:4px 5px}th{font-size:12px}.context h1{font-size:14px}tr.details dl{font-size:13px}}
 @media(prefers-reduced-motion:reduce){tbody tr.current{animation:none}*{scroll-behavior:auto!important}}

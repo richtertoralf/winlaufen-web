@@ -1,12 +1,13 @@
 # Prioritäten und Roadmap – winlaufen-web
 
-**Veröffentlicht:** [v0.5.5](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.5.5) · **Nächste Version:** 0.5.6 – Wettkampfdatei: alle Teilnehmerfelder richtig
+**Veröffentlicht:** [v0.5.5](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.5.5) · **Nächste Version:** 0.5.6 – Wettkampfdatei: alle Teilnehmerfelder richtig; Ergebnisanzeige klarer
 
 ## Release 0.5.6
 
 | Issue | Aufgabe | Status |
 |---|---|---|
 | [#219](https://github.com/richtertoralf/winlaufen-web/issues/219) | Wettkampfdatei: FIS-Code erscheint als Nation | Bereit zur Abnahme |
+| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige: Namen in der Startliste, zweite Zeile, Störungstexte, Uhr (Befunde vom 08.12.) | Im PR |
 
 ## Danach, in dieser Reihenfolge
 
@@ -17,7 +18,7 @@
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem Feldtest |
 | [#204](https://github.com/richtertoralf/winlaufen-web/issues/204) | WinLaufen-Datenwege vergleichen: Startlisten und Status | Geplant | – |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Blockiert | – |
-| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Design und Usability prüfen: Ergebnisanzeige, Gestaltung | In Umsetzung | – |
+| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige prüfen: inhaltsabhängige Spaltenbreite, Suche und Favoriten | Geplant | – |
 
 ## Blocker und Entscheidungen des Betreibers
 

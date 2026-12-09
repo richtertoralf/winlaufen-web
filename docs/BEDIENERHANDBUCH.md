@@ -131,15 +131,15 @@ noch nicht geprüft.
 
 ### Die Wettkampfzeit
 
-Oben rechts steht eine Zeit, auf breiteren Bildschirmen mit der Beschriftung
+Oben rechts steht eine Zeit, sofern WinLaufen eine liefert, auf breiteren Bildschirmen mit der Beschriftung
 „Wettkampfzeit (WinLaufen)“; auf dem Smartphone nennt sie die Tafel hinter dem
 Statussymbol. Das ist die **Wettkampfzeit aus WinLaufen**, nicht die Uhr Ihres Geräts oder
 eines anderen Rechners. Sprecher-Web zeigt den Wert, den WinLaufen liefert, und
 erzeugt niemals eine eigene Uhr.
 
 **Kommen keine neuen Zeitwerte aus WinLaufen mehr an, bleibt die Zeit stehen
-und zeigt nach wenigen Sekunden `--:--:--`.** Sie wird nicht künstlich
-weitergezählt. Ob WinLaufen eine Uhrzeit sendet, stellt der Zeitnehmer in
+und verschwindet nach wenigen Sekunden;** Bridge Control zeigt dann `--:--:--`.
+Sie wird nicht künstlich weitergezählt. Ob WinLaufen eine Uhrzeit sendet, stellt der Zeitnehmer in
 WinLaufen ein; die Ergebnisse kommen auch ohne Uhrzeit.
 
 > ### Für Sprecher die wichtigste Anzeige überhaupt
@@ -148,7 +148,7 @@ WinLaufen ein; die Ergebnisse kommen auch ohne Uhrzeit.
 > aktuelle Daten von WinLaufen bis zu Ihrer Anzeige durch — über die gesamte
 > Kette hinweg.
 >
-> Zeigt sie `--:--:--`, liefert WinLaufen gerade keine Uhrzeit. Ob die
+> Fehlt sie, liefert WinLaufen gerade keine Uhrzeit. Ob die
 > Verbindung besteht, sagt das Statussymbol: Ein grüner Punkt heißt, die
 > Ergebnisse kommen weiter an.
 
@@ -162,11 +162,11 @@ Wettkampfzeit und der Verbindung Ihres Geräts.
 | Symbol | Wort in der Tafel | Was das für Sie heißt |
 |---|---|---|
 | grüner Punkt | **Daten aktuell** | Alles in Ordnung; die Wettkampfzeit läuft. |
-| grüner Punkt, Wettkampfzeit `--:--:--` | **Verbunden** | Die Ergebnisse kommen an, nur ohne Wettkampfzeit. |
+| grüner Punkt, keine Wettkampfzeit | **Verbunden** | Die Ergebnisse kommen an, nur ohne Wettkampfzeit. |
 | rotes Kreuz, rote Leiste „WinLaufen: Keine Verbindung“ | **Keine Verbindung** | Es kommen keine neuen Ergebnisse. Die letzten bleiben stehen. Sagen Sie dem Zeitnehmer Bescheid. |
 
-Erscheint unter der Kopfzeile die **rote Leiste** „Keine Verbindung zum
-Live-Server · Daten nicht aktuell“, erreicht Ihr Gerät die Ergebnisanzeige
+Erscheint unter der Kopfzeile die **rote Leiste** „Keine Verbindung ·
+Ergebnisse nicht aktuell, es wird neu verbunden“, erreicht Ihr Gerät die Ergebnisanzeige
 gerade nicht, etwa wegen des WLANs. Die letzten Ergebnisse bleiben abgeblendet
 lesbar, damit niemand sie für aktuell hält. Sie müssen nichts tun: Die Seite
 verbindet sich von selbst wieder, ohne Neuladen.
@@ -617,14 +617,14 @@ voneinander in Ordnung oder gestört sein.
 | Anzeige | Bedeutung | Wahrscheinliche Ursache | Was tun |
 |---|---|---|---|
 | **Daten aktuell** | Verbunden, und WinLaufen liefert laufend die Wettkampfzeit. | – | Nichts. Normalbetrieb. |
-| **Verbunden**, Wettkampfzeit `--:--:--` | Verbunden, aber WinLaufen liefert keine Wettkampfzeit. Ergebnisse kommen trotzdem an. | In WinLaufen ist nicht „PC-Zeit einblenden“ gewählt, oder die Uhrquelle wurde während der Verbindung umgestellt. | Nichts nötig. Zur Wettkampfzeit siehe [Uhrquelle](#uhrquelle-in-winlaufen). |
+| **Verbunden**, Wettkampfzeit `--:--:--` (Ergebnisanzeige: keine Zeit) | Verbunden, aber WinLaufen liefert keine Wettkampfzeit. Ergebnisse kommen trotzdem an. | In WinLaufen ist nicht „PC-Zeit einblenden“ gewählt, oder die Uhrquelle wurde während der Verbindung umgestellt. | Nichts nötig. Zur Wettkampfzeit siehe [Uhrquelle](#uhrquelle-in-winlaufen). |
 | **Keine aktuellen Daten** | Nur mit einer Version bis 0.5.0: seit über 4 Sekunden keine Wettkampfzeit aus WinLaufen. | ältere Version von Sprecher-Web | Sprecher-Web [aktualisieren](#aktualisieren). |
 | **Keine Verbindung** | Sprecher-Web erreicht WinLaufen nicht. | In WinLaufen ist **Abwicklung → Sprecher-PC… → Verbinden** nicht aktiv; die eingetragene Adresse des WinLaufen-PCs stimmt nicht; eine Firewall am WinLaufen-PC sperrt die Verbindung; das Netz zum WinLaufen-PC ist unterbrochen (erkannt nach etwa 15 Sekunden); Sprecher-Web läuft nicht. | In Bridge Control den Grund unter dem Zustand lesen, etwa „Verbindung abgelehnt“ oder „Rechner nicht gefunden“. Danach in WinLaufen **Verbinden** wählen oder die Adresse korrigieren. |
 | **WinLaufen noch nicht konfiguriert** (nur Bridge Control) | Es ist keine WinLaufen-Adresse eingetragen; Sprecher-Web versucht keine Verbindung. | „Auf einem anderen Computer“ gewählt, Adresse leer. | Adresse des WinLaufen-PCs eintragen und speichern. |
-| **Rote Leiste** „Keine Verbindung zum Live-Server“ (nur Ergebnisanzeige) | Dieses Gerät erreicht die Ergebnisanzeige nicht. | WLAN oder Netz des Geräts; der Rechner mit Sprecher-Web startet neu. | Nichts; die Seite verbindet selbst neu. Dauert es an, das Netz dieses Geräts prüfen. |
+| **Rote Leiste** „Keine Verbindung · Ergebnisse nicht aktuell“ (nur Ergebnisanzeige) | Dieses Gerät erreicht die Ergebnisanzeige nicht. | WLAN oder Netz des Geräts; der Rechner mit Sprecher-Web startet neu. | Nichts; die Seite verbindet selbst neu. Dauert es an, das Netz dieses Geräts prüfen. |
 
-Bei „Keine Verbindung“ bleiben die letzten Ergebnisse sichtbar stehen; die
-Wettkampfzeit zeigt `--:--:--`. In der Ergebnisanzeige stehen die Wörter dieser
+Bei „Keine Verbindung“ bleiben die letzten Ergebnisse sichtbar stehen; Bridge
+Control zeigt als Wettkampfzeit `--:--:--`, die Ergebnisanzeige keine Zeit. In der Ergebnisanzeige stehen die Wörter dieser
 Tabelle in der Tafel hinter dem Statussymbol, bei einer Störung zusätzlich in
 der roten Leiste.
 
@@ -637,7 +637,7 @@ hält und dass Sie nichts von Hand nachstarten müssen.
 |---|---|---|
 | **Die Ergebnisanzeige (Live-Server) hält an oder startet neu** | rote Leiste, Daten abgeblendet, Wettkampfzeit steht | Der Browser verbindet automatisch neu und zeigt danach die aktuelle Wettkampfzeit. Kein Neuladen nötig. |
 | **Der Rechner mit Sprecher-Web startet neu**, oder Sprecher-Web wird aktualisiert | nach wenigen Sekunden rote Leiste; danach fehlen die bisherigen Ergebnisse | Sobald der Rechner zurück ist, verbindet der Browser von selbst. Kein Neuladen nötig. Die Ergebnisse speichert Sprecher-Web nicht dauerhaft: Eine Klasse erscheint wieder, sobald WinLaufen ihren nächsten Ergebnisstand liefert, etwa mit der nächsten Zeitnahme in dieser Klasse. Startliste und Einstellungen bleiben erhalten. |
-| **WinLaufen wird getrennt** | rotes Kreuz und Leiste „WinLaufen: Keine Verbindung“, Wettkampfzeit `--:--:--` | Ergebnisse bleiben sichtbar. Nach **Verbinden** in WinLaufen läuft alles von selbst weiter. |
+| **WinLaufen wird getrennt** | rotes Kreuz und Leiste „WinLaufen: Keine Verbindung“, keine Wettkampfzeit mehr | Ergebnisse bleiben sichtbar. Nach **Verbinden** in WinLaufen läuft alles von selbst weiter. |
 | **Die Verbindung zu WinLaufen (Bridge) hält an oder startet neu** | rotes Kreuz und Leiste „WinLaufen: Keine Verbindung“, Wettkampfzeit steht, Ergebnisse bleiben sichtbar | Danach läuft die Wettkampfzeit wieder, sofern WinLaufen sie liefert. Die bisherigen Ergebnisse bleiben stehen, bis WinLaufen den nächsten Ergebnisstand liefert, denn WinLaufen sendet Ergebnisse nur, wenn sich etwas ändert. |
 | **Der Browser wird geschlossen** | — | Nichts. Andere Browser und WinLaufen laufen unverändert weiter. |
 

@@ -24,12 +24,14 @@ let renderedClasses = null;
 let publicationRevision = -1;
 const health = document.querySelector('#health');
 const clock = document.querySelector('#clock');
+const clockBox = document.querySelector('#clock-box');
 const select = document.querySelector('#class-select');
 const publicMessage = document.querySelector('#public-message');
 const statusButton = document.querySelector('#status-button');
 const statusPanel = document.querySelector('#status-panel');
 const statusSource = document.querySelector('#status-source');
 const statusLink = document.querySelector('#status-link');
+const statusClock = document.querySelector('#status-clock');
 const statusBar = document.querySelector('#status-bar');
 
 // Zustand der Verbindung dieses Browsers zum Live Server. Er ist nicht der Zustand der
@@ -114,14 +116,18 @@ function renderChrome() {
   health.className = `pill ${shown.toLowerCase()}`;
   statusButton.setAttribute('aria-label', `Verbindung: ${health.textContent}`);
   statusSource.textContent = health.textContent;
-  statusLink.textContent = linkLive ? 'mit dem Live-Server verbunden'
-    : 'Keine Verbindung zum Live-Server, es wird automatisch neu verbunden';
-  clock.textContent = state?.clock || '--:--:--';
+  // Zuschauer kennen keinen Live Server: Die Texte sagen, was die Stoerung fuer die Ergebnisse
+  // bedeutet (#133, PRODUCT_SPEC §13).
+  statusLink.textContent = linkLive ? 'verbunden' : 'Keine Verbindung, es wird automatisch neu verbunden';
+  // Ohne Wettkampfzeit von WinLaufen zeigt die Kopfzeile keine Uhr; die Tafel nennt den Grund (#133).
+  clockBox.hidden = !state?.clock;
+  clock.textContent = state?.clock || '';
+  statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'von WinLaufen gerade nicht geliefert';
   // Die letzten Ergebnisse bleiben lesbar, werden aber sichtbar als nicht aktuell markiert.
   document.body.classList.toggle('link-lost', !linkLive);
   // Eine Stoerung bleibt eindeutig: zum Symbol kommt eine einzeilige Leiste. Die Meldung zum
   // Live Server erscheint nur, wenn diese Verbindung fehlt; sonst spricht die WinLaufen-Quelle.
-  const notice = !linkLive ? 'Keine Verbindung zum Live-Server · Daten nicht aktuell'
+  const notice = !linkLive ? 'Keine Verbindung · Ergebnisse nicht aktuell, es wird neu verbunden'
     : shown !== 'CONNECTED' ? `WinLaufen: ${health.textContent}` : '';
   statusBar.textContent = notice;
   statusBar.hidden = !notice;
@@ -529,8 +535,9 @@ const STARTLIST_FIELDS = [
   {header: 'Startzeit', value: entry => startListHeats.length && entry.heatStartTimes?.length
     ? (entry.heatStartTimes[shownHeat()] ?? '') : entry.startTime},
   {header: 'StNr', value: entry => entry.bib},
-  // Bei einer Staffel steht der Mannschaftsname in teamName, Vor- und Nachname sind leer (#74).
-  {header: 'Name', value: entry => entry.teamName || [entry.firstName, entry.lastName].filter(Boolean).join(' ')},
+  // Nachname vor Vorname, wie WinLaufen LIVE und Ergebnisse liefert (#133). Bei einer Staffel steht
+  // der Mannschaftsname in teamName, Vor- und Nachname sind leer (#74); die Spalte heisst dann Name.
+  {header: 'Name, Vorname', value: entry => entry.teamName || [entry.lastName, entry.firstName].filter(Boolean).join(' ')},
   {header: 'Verein', value: entry => entry.club, shown: () => display?.showClub !== false},
   {header: 'Vbd', value: entry => entry.association, shown: () => display?.showAssociation !== false},
   {header: 'Nation', value: entry => entry.nation, shown: () => display?.showNation === true},
@@ -655,7 +662,8 @@ function renderStartList() {
   const item = startListClasses[startListClassIndex];
   const columns = startListColumns.filter(field => !field.shown || field.shown());
   // Dieselbe Tabelle wie LIVE und Ergebnisse; renderTable schreibt jeden Wert als Text.
-  renderTable(target, item.name, columns.map(column => column.header),
+  const teams = item.entries.some(entry => entry.teamName);
+  renderTable(target, item.name, columns.map(column => teams && column.header === 'Name, Vorname' ? 'Name' : column.header),
     item.entries.map(entry => columns.map(column => column.value(entry) || '')), -1);
 }
 

@@ -360,8 +360,12 @@ class WebViewerContractTest {
     void showsExactlyTheCompetitionTimeWinLaufenDelivered() throws Exception {
         String script = resource("/web-viewer/viewer.js");
 
-        assertTrue(script.contains("clock.textContent = state?.clock || '--:--:--';"),
+        assertTrue(script.contains("clock.textContent = state?.clock || '';"),
                 "the shown time comes from the received state and from nothing else");
+        assertTrue(script.contains("clockBox.hidden = !state?.clock;"),
+                "#133: without a competition time from WinLaufen the header shows no clock at all");
+        assertTrue(script.contains("statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'von WinLaufen gerade nicht geliefert';"),
+                "#133: the panel says why the clock is missing");
         assertEquals(1, occurrences(script, "clock.textContent"),
                 "there is exactly one place that writes the competition time");
         assertEquals("10:07:41", clockOfPublished("10:07:41"),
@@ -418,7 +422,7 @@ class WebViewerContractTest {
                 "with a working link the source health decides, unchanged");
         assertFalse(java.util.regex.Pattern.compile("[^=!]=\\s*'CONNECTED'").matcher(script).find(),
                 "the viewer never writes CONNECTED itself; it can only repeat the source health");
-        assertTrue(script.contains("const notice = !linkLive ? 'Keine Verbindung zum Live-Server · Daten nicht aktuell'"),
+        assertTrue(script.contains("const notice = !linkLive ? 'Keine Verbindung · Ergebnisse nicht aktuell, es wird neu verbunden'"),
                 "a healthy link shows no live server error, whatever the source health is");
         assertTrue(script.contains(": shown !== 'CONNECTED' ? `WinLaufen: ${health.textContent}` : '';"),
                 "with a working link a disturbed source speaks for itself");
@@ -450,10 +454,13 @@ class WebViewerContractTest {
 
         assertTrue(html.contains("<div id=\"status-bar\" class=\"status-bar\" role=\"status\" hidden></div>\n</header>"),
                 "the bar starts hidden, is announced to assistive technology and stays visible with the header");
-        assertTrue(script.contains("'Keine Verbindung zum Live-Server · Daten nicht aktuell'"),
-                "the bar says plainly that there is no connection and the data is not current");
-        assertTrue(script.contains("'Keine Verbindung zum Live-Server, es wird automatisch neu verbunden'"),
+        assertTrue(script.contains("'Keine Verbindung · Ergebnisse nicht aktuell, es wird neu verbunden'"),
+                "the bar says plainly that there is no connection and the results are not current");
+        assertTrue(script.contains("'Keine Verbindung, es wird automatisch neu verbunden'"),
                 "the panel says that no manual action is required");
+        assertFalse(java.util.regex.Pattern.compile("'[^'\\n]*Live-Server[^'\\n]*'").matcher(script).find()
+                        || resource("/web-viewer/viewer.html").contains("Live-Server"),
+                "#133: no text a viewer reads names the server by its technical term");
         assertTrue(script.contains("document.body.classList.toggle('link-lost', !linkLive);")
                         && script.contains("statusBar.hidden = !notice;"),
                 "both markers follow the link state");
@@ -634,10 +641,26 @@ class WebViewerContractTest {
     void labelsTheCompetitionTimeAndHighlightsTheCurrentFinishInBlue() throws Exception {
         String html = resource("/web-viewer/viewer.html");
         String css = resource("/web-viewer/viewer.css");
-        assertTrue(html.contains("title=\"Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts\"><small>Wettkampfzeit (WinLaufen)</small><strong id=\"clock\">"));
+        assertTrue(html.contains("<span class=\"clock\" id=\"clock-box\" title=\"Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts\" hidden><small>Wettkampfzeit (WinLaufen)</small><strong id=\"clock\"></strong></span>"),
+                "the time says where it comes from and stays hidden until WinLaufen delivers one");
+        assertTrue(css.contains(".clock[hidden]{display:none}"));
         assertTrue(css.contains("tbody tr.current{background:var(--current);box-shadow:inset 4px 0 var(--current-bar);"));
         assertTrue(css.contains("[data-mode=\"light\"]{--current:#d7e7f8;"));
         assertTrue(css.contains(".connected:before{background:var(--rp-ok)}"));
+    }
+
+    /** #133: the second line stays legible on phones, also in the current finish; pickers stand by their title. */
+    @Test
+    void keepsTheSecondLineLegibleAndThePickersNextToTheirTitle() throws Exception {
+        String css = resource("/web-viewer/viewer.css");
+        assertTrue(css.contains(".sub{display:none;font-size:12px;"), "the second line carries the gap and is not smaller than 12 px");
+        assertTrue(css.contains("th,td{padding:4px 5px}th{font-size:12px}"), "column heads on phones are not smaller than 12 px");
+        assertTrue(css.contains("tbody tr.current .sub{color:var(--ink)}"),
+                "grey on the blue of the current finish and its flash stays below 4.5 to 1, so the second line uses the ink colour");
+        assertTrue(css.contains(".context{display:flex;align-items:center;justify-content:flex-start;"),
+                "class and round pickers stand next to the title instead of in the middle of the line");
+        assertTrue(css.contains("main{flex:1 0 auto;width:100%;max-width:1600px;"),
+                "#133: no fixed narrower width; wide screens keep room for more values");
     }
 
     /** #27: the words for the source health exist once in meaning: Bridge Control shows the same. */
