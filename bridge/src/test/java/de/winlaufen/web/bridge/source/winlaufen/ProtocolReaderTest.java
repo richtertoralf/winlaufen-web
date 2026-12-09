@@ -177,6 +177,23 @@ class ProtocolReaderTest {
         }
     }
 
+    @Test void pointerMinusOneWithRowsIsRejected() throws Exception {
+        for (int pointer : new int[] {0, -1}) {
+            byte[] bytes = stream(out -> { out.writeObject("Sprungwettkampf"); out.writeObject(1); out.writeObject(1); out.writeObject(new String[]{"S15 m"}); out.writeObject(new int[]{0}); out.writeObject(0); out.writeObject(0); out.writeObject(1); out.writeObject(pointer); out.writeObject(new String[]{"1", "7", "100.0"}); out.writeObject("tabelle"); out.writeObject(new String[]{"Rang", "StNr", "Total"}); out.writeObject("ende"); });
+            List<ResultBlock> blocks = new ArrayList<>();
+            try (var input = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+                var reader = new WinLaufenProtocolReader(input, ignored -> {}, blocks::add);
+                if (pointer == 0) {
+                    reader.readNext();
+                    assertEquals(1, blocks.size());
+                } else {
+                    assertThrows(WinLaufenProtocolReader.ProtocolException.class, reader::readNext);
+                    assertTrue(blocks.isEmpty());
+                }
+            }
+        }
+    }
+
     @Test void filterRejectsUndocumentedType() throws Exception {
         byte[] bytes = stream(out -> out.writeObject(new java.util.HashMap<>()));
         try (var input = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
