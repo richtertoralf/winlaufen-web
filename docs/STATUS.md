@@ -1,9 +1,35 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 07.12.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 09.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
+
+**Version `0.5.6`.** Dieses Release macht die Ergebnisanzeige klarer und
+übernimmt Wettkampfdateien, leere Tabellen und den Verbindungsaufbau richtig:
+
+- **Ergebnisanzeige** (#133): Jede Tabelle ist so breit wie ihr Inhalt, ohne
+  feste Höchstbreite. Passt eine Tabelle nicht, rücken die Spalten zuerst
+  zusammen, erst dann wandern Werte in die Details. Die Startliste hat ab zwei
+  Klassen ein Suchfeld für Startnummer, Name und Verein über alle Klassen und
+  nennt wie LIVE und Ergebnisse den Nachnamen zuerst. Die zweite Zeile ist auf
+  dem Telefon größer und im aktuellen Einlauf lesbar. Ohne Wettkampfzeit von
+  WinLaufen erscheint keine Uhr, und die Störungstexte nennen keine
+  technischen Bauteile.
+- **Wettkampfdatei** (#219): Die Nation kommt aus ihrem eigenen Feld, nicht
+  mehr aus dem FIS-Code.
+- **Leere Ergebnistabelle** (#232): WinLaufen im DSV-Sprint nach „n“ und
+  WinSpringen im Probedurchgang senden eine Tabelle ohne Zeilen. Die Bridge
+  übernimmt sie als leer, ohne Einlaufhinweis, statt sie abzulehnen.
+- **Verbindung zur Sprecher-PC-Schnittstelle** (#228): Die Bridge wartet bis zu
+  10 s auf den Stream-Kopf, statt nach 0,5 s neu zu verbinden. Bei WinSpringen
+  fehlten dadurch anderen Empfängern einzelne Pakete.
+
+Der Vertrag zwischen Bridge und Live Server ist unverändert; von 0.5.5 aus ist
+die Reihenfolge beim Aktualisieren frei
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+<details><summary>Version 0.5.5</summary>
 
 **Version `0.5.5`.** Dieses Release bringt Startlisten mit Heats, eine
 Ergebnisanzeige für jede Bildschirmgröße und eine Bridge Control, die als
@@ -33,6 +59,8 @@ Ablauf durch den Wettkampf führt:
 
 Bei getrennten Rechnern zuerst den Live Server aktualisieren
 ([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+</details>
 
 <details><summary>Version 0.5.4</summary>
 

@@ -10,6 +10,7 @@
 | [#232](https://github.com/richtertoralf/winlaufen-web/issues/232) | Leere Ergebnistabelle als leer übernehmen | Bereit zur Abnahme |
 | [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige: Namen in der Startliste, zweite Zeile, Störungstexte, Uhr (Befunde vom 08.12.) | Gemergt (#230) |
 | [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige: Tabellen so breit wie ihr Inhalt, erst zusammenrücken, dann auslagern; Suche in der Startliste (Entscheidung vom 09.12.) | Gemergt (#231) |
+| Release-PR | Release 0.5.6 | Abnahmelauf unter Windows offen |
 
 ## Danach, in dieser Reihenfolge
 
@@ -23,6 +24,7 @@
 
 ## Blocker und Entscheidungen des Betreibers
 
+- **Release 0.5.6:** Der Release-PR steht. Nach dem Abnahmelauf unter Windows (#219, #232, Ergebnisanzeige) folgen Freigabe und Tag durch den Betreiber.
 - **#203:** Wartet auf die Befunde aus #204.
 - **Favoriten in der Ergebnisanzeige (#133):** zurückgestellt (Entscheidung vom 09.12.). Sie lohnen sich erst, wenn Sprecher-Web erkennt, dass derselbe Wettkampf weiterläuft; die Daten liefern dafür kein Merkmal.
 
