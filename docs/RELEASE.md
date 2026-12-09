@@ -3,7 +3,7 @@
 Zielgruppe: Entwickler und Integratoren sowie Maintainer.
 [Dokumentationsübersicht](INDEX.md) · [Schnittstellenreferenz](API.md).
 
-Aktuelle Version: `0.5.6`.
+Aktuelle Version: `0.5.7`.
 
 Ein Release wird ausschließlich aus einem Git-Tag im Format `vX.Y.Z` gebaut.
 Die Version im Root-POM und die Parent-Versionen aller dort aufgeführten Module
@@ -255,6 +255,11 @@ aktualisiert ist, veröffentlicht er von dieser Bridge nichts, auch keine
 Ergebnisse. **Wer bei getrennten Rechnern eine Wettkampfdatei importiert,
 aktualisiert deshalb zuerst den Live Server**; das gehört in die
 Versionshinweise.
+
+**Version `0.5.7` ändert den Vertrag zwischen Bridge und Live Server nicht.**
+Wer von 0.5.5 oder 0.5.6 kommt, kann Bridge und Live Server in beliebiger
+Reihenfolge aktualisieren; die Änderung (#222) liegt allein in der Bridge. Von
+älteren Versionen gilt die Regel für 0.5.5.
 
 **Version `0.5.6` ändert den Vertrag zwischen Bridge und Live Server nicht.**
 Wer von 0.5.5 kommt, kann Bridge und Live Server in beliebiger Reihenfolge
