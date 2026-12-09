@@ -558,8 +558,11 @@ Reihenfolge hat der Veranstalter beziehungsweise WinLaufen festgelegt.
 Spalten: Startzeit, Startnummer und Name immer; Verein, Verband und Nation
 gemäß der öffentlichen Darstellungskonfiguration; Jahrgang und Strecke, sofern
 die Startliste sie enthält. Eine Spalte, zu der kein Eintrag einen Wert
-liefert, erscheint nicht. Bei einer Staffel steht in der Spalte Name der
-Mannschaftsname; die Mitglieder zeigt die Ansicht nicht, sie stehen in der
+liefert, erscheint nicht. Die Spalte „Name, Vorname“ nennt wie LIVE und
+Ergebnisse erst den Nachnamen, dann den Vornamen, so wie WinLaufen seine
+Tabellen liefert; so steht ein Teilnehmer in allen drei Ansichten gleich (#133).
+Bei einer Staffel heißt die Spalte „Name“ und nennt den Mannschaftsnamen; die
+Mitglieder zeigt die Ansicht nicht, sie stehen in der
 [Read API](API.md#staffeln).
 
 Veröffentlicht die Startliste Heat-Startzeiten (#189, beim Techniksprint, bei
@@ -703,25 +706,29 @@ denselben Wörtern; der Maschinenwert steht im Tooltip:
 | Wert | Anzeige | Stufe |
 |---|---|---|
 | `CONNECTED` mit Wettkampfzeit | Daten aktuell | normal: neutrale Schrift, grüner Punkt |
-| `CONNECTED` ohne Wettkampfzeit (`clock: null`) | Verbunden | normal: neutrale Schrift, grüner Punkt; Wettkampfzeit `--:--:--` |
+| `CONNECTED` ohne Wettkampfzeit (`clock: null`) | Verbunden | normal: neutrale Schrift, grüner Punkt; Wettkampfzeit in Bridge Control `--:--:--`, in der Web View ausgeblendet |
 | `STALE` (nur ältere Bridges) | Keine aktuellen Daten | Warnung |
 | `DISCONNECTED` | Keine Verbindung | Fehler |
 
 Die Zeit im Kopf beider Oberflächen trägt die Beschriftung „Wettkampfzeit
 (WinLaufen)“; in der Web View auf Bildschirmen bis 520 px steht sie in der
-Tafel des Statussymbols.
+Tafel des Statussymbols. Ohne Wettkampfzeit zeigt die Web View im Kopf keine
+Zeit; ein Zeichen ohne Wert sagt Zuschauern nichts. Die Tafel nennt dann „von
+WinLaufen gerade nicht geliefert“ (#133).
 
 **Web View** ([Grundsatz 1 in §2](#wettkampfdaten-vor-technik-auf-jeder-bildschirmgröße), #188): Den
 Zustand zeigt dort ein kleines Symbol neben der Wettkampfzeit, ohne Wort. Normal
 ist es ein grüner Punkt, eine Warnung ein gelbes Dreieck, ein Fehler ein rotes
 Kreuz; Form und Farbe unterscheiden sich. Bildschirmleser hören das Wort aus der
 Tabelle oben. Antippen öffnet eine Tafel mit dem Wort, der Herkunft der
-Wettkampfzeit und der Verbindung dieses Geräts zum Live Server. Den Umschalter
+Wettkampfzeit und der Verbindung dieses Geräts. Den Umschalter
 Hell/Dunkel zeigt die Kopfzeile daneben als eigenes Symbol, Mond bzw. Sonne. Eine Störung bleibt eindeutig: Unter der Kopfzeile steht dann eine
 einzeilige rote Leiste, „WinLaufen: Keine Verbindung“ bzw. „WinLaufen: Keine
 aktuellen Daten“, oder, wenn dieses Gerät den Live Server nicht erreicht,
-„Keine Verbindung zum Live-Server · Daten nicht aktuell“; die letzten Daten
-bleiben dann abgeblendet lesbar. Bridge Control zeigt den Zustand weiter mit
+„Keine Verbindung · Ergebnisse nicht aktuell, es wird neu verbunden“; die
+letzten Daten bleiben dann abgeblendet lesbar. Texte für Zuschauer nennen keine
+technischen Bestandteile wie den Live Server; sie sagen, was die Störung für die
+Ergebnisse bedeutet (#133). Bridge Control zeigt den Zustand weiter mit
 dem Wort.
 
 ## 14. Einfachheit
@@ -888,9 +895,9 @@ Daraus ergeben sich drei unterscheidbare Zustände:
 | Lage | Verbindungshinweis | Statusanzeige | Wettkampfzeit |
 |---|---|---|---|
 | Kette vollständig in Ordnung | aus | `CONNECTED`, „Daten aktuell“ | folgt den WinLaufen-Werten |
-| Kette in Ordnung, WinLaufen liefert keine Uhr | aus | `CONNECTED`, „Verbunden“ | `--:--:--` |
+| Kette in Ordnung, WinLaufen liefert keine Uhr | aus | `CONNECTED`, „Verbunden“ | keine (Bridge Control `--:--:--`) |
 | Browser erreicht Live Server nicht | **an**, Daten abgeblendet | `DISCONNECTED` | bleibt beim letzten empfangenen Wert |
-| Live Server erreichbar, Bridge ohne Verbindung zu WinLaufen | aus | `DISCONNECTED` | `--:--:--` |
+| Live Server erreichbar, Bridge ohne Verbindung zu WinLaufen | aus | `DISCONNECTED` | keine (Bridge Control `--:--:--`) |
 
 Verliert der Live Server seine Bridge-Ingest-Verbindung, veröffentlicht er
 seine letzte Kopie mit `SourceHealth` `DISCONNECTED` weiter — Ergebnisse und

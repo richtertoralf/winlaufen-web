@@ -164,10 +164,13 @@ class StartListViewerContractTest {
 
         assertTrue(script.contains("header: 'Startzeit'"));
         assertTrue(script.contains("header: 'StNr'"));
-        assertTrue(script.contains("header: 'Name'"));
+        assertTrue(script.contains("header: 'Name, Vorname'"),
+                "#133: the start list names people as LIVE and Ergebnisse do, as WinLaufen delivers its tables");
         assertTrue(script.contains("header: 'Verein'"));
-        assertTrue(script.contains("[entry.firstName, entry.lastName].filter(Boolean).join(' ')"),
-                "a missing name part must not leave a stray separator");
+        assertTrue(script.contains("[entry.lastName, entry.firstName].filter(Boolean).join(' ')"),
+                "last name first; a missing name part must not leave a stray separator");
+        assertTrue(script.contains("teams && column.header === 'Name, Vorname' ? 'Name' : column.header"),
+                "a relay class names its teams under Name, not under Name, Vorname");
     }
 
     @Test

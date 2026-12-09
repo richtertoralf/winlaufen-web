@@ -183,7 +183,8 @@ sofort an der Verbindung, zeigt „… wurde unterbrochen.“ und versucht etwa 
 12 s neu zu verbinden; die letzte Tabelle bleibt bis zur nächsten Zeit stehen.
 Die Bridge erkennt Abbrüche ebenso an der Verbindung. Anders als der
 Sprecher-PC zeigt sie ohne Uhr keine stehende Zeit, sondern `--:--:--`
-(Entscheidung vom 02.12.2026, unten).
+(Entscheidung vom 02.12.2026, unten); die Ergebnisanzeige zeigt dann gar
+keine Zeit (#133).
 
 ### Gemeinsame Uhr- und Heartbeat-Semantik
 
@@ -236,8 +237,8 @@ unberührt.
 
 Kommt keine neue Wettkampfzeit an, bleibt im Browser der zuletzt von WinLaufen
 gelieferte Wert stehen, bis die Bridge nach vier Sekunden ohne Uhrtelegramm
-meldet, dass keine Wettkampfzeit verfügbar ist (`clock: null`, Anzeige
-`--:--:--`). Kommt wieder eine an, wird genau dieser neue Wert angezeigt; es
+meldet, dass keine Wettkampfzeit verfügbar ist (`clock: null`; Bridge Control
+zeigt `--:--:--`, die Ergebnisanzeige blendet die Zeit aus, #133). Kommt wieder eine an, wird genau dieser neue Wert angezeigt; es
 wird nichts nachgeholt.
 
 Liefert WinLaufen eine Uhr, ist die laufende Wettkampfzeit für den Sprecher ein
