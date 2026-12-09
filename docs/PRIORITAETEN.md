@@ -15,6 +15,7 @@
 
 | Issue | Aufgabe | Status | Ziel |
 |---|---|---|---|
+| [#229](https://github.com/richtertoralf/winlaufen-web/issues/229) | Bridge Control von mehreren Browsern zugleich bedienen, der Stand der Bridge ist maßgeblich | Im PR | nach 0.5.6 |
 | [#225](https://github.com/richtertoralf/winlaufen-web/issues/225) | WinSpringen in Startliste, LIVE und Ergebnissen darstellen | Geplant | 0.6.0 |
 | [#222](https://github.com/richtertoralf/winlaufen-web/issues/222) | WinSpringen: falscher Klassenindex, Umgehung in PR #223 | Blockiert | 0.6.0 |
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem Feldtest |

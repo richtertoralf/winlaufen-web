@@ -194,6 +194,28 @@ public final class StartListStore {
     }
 
     /**
+     * #229: as {@link #releaseHeats(Set)}, but only if the start list is still the import of
+     * {@code importedAt} and the operator's release still {@code manual}, as the page showed them.
+     * Not the generation: every release, also one by results, gives a new one.
+     *
+     * @return the start list now in force, or {@code null} if it or the release changed in the
+     *         meantime; nothing is written then
+     */
+    public synchronized CanonicalStartList releaseHeats(Set<Integer> heats, String importedAt, Set<Integer> manual)
+            throws IOException {
+        CanonicalStartList previous = current.get();
+        if (previous.isPresent() && (!imported(previous).equals(importedAt) || !previous.release().manual().equals(manual))) {
+            return null;
+        }
+        return releaseHeats(heats);
+    }
+
+    /** The import a start list comes from, as the status shows it; {@code ""} when unknown. */
+    public static String imported(CanonicalStartList list) {
+        return list.importedAt() == null ? "" : list.importedAt().toString();
+    }
+
+    /**
      * #199: WinLaufen delivered results for these heats, from 0, so they have taken place and are
      * released. Nothing happens, and nothing is written, if they add no heat.
      */

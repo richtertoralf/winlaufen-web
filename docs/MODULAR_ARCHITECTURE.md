@@ -758,13 +758,14 @@ und Bridge Control.
 | Bridge Control | HTTP 44442 | GET | `/api/v1/qr?url=…` | QR-Code einer angebotenen Ergebnisadresse (SVG) | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/config` | Konfiguration speichern | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/startlist?name=<datei>` | Startliste importieren | Veranstalter |
+| Bridge Control | HTTP 44442 | POST | `/api/v1/startlist/release` | Heats freigeben (#199) | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/password` | eigenes Passwort ändern (angemeldet) | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/update/request` | Aktualisierung anfordern, nur unter Windows und am Rechner selbst (#13) | Veranstalter |
 | Bridge Control | HTTP 44442 | POST | `/api/v1/competition/new?name=<datei>` | neuen Wettkampf beginnen, optional mit Startliste (#166) | Veranstalter |
 
-Gezählt sind das **19 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
+Gezählt sind das **20 Pfade** (je Komponente; `/`, `/api/v1/startlist` und
 `/api/v1/config` kommen in beiden Komponenten oder mit beiden Methoden vor),
-**20 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
+**21 HTTP-Operationen** aus Methode und Pfad — `/api/v1/config` beantwortet `GET`
 und `POST` — und **2 WebSocket-Endpunkte**. Weitere öffentliche Routen gibt es
 nicht; alles andere antwortet mit `404`.
 
@@ -907,6 +908,15 @@ Details unter [Security Boundary](#11-security-boundary) und
 Schreibende Aufrufe sind ausschließlich `POST` und verlangen einen `Origin`, der
 zum `Host` der Anfrage passt. **CORS wird nie aktiviert.**
 
+**Mehrere Browser zugleich (#229):** Maßgeblich ist der gespeicherte Stand der
+Bridge. Es gibt keine Sitzung und keine Sperre; dasselbe Konto darf in mehreren
+Browsern angemeldet sein, und fällt ein Rechner aus, geht es an einem anderen
+sofort weiter. Damit ein Browser keinen neueren Stand unbemerkt überschreibt,
+tragen Konfiguration und Status je Abschnitt einen Fingerabdruck
+(`revisions`, `configRevisions`). Wer beim Speichern den Fingerabdruck eines
+älteren Stands mitschickt, erhält `409`; die Heat-Freigabe prüft ebenso
+Startliste und Freigabe des Bedieners.
+
 #### GET /api/v1/config
 
 Die aktuelle Konfiguration:
@@ -919,6 +929,7 @@ Die aktuelle Konfiguration:
 | `targets` | je Ziel: `id`, `type` (`LOCAL`/`SELFHOST`/`RICHTER_PROJECTS`), `enabled`, `endpoint`, `channelId`, `secretConfigured`, `transportWarning`, `keyId` |
 | `presentation` | `showClub`, `showAssociation`, `showNation`, `showShooting`, `showPublicMessages` |
 | `competitionTimeZone` | eingestellte Wettkampf-Zeitzone (IANA-Name) oder `null`; dann gilt `Europe/Berlin` (#23) |
+| `revisions` | Fingerabdruck je Abschnitt (#229): `source`, `outputs`, `presentation`, `event`, je 16 Hexadezimalzeichen. Gebildet aus der öffentlichen Ansicht des Abschnitts, also ohne Geheimnis; dieselbe gespeicherte Konfiguration ergibt auch nach einem Neustart dieselben Werte |
 
 **Verbindungsschlüssel werden nie ausgegeben.** `secretConfigured` sagt nur, ob
 einer hinterlegt ist. `keyId` ist die Kennung des Schlüssels für die
@@ -938,6 +949,7 @@ Der Laufzeitzustand:
 | `clock` | zuletzt gemeldete Wettkampfzeit oder `null` |
 | `outputs` | je Ziel: `targetId`, `state` (`DISABLED`, `CONNECTING`, `CONNECTED`, `STALE`, `RETRY_WAIT`, `AWAITING_APPROVAL`), `lastAckedSourceRevision`, `retryAttempt`, `lastError`, `lastAckAt`. `AWAITING_APPROVAL`: Der Live Server wartet auf die Freigabe dieser Bridge; `lastError` nennt den Befehl mit der Kennung. `lastAckAt`: Zeit der letzten Bestätigung (UTC) oder `null` |
 | `startList` | `generation`, `source`, `sourceLabel`, `entryCount`, `classCount` |
+| `configRevisions` | dieselben Fingerabdrücke wie `revisions` in `GET /api/v1/config` (#229). Jede offene Seite vergleicht sie mit dem, was sie zeigt, und lädt einen anderswo gespeicherten Abschnitt nach |
 | `platform` | Plattform der Bridge: `windows`, `linux` oder `other`. Bridge Control nennt danach unter der Versionsangabe die Befehle zum Aktualisieren und für ein vergessenes Passwort; bei `other` keine |
 | `sourceDiagnostics` | lokale Diagnose der WinLaufen-Quelle (#22): `reason` (Grund einer Störung als Text oder `null`), `lastDataAt` (letzte gültige Daten, UTC, oder `null`), `reconnects` (Wiederverbindungen seit dem Start), `rejectedLastMinute` (verworfene Objekte der letzten 60 s, auch übersprungene Datenblöcke nach #108; ändert den Zustand nicht) |
 | `update` | Hinweis auf eine neuere Version (#13): `installed` (Version dieser Bridge), `latest` (neuestes veröffentlichtes Release aus der letzten erfolgreichen Prüfung oder `null`), `state` (`UNKNOWN` vor der ersten Antwort, `CURRENT`, `AVAILABLE` oder `FAILED`, wenn die letzte Prüfung nicht möglich war), `requestPending` (`true`, solange eine Anforderung aus Bridge Control jünger als 60 Sekunden ist, siehe [`POST /api/v1/update/request`](#post-apiv1updaterequest)). Die Bridge fragt `https://api.github.com/repos/richtertoralf/winlaufen-web/releases/latest` beim ersten Abruf und danach alle sechs Stunden, nach einem Fehlschlag nach 30 Minuten; nie bei jedem Statusabruf |
@@ -978,6 +990,10 @@ Speichert die Konfiguration aus dem Formular der Oberfläche.
   Wettkampf-Zeitzone; `""` setzt den Standard `Europe/Berlin`. Eine unbekannte
   Kennung ergibt `400`, und nichts wird gespeichert. Fehlt das Feld, bleibt der
   gespeicherte Wert erhalten. Die Zone gilt ab dem nächsten Uhrtelegramm.
+- Optionales `revision` (nicht bei `all`, #229): der Fingerabdruck des
+  Abschnitts, wie die Seite ihn gezeigt hat. Ist der gespeicherte Abschnitt
+  inzwischen ein anderer, antwortet die Bridge `409` mit `{"error": "..."}` und
+  speichert nichts. Ohne das Feld wird nichts verglichen.
 - Erfolg: `200` mit derselben Struktur wie `GET /api/v1/config`
 
 Die Konfiguration wird vollständig neu geschrieben. Werte ohne Formularfeld
@@ -1037,6 +1053,25 @@ verweist auf die Wettkampfdatei, die die vollständige Zeit trägt.
 **Ein fehlgeschlagener Import ändert nichts.** Erst eine vollständig geprüfte
 Liste ersetzt den Bestand, und nur dann steigt die `generation` — auch bei einem
 inhaltlich identischen Import.
+
+#### POST /api/v1/startlist/release
+
+Gibt Heats einer Startliste mit Heats frei (#199). Gespeichert wird die Wahl des
+Bedieners; durch Ergebnisse oder erfasste Startzeiten freigegebene Heats bleiben
+davon unberührt.
+
+- `Content-Type: application/x-www-form-urlencoded`, `Origin` wie oben
+- `heats`: die freigegebenen Heats, ab 0, durch Komma getrennt; leer gibt keinen
+  von Hand frei. Ein Heat außerhalb der Startliste oder eine Startliste ohne
+  Heats ergibt `400`
+- Optional `importedAt` und `manual` (#229): Importzeitpunkt der Startliste und
+  Wahl des Bedieners, wie die Seite sie gezeigt hat. Ist inzwischen eine andere
+  Startliste importiert oder die Wahl anderswo geändert, antwortet die Bridge
+  `409` und speichert nichts. Eine Freigabe durch Ergebnisse dazwischen ist kein
+  Konflikt; die Generation zählt bei jeder Freigabe hoch und taugt deshalb nicht
+  als Merkmal
+- Erfolg: `200` mit der Startliste wie in `GET /api/v1/status`, mit neuer
+  Generation
 
 #### POST /api/v1/password
 

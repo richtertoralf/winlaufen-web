@@ -399,6 +399,18 @@ Mindestens vorhanden:
   damit kein Titel des vorigen Wettkampfs über dem nächsten steht; ein
   Startlisten-Export ohne Veranstaltung lässt sie stehen.
 
+**Mehrere Browser zugleich (#229):** Maßgeblich ist der gespeicherte Stand der
+Bridge, nicht der eines Browsers. Bridge Control lässt sich ohne exklusive
+Sitzung von mehreren Browsern und Rechnern zugleich bedienen, mit demselben oder
+mit verschiedenen Konten; fällt ein Bedienrechner aus, geht es an einem anderen
+sofort weiter, ohne Abmeldung oder Freigabe. Jede offene Seite übernimmt, was
+anderswo gespeichert wurde, auch nach einer Unterbrechung der Verbindung. Eigene,
+noch nicht gespeicherte Eingaben bleiben dabei stehen; der Abschnitt sagt dann,
+dass inzwischen anderswo gespeichert wurde, und erst ein erneutes „Speichern“
+ersetzt den neueren Stand. Abschnitte, die verschiedene Bediener ändern,
+behindern einander nicht. Für die Heat-Freigabe gilt dasselbe; eine neu
+importierte Startliste verwirft eine offene Auswahl mit Hinweis.
+
 TCP-Port 4444 ist der Protokollstandard und muss in der normalen Oberfläche
 nicht prominent sein.
 

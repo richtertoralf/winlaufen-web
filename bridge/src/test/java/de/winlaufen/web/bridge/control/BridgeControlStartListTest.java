@@ -390,6 +390,43 @@ class BridgeControlStartListTest {
         assertEquals(java.util.Set.of(), startLists.current().release().manual(), "nothing changed");
     }
 
+    /**
+     * #229: a page sends the import and the operator's release it showed. A release changed from
+     * another browser, or a newly imported start list, is refused with 409; nothing changes. A
+     * release by results in between is no conflict, although it gives a new generation.
+     */
+    @Test
+    void aReleaseFromAPageThatShowedAnOlderStateIsRefused() throws Exception {
+        assertEquals(200, upload("TS.csv", HEATS.getBytes(StandardCharsets.UTF_8)).statusCode());
+        String imported = StartListStore.imported(startLists.current());
+        assertEquals(200, releaseFrom("1", imported, "").statusCode(), "the page saw the current state");
+
+        HttpResponse<String> stale = releaseFrom("2", imported, "");
+        assertEquals(409, stale.statusCode(), "the other page still showed no release by hand");
+        assertTrue(stale.body().contains("an anderer Stelle"), stale.body());
+        assertEquals(java.util.Set.of(1), startLists.current().release().manual(), "the newer release stays");
+
+        startLists.releaseByResults(java.util.Set.of(3));
+        assertEquals(200, releaseFrom("1,2", imported, "1").statusCode(),
+                "seen and knowingly replaced; results in between are no conflict");
+        assertEquals(java.util.Set.of(1, 2), startLists.current().release().manual());
+
+        assertEquals(200, upload("TS.csv", HEATS.getBytes(StandardCharsets.UTF_8)).statusCode());
+        HttpResponse<String> oldList = releaseFrom("0", imported, "1,2");
+        assertEquals(409, oldList.statusCode(), "a release chosen for the previous import");
+        assertTrue(oldList.body().contains("andere Startliste"), oldList.body());
+        assertEquals(200, release("0").statusCode(), "without the fields nothing is checked");
+    }
+
+    private HttpResponse<String> releaseFrom(String heats, String importedAt, String manual) throws Exception {
+        return send(HttpRequest.newBuilder(URI.create(base() + "/api/v1/startlist/release"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .header("Origin", base())
+                .POST(HttpRequest.BodyPublishers.ofString("heats=" + URLEncoder.encode(heats, StandardCharsets.UTF_8)
+                        + "&importedAt=" + URLEncoder.encode(importedAt, StandardCharsets.UTF_8)
+                        + "&manual=" + URLEncoder.encode(manual, StandardCharsets.UTF_8))));
+    }
+
     private HttpResponse<String> upload(String name, byte[] data) throws Exception {
         return send(HttpRequest.newBuilder(URI.create(base() + "/api/v1/startlist?name="
                         + URLEncoder.encode(name, StandardCharsets.UTF_8)))
