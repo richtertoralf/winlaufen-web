@@ -668,6 +668,33 @@ hat es bedient. Zeiten in MEZ.
 - Die Startlisten und das Speichern je Abschnitt liefen über die Schnittstelle von Bridge Control (`POST`, angemeldet), nicht über den Browser. Die Seiten selbst sind ohne Browserfenster aufgenommen.
 - Nicht geprüft: getrennte Rechner; Linux.
 
+### Protokoll: Abnahme 0.5.6, 09.12.2026
+
+Windows 11 Pro x64. Ausgangsstand ist die installierte Version `0.5.5`. Die
+Setup-EXE `winlaufen-web-0.5.6-windows-x64-setup.exe` wurde lokal aus dem
+Release-Branch `release/0.5.6` (`deb8790`) gebaut, mit denselben Schritten wie im
+Job `windows-package`, vorher `mvnw clean package` mit Tests grün (SHA-256
+`9BF27116135FE028100B6C3972EA1712EC488CED64485BD1682F1AA6CE160B06`). Quelle war die
+WinSpringen-Demo mit erfundenen Springern; ein zweiter Bediener hat sie bedient.
+Zeiten in MEZ.
+
+| Schritt | Ergebnis |
+|---|---|
+| Mit 0.5.5 die fiktive Datei `A_Einzelstart.wtk` importiert (#219) | Nation zeigt den FIS-Code (`9900102`, `9900103`, …), wie gemeldet |
+| `winlaufen-web --upgrade <Setup-EXE> --yes` | Benutzerkontensteuerung bestätigt, 14:01:10–14:01:40. `--version` meldet `0.5.6`, Bridge und Live Server laufen |
+| Startliste nach dem Update, ohne neuen Import | Nation zeigt weiter den FIS-Code, wie im Versionshinweis beschrieben |
+| `A_Einzelstart.wtk` neu importiert | Nation `IRL`, `NOR`, `AUT`, `GER`; Verband, Verein und Jahrgang unverändert richtig |
+| WinSpringen, Probedurchgang mit zwei Sprüngen (#232) | Zwei Pakete Runde 0, Zeiger `-1`, ohne Zeilen: beide übernommen (Revision 3 und 4), Tabelle ohne Zeilen, kein Einlaufhinweis, `currentFinish` leer, keine Ablehnung (`rejectedLastMinute` 0) |
+| Danach 1. Durchgang mit zwei Sprüngen | LIVE „Schüler S15 m“ mit beiden Springern, je Sprung ein Einlaufhinweis |
+| Ergebnisanzeige in Edge (headless) mit 1366, 820 und 390 px Breite (#133) | Startliste so breit wie ihr Inhalt, ohne waagerechtes Scrollen. Suchfeld bei vier Klassen sichtbar; „grün“ findet zwei Treffer über Klassen hinweg, „7“ einen. LIVE ohne waagerechtes Scrollen |
+
+**Grenzen:**
+- Der erste Aufruf endete nach etwa zwei Minuten mit Code 2, weil die Benutzerkontensteuerung nicht bestätigt wurde. Installiert blieb `0.5.5`.
+- Der Fuß der lokal gebauten Ergebnisanzeige nennt `Build a677583` statt `deb8790`, weil das Paket in einem zusätzlichen Git-Worktree gebaut wurde. Version und Inhalt sind die des Release-Branches. Der Release-Job baut aus einem normalen Checkout.
+- Den Klickweg „Aktualisieren“ aus Bridge Control gibt es erst nach der Veröffentlichung. Aktualisiert wurde mit dem Verwaltungskommando.
+- Die Startliste kam über die Schnittstelle von Bridge Control (`POST`, angemeldet). Die Seiten sind ohne sichtbares Browserfenster aufgenommen.
+- Nicht geprüft: WinLaufen im DSV-Sprint nach „n“, das zweite Quellbeispiel für #232. Ebenfalls nicht geprüft: getrennte Rechner und Linux.
+
 ---
 
 ## E — Fan-out

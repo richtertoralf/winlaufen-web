@@ -3,7 +3,7 @@
 Zielgruppe: Entwickler und Integratoren sowie Maintainer.
 [Dokumentationsübersicht](INDEX.md) · [Schnittstellenreferenz](API.md).
 
-Aktuelle Version: `0.5.5`.
+Aktuelle Version: `0.5.6`.
 
 Ein Release wird ausschließlich aus einem Git-Tag im Format `vX.Y.Z` gebaut.
 Die Version im Root-POM und die Parent-Versionen aller dort aufgeführten Module
@@ -254,6 +254,15 @@ Bridge verbindet neu und sendet dieselbe Startliste wieder; bis der Live Server
 aktualisiert ist, veröffentlicht er von dieser Bridge nichts, auch keine
 Ergebnisse. **Wer bei getrennten Rechnern eine Wettkampfdatei importiert,
 aktualisiert deshalb zuerst den Live Server**; das gehört in die
+Versionshinweise.
+
+**Version `0.5.6` ändert den Vertrag zwischen Bridge und Live Server nicht.**
+Wer von 0.5.5 kommt, kann Bridge und Live Server in beliebiger Reihenfolge
+aktualisieren. Eine leere Ergebnistabelle, die die Bridge 0.5.6 übernimmt (#232),
+kennt der Vertrag schon als Klasse ohne Zeilen. Von älteren Versionen gilt die
+Regel für 0.5.5. Eine vor dem Update importierte Wettkampfdatei mit FIS-Codes
+zeigt den FIS-Code weiter als Nation, bis sie neu importiert wird, denn die
+Bridge speichert die gelesenen Einträge (#219). Das gehört in die
 Versionshinweise.
 
 **Version `0.5.5` ändert den Vertrag zwischen Bridge und Live Server: zuerst
