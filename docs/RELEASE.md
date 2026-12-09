@@ -260,7 +260,10 @@ Versionshinweise.
 Wer von 0.5.5 kommt, kann Bridge und Live Server in beliebiger Reihenfolge
 aktualisieren. Eine leere Ergebnistabelle, die die Bridge 0.5.6 übernimmt (#232),
 kennt der Vertrag schon als Klasse ohne Zeilen. Von älteren Versionen gilt die
-Regel für 0.5.5.
+Regel für 0.5.5. Eine vor dem Update importierte Wettkampfdatei mit FIS-Codes
+zeigt den FIS-Code weiter als Nation, bis sie neu importiert wird, denn die
+Bridge speichert die gelesenen Einträge (#219). Das gehört in die
+Versionshinweise.
 
 **Version `0.5.5` ändert den Vertrag zwischen Bridge und Live Server: zuerst
 den Live Server aktualisieren, danach die Bridge.** Zwei additive Felder kommen
