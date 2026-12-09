@@ -363,7 +363,7 @@ deshalb das Alter von `lastUpdateAt`.
 | `health` | Zustand der Quelle für die Ergebnisanzeige: `CONNECTED` oder `DISCONNECTED`, auch ohne Bridge `DISCONNECTED`. Für die Diagnose gilt `connection` |
 | `clock` | dieselbe Wettkampfzeit wie `time.competitionTime` |
 | `competition` | Wettkampf und Ergebnistabellen; `null`, solange WinLaufen noch keinen Ergebnisblock gesendet hat, auch nach „Neuer Wettkampf“ |
-| `currentFinish` | Zeiger auf den aktuellen Einlauf: `classIndex`, `rowIndex`, `snapshotRevision`; kein Rang und keine Zeit. `null`, solange keiner gemeldet wurde |
+| `currentFinish` | Zeiger auf den aktuellen Einlauf: `classIndex`, `rowIndex`, `snapshotRevision`; kein Rang und keine Zeit. `null`, solange keiner gemeldet wurde. Eine leere Tabelle ohne Einlauf ändert ihn nicht und erzeugt keinen Einlaufhinweis |
 | `finishHistory` | Verlauf der Einlaufhinweise, [siehe unten](#einlaufhinweise-finishhistory) |
 | `message` | Text einer WinLaufen-Nachricht oder `null`; an echten Wettkampfdaten bisher nicht belegt |
 
