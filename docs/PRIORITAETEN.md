@@ -7,6 +7,7 @@
 | Issue | Aufgabe | Status |
 |---|---|---|
 | [#219](https://github.com/richtertoralf/winlaufen-web/issues/219) | Wettkampfdatei: FIS-Code erscheint als Nation | Bereit zur Abnahme |
+| [#232](https://github.com/richtertoralf/winlaufen-web/issues/232) | Leere Ergebnistabelle als leer übernehmen | Bereit zur Abnahme |
 | [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige: Namen in der Startliste, zweite Zeile, Störungstexte, Uhr (Befunde vom 08.12.) | Im PR |
 
 ## Danach, in dieser Reihenfolge
