@@ -10,7 +10,7 @@
 | [#232](https://github.com/richtertoralf/winlaufen-web/issues/232) | Leere Ergebnistabelle als leer übernehmen | Bereit zur Abnahme |
 | [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige: Namen in der Startliste, zweite Zeile, Störungstexte, Uhr (Befunde vom 08.12.) | Gemergt (#230) |
 | [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige: Tabellen so breit wie ihr Inhalt, erst zusammenrücken, dann auslagern; Suche in der Startliste (Entscheidung vom 09.12.) | Gemergt (#231) |
-| Release-PR | Release 0.5.6 | Abnahmelauf unter Windows offen |
+| [#235](https://github.com/richtertoralf/winlaufen-web/pull/235) | Release-PR 0.5.6 | Abnahmelauf unter Windows offen |
 
 ## Danach, in dieser Reihenfolge
 
