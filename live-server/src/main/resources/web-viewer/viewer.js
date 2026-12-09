@@ -288,19 +288,27 @@ function columnRoles(headers) {
     if (header === 'Schießen') return 'shooting';
     if (ORIGIN_HEADERS.includes(header)) return 'origin';
     if (TIME_HEADERS.includes(header)) return 'keep';
+    // Nur in den Treffern der Startlistensuche (#133); ohne die Klasse waeren sie nicht einzuordnen.
+    if (header === 'Klasse') return 'class';
     return 'master';
   });
 }
 
 // Stufen, bis die Tabelle ohne seitliches Scrollen passt. Stufe 1: Stammdaten in die Details.
 // Stufe 2: Paare in einer zweiten Zeile (Rueckstand unter der Zeit, StNr unter dem Rang, der
-// Laeufer unter der Staffel); Verein, Vbd und Nation kommen dort unter den Namen zurueck.
+// Laeufer unter der Staffel); Verein, Vbd und Nation kommen dort unter den Namen zurueck, in den
+// Treffern der Startlistensuche auch die Klasse, die nie in die Details wandert.
 // Stufe 3: StNr in die Details. Stufe 4: Schiessen in die Details. Rang, Startzeit, Name, Zeit
 // und Rueckstand bleiben immer sichtbar; viewer.css blendet je Stufe aus.
 const MAX_LEVEL = 4;
 // Auf den Stufen 0 und 1 bleibt jede Zeile einzeilig. Ab Stufe 2 darf der Name umbrechen, die
 // Stufe passt aber erst, wenn er mindestens so viele Zeichenbreiten bekommt.
 const MIN_NAME_EM = 9;
+// Vor Stufe 1 rueckt die Tabelle zusammen (#133): schmalerer Abstand in den Zellen, alle Spalten
+// bleiben. Ein Schritt ist deshalb Stufe und Abstand. Schritt 0 ist Stufe 0 mit vollem Abstand,
+// ab Schritt 1 gilt der schmale; Schritt 2 ist Stufe 1 und so fort.
+const MAX_STEP = MAX_LEVEL + 1;
+function levelOf(step) { return Math.max(0, step - 1); }
 function hiddenAt(role, level) {
   if (role === 'master') return level >= 1;
   if (role === 'origin') return level === 1;
@@ -313,14 +321,14 @@ function pairedBelow(column, roles) {
   const all = wanted => roles.flatMap((role, index) => role === wanted ? [index] : []);
   if (column === roles.indexOf('lead')) return all('bib-paired');
   if (roles[column] === 'time') return all('gap');
-  if (roles[column] === 'name') return [...all('runner'), ...all('origin')];
+  if (roles[column] === 'name') return [...all('runner'), ...all('class'), ...all('origin')];
   return [];
 }
 
-// Je Tabellenbereich der zuletzt gezeichnete Inhalt; die gewaehlte Stufe je Bereich, Spalten und
-// Breite; die geoeffneten Details je Teilnehmer.
+// Je Tabellenbereich der zuletzt gezeichnete Inhalt; der gewaehlte Schritt je Bereich, Spalten und
+// Platz; die geoeffneten Details je Teilnehmer.
 const tables = new Map();
-const layoutLevels = new Map();
+const layoutSteps = new Map();
 const openDetails = new Set();
 
 /**
@@ -351,16 +359,22 @@ function renderTable(target, classKey, headers, rows, highlighted, pinLeader = f
     headers.forEach((header, column) => writeCell(tr.insertCell(), column, row, headers, roles));
     tr.append(toggleCell('td'));
   });
-  const meta = {node, headers, roles, rows, level: layoutLevels.get(layoutKey(target, headers)) ?? 0};
+  const step = layoutSteps.get(layoutKey(target, headers)) ?? 0;
+  const meta = {node, headers, roles, rows, level: levelOf(step)};
   tables.set(target.id, meta);
-  // Mit gemerkter Stufe und offenen Details eingesetzt, wird die Tabelle nicht erst kuerzer und
+  // Mit gemerktem Schritt und offenen Details eingesetzt, wird die Tabelle nicht erst kuerzer und
   // der Bildlauf bleibt stehen.
-  setLevel(node, meta.level);
+  setStep(node, step);
   applyDetails(target);
   target.replaceChildren(node);
   layoutTable(target);
 }
-function layoutKey(target, headers) { return `${target.id}|${JSON.stringify(headers)}|${target.clientWidth}`; }
+function layoutKey(target, headers) { return `${target.id}|${JSON.stringify(headers)}|${roomFor(target)}`; }
+/**
+ * Platz fuer die Tabelle: so breit, wie ihr Rahmen hoechstens werden darf. Der Rahmen selbst ist
+ * nur so breit wie sein Inhalt (#133) und taugt deshalb nicht als Mass.
+ */
+function roomFor(target) { return target.parentElement.clientWidth - (target.offsetWidth - target.clientWidth); }
 
 /** Eine Zelle mit ihrem Wert und den Werten, die ab Stufe 2 darunter stehen. */
 function writeCell(cell, column, values, headers, roles) {
@@ -394,39 +408,46 @@ function toggleCell(tag) {
 function setLevel(node, level) {
   for (let step = 1; step <= MAX_LEVEL; step += 1) node.classList.toggle(`l${step}`, step <= level);
 }
+function setStep(node, step) {
+  node.classList.toggle('tight', step > 0);
+  setLevel(node, levelOf(step));
+}
 
 /**
- * Waehlt die kleinste Stufe, auf der die Tabelle in die Breite passt. Die Wahl gilt je Spalten
- * und Breite. Ein neuer Einlauf beginnt bei der bisherigen Stufe und erhoeht sie nur, wenn die
+ * Waehlt den kleinsten Schritt, auf dem die Tabelle in den Platz passt. Die Wahl gilt je Spalten
+ * und Platz. Ein neuer Einlauf beginnt beim bisherigen Schritt und erhoeht ihn nur, wenn die
  * Tabelle nicht mehr passt; so springt sie waehrend des Rennens nicht.
  */
 function layoutTable(target) {
   const meta = target && tables.get(target.id);
   if (!meta || !meta.node.isConnected) return;
-  const width = target.clientWidth;
+  const width = roomFor(target);
   if (!width) return;
   const key = layoutKey(target, meta.headers);
   // Das Vermessen kann die Seite kurz kuerzen; der Bildlauf des Betrachters bleibt trotzdem.
   const scroll = window.scrollY;
-  let level = layoutLevels.get(key) ?? 0;
-  while (level < MAX_LEVEL && !fits(meta, width, level)) level += 1;
-  setLevel(meta.node, level);
-  layoutLevels.set(key, level);
-  meta.level = level;
+  let step = layoutSteps.get(key) ?? 0;
+  while (step < MAX_STEP && !fits(meta, width, step)) step += 1;
+  setStep(meta.node, step);
+  layoutSteps.set(key, step);
+  meta.level = levelOf(step);
   applyDetails(target);
   // Der Fuehrende steht direkt unter den Spaltenkoepfen, deren Hoehe von der Stufe abhaengt.
   meta.node.style.setProperty('--head-height', `${meta.node.tHead.getBoundingClientRect().height}px`);
   if (window.scrollY !== scroll) window.scrollTo(window.scrollX, scroll);
 }
-function fits(meta, width, level) {
+function fits(meta, width, step) {
   const node = meta.node;
-  setLevel(node, level);
+  setStep(node, step);
   // Die Spalte mit dem Pfeil zaehlt nur mit, wenn auf dieser Stufe etwas in die Details wandert.
+  const level = levelOf(step);
   meta.level = level;
   node.classList.toggle('with-details', meta.rows.some(row => hiddenValues(meta, row).length));
   if (node.offsetWidth > width) return false;
+  // Namen bricht nur eine Tabelle um, die den ganzen Platz braucht; dann braucht der Name Raum.
   const name = node.querySelector('thead th.c-name');
-  return level < 2 || !name || name.offsetWidth >= MIN_NAME_EM * parseFloat(getComputedStyle(node).fontSize);
+  return level < 2 || !name || node.offsetWidth < width
+    || name.offsetWidth >= MIN_NAME_EM * parseFloat(getComputedStyle(node).fontSize);
 }
 
 /** Was in einer Zeile auf der gewaehlten Stufe nicht zu sehen ist, als Kopf und Wert. */
@@ -528,6 +549,9 @@ const startListNav = document.querySelector('#startlist-nav');
 const startListPosition = document.querySelector('#startlist-position');
 const startListPrevious = document.querySelector('#startlist-previous');
 const startListNext = document.querySelector('#startlist-next');
+const startListSearch = document.querySelector('#startlist-search');
+// So viele Treffer zeichnet die Suche hoechstens; eine Veranstaltung hat leicht Tausende Teilnehmer.
+const SEARCH_LIMIT = 100;
 
 /** Spalte, Ueberschrift und der Wert je Eintrag. Reihenfolge = Anzeigereihenfolge. */
 const STARTLIST_FIELDS = [
@@ -547,8 +571,11 @@ const STARTLIST_FIELDS = [
 
 startListSelect.addEventListener('change', () => {
   startListClassIndex = Number(startListSelect.value);
+  startListSearch.value = '';
   renderStartList();
 });
+// Jede Eingabe sucht sofort; wer eine Klasse waehlt oder blaettert, verlaesst die Suche.
+startListSearch.addEventListener('input', () => renderStartList());
 const startListHeatSelect = document.querySelector('#startlist-heat');
 startListHeatSelect.addEventListener('change', () => {
   startListHeat = Number(startListHeatSelect.value);
@@ -568,6 +595,7 @@ function stepStartListClass(step) {
   // An den Raendern wird nicht umgebrochen; die Schaltflaeche ist dort deaktiviert.
   if (next < 0 || next >= startListClasses.length) return;
   startListClassIndex = next;
+  startListSearch.value = '';
   renderStartList();
 }
 
@@ -630,6 +658,11 @@ function renderStartList() {
   const target = document.querySelector('#startlist-table');
   const total = startListClasses.length;
   startListNav.hidden = total === 0;
+  // Bei nur einer Klasse ist die Tabelle selbst die Suche.
+  const searchBox = startListSearch.parentElement;
+  searchBox.hidden = total < 2;
+  if (searchBox.hidden) startListSearch.value = '';
+  startListSearch.placeholder = display?.showClub !== false ? 'StNr, Name oder Verein' : 'StNr oder Name';
   const heatPicker = startListHeatSelect.parentElement;
   heatPicker.hidden = total === 0 || startListHeats.length === 0;
   if (!heatPicker.hidden) {
@@ -659,12 +692,47 @@ function renderStartList() {
   startListPrevious.disabled = startListClassIndex === 0;
   startListNext.disabled = startListClassIndex === total - 1;
 
-  const item = startListClasses[startListClassIndex];
   const columns = startListColumns.filter(field => !field.shown || field.shown());
+  const words = fold(startListSearch.value).split(/\s+/).filter(Boolean);
+  if (words.length) {
+    renderStartListSearch(target, columns, words);
+    return;
+  }
+  const item = startListClasses[startListClassIndex];
   // Dieselbe Tabelle wie LIVE und Ergebnisse; renderTable schreibt jeden Wert als Text.
   const teams = item.entries.some(entry => entry.teamName);
   renderTable(target, item.name, columns.map(column => teams && column.header === 'Name, Vorname' ? 'Name' : column.header),
     item.entries.map(entry => columns.map(column => column.value(entry) || '')), -1);
+}
+
+/**
+ * Treffer der Suche aus allen Klassen in einer Tabelle, Klassen und Teilnehmer in ihrer
+ * Reihenfolge, die Klasse als eigene Spalte hinter dem Namen (#133).
+ */
+function renderStartListSearch(target, columns, words) {
+  const hits = startListClasses.flatMap(item => item.entries.filter(entry => matchesSearch(entry, words)));
+  startListPosition.textContent = hits.length > SEARCH_LIMIT ? `Mehr als ${SEARCH_LIMIT} Treffer, die ersten ${SEARCH_LIMIT}`
+    : hits.length ? `${hits.length} Treffer` : 'Keine Treffer';
+  if (!hits.length) {
+    showEmpty(target, 'Keine Treffer in der Startliste.');
+    return;
+  }
+  const shown = hits.slice(0, SEARCH_LIMIT);
+  const at = columns.findIndex(column => column.header === 'Name, Vorname') + 1;
+  const withClass = [...columns.slice(0, at), {header: 'Klasse', value: entry => entry.className}, ...columns.slice(at)];
+  const teams = shown.some(entry => entry.teamName);
+  renderTable(target, 'Suche', withClass.map(column => teams && column.header === 'Name, Vorname' ? 'Name' : column.header),
+    shown.map(entry => withClass.map(column => column.value(entry) || '')), -1);
+}
+
+/** Ohne Gross- und Kleinschreibung und ohne Akzente: „muller“ findet „MÜLLER“ und „Müller“. */
+function fold(text) { return String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
+/** Jedes Suchwort steht am Anfang der StNr oder irgendwo in Name oder Verein; im Verein nur, wenn er gezeigt wird. */
+function matchesSearch(entry, words) {
+  const bib = fold(entry.bib);
+  const text = fold([entry.lastName, entry.firstName, entry.teamName, display?.showClub !== false ? entry.club : ''].join(' '));
+  return words.every(word => bib.startsWith(word) || text.includes(word));
 }
 
 /**

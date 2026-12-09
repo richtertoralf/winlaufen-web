@@ -279,4 +279,38 @@ class StartListViewerContractTest {
         assertFalse(script.substring(script.indexOf("--- Startliste ---")).contains("Techniksprint"),
                 "the start list decides by the published data, not by the competition type");
     }
+
+    /**
+     * #133, PRODUCT_SPEC §10: with more than one class the start list offers a search over all
+     * classes by bib, name and club. It runs in the browser on the delivered entries only.
+     */
+    @Test
+    void theStartListSearchesAllClassesByBibNameAndClub() throws Exception {
+        String html = resource("/web-viewer/viewer.html");
+        String script = resource("/web-viewer/viewer.js");
+
+        assertTrue(html.contains("<label class=\"search\" for=\"startlist-search\" hidden><span class=\"picker-label\">Suchen</span><input type=\"search\" id=\"startlist-search\""),
+                "a labelled search field, hidden until a start list with several classes arrives");
+        assertTrue(html.indexOf("id=\"startlist-search\"") < html.indexOf("id=\"startlist-table\""), "the field stands above the table");
+        assertTrue(script.contains("searchBox.hidden = total < 2;"), "with one class the table itself is the search");
+        assertTrue(script.contains("return words.every(word => bib.startsWith(word) || text.includes(word));"),
+                "every word must be found: at the start of the bib or anywhere in name or club");
+        assertTrue(script.contains("display?.showClub !== false ? entry.club : ''"),
+                "a club the organizer does not show is not searched either");
+        assertTrue(script.contains(".normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase()"),
+                "case and accents do not matter");
+        assertTrue(script.contains("{header: 'Klasse', value: entry => entry.className}"), "each hit names its class");
+        assertTrue(script.contains("if (header === 'Klasse') return 'class';"));
+        assertTrue(script.contains("if (roles[column] === 'name') return [...all('runner'), ...all('class'), ...all('origin')];"),
+                "from level 2 the class of a hit stands below the name, so the bib keeps its column on small phones");
+        int from = script.indexOf("function hiddenAt(role, level) {");
+        assertFalse(script.substring(from, script.indexOf("\n}", from)).contains("'class'"), "the class of a hit is never moved into the details");
+        assertTrue(script.contains("const SEARCH_LIMIT = 100;") && script.contains("shown = hits.slice(0, SEARCH_LIMIT);"),
+                "a short query on a large event does not draw thousands of rows");
+        assertTrue(script.contains("'Keine Treffer in der Startliste.'"));
+        assertEquals(2, occurrences(script, "startListSearch.value = '';\n  renderStartList();"),
+                "picking or paging a class leaves the search");
+        String search = script.substring(script.indexOf("function renderStartListSearch("), script.indexOf("function webSocketUrl("));
+        assertFalse(search.contains("fetch(") || search.contains("socket"), "the search needs no request to the server");
+    }
 }

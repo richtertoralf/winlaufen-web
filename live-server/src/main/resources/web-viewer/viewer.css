@@ -55,7 +55,7 @@ footer.version{position:sticky;bottom:0;z-index:5;flex-shrink:0;background:var(-
 .tabs button.active{background:var(--accent);border-color:var(--accent);color:var(--rp-on-accent)}
 .view{display:none}
 .view.active{display:block}
-.context{display:flex;align-items:center;justify-content:flex-start;gap:12px 20px;min-height:44px;padding:4px 0}
+.context{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px 20px;min-height:44px;padding:4px 0}
 .context h1{margin:0;font-size:15px}
 /* Veranstaltung aus der Wettkampfdatei in einer fliessenden Zeile, Datum · Ort · Titel; sie bleibt beim Scrollen
    unter der Kopfzeile stehen und bricht bei langem Titel um, statt abzuschneiden. */
@@ -78,6 +78,10 @@ footer.version{position:sticky;bottom:0;z-index:5;flex-shrink:0;background:var(-
 .class-nav button{min-width:44px;min-height:40px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .class-nav button:disabled{color:var(--muted);border-color:var(--line);cursor:default}
 .class-nav span[role="status"]{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Suche in der Startliste (#133), nur bei mehr als einer Klasse. 16 px im Feld, damit Telefone beim Tippen nicht zoomen. */
+.search{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.search[hidden]{display:none}
+.search input{width:16em;min-height:40px;padding:6px 8px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);color:var(--ink);font:inherit;font-size:16px}
 .notice,.compact-empty{margin:8px 0;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);font-size:14px;color:var(--muted)}
 .notice[hidden]{display:none}
 /* Verbindungsverlust: Symbol und Leiste bleiben deutlich, die letzten Daten bleiben lesbar,
@@ -86,9 +90,15 @@ body.link-lost #clock,body.link-lost .view{opacity:.5}
 .compact-empty strong{display:block;margin-bottom:2px;color:var(--ink)}
 /* Kein seitliches Scrollen (#188): Die Tabelle waehlt in viewer.js ihre Stufe, bis sie passt.
    Ohne eigenen Scrollbereich bleiben die Spaltenkoepfe unter den Reitern stehen. */
-.table-wrap{width:100%;overflow:visible;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
-table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums}
-th,td{padding:5px 10px;text-align:left;vertical-align:top;white-space:nowrap;border-bottom:1px solid var(--line)}
+.table-wrap{width:fit-content;max-width:100%;overflow:visible;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+/* Steht statt einer Tabelle nur ein Hinweis darin, traegt der Hinweis den einzigen Rahmen. */
+.table-wrap:has(>.compact-empty){background:none;border:0}
+/* Tabelle und Rahmen sind so breit wie der Inhalt, nie breiter als der Platz (#133). Jede Spalte
+   bekommt so viel, wie ihr laengster Wert braucht; der Platz rechts davon bleibt frei. */
+table{--cell-pad:10px;border-collapse:collapse;font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums}
+/* Erst zusammenruecken, dann auslagern (#133). Passt die Tabelle nicht, wird der Abstand in den Zellen schmaler, bevor Werte in die Details wandern. */
+table.tight{--cell-pad:6px}
+th,td{padding:5px var(--cell-pad);text-align:left;vertical-align:top;white-space:nowrap;border-bottom:1px solid var(--line)}
 /* Stehende Zellen zeichnen ihre Trennlinie selbst: Rahmen einer zusammengelegten Tabelle bleiben beim Scrollen nicht mit stehen. */
 th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;font-weight:700;border-bottom:0;box-shadow:inset 0 -2px var(--line)}
 th.numeric-cell,td.numeric-cell{text-align:right}
@@ -109,7 +119,7 @@ tbody tr.current .sub{color:var(--ink)}
    in einer zweiten Zeile; 3 StNr und 4 Schiessen in die Details. */
 .sub{display:none;font-size:12px;font-weight:400;color:var(--muted)}
 .l1 .c-master,.l1 .c-origin{display:none}
-.l2 .c-gap,.l2 .c-bib-paired,.l2 .c-runner{display:none}
+.l2 .c-gap,.l2 .c-bib-paired,.l2 .c-runner,.l2 .c-class{display:none}
 .l2 .sub{display:block}
 .l3 .c-bib,.l3 .c-lead .sub{display:none}
 .l4 .c-shooting{display:none}
@@ -127,6 +137,6 @@ tr.details dt{color:var(--muted)}
 tr.details dd{margin:0}
 /* Telefone und schmale Fenster: Ueberschrift und Beschriftung, die schon Reiter und Auswahl
    sagen, entfallen sichtbar; Klassenauswahl und Blaettern teilen sich eine Zeile. */
-@media(max-width:700px){.context-title,.picker-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.context{min-height:0;padding:5px 0}.class-picker,.class-nav{flex:1}.class-picker select{flex:1;width:100%;max-width:none}.class-nav{flex-wrap:wrap;row-gap:2px}.class-nav span[role="status"]{flex-basis:100%;text-align:center;font-size:12px}.class-picker.round-picker{flex:0 0 auto}.round-picker select{width:auto}}
+@media(max-width:700px){.context-title,.picker-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.context{min-height:0;padding:5px 0}.class-picker,.class-nav{flex:1}.class-picker select{flex:1;width:100%;max-width:none}.class-nav{flex-wrap:wrap;row-gap:2px}.class-nav span[role="status"]{flex-basis:100%;text-align:center;font-size:12px}.class-picker.round-picker{flex:0 0 auto}.round-picker select{width:auto}.search{flex-basis:100%}.search input{flex:1;width:auto}}
 @media(max-width:520px){:root{--tabs-height:50px}.tabs{padding:5px 0}.tabs button{min-height:40px}#live .context{min-height:0;padding:4px 0}header{min-height:44px;padding-block:2px}.brand{font-size:15px}.brand span,.clock small{display:none}.clock strong{font-size:15px}table{font-size:13px}th,td{padding:4px 5px}th{font-size:12px}.context h1{font-size:14px}tr.details dl{font-size:13px}}
 @media(prefers-reduced-motion:reduce){tbody tr.current{animation:none}*{scroll-behavior:auto!important}}

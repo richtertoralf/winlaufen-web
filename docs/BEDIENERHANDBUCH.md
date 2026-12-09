@@ -101,16 +101,23 @@ Veranstaltung leicht 2 000 Teilnehmer in mehreren Dutzend Klassen hat, zeigt
 die Ansicht **eine Klasse auf einmal**:
 
 ```text
-Startliste        [ ← ]  Klasse [ Schüler U12 m    ▾ ]  [ → ]  Klasse 1 von 46
+Startliste   [ ← ]  Klasse [ Schüler U12 m ▾ ]  [ → ]  Klasse 1 von 46   Suchen [ StNr, Name oder Verein ]
 
-Startzeit   StNr   Name                Verein
-10:00:00       1   Albert ALBRECHT     ATSV Geb. Gelobtland
-10:00:15       2   Anna BAUER          Blau Weiß Zwenkau
+Startzeit   StNr   Name, Vorname       Verein
+10:00:00       1   ALBRECHT Albert     ATSV Geb. Gelobtland
+10:00:15       2   BAUER Anna          Blau Weiß Zwenkau
 ```
 
 Blättern Sie mit **←** und **→** oder wählen Sie eine Klasse direkt aus der
 Liste. An der ersten und letzten Klasse ist die jeweilige Pfeiltaste
 abgeschaltet — es wird nicht im Kreis geblättert.
+
+Wer nicht weiß, in welcher Klasse jemand startet, tippt Startnummer, Name oder
+Verein in das Feld **Suchen**. Die Ansicht zeigt dann die Treffer aus allen
+Klassen, jeweils mit ihrer Klasse; Groß- und Kleinschreibung und Akzente spielen
+keine Rolle. Ein leeres Feld, eine gewählte Klasse oder ein Pfeil führen zurück
+zur Klassenansicht. Das Feld erscheint nur, wenn die Startliste mehr als eine
+Klasse hat.
 
 Klassen und Teilnehmer stehen **genau in der Reihenfolge der Startliste**. Es
 wird nichts umsortiert, weder alphabetisch noch nach Startnummer. Eine Spalte,

@@ -151,9 +151,9 @@ class WebViewerContractTest {
         assertTrue(css.contains(".tabs{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px));"));
         assertTrue(css.contains("#live .context{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height));"),
                 "LIVE keeps the shown class and round visible");
-        assertTrue(css.contains(".table-wrap{width:100%;overflow:visible"),
+        assertTrue(css.contains(".table-wrap{width:fit-content;max-width:100%;overflow:visible"),
                 "no scroll area of its own: the table fits, and the sticky heads follow the page");
-        assertTrue(css.contains("table{width:100%;border-collapse:collapse;font-size:16px;"),
+        assertTrue(css.contains("table{--cell-pad:10px;border-collapse:collapse;font-size:16px;"),
                 "table content stays readable on the standard display");
         assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;"),
                 "headers remain smaller than table content");
@@ -202,7 +202,7 @@ class WebViewerContractTest {
         }
         assertTrue(script.contains("const MAX_LEVEL = 4;"));
         assertTrue(css.contains(".l1 .c-master,.l1 .c-origin{display:none}"));
-        assertTrue(css.contains(".l2 .c-gap,.l2 .c-bib-paired,.l2 .c-runner{display:none}"));
+        assertTrue(css.contains(".l2 .c-gap,.l2 .c-bib-paired,.l2 .c-runner,.l2 .c-class{display:none}"));
         assertTrue(css.contains(".l2 .sub{display:block}"), "from level 2 the paired values stand below");
         assertTrue(css.contains(".l3 .c-bib,.l3 .c-lead .sub{display:none}"));
         assertTrue(css.contains(".l4 .c-shooting{display:none}"));
@@ -234,10 +234,10 @@ class WebViewerContractTest {
                 "a rebuilt table reopens the remembered details");
         assertTrue(script.contains("tr.querySelector('.row-toggle').setAttribute('aria-expanded', String(open));"),
                 "the toggle tells assistive technology whether the details are open");
-        assertTrue(script.contains("let level = layoutLevels.get(key) ?? 0;")
-                        && script.contains("while (level < MAX_LEVEL && !fits(meta, width, level)) level += 1;"),
-                "a new result starts at the chosen level and only ever raises it, so the table does not jump");
-        assertTrue(script.contains("setLevel(node, meta.level);\n  applyDetails(target);\n  target.replaceChildren(node);"),
+        assertTrue(script.contains("let step = layoutSteps.get(key) ?? 0;")
+                        && script.contains("while (step < MAX_STEP && !fits(meta, width, step)) step += 1;"),
+                "a new result starts at the chosen step and only ever raises it, so the table does not jump");
+        assertTrue(script.contains("setStep(node, step);\n  applyDetails(target);\n  target.replaceChildren(node);"),
                 "the table is inserted with its level and open details, so it never gets shorter in between");
         assertTrue(script.contains("if (window.scrollY !== scroll) window.scrollTo(window.scrollX, scroll);"),
                 "measuring never moves the viewer's scroll position");
@@ -661,6 +661,32 @@ class WebViewerContractTest {
                 "class and round pickers stand next to the title instead of in the middle of the line");
         assertTrue(css.contains("main{flex:1 0 auto;width:100%;max-width:1600px;"),
                 "#133: no fixed narrower width; wide screens keep room for more values");
+    }
+
+    /**
+     * #133, PRODUCT_SPEC §10: a table is as wide as its content, never wider than the room, with no
+     * fixed maximum. A table that does not fit first moves its columns closer together and only
+     * then moves values into the details.
+     */
+    @Test
+    void tablesAreAsWideAsTheirContentAndTightenBeforeHidingValues() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+        String css = resource("/web-viewer/viewer.css");
+        assertFalse(css.contains("table{width:100%"), "the table no longer stretches its columns across the screen");
+        assertTrue(css.contains(".table-wrap{width:fit-content;max-width:100%;"), "the frame follows the table, up to the full width");
+        assertTrue(css.contains("th,td{padding:5px var(--cell-pad);"));
+        assertTrue(css.contains("table.tight{--cell-pad:6px}"), "tight cells come before any value moves into the details");
+        assertTrue(css.contains(".table-wrap:has(>.compact-empty){background:none;border:0}"), "a note alone is not framed twice");
+        assertTrue(script.contains("function roomFor(target) { return target.parentElement.clientWidth - (target.offsetWidth - target.clientWidth); }"),
+                "the room is measured where the frame may grow, not at the frame that follows the content");
+        assertTrue(script.contains("const width = roomFor(target);"));
+        assertTrue(script.contains("${roomFor(target)}`; }"), "the remembered step belongs to the room, not to the current frame width");
+        assertTrue(script.contains("const MAX_STEP = MAX_LEVEL + 1;"));
+        assertTrue(script.contains("function levelOf(step) { return Math.max(0, step - 1); }"),
+                "step 0 is level 0 with full spacing, step 1 level 0 tight, every later step one level more");
+        assertTrue(script.contains("node.classList.toggle('tight', step > 0);"), "once tight, higher levels stay tight");
+        assertTrue(script.contains("return level < 2 || !name || node.offsetWidth < width\n"),
+                "names only wrap in a table that needs the whole room, so only then does the name need its minimum");
     }
 
     /** #27: the words for the source health exist once in meaning: Bridge Control shows the same. */
