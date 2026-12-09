@@ -823,6 +823,36 @@ class BridgeControlUiContractTest {
         assertTrue(html.contains("<details id=\"password-settings\">"), "the rarely used password change folds");
     }
 
+    /**
+     * #229: every open page follows the stored state of the bridge. A section without own input
+     * takes over what was saved elsewhere; with own input it keeps it and says so, and only a
+     * second save replaces the newer state. The same for the heat release.
+     */
+    @Test
+    void everyOpenPageFollowsTheStoredStateWithoutOverwritingNewerValues() throws Exception {
+        String script = resource("/bridge-control/control.js");
+
+        assertTrue(script.contains("followConfig(status.configRevisions);"), "the status names a section saved elsewhere");
+        assertFalse(script.contains("followOperatorEvent"), "no second way for the event entries");
+        assertTrue(script.contains("const clean = changed.filter(scope => !unsaved.has(scope));"),
+                "only sections without own input take the stored state over");
+        assertTrue(script.contains("changed.filter(scope => unsaved.has(scope)).forEach(scope => showSavedElsewhere(scope, revisions[scope]));"),
+                "a section with own input keeps it and says that it was saved elsewhere");
+        assertTrue(script.contains("'Inzwischen an anderer Stelle gespeichert. „Speichern“ ersetzt das durch Ihre Eingaben. '"));
+        assertTrue(script.contains("if (shownRevisions[scope]) body.set('revision', shownRevisions[scope]);"),
+                "a save names the state it was made on");
+        assertTrue(script.contains("if (response.status === 409) {\n      showSavedElsewhere(scope,"),
+                "a save refused by the bridge keeps the input and offers a second, deliberate save");
+        assertTrue(script.contains("node.remove(); markScopeUnsaved('outputs');"), "removing a target is an unsaved change too");
+        assertTrue(script.contains("body.set('importedAt', releaseShown.importedAt);")
+                && script.contains("body.set('manual', releaseShown.manual.join(','));"),
+                "the heat release names the start list and the release it was chosen on");
+        assertTrue(script.contains("if (open && !automatic && open.has(box.value)) box.checked = open.get(box.value);"),
+                "an open choice of heats survives a status that releases a heat by results");
+        assertTrue(script.contains("'Neue Startliste: Die offene Auswahl galt der vorigen und ist verworfen.'"),
+                "a new start list discards an open choice audibly");
+    }
+
     /** #38: the import result says how the file was read. */
     @Test
     void theImportResultNamesTheEncoding() throws Exception {

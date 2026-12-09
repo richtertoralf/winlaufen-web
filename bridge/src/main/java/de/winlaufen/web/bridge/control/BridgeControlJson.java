@@ -18,6 +18,10 @@ import de.winlaufen.web.contract.ContractJson;
 import de.winlaufen.web.contract.EventInfo;
 import de.winlaufen.web.contract.PresentationConfig;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
 import de.winlaufen.web.bridge.source.winlaufen.ProtocolVariant;
 import de.winlaufen.web.bridge.source.winlaufen.SourceDiagnostics;
@@ -45,7 +49,27 @@ public final class BridgeControlJson {
     /** {@code competitionTimeZone}: the configured zone, {@code null} when none is configured. */
     public record ConfigView(String sourceType, String sourceHost, int sourcePort,
                              List<TargetView> targets, PresentationConfig presentation,
-                             String competitionTimeZone) { }
+                             String competitionTimeZone, Revisions revisions) { }
+
+    /**
+     * #229: a short fingerprint of each section as Bridge Control shows it. Every open page reads
+     * them from the status and reloads a section that was saved elsewhere; with a save it sends the
+     * one it showed, and the bridge refuses the save if the section changed in the meantime.
+     * Computed from the public view, so a fingerprint says nothing about a secret, and the same
+     * configuration gives the same fingerprints after a restart.
+     */
+    public record Revisions(String source, String outputs, String presentation, String event) {
+        /** The fingerprint of a save scope, {@code null} for "all" and unknown scopes. */
+        public String of(String scope) {
+            return switch (scope) {
+                case "source" -> source;
+                case "outputs" -> outputs;
+                case "presentation" -> presentation;
+                case "event" -> event;
+                default -> null;
+            };
+        }
+    }
 
     public record OutputView(String targetId, String state, long lastAckedSourceRevision,
                              int retryAttempt, String lastError, String lastAckAt) { }
@@ -90,7 +114,8 @@ public final class BridgeControlJson {
                              TimeZoneView competitionTimeZone, List<String> notices,
                              ProtocolVariant protocolVariant, String protocolWarning,
                              SourceDiagnosticsView sourceDiagnostics, String platform,
-                             ResultAddresses.View resultAddresses, UpdateCheck.View update) { }
+                             ResultAddresses.View resultAddresses, UpdateCheck.View update,
+                             Revisions configRevisions) { }
 
     /**
      * The zone the bridge actually reads the competition time in, and where it came from.
@@ -106,7 +131,27 @@ public final class BridgeControlJson {
     public static String config(BridgeConfig config) {
         return ContractJson.write(new ConfigView("WINLAUFEN", config.sourceHost(),
                 BridgeConfig.WINLAUFEN_PORT, views(config), config.presentation(),
-                config.competitionTimeZone()));
+                config.competitionTimeZone(), revisions(config)));
+    }
+
+    /** #229: the fingerprints of the four sections Bridge Control saves on their own. */
+    public static Revisions revisions(BridgeConfig config) {
+        PresentationConfig shown = config.presentation();
+        return new Revisions(
+                fingerprint(config.sourceHost() + "\n" + config.competitionTimeZone()),
+                fingerprint(ContractJson.write(views(config))),
+                fingerprint(shown.showClub() + "," + shown.showAssociation() + "," + shown.showNation() + ","
+                        + shown.showShooting() + "," + shown.showPublicMessages()),
+                fingerprint(ContractJson.write(shown.event())));
+    }
+
+    private static String fingerprint(String value) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash, 0, 8);
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
     }
 
     /** The same views the API returns, so the bridge log cannot disagree with the surface. */
@@ -148,6 +193,17 @@ public final class BridgeControlJson {
                                 List<String> notices, ProtocolVariant protocolVariant,
                                 SourceDiagnostics diagnostics, ResultAddresses.View resultAddresses,
                                 UpdateCheck.View update) {
+        return status(snapshot, runtimes, startList, competitionTimeZone, competitionTimeZoneSource, notices,
+                protocolVariant, diagnostics, resultAddresses, update, null);
+    }
+
+    /** @param config the stored configuration, whose section fingerprints the status carries (#229) */
+    public static String status(CanonicalSnapshot snapshot, List<OutputTargetRuntime> runtimes,
+                                CanonicalStartList startList, String competitionTimeZone,
+                                CompetitionTimeZoneSource competitionTimeZoneSource,
+                                List<String> notices, ProtocolVariant protocolVariant,
+                                SourceDiagnostics diagnostics, ResultAddresses.View resultAddresses,
+                                UpdateCheck.View update, BridgeConfig config) {
         List<OutputView> outputs = runtimes.stream()
                 .map(runtime -> new OutputView(runtime.targetId(), runtime.state().name(),
                         runtime.lastAckedSourceRevision(), runtime.retryAttempt(), runtime.lastError(),
@@ -162,7 +218,7 @@ public final class BridgeControlJson {
                 new TimeZoneView(competitionTimeZone, competitionTimeZoneSource.name()),
                 List.copyOf(notices), protocolVariant, protocolVariant == ProtocolVariant.LEGACY
                         ? "Legacy-Protokoll erkannt – Update auf WinLaufen 18+ empfohlen." : null, source,
-                HostPlatform.current(), resultAddresses, update));
+                HostPlatform.current(), resultAddresses, update, config == null ? null : revisions(config)));
     }
 
     /** The result of one accepted import, shown to the operator right after the upload. */

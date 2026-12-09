@@ -306,6 +306,16 @@ Bridge Control gehört nicht ins öffentliche Internet: Es läuft über `http`, 
 ansehen kann es jeder, der den Port erreicht. Die Ergebnisanzeige ist davon
 unabhängig.
 
+Bridge Control darf auf mehreren Rechnern zugleich offen sein, auch mit
+demselben Konto. Fällt ein Rechner aus, öffnen Sie Bridge Control an einem
+anderen und machen sofort weiter; abmelden oder freigeben müssen Sie nichts.
+Was an einer Stelle gespeichert wird, erscheint auf allen offenen Seiten nach
+etwa einer Sekunde. Haben Sie im selben Abschnitt gerade etwas eingegeben und
+noch nicht gespeichert, bleibt Ihre Eingabe stehen, und der Abschnitt meldet
+„Inzwischen an anderer Stelle gespeichert“. Dann haben Sie die Wahl:
+„Gespeicherten Stand zeigen“ übernimmt den neueren Stand, „Speichern“ ersetzt
+ihn durch Ihre Eingabe.
+
 Die Seite folgt dem Ablauf. Nummeriert steht, was Sie für einen Wettkampf in
 dieser Reihenfolge tun, und bei jedem Schritt ein Satz, warum:
 

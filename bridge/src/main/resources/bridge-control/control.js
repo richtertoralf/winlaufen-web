@@ -262,8 +262,9 @@ function addTarget(value = {}, saved = false) {
   }
   showTargetWarnings(node, value);
   prepareAddress(node);
-  node.querySelector('.remove').onclick = () => node.remove();
+  node.querySelector('.remove').onclick = () => { node.remove(); markScopeUnsaved('outputs'); };
   targets.append(node);
+  if (!saved) markScopeUnsaved('outputs');
 }
 
 /**
@@ -594,6 +595,10 @@ async function load() {
  */
 function showConfig(config, scope = 'all') {
   const all = scope === 'all';
+  for (const shown of all ? SCOPES : [scope]) {
+    shownRevisions[shown] = config.revisions?.[shown];
+    unsaved.delete(shown);
+  }
   if (all || scope === 'source') {
     showSourceHost(config.sourceHost);
     form.elements.competitionTimeZone.value = config.competitionTimeZone || '';
@@ -831,7 +836,7 @@ function showStatus(status) {
   showCompetitionTimeZone(status.competitionTimeZone);
   showConfigNotices(status.notices);
   showStartList(status.startList);
-  followOperatorEvent(status.startList);
+  followConfig(status.configRevisions);
 
   targetNodes().forEach(node => {
     const id = node.querySelector('[data-name=id]').value;
@@ -956,20 +961,75 @@ function showEventShown() {
 }
 
 /**
- * #193: Eine neue Wettkampfdatei und „Neuer Wettkampf“ löschen die Einträge des Bedieners, auch
- * wenn der Import aus einem anderen Fenster kam. Die Felder holen sich deshalb nach jeder neuen
- * Startliste den gespeicherten Stand; sonst legte das nächste „Speichern“ die alten Einträge wieder an.
+ * #229: Maßgeblich ist der gespeicherte Stand der Bridge, nicht der dieses Browsers. Je Abschnitt
+ * merkt sich die Seite den Fingerabdruck dessen, was sie zeigt. Speichert jemand anderes einen
+ * Abschnitt, auch ein Import, der die Einträge zur Veranstaltung leert, nennt der Status einen neuen
+ * Fingerabdruck. Ohne eigene Eingaben übernimmt der Abschnitt dann den gespeicherten Stand; mit
+ * eigenen Eingaben bleiben sie stehen, und der Abschnitt sagt, dass inzwischen gespeichert wurde.
  */
-let shownStartList;
-async function followOperatorEvent(startList) {
-  const key = startList ? `${startList.generation}|${startList.importedAt}` : '';
-  if (shownStartList === undefined) { shownStartList = key; return; }
-  if (key === shownStartList) return;
+const SCOPES = ['source', 'outputs', 'presentation', 'event'];
+const shownRevisions = {};
+const unsaved = new Set();
+let followingConfig = false;
+
+function scopeNote(scope) {
+  return document.querySelector(`button[data-scope="${scope}"]`)?.closest('section')?.querySelector('.save-message');
+}
+
+function markScopeUnsaved(scope) {
+  unsaved.add(scope);
+  const note = scopeNote(scope);
+  if (!note || note.dataset.elsewhere) return;
+  note.textContent = 'Nicht gespeichert';
+  note.className = 'save-message warn';
+}
+
+async function showStoredSection(scope, text) {
+  const config = await fetch('/api/v1/config').then(json);
+  showConfig(config, scope);
+  const note = scopeNote(scope);
+  delete note.dataset.elsewhere;
+  note.textContent = `${text} · ${timeOfDay(new Date())}`;
+  note.className = 'save-message';
+}
+
+/** Die eigenen Eingaben bleiben; ab jetzt ersetzt „Speichern“ den neueren Stand bewusst. */
+function showSavedElsewhere(scope, revision) {
+  shownRevisions[scope] = revision;
+  const note = scopeNote(scope);
+  note.dataset.elsewhere = 'true';
+  note.className = 'save-message warn';
+  const take = document.createElement('button');
+  take.type = 'button';
+  take.className = 'neutral';
+  take.textContent = 'Gespeicherten Stand zeigen';
+  take.onclick = () => showStoredSection(scope, 'Gespeicherter Stand').catch(error => {
+    note.textContent = `Laden fehlgeschlagen: ${error.message}`;
+  });
+  note.replaceChildren('Inzwischen an anderer Stelle gespeichert. „Speichern“ ersetzt das durch Ihre Eingaben. ', take);
+}
+
+async function followConfig(revisions) {
+  if (!revisions || followingConfig) return;
+  const changed = SCOPES.filter(scope => revisions[scope] !== shownRevisions[scope]);
+  changed.filter(scope => unsaved.has(scope)).forEach(scope => showSavedElsewhere(scope, revisions[scope]));
+  const clean = changed.filter(scope => !unsaved.has(scope));
+  if (!clean.length) return;
+  followingConfig = true;
   try {
-    showOperatorEvent((await fetch('/api/v1/config').then(json)).presentation.event);
-    shownStartList = key;
+    const config = await fetch('/api/v1/config').then(json);
+    // Wer inzwischen tippt, behält seine Eingaben; der nächste Statusabruf meldet den Abschnitt.
+    for (const scope of clean.filter(scope => !unsaved.has(scope))) {
+      showConfig(config, scope);
+      const note = scopeNote(scope);
+      delete note.dataset.elsewhere;
+      note.textContent = `An anderer Stelle gespeichert · ${timeOfDay(new Date())}`;
+      note.className = 'save-message';
+    }
   } catch (error) {
     // Der nächste Statusabruf versucht es wieder.
+  } finally {
+    followingConfig = false;
   }
 }
 
@@ -995,7 +1055,9 @@ document.querySelector('#event-from-file').addEventListener('click', () => {
   form.elements.eventTitle.value = '';
   form.elements.eventPlace.value = '';
   form.elements.eventDate.value = '';
+  unsaved.add('event');
   const note = document.querySelector('#event .save-message');
+  delete note.dataset.elsewhere;
   note.textContent = 'Nicht gespeichert: Mit „Speichern“ gelten wieder die Werte der Wettkampfdatei.';
   note.className = 'save-message warn';
 });
@@ -1011,11 +1073,16 @@ function markUnsaved(event) {
   if (field.type === 'file' || field.type === 'password') return;
   const release = field.closest('#heat-release');
   if (!release && field.form !== form && !field.closest('#targets, #local-targets')) return;
-  const note = release ? document.querySelector('#heat-release-message')
-    : field.closest('section')?.querySelector('.save-message');
-  if (!note) return;
+  if (!release) {
+    const scope = field.closest('section')?.querySelector('button[data-scope]')?.dataset.scope;
+    if (scope) markScopeUnsaved(scope);
+    return;
+  }
+  releaseUnsaved = true;
+  const note = document.querySelector('#heat-release-message');
+  if (note.dataset.elsewhere) return;
   note.textContent = 'Nicht gespeichert';
-  note.className = release ? 'warn' : 'save-message warn';
+  note.className = 'warn';
 }
 document.addEventListener('input', markUnsaved);
 document.addEventListener('change', markUnsaved);
@@ -1023,21 +1090,42 @@ document.addEventListener('change', markUnsaved);
 /**
  * #199: Häkchen je Heat einer Startliste mit Heats. Durch Ergebnisse oder erfasste Startzeiten
  * freigegebene Heats sind angehakt und gesperrt; gespeichert wird nur die Wahl des Bedieners.
- * Nur ein geänderter Stand baut die Häkchen neu auf, sonst ginge eine offene Wahl verloren.
+ * #229: Eine offene Wahl bleibt stehen, wenn der Status sich ändert; neue automatische Freigaben
+ * kommen dazu. Ändert jemand anderes die Wahl des Bedieners, sagt der Abschnitt das, und erst ein
+ * erneutes Speichern ersetzt sie. Eine neue Startliste verwirft eine offene Wahl hörbar.
  */
 const heatRelease = document.querySelector('#heat-release');
 const heatReleaseBoxes = document.querySelector('#heat-release-boxes');
+const heatReleaseMessage = document.querySelector('#heat-release-message');
+let releaseUnsaved = false;
+let releaseShown = null;
+let lastStartList = null;
 function showHeatRelease(startList) {
+  lastStartList = startList;
   const heats = startList && startList.generation && Array.isArray(startList.release?.manual) ? startList.heats : 0;
   heatRelease.hidden = !heats;
   if (!heats) {
     heatReleaseBoxes.dataset.signature = '';
+    releaseShown = null;
+    releaseUnsaved = false;
     return;
   }
   const release = startList.release;
   const signature = JSON.stringify([startList.generation, heats, release]);
   if (signature === heatReleaseBoxes.dataset.signature) return;
+  // Dieselbe Startliste heißt derselbe Import; jede Freigabe, auch durch Ergebnisse, zählt die Generation hoch.
+  const sameList = releaseShown && releaseShown.importedAt === (startList.importedAt || '');
+  const changedElsewhere = sameList && JSON.stringify(releaseShown.manual) !== JSON.stringify(release.manual);
+  const open = releaseUnsaved && sameList
+    ? new Map([...heatReleaseBoxes.querySelectorAll('input')].map(box => [box.value, box.checked])) : null;
+  if (releaseUnsaved && !sameList) {
+    releaseUnsaved = false;
+    delete heatReleaseMessage.dataset.elsewhere;
+    heatReleaseMessage.textContent = 'Neue Startliste: Die offene Auswahl galt der vorigen und ist verworfen.';
+    heatReleaseMessage.className = 'warn';
+  }
   heatReleaseBoxes.dataset.signature = signature;
+  releaseShown = {importedAt: startList.importedAt || '', manual: release.manual};
   heatReleaseBoxes.replaceChildren(...Array.from({length: heats}, (_, heat) => {
     const label = document.createElement('label');
     const box = document.createElement('input');
@@ -1046,26 +1134,70 @@ function showHeatRelease(startList) {
     const automatic = release.results.includes(heat) ? 'Ergebnisse liegen vor'
       : release.recorded.includes(heat) ? 'Startzeiten erfasst' : '';
     box.checked = Boolean(automatic) || release.manual.includes(heat);
+    if (open && !automatic && open.has(box.value)) box.checked = open.get(box.value);
     box.dataset.manual = String(release.manual.includes(heat));
     box.disabled = Boolean(automatic);
     label.append(box, ` Heat ${heat + 1}` + (automatic ? ` (${automatic})` : ''));
     return label;
   }));
+  if (open && changedElsewhere) showReleaseChangedElsewhere();
+}
+function showReleaseChangedElsewhere() {
+  heatReleaseMessage.dataset.elsewhere = 'true';
+  heatReleaseMessage.className = 'warn';
+  const take = document.createElement('button');
+  take.type = 'button';
+  take.className = 'neutral';
+  take.textContent = 'Gespeicherten Stand zeigen';
+  take.onclick = () => {
+    releaseUnsaved = false;
+    delete heatReleaseMessage.dataset.elsewhere;
+    heatReleaseMessage.textContent = `Gespeicherter Stand · ${timeOfDay(new Date())}`;
+    heatReleaseMessage.className = '';
+    heatReleaseBoxes.dataset.signature = '';
+    showHeatRelease(lastStartList);
+  };
+  heatReleaseMessage.replaceChildren(
+    'Die Freigabe wurde inzwischen an anderer Stelle geändert. „Freigabe speichern“ ersetzt sie durch Ihre Auswahl. ', take);
 }
 document.querySelector('#heat-release-save').addEventListener('click', async event => {
   const button = event.currentTarget;
-  const message = document.querySelector('#heat-release-message');
+  const message = heatReleaseMessage;
   // Ein gesperrtes Häkchen bleibt Teil der eigenen Freigabe, wenn es schon dazugehörte; sonst
   // nähme ein späterer Import ohne Ergebnisse oder erfasste Zeiten sie unbemerkt zurück.
   const heats = [...heatReleaseBoxes.querySelectorAll('input:checked')]
     .filter(box => !box.disabled || box.dataset.manual === 'true').map(box => box.value);
+  const body = new URLSearchParams({heats: heats.join(',')});
+  // #229: Startliste und Wahl des Bedieners, wie diese Seite sie zeigt.
+  if (releaseShown) {
+    body.set('importedAt', releaseShown.importedAt);
+    body.set('manual', releaseShown.manual.join(','));
+  }
   button.disabled = true;
   try {
-    const result = await fetch('/api/v1/startlist/release', {
+    const response = await fetch('/api/v1/startlist/release', {
       method: 'POST',
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-      body: new URLSearchParams({heats: heats.join(',')})
-    }).then(json);
+      body
+    });
+    if (response.status === 409) {
+      const startList = (await fetch('/api/v1/status').then(json)).startList;
+      if (startList && (startList.importedAt || '') === releaseShown?.importedAt) {
+        releaseShown = {importedAt: startList.importedAt || '', manual: startList.release.manual};
+        showReleaseChangedElsewhere();
+      } else {
+        releaseUnsaved = false;
+        heatReleaseBoxes.dataset.signature = '';
+        showStartList(startList);
+        delete message.dataset.elsewhere;
+        message.textContent = 'Inzwischen wurde eine andere Startliste importiert. Bitte die Freigabe neu wählen.';
+        message.className = 'warn';
+      }
+      return;
+    }
+    const result = await json(response);
+    releaseUnsaved = false;
+    delete message.dataset.elsewhere;
     message.textContent = `Freigabe gespeichert, Generation ${result.generation}`;
     message.className = 'ok';
     showStartList(result);
@@ -1310,17 +1442,25 @@ form.onsubmit = async event => {
     .some(name => !form.elements[name].reportValidity())) return;
   const body = values();
   body.set('scope', scope);
+  // #229: der Fingerabdruck des gezeigten Abschnitts; ist er nicht mehr aktuell, lehnt die Bridge ab.
+  if (shownRevisions[scope]) body.set('revision', shownRevisions[scope]);
   const buttons = document.querySelectorAll('button[type="submit"][data-scope]');
   buttons.forEach(button => { button.disabled = true; });
   sectionMessage.textContent = 'Speichere …';
   let persisted = false;
   try {
-    const savedConfig = await fetch('/api/v1/config', {
+    const response = await fetch('/api/v1/config', {
       method: 'POST',
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
       body
-    }).then(json);
+    });
+    if (response.status === 409) {
+      showSavedElsewhere(scope, (await fetch('/api/v1/config').then(json)).revisions[scope]);
+      return;
+    }
+    const savedConfig = await json(response);
     persisted = true;
+    delete sectionMessage.dataset.elsewhere;
     sectionMessage.textContent = `${SAVED_TEXT[scope] || 'Gespeichert'} · ${timeOfDay(new Date())}`;
     sectionMessage.className = 'save-message';
     showConfig(savedConfig, scope);

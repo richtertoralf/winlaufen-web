@@ -271,7 +271,7 @@ public final class BridgeControlServer implements AutoCloseable {
                     BridgeControlJson.status(state.get(), runtimes.get(), startLists.current(),
                             state.competitionTimeZone(), state.competitionTimeZoneSource(),
                             configNotices.get(), protocolVariant.get(), sourceDiagnostics.get(),
-                            currentResultAddresses(), updateCheck.view()));
+                            currentResultAddresses(), updateCheck.view(), config.get()));
             case "/api/v1/qr" -> qrCode(exchange);
             default -> text(exchange, 404, "Nicht gefunden");
         }
@@ -389,6 +389,14 @@ public final class BridgeControlServer implements AutoCloseable {
             throw new IllegalArgumentException("Unbekannter Speicherbereich");
         }
         boolean all = "all".equals(scope);
+        // #229: the page sends the fingerprint of the section it showed. Saved elsewhere in the
+        // meantime, the section is not overwritten unnoticed; the page says so, and a second save
+        // knowingly replaces it. Without the field (a script, an older page) nothing is checked.
+        String shown = form.get("revision");
+        if (shown != null && !all && !shown.equals(BridgeControlJson.revisions(old).of(scope))) {
+            json(exchange, 409, BridgeControlJson.error("Inzwischen an anderer Stelle gespeichert."));
+            return;
+        }
         boolean source = all || "source".equals(scope);
         boolean outputs = all || "outputs".equals(scope);
         boolean display = all || "presentation".equals(scope);
@@ -527,7 +535,19 @@ public final class BridgeControlServer implements AutoCloseable {
         }
         CanonicalStartList adopted;
         try {
-            adopted = startLists.releaseHeats(heats);
+            // #229: the page sends the import and the operator's release it showed. A release
+            // changed elsewhere or a newly imported start list is not overwritten unnoticed.
+            String importedAt = form.get("importedAt");
+            adopted = importedAt != null
+                    ? startLists.releaseHeats(heats, importedAt, heatSet(form.getOrDefault("manual", "")))
+                    : startLists.releaseHeats(heats);
+            if (adopted == null) {
+                json(exchange, 409, BridgeControlJson.error(
+                        StartListStore.imported(startLists.current()).equals(importedAt)
+                                ? "Die Freigabe wurde inzwischen an anderer Stelle geändert."
+                                : "Inzwischen wurde eine andere Startliste importiert."));
+                return;
+            }
         } catch (IOException ex) {
             System.out.println("WARNUNG: Freigabe der Heats konnte nicht gespeichert werden: "
                     + ex.getMessage());
@@ -538,6 +558,21 @@ public final class BridgeControlServer implements AutoCloseable {
         System.out.printf("Heats freigegeben: %s, Generation %d%n", adopted.release().released(),
                 adopted.generation());
         json(exchange, 200, ContractJson.write(BridgeControlJson.startList(adopted)));
+    }
+
+    /** The heats a page saw as released by the operator, from 0, comma separated. */
+    private static Set<Integer> heatSet(String value) {
+        Set<Integer> heats = new TreeSet<>();
+        for (String part : value.split(",")) {
+            if (!part.isBlank()) {
+                try {
+                    heats.add(Integer.parseInt(part.strip()));
+                } catch (NumberFormatException ex) {
+                    throw new IllegalArgumentException("Ungültiger Heat: " + part.strip());
+                }
+            }
+        }
+        return heats;
     }
 
     /** #166: what the bridge does for the operator's new competition. */
