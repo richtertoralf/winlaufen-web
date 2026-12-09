@@ -269,10 +269,11 @@ public final class CanonicalStateStore {
     }
 
     /**
-     * #222: WinSpringen once sent the table of another class under a class's index (after "n" in
-     * the second round). A table counts as such when none of its start numbers was ever in a table
-     * of the addressed class and all of them are in tables of other classes. A class without
-     * earlier tables, or a table without a usable start number column, is never rejected.
+     * #222: after "n" or "d", WinLaufen and WinSpringen send the table of the class edited last
+     * under the index of the person's class. A table counts as such when none of its start numbers
+     * was ever in a table of the addressed class and all of them are in tables of other classes. A
+     * class without earlier tables, or a table without a usable start number column, is never
+     * rejected.
      */
     static boolean isTableOfAnotherClass(Competition prior, int classIndex, ClassSnapshot incoming) {
         Set<String> current = startNumbers(incoming);

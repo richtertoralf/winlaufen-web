@@ -28,7 +28,8 @@ Evidenz und Herkunft werden bewusst unterschieden:
   erzeugten Eingaben. Sie belegen das Wire-Format von WinLaufen 20, keinen
   Feldeinsatz. Freigegebene Mitschnitte liegen unverändert unter
   `bridge/src/test/resources/protocol/` (`relay`, `multiple-timings`,
-  `evaluation-modes`, `pursuit`, `biathlon-individual`, je mit Aufbau und
+  `evaluation-modes`, `pursuit`, `biathlon-individual`, dazu `wrong-class` mit
+  WinLaufen und der WinSpringen/NK-Demo, je mit Aufbau und
   Prüfsumme) und sichern `ReferenceRecordingTest` ab. Sie enthalten nur erfundene Namen.
 - Beobachtetes Anwendungsverhalten: die originale Sprecher-PC-Anzeige und die
   WinLaufen-Oberfläche bzw. der Workflow während einer Aufzeichnung. Solche
@@ -619,6 +620,35 @@ derselben Klasse und Runde fehlte (`origin: "table_new"`); Regeln und Grenzen in
 54 Blöcke ergeben 55 Hinweise, einen je bestätigter Zeit; der zusätzliche
 Hinweis (`table_new`) gilt der Zeit ohne eigenen Block.
 
+**Tabelle einer anderen Klasse nach „n“ oder „d“
+([#222](https://github.com/richtertoralf/winlaufen-web/issues/222)).** Beobachtet
+am 07.12. und 09.12.2026 mit WinLaufen (DSV-Sprint mit FF) und der
+WinSpringen/NK-Demo, je mit erfundenen Daten:
+
+- **Regel aus beiden Programmen:** Nach „n“ oder „d“ sendet das Programm die
+  Tabelle der zuletzt bearbeiteten Klasse unter dem Klassenindex der betroffenen
+  Person. War das dieselbe Klasse, ist der Block richtig, die Tabelle unverändert.
+  Sonst trägt er die Zeilen einer anderen Klasse, etwa Herren 31 unter Damen 31
+  nach einer Korrektur in Herren 31 und „d“ in Damen 31.
+- **Referenz:** Der Original-Sprecher-PC 2022-1 zeigt einen solchen Block unter
+  der adressierten Klasse, ohne Kennzeichen. In seiner Klassenansicht bleibt er
+  stehen, bis wieder ein Block dieser Klasse kommt. Kommt keiner mehr, bleibt er
+  bis zum Ende. Der Fehler liegt im Serverprogramm, nicht im Leser.
+- **Sprecher-Web verwirft den Block** (ab 0.5.7, `CanonicalStateStore.result`).
+  Das gilt, wenn keine seiner Startnummern je in einer Tabelle der adressierten
+  Klasse stand und alle in Tabellen anderer Klassen stehen. Er wird als Warnung
+  protokolliert; Tabellen, LIVE und Einlaufhinweise bleiben unverändert. Ohne
+  das entstünden für jede fremde Zeile ein Einlaufhinweis (`table_new`) und ein
+  Sprung von LIVE zur adressierten Klasse.
+- **Grenze:** Die erste Tabelle einer Klasse wird nie verworfen, weil es noch
+  nichts zum Vergleichen gibt. Ein „n“ vor dem ersten Ergebnis einer Klasse nach
+  Einträgen in einer anderen bliebe deshalb unerkannt. Beobachtet ist dieser
+  Fall nicht; ein „n“ vor dem ersten Eintrag des Wettkampfs ergab einen leeren
+  Block.
+- Am Mitschnitt geprüft (`ReferenceRecordingTest`, `wrong-class`): Von 61
+  Blöcken aus drei Mitschnitten fallen genau die fünf falschen weg; jeder
+  Einlaufhinweis nennt eine Startnummer seiner Klasse.
+
 ## Laufwettkampf
 
 Verifizierter Wettkampftyp:
@@ -814,11 +844,9 @@ mit zwei Klassen und zwei Durchgängen:
 - **Uhr:** kein Uhrtelegramm.
 - **Falscher Klassenindex**
   ([#222](https://github.com/richtertoralf/winlaufen-web/issues/222)): Nach „n“
-  im 2. Durchgang kam einmal die Tabelle einer anderen Klasse unter dem
-  Klassenindex der Klasse mit „n“. Die Bridge verwirft einen Block, dessen
-  Startnummern alle zu Tabellen anderer Klassen gehören und keine zu einer
-  früheren Tabelle der adressierten Klasse. Sie protokolliert ihn als Warnung.
-  Die erste Tabelle einer Klasse wird nie verworfen.
+  im 2. Durchgang und nach einem nachträglichen „d“ kam die Tabelle einer anderen
+  Klasse unter dem Klassenindex der betroffenen Klasse, wie bei WinLaufen; Regel,
+  Referenz und Umgang unter [Snapshot-Semantik](#snapshot-semantik).
 
 ## Startlisten
 

@@ -377,7 +377,7 @@ deshalb das Alter von `lastUpdateAt`.
 | `winSpringenPosition` | Wert von WinLaufen, unverändert |
 | `roundOrHeat` | Runde des zuletzt empfangenen Blocks, gleich welcher Klasse; eine Korrektur in einer früheren Runde einer Klasse ändert sie nicht (#206) |
 | `classes[]` | je Klasse `index`, `name`, `roundsOrTeamSize`, `snapshot` und `rounds`. `name` steht ohne Leerzeichen am Rand, wie `className` in den Einlaufhinweisen und in der Startliste (#177) |
-| `classes[].snapshot` | jüngste Tabelle dieser Klasse: `revision`, `roundOrHeat`, `headers`, `rows`. Eine Korrektur in einer früheren Runde ersetzt nur deren Tabelle in `rounds`; sie ändert weder `snapshot` noch `currentFinish` und erzeugt keinen Einlaufhinweis. Als Korrektur gilt ein Block einer früheren Runde ohne neue Startnummer (#206) |
+| `classes[].snapshot` | jüngste Tabelle dieser Klasse: `revision`, `roundOrHeat`, `headers`, `rows`. Eine Korrektur in einer früheren Runde ersetzt nur deren Tabelle in `rounds`; sie ändert weder `snapshot` noch `currentFinish` und erzeugt keinen Einlaufhinweis. Als Korrektur gilt ein Block einer früheren Runde ohne neue Startnummer (#206). Ein Block, dessen Startnummern alle in Tabellen anderer Klassen stehen und keine in einer früheren Tabelle dieser Klasse, ändert nichts; WinLaufen und WinSpringen senden so nach „n“ oder „d“ die Tabelle einer anderen Klasse ([#222](WINLAUFEN_PROTOCOL.md#snapshot-semantik)) |
 | `classes[].rounds` | je gelieferter Runde die jüngste Tabelle derselben Form, aufsteigend nach `roundOrHeat`; `[]`, solange kein Block vorliegt |
 
 Eine Klasse ohne `snapshot` ist bekannt, hat aber noch keine Ergebnisse. Ein
