@@ -435,13 +435,20 @@ passen Startliste, LIVE und Ergebnisse auf jedem Bildschirm in die Breite, ohne
 seitliches Scrollen und ohne Querformat. Kein öffentlicher Wert geht dabei
 verloren. Die Anzeige misst nach, ob die Tabelle passt, und erkennt jede Spalte
 an ihrem Kopf, wie WinLaufen ihn liefert; Sportart, Position und Gerät spielen
-keine Rolle. Sie geht dafür Stufe um Stufe weiter, bis die Tabelle passt (#188):
+keine Rolle.
+
+Jede Tabelle ist so breit wie ihr Inhalt, nie breiter als der Bildschirm, und
+steht links unter Überschrift und Auswahl. Jede Spalte bekommt so viel Platz,
+wie ihr längster Wert braucht; der Platz rechts daneben bleibt frei. Eine feste
+Höchstbreite gibt es nicht, die Breite folgt den Daten (#133). Passt die
+Tabelle nicht, geht die Anzeige Stufe um Stufe weiter, bis sie passt (#188):
 
 | Stufe | Was sich ändert |
 |---|---|
 | 0 | Alle Spalten nebeneinander, jede Zeile einzeilig. |
+| 0, eng | Wie Stufe 0, die Spalten rücken zusammen: schmalerer Abstand in den Zellen (#133). Ab hier bleibt der Abstand schmal, auch in den folgenden Stufen. |
 | 1 | Verein, Vbd, Nation, Jahrgang, Strecke und Spalten mit unbekanntem Kopf wandern in die Teilnehmerdetails; jede Zeile bleibt einzeilig. |
-| 2 | Paare in einer zweiten, kleineren Zeile: `Rückstand` unter der Zeit (`Gesamtzeit` oder `Laufzeit`), `StNr` unter `Rang`, bei einer Staffel der Läufer (`Name, Vorname`) unter `Staffel`. Verein, Vbd und Nation stehen dort unter dem Namen. Der Name bricht um, nie ab. |
+| 2 | Paare in einer zweiten, kleineren Zeile: `Rückstand` unter der Zeit (`Gesamtzeit` oder `Laufzeit`), `StNr` unter `Rang`, bei einer Staffel der Läufer (`Name, Vorname`) unter `Staffel`. Verein, Vbd und Nation stehen dort unter dem Namen, in den Treffern der [Startlistensuche](#startliste) auch die Klasse. Der Name bricht um, nie ab. |
 | 3 | `StNr` wandert in die Details. |
 | 4 | `Schießen` wandert in die Details. |
 
@@ -470,7 +477,7 @@ Einlauf, gilt dessen Blau. Die schmale Fußzeile mit der Version steht immer
 dezent am unteren Bildschirmrand und rutscht nicht mit jedem Einlauf nach. Auf
 schmalen Bildschirmen bis 700 px entfällt sichtbar die Überschrift über der
 Tabelle, die schon der Reiter nennt; Klassenauswahl und Blättern teilen sich
-eine Zeile.
+eine Zeile, das Suchfeld der Startliste steht in einer eigenen darunter.
 
 **Veranstaltung (#193):** Über den Reitern steht eine Zeile mit Datum, Ort und
 Titel, der Titel fett, für Startliste, LIVE und Ergebnisse gleich. Sie bleibt
@@ -549,6 +556,19 @@ mehrere Tausend Teilnehmer in mehreren Dutzend Klassen hat:
 - Blättern zur vorherigen und nächsten Klasse; an der ersten und letzten Klasse
   ist die jeweilige Richtung abgeschaltet, es wird nicht im Kreis geblättert,
 - Anzeige, welche Klasse von wie vielen gezeigt wird.
+
+**Suche (#133):** Hat die Startliste mehr als eine Klasse, steht neben der
+Klassenauswahl ein Suchfeld; bei nur einer Klasse ist die Tabelle selbst die
+Suche. Das Feld durchsucht alle Klassen nach Startnummer, Name und Verein, den
+Verein nur, wenn die öffentliche Darstellungskonfiguration ihn zeigt. Jedes
+Suchwort muss vorkommen: am Anfang der Startnummer oder irgendwo in Name oder
+Verein, ohne Unterschied von Groß- und Kleinschreibung und Akzenten. Die
+Treffer stehen in einer Tabelle, Klassen und Teilnehmer in ihrer Reihenfolge,
+mit der Klasse als zusätzlicher Spalte hinter dem Namen. Gezeigt werden
+höchstens 100 Treffer; sind es mehr, sagt die Anzeige das. Wer eine Klasse
+wählt oder blättert, verlässt die Suche; ein leeres Feld zeigt wieder die
+gewählte Klasse. Die Suche läuft im Browser auf der gelieferten Startliste,
+ohne Anfrage an den Server.
 
 Reihenfolge: Klassen in der Reihenfolge ihres ersten Auftretens im Import,
 Teilnehmer innerhalb der Klasse in der Reihenfolge der Datei. Es wird weder

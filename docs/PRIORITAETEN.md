@@ -8,7 +8,8 @@
 |---|---|---|
 | [#219](https://github.com/richtertoralf/winlaufen-web/issues/219) | Wettkampfdatei: FIS-Code erscheint als Nation | Bereit zur Abnahme |
 | [#232](https://github.com/richtertoralf/winlaufen-web/issues/232) | Leere Ergebnistabelle als leer übernehmen | Bereit zur Abnahme |
-| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige: Namen in der Startliste, zweite Zeile, Störungstexte, Uhr (Befunde vom 08.12.) | Im PR |
+| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige: Namen in der Startliste, zweite Zeile, Störungstexte, Uhr (Befunde vom 08.12.) | Gemergt (#230) |
+| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige: Tabellen so breit wie ihr Inhalt, erst zusammenrücken, dann auslagern; Suche in der Startliste (Entscheidung vom 09.12.) | Gemergt (#231) |
 
 ## Danach, in dieser Reihenfolge
 
@@ -19,11 +20,11 @@
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem Feldtest |
 | [#204](https://github.com/richtertoralf/winlaufen-web/issues/204) | WinLaufen-Datenwege vergleichen: Startlisten und Status | Geplant | – |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Blockiert | – |
-| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Ergebnisanzeige prüfen: inhaltsabhängige Spaltenbreite, Suche und Favoriten | Geplant | – |
 
 ## Blocker und Entscheidungen des Betreibers
 
 - **#203:** Wartet auf die Befunde aus #204.
+- **Favoriten in der Ergebnisanzeige (#133):** zurückgestellt (Entscheidung vom 09.12.). Sie lohnen sich erst, wenn Sprecher-Web erkennt, dass derselbe Wettkampf weiterläuft; die Daten liefern dafür kein Merkmal.
 
 ## Ideen ohne Issue
 
