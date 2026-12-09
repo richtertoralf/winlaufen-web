@@ -242,14 +242,20 @@ public final class CanonicalStateStore {
             history = history.append(revision, block.classIndex(), className, row, addressed.headers(),
                     addressed.rows().get(row), block.roundOrHeat(), FinishHint.TABLE_NEW);
         }
-        history = history.append(revision, block.classIndex(), className, block.currentFinishIndex(),
-                addressed.headers(),
-                block.currentFinishIndex() < addressed.rows().size()
-                        ? addressed.rows().get(block.currentFinishIndex()) : List.of(),
-                block.roundOrHeat(), FinishHint.POINTER);
+        // A pointer of -1 points to no row: an empty table (WinLaufen after "n" in a DSV sprint,
+        // WinSpringen in a trial round). The table counts, but nobody finished.
+        boolean pointer = block.currentFinishIndex() >= 0;
+        if (pointer) {
+            history = history.append(revision, block.classIndex(), className, block.currentFinishIndex(),
+                    addressed.headers(),
+                    block.currentFinishIndex() < addressed.rows().size()
+                            ? addressed.rows().get(block.currentFinishIndex()) : List.of(),
+                    block.roundOrHeat(), FinishHint.POINTER);
+        }
         publish(revision,
                 new CanonicalState(old.state().sourceHealth(), old.state().clock(), competition,
-                        new CurrentFinish(block.classIndex(), block.currentFinishIndex(), revision),
+                        pointer ? new CurrentFinish(block.classIndex(), block.currentFinishIndex(), revision)
+                                : old.state().currentFinish(),
                         old.state().message(), old.state().clockSample(), history),
                 old.presentation());
     }

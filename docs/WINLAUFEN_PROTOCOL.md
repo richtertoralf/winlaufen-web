@@ -291,7 +291,10 @@ Dokumentierte bzw. beobachtete logische Reihenfolge:
    Runde / Durchgang
 
 8. Integer
-   aktuelle Runde / aktueller Einlauf
+   aktuelle Runde / aktueller Einlauf. `-1` bei einer leeren Tabelle ohne Zeilen.
+   Beobachtet mit WinLaufen 21.0 im DSV-Sprint nach „n“, vor dem ersten Einlauf
+   der Klasse, und mit WinSpringen im Probedurchgang. Die Bridge übernimmt eine
+   solche Tabelle als leer, ohne Einlaufhinweis.
 
 9...
    Object[] Ergebniszeilen

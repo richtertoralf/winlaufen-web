@@ -169,7 +169,8 @@ public final class WinLaufenProtocolReader {
         if (!"ende".equals(fields.read())) throw new ProtocolException("Missing ende marker");
         if (headers.length == 0 || headers.length > ContractLimits.MAX_HEADERS
                 || rows.stream().anyMatch(row -> row.size() != headers.length)
-                || currentFinish < 0 || currentFinish >= rows.size()) {
+                // -1: no current row, as in an empty table (DSV sprint after "n", WinSpringen trial round)
+                || currentFinish < -1 || currentFinish >= rows.size()) {
             throw new ProtocolException("Invalid result table");
         }
         results.accept(new ResultBlock(competitionType, evaluationMode, classNames, rounds,
