@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -161,12 +162,19 @@ class BridgeControlEventTest {
         assertEquals("OPERATOR", state.get().presentation().event().origins().title());
     }
 
+    /**
+     * An import from another window clears the entries; the open page must not save them again.
+     * #229: the import changes the fingerprint of the event section, so every open page takes the
+     * stored state over, or, with its own unsaved input there, says that it was saved elsewhere.
+     */
     @Test
-    void theOpenPageFetchesTheStoredEntriesAfterEveryNewStartList() throws Exception {
-        String js = get("/assets/control.js").body();
-        assertTrue(js.contains("followOperatorEvent(status.startList);"),
-                "an import from another window clears the entries; the page must not save them again");
-        assertTrue(js.contains("const key = startList ? `${startList.generation}|${startList.importedAt}` : '';"));
+    void anImportThatClearsTheEntriesChangesTheEventFingerprint() throws Exception {
+        String before = BridgeControlJson.revisions(current.get()).event();
+
+        assertEquals(200, importFile("wtk/R12.wtk").statusCode());
+
+        assertNotEquals(before, BridgeControlJson.revisions(current.get()).event());
+        assertTrue(get("/assets/control.js").body().contains("followConfig(status.configRevisions);"));
     }
 
     private HttpResponse<String> importFile(String resource) throws Exception {
