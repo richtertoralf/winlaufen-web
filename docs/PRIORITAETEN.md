@@ -9,7 +9,7 @@
 | [#225](https://github.com/richtertoralf/winlaufen-web/issues/225) | WinSpringen in LIVE und Ergebnissen darstellen; Startliste in #243 | Gemergt (#245) |
 | [#229](https://github.com/richtertoralf/winlaufen-web/issues/229) | Bridge Control von mehreren Browsern zugleich bedienen, der Stand der Bridge ist maßgeblich | Gemergt (#236) |
 | [#240](https://github.com/richtertoralf/winlaufen-web/issues/240) | Zeitabhängige WebSocket-Tests stabilisieren, damit der Release-Workflow nicht zufällig scheitert | Erledigt (#242) |
-| Release-PR | Release 0.6.0 mit #225, #229, #240 und #237 (Nachtrag zu #232) | Abnahmelauf unter Windows offen |
+| [Release-PR #247](https://github.com/richtertoralf/winlaufen-web/pull/247) | Release 0.6.0 mit #225, #229, #240 und #237 (Nachtrag zu #232) | Abnahmelauf unter Windows offen |
 
 ## Danach, in dieser Reihenfolge
 
