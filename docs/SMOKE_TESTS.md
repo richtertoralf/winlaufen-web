@@ -695,6 +695,40 @@ Zeiten in MEZ.
 - Die Startliste kam über die Schnittstelle von Bridge Control (`POST`, angemeldet). Die Seiten sind ohne sichtbares Browserfenster aufgenommen.
 - Nicht geprüft: WinLaufen im DSV-Sprint nach „n“, das zweite Quellbeispiel für #232. Ebenfalls nicht geprüft: getrennte Rechner und Linux.
 
+### Protokoll: Abnahme 0.5.7, 10.12.2026
+
+Windows 11 Pro x64. Ausgangsstand ist die installierte Version `0.5.6`. Die
+Setup-EXE `winlaufen-web-0.5.7-windows-x64-setup.exe` wurde lokal aus dem
+Release-Branch `release/0.5.7` (`c092540`) gebaut, mit denselben Schritten wie im
+Job `windows-package`, vorher `mvnw package` mit Tests grün: 780 Tests, 0 Fehler
+(SHA-256 `11B15C24CEE8C69EEE8409A9122E994106A08E0242A68D2F222E42C271AD509A`).
+Quelle war das originale WinLaufen im DSV-Sprint mit FF, mit erfundenen
+Teilnehmern; ein zweiter Bediener hat es bedient. Der Original-Sprecher-PC war zum
+Vergleich gleichzeitig verbunden. Klassen: Herren 21 (StNr 1–2), Damen 21 (3–4),
+Herren 31 (5–10), Damen 31 (11–16). Zeiten in MEZ, Paketeingang.
+
+| Schritt | Ergebnis |
+|---|---|
+| `winlaufen-web --upgrade <Setup-EXE> --yes` | Benutzerkontensteuerung bestätigt, Rückgabecode 0. Bridge Control meldet `installed` `0.5.7`. Startliste mit 16 Einträgen in vier Klassen erhalten |
+| Prolog in allen vier Klassen, acht Pakete, 01:08:04–01:08:37 | alle übernommen, je Paket ein Einlaufhinweis |
+| „n“ für StNr 2 in Herren 21 nach Einträgen in Damen 31, 01:08:52: Paket Herren 21 mit den Zeilen 12, 13, 11 von Damen 31 | verworfen, Warnung „Ergebnistabelle verworfen: Klasse 0 (Herren 21) … (#222)“. Herren 21 bleibt bei StNr 1, kein Einlaufhinweis, LIVE bleibt bei Damen 31. Der Original-Sprecher-PC zeigt die Zeilen von Damen 31 unter Herren 21 |
+| Ziel StNr 7 in Herren 31, 01:09:00 | übernommen, Herren 31 mit 7, 5, 6, Einlaufhinweis StNr 7 |
+| „d“ für StNr 6 in Herren 31 direkt danach, 01:09:07: Paket Herren 31 mit 7, 5, 6 | übernommen, wie erwartet nicht verworfen |
+| Korrektur StNr 5 in Herren 31, 01:09:18 | übernommen, Herren 31 mit 7, 5 |
+| „d“ für StNr 12 in Damen 31, 01:09:26: Paket Damen 31 mit den Zeilen 7, 5 von Herren 31 | verworfen, Warnung „… Klasse 3 (Damen 31) … (#222)“. Damen 31 bleibt bei 12, 13, 11, kein Einlaufhinweis, LIVE bleibt bei Herren 31. Der Original-Sprecher-PC zeigt die Zeilen von Herren 31 unter Damen 31 |
+| Ziel StNr 15 in Damen 31, 01:09:34 | übernommen, Damen 31 mit 15, 13, 11, Einlaufhinweis StNr 15, LIVE Damen 31 |
+
+Die installierte Bridge wurde über Bridge Control und die Read API beobachtet.
+Die Warnungen stammen aus einem Replay desselben Mitschnitts durch Protokollleser
+und Zustandsspeicher des Release-Branches: 14 Pakete, genau die beiden falschen
+verworfen, alle anderen mit demselben Ergebnis wie an der installierten Bridge.
+
+**Grenzen:**
+- Das „d“ für StNr 6 sendet die unveränderte Tabelle von Herren 31 erneut. Weil jeder Block auf eine Zeile zeigt ([API](API.md#einlaufhinweise-finishhistory)), entsteht daraus wie in 0.5.6 ein weiterer Einlaufhinweis für StNr 7; 0.5.7 ändert daran nichts.
+- Der Fuß der lokal gebauten Ergebnisanzeige nennt `Build 33627ea` statt `c092540`, weil das Paket in einem zusätzlichen Git-Worktree gebaut wurde. Version und Inhalt sind die des Release-Branches.
+- Aktualisiert wurde mit dem Verwaltungskommando; den Klickweg „Aktualisieren“ aus Bridge Control gibt es erst nach der Veröffentlichung.
+- Nicht geprüft: WinSpringen an der installierten Bridge (nur im Mitschnitt-Test des Builds), getrennte Rechner und Linux.
+
 ---
 
 ## E — Fan-out
