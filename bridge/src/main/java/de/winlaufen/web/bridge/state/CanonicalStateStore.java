@@ -40,6 +40,7 @@ public final class CanonicalStateStore {
 
     /** Header of the start-number column, the key for new rows of a table (#104). */
     private static final String START_NUMBER = "StNr";
+    private static final String RANK = "Rang";
 
     private final AtomicReference<CanonicalSnapshot> current;
     private final List<Consumer<CanonicalSnapshot>> listeners = new CopyOnWriteArrayList<>();
@@ -251,9 +252,15 @@ public final class CanonicalStateStore {
                     addressed.rows().get(row), block.roundOrHeat(), FinishHint.TABLE_NEW);
         }
         // A pointer of -1 points to no row: an empty table (WinLaufen after "n" in a DSV sprint,
-        // WinSpringen in a trial round). The table counts, but nobody finished.
+        // WinSpringen in a trial round). The table counts, but nobody finished. #225: a pointer to
+        // a row that the previous table of this class and round already held unchanged, and whose
+        // start number already had a hint there, moves the current finish but gives no hint,
+        // because nobody finished again (WinLaufen after "d", WinSpringen when a row is confirmed
+        // again).
         boolean pointer = block.currentFinishIndex() >= 0;
-        if (pointer) {
+        if (pointer && !(pointsToUnchangedRow(previous, addressed, block.currentFinishIndex())
+                && hadHint(history, block.classIndex(), block.roundOrHeat(),
+                        addressed.rows().get(block.currentFinishIndex()).get(addressed.headers().indexOf(START_NUMBER))))) {
             history = history.append(revision, block.classIndex(), className, block.currentFinishIndex(),
                     addressed.headers(),
                     block.currentFinishIndex() < addressed.rows().size()
@@ -364,6 +371,51 @@ public final class CanonicalStateStore {
             }
         }
         return fresh;
+    }
+
+    /**
+     * #225: whether the row {@code after} points to was already in {@code before}, the previous
+     * table of the same class and round, with the same headers and the same values. The column
+     * {@code Rang} is left out, because a change in other rows can move it. The row is found by its
+     * start number; without a usable start number column, or with a pointer outside the table,
+     * nothing counts as unchanged.
+     */
+    static boolean pointsToUnchangedRow(ClassSnapshot before, ClassSnapshot after, int pointer) {
+        if (before == null || after == null || pointer < 0 || pointer >= after.rows().size()
+                || !before.headers().equals(after.headers()) || startNumbers(before) == null
+                || startNumbers(after) == null) {
+            return false;
+        }
+        int key = after.headers().indexOf(START_NUMBER);
+        int rank = after.headers().indexOf(RANK);
+        List<String> row = after.rows().get(pointer);
+        for (List<String> earlier : before.rows()) {
+            if (earlier.get(key).strip().equals(row.get(key).strip())) {
+                return withoutColumn(earlier, rank).equals(withoutColumn(row, rank));
+            }
+        }
+        return false;
+    }
+
+    /** Whether a held hint of this class and round names {@code startNumber}. */
+    private static boolean hadHint(FinishHistory history, int classIndex, int round, String startNumber) {
+        for (FinishHint hint : history.hints()) {
+            int key = hint.headers().indexOf(START_NUMBER);
+            if (hint.classIndex() == classIndex && hint.roundOrHeat() != null && hint.roundOrHeat() == round
+                    && key >= 0 && key < hint.row().size() && hint.row().get(key).strip().equals(startNumber.strip())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static List<String> withoutColumn(List<String> row, int column) {
+        if (column < 0 || column >= row.size()) {
+            return row;
+        }
+        List<String> copy = new ArrayList<>(row);
+        copy.remove(column);
+        return copy;
     }
 
     /** The start numbers of a table, or {@code null} when they cannot serve as a key. */

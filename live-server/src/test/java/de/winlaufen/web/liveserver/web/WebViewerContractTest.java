@@ -173,6 +173,21 @@ class WebViewerContractTest {
      * are never hidden, and whatever a level hides stays reachable in the participant details.
      */
     @Test
+    void jumpingFromWinSpringenIsShownAsDelivered() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+        assertTrue(script.contains("if (type === 'Sprungwettkampf') return 'Durchgang';"),
+                "#225: in a jumping competition the section is the round, \"Durchgang\"");
+        assertTrue(script.contains("const TIME_HEADERS = ['Gesamtzeit', 'Laufzeit', 'Total'];"),
+                "the score stays visible like a time");
+        assertTrue(script.contains("const LATE_HEADERS = ['Schießen', '1. Weite', '2. Weite'];"),
+                "the distances move into the details last");
+        for (String header : new String[]{"'1. Weite'", "'2. Weite'", "'Total'", "'km/h'", "'Wind'", "'Luke'"}) {
+            assertTrue(script.substring(script.indexOf("const NUMERIC_COLUMNS")).contains(header), "numeric " + header);
+        }
+        assertFalse(script.contains("WinSpringen'"), "no special path per source, only headers and competition type");
+    }
+
+    @Test
     void smallScreensKeepEveryPublicValueReachableWithoutSideScrolling() throws Exception {
         String script = resource("/web-viewer/viewer.js");
         String css = resource("/web-viewer/viewer.css");
@@ -184,7 +199,7 @@ class WebViewerContractTest {
                 "if (header === 'Rückstand') return time ? 'gap' : 'keep';",
                 "if (header === 'Name, Vorname' && name === 'Staffel') return 'runner';",
                 "if (header === 'StNr') return rank ? 'bib-paired' : 'bib';",
-                "if (header === 'Schießen') return 'shooting';",
+                "if (LATE_HEADERS.includes(header)) return 'shooting';",
                 "if (ORIGIN_HEADERS.includes(header)) return 'origin';",
                 "return 'master';"}) {
             assertTrue(script.contains(role), "columns are recognised by their header only: " + role);

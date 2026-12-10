@@ -295,8 +295,8 @@ class ReferenceRecordingTest {
                 "Damen 31 keeps its table");
         CanonicalStateStore store = replay(blocks);
         assertEveryHintNamesARunnerOfItsClass(store, DSV_SPRINT_CLASSES);
-        assertEquals(32, store.get().state().finishHistory().hints().size(),
-                "one per block, none for the empty first block and none for the dropped one");
+        assertEquals(31, store.get().state().finishHistory().hints().size(),
+                "one per block, none for the empty first block, the dropped one and the unchanged repeat of block 13 (#225)");
     }
 
     /**
@@ -313,7 +313,8 @@ class ReferenceRecordingTest {
         assertEquals(List.of("1"), startNumbers(store, 0), "Herren 21 keeps its own table to the end");
         assertEquals(List.of("16", "15", "13", "11"), startNumbers(store, 3));
         assertEveryHintNamesARunnerOfItsClass(store, DSV_SPRINT_CLASSES);
-        assertEquals(14, store.get().state().finishHistory().hints().size(), "one per block, none for the two dropped");
+        assertEquals(12, store.get().state().finishHistory().hints().size(),
+                "one per block, none for the two dropped and none for the two unchanged repeats after \"d\" (#225)");
     }
 
     /**
@@ -331,7 +332,8 @@ class ReferenceRecordingTest {
         assertEquals(1, s15.snapshot().roundOrHeat());
         assertEquals(List.of("5"), startNumbers(store, 1), "the second round of S15 keeps its own table to the end");
         assertEveryHintNamesARunnerOfItsClass(store, Map.of("Schüler S14 m", numbers(1, 3), "Schüler S15 m", numbers(4, 6)));
-        assertEquals(9, store.get().state().finishHistory().hints().size(), "one per block, none for the two dropped");
+        assertEquals(7, store.get().state().finishHistory().hints().size(),
+                "one per block, none for the two dropped and none for the two unchanged repeats (#225)");
     }
 
     private static void assertEveryHintNamesARunnerOfItsClass(CanonicalStateStore store, Map<String, List<String>> classes) {

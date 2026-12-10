@@ -74,7 +74,10 @@ LIVE folgt automatisch der Klasse, aus der WinLaufen zuletzt ein Ergebnis
 gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Liefert
 WinLaufen mehrere Durchgänge, etwa die Heats eines Techniksprints, die Läufer
 einer Staffel oder Zwischenzeiten, wählen Sie unter Ergebnisse daneben auch den
-Durchgang; LIVE zeigt immer den zuletzt gemeldeten. Der aktuelle
+Durchgang; LIVE zeigt immer den zuletzt gemeldeten. Beim Skispringen aus
+WinSpringen heißen sie „Durchgang 1“ und „Durchgang 2“; Name und Total
+bleiben auf dem Telefon sichtbar, die Weiten so lange wie möglich, Verein, km/h, Wind und Luke stehen dort in
+den Teilnehmerdetails. Der aktuelle
 Einlauf ist in den Tabellen blau hinterlegt; LIVE scrollt bei jedem neuen
 Einlauf zu dieser Zeile. Hat der Veranstalter die Wettkampfdatei importiert
 oder Titel, Ort und Datum in Bridge Control eingetragen, stehen über den Reitern Datum, Ort und Titel der Veranstaltung; die Zeile

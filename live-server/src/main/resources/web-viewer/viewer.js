@@ -164,9 +164,11 @@ function displayRoundOrHeat(rawRoundOrHeat) { return rawRoundOrHeat + 1; }
 const HEAT_COMPETITIONS = new Set(['Techniksprint', 'Alpine Fahrformen', 'Target Sprint']);
 // #207: Im Standardwettkampf, auch bei Staffel und mehreren Zeitnahmen, ist der Abschnitt die
 // Position der Zeitnahme; WinLaufen nennt sie selbst "Runde".
+// #225: Im Sprungwettkampf von WinSpringen ist der Abschnitt der Durchgang.
 function roundLabel() {
   const type = state?.competition?.type?.trim();
   if (HEAT_COMPETITIONS.has(type)) return 'Heat';
+  if (type === 'Sprungwettkampf') return 'Durchgang';
   return type === 'Standardwettkampf' ? 'Runde' : 'Runde/Durchgang';
 }
 function renderTables() {
@@ -253,7 +255,8 @@ function visibleColumn(header) {
 }
 const NUMERIC_COLUMNS = new Set([
   'Rang', 'StNr', 'Startzeit', 'Jahrgang', 'Strecke',
-  'Schießen', 'Laufzeit', 'Gesamtzeit', 'Rückstand'
+  'Schießen', 'Laufzeit', 'Gesamtzeit', 'Rückstand',
+  '1. Weite', '2. Weite', 'Total', 'km/h', 'Wind', 'Luke'
 ]);
 function isNumericColumn(header) { return NUMERIC_COLUMNS.has(header); }
 
@@ -272,7 +275,10 @@ function snapshotTable(target, item, highlighted, emptyText) {
 // Position oder Geraet. Unbekannte Koepfe zaehlen zu den Stammdaten und bleiben ueber die
 // Teilnehmerdetails erreichbar.
 const NAME_HEADERS = ['Staffel', 'Name, Vorname', 'Name'];
-const TIME_HEADERS = ['Gesamtzeit', 'Laufzeit'];
+// #225: Im Sprungwettkampf steht die Wertung in "Total"; sie bleibt wie eine Zeit immer sichtbar.
+const TIME_HEADERS = ['Gesamtzeit', 'Laufzeit', 'Total'];
+// #225: Die Weiten je Durchgang wandern wie das Schiessen als letzte in die Details.
+const LATE_HEADERS = ['Schießen', '1. Weite', '2. Weite'];
 const ORIGIN_HEADERS = ['Verein', 'Vbd', 'Nation'];
 function columnRoles(headers) {
   const name = NAME_HEADERS.find(header => headers.includes(header));
@@ -285,7 +291,7 @@ function columnRoles(headers) {
     if (header === 'Rückstand') return time ? 'gap' : 'keep';
     if (header === 'Name, Vorname' && name === 'Staffel') return 'runner';
     if (header === 'StNr') return rank ? 'bib-paired' : 'bib';
-    if (header === 'Schießen') return 'shooting';
+    if (LATE_HEADERS.includes(header)) return 'shooting';
     if (ORIGIN_HEADERS.includes(header)) return 'origin';
     if (TIME_HEADERS.includes(header)) return 'keep';
     // Nur in den Treffern der Startlistensuche (#133); ohne die Klasse waeren sie nicht einzuordnen.

@@ -428,6 +428,12 @@ Folge kommen:
   Tabellenkopf eine Spalte `StNr` hat, keine Startnummer leer oder doppelt ist
   und es in diesem Lauf der Bridge schon eine Tabelle derselben Klasse und
   Runde gab.
+- Kein `pointer` entsteht, wenn der Zeiger auf eine Zeile zeigt, die in der
+  vorigen Tabelle derselben Klasse und Runde mit gleichem Kopf und gleichen
+  Werten stand (`Rang` ausgenommen) und deren Startnummer dort schon einen
+  gehaltenen Hinweis hat (#225). So sendet WinLaufen nach „d“ und WinSpringen
+  beim erneuten Bestätigen einer Zeile; es ist niemand erneut eingelaufen.
+  `currentFinish` folgt dem Zeiger trotzdem.
 - Eine geänderte Zeit einer bekannten Startnummer und eine gelöschte Zeile
   ergeben keinen Hinweis. Kommt eine Startnummernkorrektur im selben Block wie
   eine weitere Bestätigung, erscheint die korrigierte Nummer als `table_new`.
