@@ -618,7 +618,9 @@ derselben Klasse und Runde fehlte (`origin: "table_new"`); Regeln und Grenzen in
 [`finishHistory`](API.md#einlaufhinweise-finishhistory)
 (`CanonicalStateStore.result`). Am Mitschnitt geprüft (`ReferenceRecordingTest`):
 54 Blöcke ergeben 55 Hinweise, einen je bestätigter Zeit; der zusätzliche
-Hinweis (`table_new`) gilt der Zeit ohne eigenen Block.
+Hinweis (`table_new`) gilt der Zeit ohne eigenen Block. Eine unverändert
+erneut gesendete Zeile mit schon gemeldeter Startnummer ergibt seit 0.6.0
+keinen Hinweis (#225, Regel in `finishHistory`).
 
 **Tabelle einer anderen Klasse nach „n“ oder „d“
 ([#222](https://github.com/richtertoralf/winlaufen-web/issues/222)).** Beobachtet
@@ -826,8 +828,11 @@ Nachrichten-Oberfläche ist nicht erforderlich.
 
 Das offizielle Protokoll enthält WinSpringen-spezifische Felder.
 
-WinSpringen wird von v0.1 nicht unterstützt, weil derzeit keine verwendbare
-lizenzierte Sprecher-PC-Aufzeichnung vorliegt.
+Seit 0.6.0 zeigt Sprecher-Web den Sprungwettkampf aus WinSpringen in LIVE und
+Ergebnissen (#225), belegt mit Mitschnitten der Herstellerdemo
+(`bridge/src/test/resources/protocol/wrong-class/winspringen-n-and-d.bin`).
+Darstellung nach [PRODUCT_SPEC](PRODUCT_SPEC.md). Eine Startliste aus
+WinSpringen fehlt noch (#243).
 
 WinSpringen-Verhalten darf nicht aus Lauf- oder Biathlondaten abgeleitet werden.
 
@@ -839,8 +844,9 @@ mit zwei Klassen und zwei Durchgängen:
   WinLaufen. Die Bridge liest den Strom ohne Änderung.
 - **Wettkampfart:** Feld 0 ist `Sprungwettkampf`; Feld 7 ist der Durchgang, bei 0
   beginnend.
-- **Tabellenkopf:** Rang, StNr, Name, Vorname, Verein, Vbd, 1. Weite, 2. Weite,
-  Total, km/h, Wind, Luke. Ein nicht gesprungener Durchgang hat die Weite `0`.
+- **Tabellenkopf:** `Rang`, `StNr`, `Name, Vorname`, `Verein`, `Vbd`, `1. Weite`,
+  `2. Weite`, `Total`, `km/h`, `Wind`, `Luke`; der Name steht wie bei WinLaufen
+  in einer Spalte. Ein nicht gesprungener Durchgang hat die Weite `0`.
 - **Uhr:** kein Uhrtelegramm.
 - **Falscher Klassenindex**
   ([#222](https://github.com/richtertoralf/winlaufen-web/issues/222)): Nach „n“

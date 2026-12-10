@@ -43,10 +43,9 @@ sowie die geplanten Aufgaben „WinLaufen Web Bridge“ und „WinLaufen Web Liv
 Server“, außerdem der Quelltyp `winlaufen-web` in den Profilen anderer
 Anwendungen. Die README sagt das in einem Satz.
 
-WinSpringen/NK wird in der Anwenderdoku als geplant erwähnt, etwa
-„Unterstützung für WinSpringen/NK ist geplant, noch nicht verfügbar“. Es gibt
-dafür keinen eigenen Produktnamen und keine Einrichtungsschritte, solange die
-Schnittstelle nicht belegt und umgesetzt ist.
+WinSpringen/NK heißt in der Anwenderdoku einfach „WinSpringen“. Es gibt dafür
+keinen eigenen Produktnamen und keine eigenen Einrichtungsschritte: Die Quelle
+wird wie WinLaufen über die Sprecher-PC-Schnittstelle verbunden.
 
 Die Open-Source-Version soll einfach genug sein, dass Sportvereine sie ohne
 zusätzliche Serverinfrastruktur und ohne laufende Kosten einsetzen können.
@@ -252,13 +251,14 @@ Verifiziert und unterstützt:
 
 - Laufwettkämpfe
 - Biathlon
+- Skispringen aus WinSpringen (Sprungwettkampf), seit 0.6.0 in LIVE und
+  Ergebnissen; belegt mit Mitschnitten der Herstellerdemo (#225). Eine
+  Startliste aus WinSpringen gibt es noch nicht (#243). Der Langlauf der
+  Nordischen Kombination ist ein eigener Wettkampf mit eigenen Startnummern;
+  Sprung und Lauf werden nicht verbunden.
 
-Nicht unterstützt in v0.1:
-
-- WinSpringen / Skispringen
-
-WinSpringen darf nicht aus Annahmen implementiert werden, weil derzeit kein
-verifizierter Sprecher-PC-Mitschnitt vorliegt.
+Was WinSpringen nicht liefert (Haltungsnoten, Punkte je Sprung, Wind- und
+Lukenpunkte, Uhr), zeigt Sprecher-Web nicht und berechnet es nicht.
 
 ## 6. Lokale Webanwendung
 
@@ -460,12 +460,13 @@ Tabelle nicht, geht die Anzeige Stufe um Stufe weiter, bis sie passt (#188):
 | 0 | Alle Spalten nebeneinander, jede Zeile einzeilig. |
 | 0, eng | Wie Stufe 0, die Spalten rücken zusammen: schmalerer Abstand in den Zellen (#133). Ab hier bleibt der Abstand schmal, auch in den folgenden Stufen. |
 | 1 | Verein, Vbd, Nation, Jahrgang, Strecke und Spalten mit unbekanntem Kopf wandern in die Teilnehmerdetails; jede Zeile bleibt einzeilig. |
-| 2 | Paare in einer zweiten, kleineren Zeile: `Rückstand` unter der Zeit (`Gesamtzeit` oder `Laufzeit`), `StNr` unter `Rang`, bei einer Staffel der Läufer (`Name, Vorname`) unter `Staffel`. Verein, Vbd und Nation stehen dort unter dem Namen, in den Treffern der [Startlistensuche](#startliste) auch die Klasse. Der Name bricht um, nie ab. |
+| 2 | Paare in einer zweiten, kleineren Zeile: `Rückstand` unter der Zeit (`Gesamtzeit`, `Laufzeit` oder im Sprungwettkampf die Wertung `Total`), `StNr` unter `Rang`, bei einer Staffel der Läufer (`Name, Vorname`) unter `Staffel`. Verein, Vbd und Nation stehen dort unter dem Namen, in den Treffern der [Startlistensuche](#startliste) auch die Klasse. Der Name bricht um, nie ab. |
 | 3 | `StNr` wandert in die Details. |
-| 4 | `Schießen` wandert in die Details. |
+| 4 | `Schießen` und die Weiten (`1. Weite`, `2. Weite`) wandern in die Details. |
 
-`Rang` bzw. `Startzeit`, der Name, die Zeit und `Rückstand` werden nie
-ausgeblendet. Eine Stufe passt, wenn nichts übersteht und der Name ab Stufe 2
+`Rang` bzw. `Startzeit`, der Name, die Zeit bzw. `Total` und `Rückstand` werden nie
+ausgeblendet. Im Sprungwettkampf zählen `km/h`, `Wind` und `Luke` zu den
+Spalten mit unbekanntem Kopf (Stufe 1). Eine Stufe passt, wenn nichts übersteht und der Name ab Stufe 2
 mindestens das Neunfache der Schriftgröße bekommt. Die Stufe wird neu bestimmt,
 wenn sich Breite oder Spalten ändern. Ein neues Ergebnis beginnt bei der
 bisherigen Stufe und erhöht sie nur, wenn die Tabelle nicht mehr passt; so
@@ -553,6 +554,7 @@ Läufer einer Staffel und die Zeitnahmen eines Standardwettkampfs:
   - Standardwettkampf, auch Staffel und mehrere Zeitnahmen: „Runde 1, 2, …“.
     Das ist die Position der Zeitnahme, wie WinLaufen sie nennt; Läufer einer
     Staffel oder Zwischenzeit lassen sich daraus nicht ablesen (#207).
+  - Sprungwettkampf aus WinSpringen: „Durchgang 1, 2, …“ (#225), auch in LIVE.
   - Andere Wettkampfarten: „Runde/Durchgang 1, 2, …“, bis ihre Bedeutung
     belegt ist.
 

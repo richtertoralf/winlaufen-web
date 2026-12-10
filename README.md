@@ -125,10 +125,13 @@ Für Entwickler und Integratoren: [Schnittstelle (API)](docs/API.md),
 [Entwicklung](docs/DEVELOPMENT.md) und die
 [Dokumentationsübersicht](docs/INDEX.md).
 
-## Geplant: WinSpringen/NK
+## WinSpringen
 
-Unterstützung für WinSpringen/NK (Skisprung und Nordische Kombination) ist
-geplant, **noch nicht verfügbar**.
+Skispringen aus WinSpringen/NK zeigt Sprecher-Web in LIVE und Ergebnissen, mit
+Weiten, Total und der Auswahl des Durchgangs, so wie WinSpringen es liefert.
+Erprobt ist das mit der Demoversion des Herstellers. Eine Startliste aus
+WinSpringen gibt es noch nicht. Den Langlauf der Nordischen Kombination zeigt
+Sprecher-Web als eigenen Wettkampf.
 
 ## Projektstatus und Lizenz
 
