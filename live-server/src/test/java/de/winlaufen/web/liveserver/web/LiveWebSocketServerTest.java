@@ -7,7 +7,11 @@ import de.winlaufen.web.contract.ContractLimits;
 import de.winlaufen.web.liveserver.state.PublishedStartListStore;
 import de.winlaufen.web.liveserver.state.PublishedStateStore;
 import de.winlaufen.web.liveserver.state.PublishedStateStoreTest;
+import org.java_websocket.WebSocket;
+import org.java_websocket.WebSocketImpl;
 import org.java_websocket.client.WebSocketClient;
+import org.java_websocket.drafts.Draft;
+import org.java_websocket.framing.Framedata;
 import org.java_websocket.handshake.ServerHandshake;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import java.net.ServerSocket;
 import java.net.URI;
+import java.nio.channels.SelectionKey;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
@@ -217,6 +222,57 @@ class LiveWebSocketServerTest {
         } finally {
             fast.shutdown();
         }
+    }
+
+    /**
+     * Java-WebSocket can lose the write request for a frame that another thread queues while the
+     * selector finishes a write on the same connection (#240). The frame then waits for the next
+     * write on that connection, and an ACK or a close frame may never get one. The test sets up
+     * exactly that state: a frame queued, no write requested, and nothing else to send.
+     */
+    @Test
+    void aFrameWhoseWriteRequestWasLostIsStillSent() throws Exception {
+        int fastPort = freePort();
+        var fast = new LiveWebSocketServer("127.0.0.1", fastPort, new PublishedStateStore("local"),
+                new PublishedStartListStore("local"), "local", "12345678",
+                ContractLimits.MAX_INGEST_MESSAGE_BYTES, ContractLimits.MAX_BROWSER_MESSAGE_BYTES,
+                80);
+        fast.start();
+        fast.awaitStart();
+        try {
+            Collector ingest = new Collector(
+                    new URI("ws://127.0.0.1:" + fastPort + "/bridge/v1/channels/local"),
+                    Map.of("Authorization", "Bearer 12345678"));
+            assertTrue(ingest.connectBlocking(3, TimeUnit.SECONDS));
+            WebSocketImpl connection = idleConnection(fast);
+
+            Draft draft = connection.getDraft();
+            for (Framedata frame : draft.createFrames("queued", false)) {
+                connection.outQueue.put(draft.createBinaryFrame(frame));
+            }
+
+            assertEquals("queued", ingest.messages.poll(2, TimeUnit.SECONDS),
+                    "a queued frame must not wait for another write on its connection");
+            ingest.closeBlocking();
+        } finally {
+            fast.shutdown();
+        }
+    }
+
+    /** The only connection, once its handshake is written and it waits for reading only. */
+    private static WebSocketImpl idleConnection(LiveWebSocketServer server) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        while (System.nanoTime() < deadline) {
+            for (WebSocket connection : server.getConnections()) {
+                WebSocketImpl candidate = (WebSocketImpl) connection;
+                if (candidate.outQueue.isEmpty()
+                        && candidate.getSelectionKey().interestOps() == SelectionKey.OP_READ) {
+                    return candidate;
+                }
+            }
+            Thread.sleep(10);
+        }
+        throw new AssertionError("no idle connection");
     }
 
     /**

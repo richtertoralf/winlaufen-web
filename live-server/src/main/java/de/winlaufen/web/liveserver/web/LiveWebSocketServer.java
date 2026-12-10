@@ -10,6 +10,7 @@ import de.winlaufen.web.liveserver.state.PublishedStartListStore;
 import de.winlaufen.web.liveserver.state.PublishedState;
 import de.winlaufen.web.liveserver.state.PublishedStateStore;
 import org.java_websocket.WebSocket;
+import org.java_websocket.WebSocketImpl;
 import org.java_websocket.drafts.Draft;
 import org.java_websocket.exceptions.InvalidDataException;
 import org.java_websocket.framing.CloseFrame;
@@ -313,6 +314,7 @@ public final class LiveWebSocketServer extends WebSocketServer {
      */
     private void sendKeepalive() {
         endRevokedSessions();
+        requestPendingWrites();
         for (WebSocket connection : getConnections()) {
             if (connection.getAttachment() != Role.BROWSER || !connection.isOpen()) {
                 continue;
@@ -321,6 +323,21 @@ public final class LiveWebSocketServer extends WebSocketServer {
                 connection.send(PublicJson.heartbeat());
             } catch (RuntimeException ex) {
                 // The connection went away between the check and the send; onClose cleans up.
+            }
+        }
+    }
+
+    /**
+     * Java-WebSocket 1.6.0 can lose the write request for a frame (#240). Its selector thread
+     * resets a connection to reading only after it found the outgoing queue empty; a frame that
+     * another thread queues in between stays unsent until the next write on that connection. A
+     * browser gets one with every sign of life, but an ACK or a close frame may get none, so each
+     * keepalive run requests a write for every connection that still has output queued.
+     */
+    private void requestPendingWrites() {
+        for (WebSocket connection : getConnections()) {
+            if (!((WebSocketImpl) connection).outQueue.isEmpty()) {
+                onWriteDemand(connection);
             }
         }
     }

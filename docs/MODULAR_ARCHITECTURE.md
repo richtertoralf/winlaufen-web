@@ -617,6 +617,7 @@ Vier unabhängige Zustandsmaschinen sind verbindlich:
 | Bridge kommt zurück | neue `streamId`; jedes Ziel erhält vollständigen State, sobald verfügbar. Die frisch gestartete Bridge kennt Uhr und Health vor den Klassendaten; der Live Server behält deshalb seinen letzten bekannten Wettkampfstand, bis WinLaufen wieder einen Klassensnapshot liefert |
 | „Neuer Wettkampf“ in Bridge Control (#166) | die Bridge schließt alle Ausgänge, löscht Wettkampfstand, Einlaufhinweise, Nachricht und Startliste und verbindet jedes Ziel in einem neuen `streamId` neu. Der Snapshot trägt `competitionCleared`; der Live Server übernimmt den leeren Stand, statt den letzten Wettkampf zu behalten |
 | Live Server startet neu | Published State zunächst leer; die weiter retryende Bridge liefert Vollsnapshot |
+| WebSocket-Bibliothek verliert eine Schreibanforderung (#240) | Java-WebSocket 1.6.0 lässt einen Frame gelegentlich in der Warteschlange einer Verbindung liegen, bis dort das nächste Mal geschrieben wird. Der Live Server fordert deshalb alle 2 s, zusammen mit dem Lebenszeichen, für jede Verbindung mit wartender Ausgabe einen Schreibvorgang an. Ein ACK oder ein Close-Frame kommt so spätestens nach etwa 2 s an, statt erst mit der nächsten Nachricht oder gar nicht |
 
 ## 11. Security Boundary
 
