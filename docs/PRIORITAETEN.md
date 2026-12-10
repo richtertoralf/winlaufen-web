@@ -8,7 +8,7 @@
 |---|---|---|
 | [#225](https://github.com/richtertoralf/winlaufen-web/issues/225) | WinSpringen in Startliste, LIVE und Ergebnissen darstellen | Geplant |
 | [#229](https://github.com/richtertoralf/winlaufen-web/issues/229) | Bridge Control von mehreren Browsern zugleich bedienen, der Stand der Bridge ist maßgeblich | Gemergt (#236) |
-| [#240](https://github.com/richtertoralf/winlaufen-web/issues/240) | Zeitabhängige WebSocket-Tests stabilisieren, damit der Release-Workflow nicht zufällig scheitert | Geplant |
+| [#240](https://github.com/richtertoralf/winlaufen-web/issues/240) | Zeitabhängige WebSocket-Tests stabilisieren, damit der Release-Workflow nicht zufällig scheitert | Gemergt (#242) |
 
 ## Danach, in dieser Reihenfolge
 
