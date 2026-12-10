@@ -275,6 +275,82 @@ class ReferenceRecordingTest {
         ContractJson.validateState(store.get().state(), PresentationConfig.defaults());
     }
 
+    /** The classes of the DSV-Sprint mit FF used in both WinLaufen recordings of #222. */
+    private static final Map<String, List<String>> DSV_SPRINT_CLASSES = Map.of(
+            "Herren 21", numbers(1, 2), "Damen 21", numbers(3, 4),
+            "Herren 31", numbers(5, 10), "Damen 31", numbers(11, 16));
+
+    /**
+     * #222, WinLaufen, DSV-Sprint mit FF: after a correction in Herren 31, "d" in Damen 31 sent
+     * the rows of Herren 31 under the index of Damen 31 (block 18 of 34). The block is dropped.
+     */
+    @Test
+    void theTableOfAnotherClassAfterADisqualificationIsDropped() throws Exception {
+        List<ResultBlock> blocks = read("/protocol/wrong-class/winlaufen-dsv-sprint-ff.bin");
+        assertEquals(34, blocks.size());
+        assertEquals(3, blocks.get(17).classIndex(), "addressed to Damen 31");
+        assertEquals(blocks.get(16).rows(), blocks.get(17).rows(), "with the rows of the Herren 31 table just before");
+
+        assertEquals(List.of("16", "12", "15", "13", "11"), startNumbers(replay(blocks.subList(0, 18)), 3),
+                "Damen 31 keeps its table");
+        CanonicalStateStore store = replay(blocks);
+        assertEveryHintNamesARunnerOfItsClass(store, DSV_SPRINT_CLASSES);
+        assertEquals(32, store.get().state().finishHistory().hints().size(),
+                "one per block, none for the empty first block and none for the dropped one");
+    }
+
+    /**
+     * #222, WinLaufen 21.0 with the original Sprecher-PC connected: "n" in Herren 21 sent the rows of
+     * Damen 31, a later "d" in Damen 31 those of Herren 31. Both blocks are dropped; the original
+     * Sprecher-PC showed them under the addressed class, Herren 21 until the end.
+     */
+    @Test
+    void tablesOfAnotherClassAfterNotStartedAndDisqualifiedAreDropped() throws Exception {
+        List<ResultBlock> blocks = read("/protocol/wrong-class/winlaufen-n-and-d.bin");
+        assertEquals(16, blocks.size());
+
+        CanonicalStateStore store = replay(blocks);
+        assertEquals(List.of("1"), startNumbers(store, 0), "Herren 21 keeps its own table to the end");
+        assertEquals(List.of("16", "15", "13", "11"), startNumbers(store, 3));
+        assertEveryHintNamesARunnerOfItsClass(store, DSV_SPRINT_CLASSES);
+        assertEquals(14, store.get().state().finishHistory().hints().size(), "one per block, none for the two dropped");
+    }
+
+    /**
+     * #222, WinSpringen/NK demo with the original Sprecher-PC connected: "n" in the second round of
+     * S15 and a later "d" for a second-round jump in S15 each sent the S14 table under S15.
+     */
+    @Test
+    void tablesOfAnotherClassFromWinSpringenAreDropped() throws Exception {
+        List<ResultBlock> blocks = read("/protocol/wrong-class/winspringen-n-and-d.bin");
+        assertEquals(11, blocks.size());
+        assertEquals("Sprungwettkampf", blocks.get(0).competitionType());
+
+        CanonicalStateStore store = replay(blocks);
+        CompetitionClass s15 = store.get().state().competition().classes().get(1);
+        assertEquals(1, s15.snapshot().roundOrHeat());
+        assertEquals(List.of("5"), startNumbers(store, 1), "the second round of S15 keeps its own table to the end");
+        assertEveryHintNamesARunnerOfItsClass(store, Map.of("Schüler S14 m", numbers(1, 3), "Schüler S15 m", numbers(4, 6)));
+        assertEquals(9, store.get().state().finishHistory().hints().size(), "one per block, none for the two dropped");
+    }
+
+    private static void assertEveryHintNamesARunnerOfItsClass(CanonicalStateStore store, Map<String, List<String>> classes) {
+        for (FinishHint hint : store.get().state().finishHistory().hints()) {
+            assertTrue(classes.get(hint.className()).contains(startNumber(hint)),
+                    "hint for " + startNumber(hint) + " under " + hint.className());
+        }
+    }
+
+    private static List<String> startNumbers(CanonicalStateStore store, int classIndex) {
+        ClassSnapshot table = store.get().state().competition().classes().get(classIndex).snapshot();
+        int column = table.headers().indexOf("StNr");
+        return table.rows().stream().map(row -> row.get(column)).toList();
+    }
+
+    private static List<String> numbers(int first, int last) {
+        return IntStream.rangeClosed(first, last).mapToObj(String::valueOf).toList();
+    }
+
     private static String startNumber(FinishHint hint) {
         return hint.row().get(hint.headers().indexOf("StNr"));
     }

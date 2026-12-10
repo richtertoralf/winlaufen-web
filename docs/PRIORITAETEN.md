@@ -1,13 +1,12 @@
 # Prioritäten und Roadmap – winlaufen-web
 
-**Veröffentlicht:** [v0.5.6](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.5.6) · **Nächste Version:** 0.6.0 – WinSpringen in Startliste, LIVE und Ergebnissen
+**Veröffentlicht:** [v0.5.7](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.5.7) · **Nächste Version:** 0.6.0 – WinSpringen in Startliste, LIVE und Ergebnissen
 
 ## Release 0.6.0
 
 | Issue | Aufgabe | Status |
 |---|---|---|
 | [#225](https://github.com/richtertoralf/winlaufen-web/issues/225) | WinSpringen in Startliste, LIVE und Ergebnissen darstellen | Geplant |
-| [#222](https://github.com/richtertoralf/winlaufen-web/issues/222) | WinSpringen: falscher Klassenindex, Umgehung in PR #223 | Blockiert |
 | [#229](https://github.com/richtertoralf/winlaufen-web/issues/229) | Bridge Control von mehreren Browsern zugleich bedienen, der Stand der Bridge ist maßgeblich | Gemergt (#236) |
 
 ## Danach, in dieser Reihenfolge
@@ -17,9 +16,11 @@
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem Feldtest |
 | [#204](https://github.com/richtertoralf/winlaufen-web/issues/204) | WinLaufen-Datenwege vergleichen: Startlisten und Status | Geplant | – |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Blockiert | – |
+| [#222](https://github.com/richtertoralf/winlaufen-web/issues/222) | Tabelle einer anderen Klasse nach „n“ oder „d“: Behebung beim Hersteller, Umgehung seit 0.5.7 | Blockiert | – |
 
 ## Blocker und Entscheidungen des Betreibers
 
+- **#222:** Die Umgehung ist mit 0.5.7 veröffentlicht. Das Issue bleibt offen, bis der Hersteller den Fehler behoben hat (#227).
 - **#203:** Wartet auf die Befunde aus #204.
 - **Favoriten in der Ergebnisanzeige (#133):** zurückgestellt (Entscheidung vom 09.12.). Sie lohnen sich erst, wenn Sprecher-Web erkennt, dass derselbe Wettkampf weiterläuft; die Daten liefern dafür kein Merkmal.
 

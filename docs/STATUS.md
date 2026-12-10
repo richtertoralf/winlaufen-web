@@ -5,6 +5,24 @@ Stand: 09.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
 
+**Version `0.5.7`.** Dieses Release behebt eine Fehlanzeige nach „n“ oder „d“:
+
+- **Tabelle einer anderen Klasse** (#222): Nach „n“ oder „d“ senden WinLaufen
+  und WinSpringen die Tabelle der zuletzt bearbeiteten Klasse unter der Klasse
+  der betroffenen Person. Beobachtet ist das im DSV-Sprint mit FF und im
+  Skispringen. Bisher zeigte Sprecher-Web diese fremden Zeilen unter der Klasse,
+  wie der Original-Sprecher-PC. LIVE sprang dorthin, und für jede fremde Zeile
+  entstand ein Einlaufhinweis. Die Bridge verwirft eine solche Tabelle jetzt und
+  protokolliert sie als Warnung. Die erste Tabelle einer Klasse wird nie
+  verworfen
+  ([WINLAUFEN_PROTOCOL.md](WINLAUFEN_PROTOCOL.md#snapshot-semantik)).
+
+Der Vertrag zwischen Bridge und Live Server ist unverändert; von 0.5.5 und 0.5.6
+aus ist die Reihenfolge beim Aktualisieren frei
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+<details><summary>Version 0.5.6</summary>
+
 **Version `0.5.6`.** Dieses Release macht die Ergebnisanzeige klarer und
 übernimmt Wettkampfdateien, leere Tabellen und den Verbindungsaufbau richtig:
 
@@ -28,6 +46,8 @@ Stand: 09.12.2026. [Dokumentationsübersicht](INDEX.md).
 Der Vertrag zwischen Bridge und Live Server ist unverändert; von 0.5.5 aus ist
 die Reihenfolge beim Aktualisieren frei
 ([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+</details>
 
 <details><summary>Version 0.5.5</summary>
 
