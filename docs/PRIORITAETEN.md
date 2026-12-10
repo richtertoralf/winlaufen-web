@@ -9,6 +9,7 @@
 | [#225](https://github.com/richtertoralf/winlaufen-web/issues/225) | WinSpringen in LIVE und Ergebnissen darstellen; Startliste in #243 | Gemergt (#245) |
 | [#229](https://github.com/richtertoralf/winlaufen-web/issues/229) | Bridge Control von mehreren Browsern zugleich bedienen, der Stand der Bridge ist maßgeblich | Gemergt (#236) |
 | [#240](https://github.com/richtertoralf/winlaufen-web/issues/240) | Zeitabhängige WebSocket-Tests stabilisieren, damit der Release-Workflow nicht zufällig scheitert | Erledigt (#242) |
+| Release-PR | Release 0.6.0 mit #225, #229, #240 und #237 (Nachtrag zu #232) | Abnahmelauf unter Windows offen |
 
 ## Danach, in dieser Reihenfolge
 
@@ -21,6 +22,7 @@
 
 ## Blocker und Entscheidungen des Betreibers
 
+- **Release 0.6.0:** Der Release-PR steht. Nach dem Abnahmelauf unter Windows mit dem WinSpringen-Demolauf folgen Freigabe und Tag durch den Betreiber.
 - **Hersteller (#227):** Fragen und Fehlermeldungen an den Hersteller von WinLaufen und WinSpringen werden dort verfolgt; sie blockieren die Entwicklung nicht. Daran hängen #203 (Finalrunden kommen nicht über die Schnittstelle) und #243 (Testdateien). Die Korrektur der Tabelle einer anderen Klasse (#222, Umgehung seit 0.5.7) wird ebenfalls dort verfolgt.
 - **Favoriten in der Ergebnisanzeige (#133):** zurückgestellt (Entscheidung vom 09.12.). Sie lohnen sich erst, wenn Sprecher-Web erkennt, dass derselbe Wettkampf weiterläuft; die Daten liefern dafür kein Merkmal.
 
