@@ -15,7 +15,6 @@
 | Issue | Aufgabe | Status | Ziel |
 |---|---|---|---|
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem nächsten Feldtest |
-| [#204](https://github.com/richtertoralf/winlaufen-web/issues/204) | WinLaufen-Datenwege vergleichen: vorhandene Befunde übernehmen, Lücken prüfen, abschließend bewerten | Geplant | – |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Blockiert (Hersteller) | – |
 | [#243](https://github.com/richtertoralf/winlaufen-web/issues/243) | WinSpringen: Startliste aus Wettkampfdatei oder Export importieren | Blockiert (Testdateien) | – |
 
@@ -26,6 +25,7 @@
 
 ## Ideen ohne Issue
 
+- Wettkampfdatei automatisch erneut importieren, wenn WinLaufen sie speichert (Bewertung in #204).
 - Signierte Setup-Datei; Download ohne Browserwarnung.
 - Rollenwahl im Setup nicht als erste Frage.
 - Adresse des WinLaufen-PCs auf einem separaten Rechner einfacher eintragen.
