@@ -116,6 +116,8 @@ class ReferenceRecordingTest {
         List<CompetitionClass> all = store.get().state().competition().classes();
         assertEquals(1, all.size());
         assertEquals(20, all.get(0).snapshot().rows().size());
+        // #254: both switches happen within one competition, so no finish hint is lost.
+        assertEquals(20, store.get().state().finishHistory().hints().size(), "every block is a hint");
     }
 
     @Test
