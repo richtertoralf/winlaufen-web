@@ -587,19 +587,23 @@ Störungen im Netzwerk verbindet sich Sprecher-Web von selbst wieder.
 
 ### Mehrere Wettkämpfe nacheinander
 
-Öffnen Sie in WinLaufen einen anderen Wettkampf, übernimmt Sprecher-Web ihn mit
-der ersten Zeitnahme von selbst. Bis dahin zeigt die Ergebnisanzeige noch den
-vorigen Wettkampf, wie der Sprecher-PC von WinLaufen.
+Öffnen Sie in WinLaufen einen anderen Wettkampf, meldet WinLaufen das nicht.
+Sprecher-Web erkennt den Wechsel deshalb nicht selbst: Klassen, Wettkampfart
+und Auswertungsart ändern sich auch im laufenden Wettkampf, etwa bei einer
+Nachmeldung. Die Ergebnisse kommen mit den Zeitnahmen des neuen Wettkampfs; bis
+dahin zeigt die Ergebnisanzeige noch den vorigen, wie der Sprecher-PC von
+WinLaufen.
 
 - **Andere Klassen als im vorigen Wettkampf:** Die erste Zeitnahme ersetzt alle
   bisherigen Ergebnisse.
-- **Dieselben Klassen**, etwa Prolog und Lauf: WinLaufen meldet den Wechsel
-  nicht. Jede Klasse wird erst mit ihrer ersten Zeitnahme ersetzt; bis dahin
+- **Dieselben Klassen**, etwa Prolog und Lauf: Jede Klasse wird erst mit ihrer
+  ersten Zeitnahme ersetzt; bis dahin
   zeigt sie noch den vorigen Wettkampf. Der Sprecher-PC zeigt dasselbe.
 - Ist die Startliste des neuen Wettkampfs anders, importieren Sie sie neu
   ([Startliste importieren](#startliste-importieren)).
 
-Sauber trennen Sie die Wettkämpfe mit **Neuer Wettkampf …** in Bridge Control:
+Einen neuen Wettkampf beginnt Sprecher-Web nur mit **Neuer Wettkampf …** in
+Bridge Control. So trennen Sie die Wettkämpfe sauber:
 
 1. In WinLaufen den neuen Wettkampf öffnen.
 2. In Bridge Control **Neuer Wettkampf …** anklicken und anmelden, falls der
@@ -696,8 +700,8 @@ Statusleiste **Neue Version verfügbar** mit der Nummer und **Jetzt
 aktualisieren**. Der Dialog dazu nennt, was die Aktualisierung bedeutet, und den
 Weg auf diesem Rechner; liefert WinLaufen gerade Daten, rät er, nach dem
 Wettkampf zu aktualisieren. Unter Windows wählen Sie dort **Aktualisierung
-starten**. Der Browser fragt: „Diese Website versucht, Sprecher-Web zu
-öffnen.“ Wählen Sie **Öffnen**. Danach fragt Windows nach der Berechtigung, und ein Fenster zeigt
+starten** und melden sich an, wenn der Browser danach fragt. Dann fragt er:
+„Diese Website versucht, Sprecher-Web zu öffnen.“ Wählen Sie **Öffnen**. Danach fragt Windows nach der Berechtigung, und ein Fenster zeigt
 Fortschritt und Ergebnis. Die Statusleiste zeigt „Aktualisierung läuft …“, und
 mit der neuen Version lädt Bridge Control sich selbst neu. Unter Linux nennt der
 Dialog den Befehl zum Kopieren. Ohne Internet steht dort „Ohne Internet keine Prüfung

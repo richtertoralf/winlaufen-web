@@ -516,11 +516,29 @@ nicht mit `className` der Startliste überein, die Altersklassen nennt
 
 Umgesetzt: Ändern sich Wettkampfart, Auswertungsart oder Klassenliste,
 verwirft Sprecher-Web die Tabellen der übrigen Klassen. Bis eine Klasse ihren
-nächsten Block erhält, hat sie keinen `snapshot`. Die bisherigen
-Einlaufhinweise verwirft es nur bei einer anderen Wettkampfart oder, bei
-gleicher Auswertungsart, einer anderen Klassenliste (#160). Die Umstellung der
-Auswertungsart geschieht im laufenden Wettkampf und ist deshalb kein
-Wettkampfwechsel; die Hinweise bleiben (#254).
+nächsten Block erhält, hat sie keinen `snapshot`. Die Einlaufhinweise bleiben,
+denn keines dieser Merkmale belegt einen anderen Wettkampf (#254, siehe
+nächster Abschnitt).
+
+## Klassenliste und Wettkampfart im laufenden Wettkampf
+
+Referenzmitschnitt vom 11.12.2026: WinLaufen 21.0, Einzelstart, Auswertung nach
+Altersklassen, eine Verbindung, kein anderer Wettkampf geöffnet (Fixture
+`bridge/src/test/resources/protocol/class-list-changes/`). Keine der
+Änderungen sendet selbst etwas; jede kommt mit der nächsten bestätigten
+Zeitnahme:
+
+| Änderung in WinLaufen | Nächster Block |
+|---|---|
+| Nachmeldung in eine Altersklasse ohne Teilnehmer | Klassenliste um diese Klasse erweitert |
+| letzte Person dieser Klasse in eine andere umgesetzt | Klasse fehlt wieder |
+| Klasse umbenannt (Optionen → Altersklassen / Wertungskategorien) | neuer Name an derselben Stelle |
+| Wettkampfart in den Einstellungen geändert | neue Wettkampfart, Klassenliste unverändert |
+
+Dazu kommt die Umstellung der Auswertungsart (oben). Der Strom enthält kein
+Merkmal für Datei oder Wettkampf. Ein Wechsel des Wettkampfs ist deshalb aus
+dem Strom nicht sicher zu erkennen; Sprecher-Web leitet ihn nicht ab, der
+Bediener sagt ihn mit „Neuer Wettkampf“ an (#166, #254).
 
 ## Verfolgung
 

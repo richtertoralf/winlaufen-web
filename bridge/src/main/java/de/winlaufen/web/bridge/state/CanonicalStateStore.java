@@ -193,8 +193,8 @@ public final class CanonicalStateStore {
     /**
      * Adopts one complete class snapshot. Snapshots of the other classes are retained only while
      * the competition structure is unchanged, exactly as the pre-modular store behaved; the same
-     * holds for the round tables of every class. The finish hints go only with a recognized
-     * competition change (#160, #254).
+     * holds for the round tables of every class. The finish hints stay; only the operator's new
+     * competition clears them (#166, #254).
      */
     public synchronized void result(ResultBlock block) {
         CanonicalSnapshot old = current.get();
@@ -208,9 +208,6 @@ public final class CanonicalStateStore {
                         block.classNames());
         // Tables are kept by class index, so they survive only an unchanged structure.
         boolean sameCompetition = sameType && sameMode && sameClasses;
-        // #254: a competition change is recognized, never guessed. WinLaufen switches the evaluation
-        // mode within the running competition and then sends a new class list; that is no change.
-        boolean competitionChanged = prior != null && (!sameType || (sameMode && !sameClasses));
         ClassSnapshot incoming = new ClassSnapshot(revision, block.headers(), block.rows(), block.roundOrHeat());
         if (sameCompetition && isTableOfAnotherClass(prior, block.classIndex(), incoming)) {
             LOG.log(System.Logger.Level.WARNING, "Ergebnistabelle verworfen: Klasse " + block.classIndex()
@@ -242,13 +239,12 @@ public final class CanonicalStateStore {
         ClassSnapshot previous = sameCompetition
                 ? roundTable(prior.classes().get(block.classIndex()).rounds(), block.roundOrHeat()) : null;
         String className = block.classNames()[block.classIndex()];
+        // #254: a competition change is recognized, never guessed. WinLaufen changes the competition
+        // type, the evaluation mode and the class list within the running competition (a late entry
+        // into an empty class, a renamed class, another type in the settings), and the stream has no
+        // mark of the competition. So no block clears the hints; the operator's "Neuer Wettkampf"
+        // does (#166).
         FinishHistory history = old.state().finishHistory();
-        if (competitionChanged) {
-            // #160: the hints of the replaced competition go with its tables. The sequence keeps
-            // counting within this stream, so a reader holding the last sequence it saw finds the
-            // next hint right after it instead of a counter that went backwards.
-            history = new FinishHistory(history.lastSequence(), List.of());
-        }
         // #104: a confirmed time can stay without a block of its own (observed once, condition
         // unknown), and a block in a connection gap is lost entirely; either way a new row shows
         // up only in a later table. Such rows get

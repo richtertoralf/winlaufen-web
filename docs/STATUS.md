@@ -193,7 +193,10 @@ nacheinander mit derselben Installation laufen:
   Wettkampfart, Auswertungsart oder Klassenliste, beginnen auch die
   Einlaufhinweise leer; `lastSequence` zählt weiter, `streamId` bleibt. Einen
   Wechsel bei gleicher Klassenliste erkennt Sprecher-Web nicht, weil WinLaufen
-  dafür kein Signal sendet; dafür gibt es „Neuer Wettkampf“.
+  dafür kein Signal sendet; dafür gibt es „Neuer Wettkampf“. Diese Regel gilt
+  bis 0.6.0. Danach leert nur noch „Neuer Wettkampf“ die Einlaufhinweise, weil
+  sich Klassenliste, Wettkampfart und Auswertungsart auch im laufenden
+  Wettkampf ändern (#254).
 - **Fokusring neutral** (#168): Bridge Control und Live-Ergebnisse verwenden
   `ui-tokens.css` 1.1. Der Tastaturfokus ist neutral wie die Schrift statt
   bernsteinfarben wie eine Warnung.
