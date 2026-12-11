@@ -226,6 +226,35 @@ class WinLaufenClientTest {
      * connection. Observed with WinSpringen: after giving up such a connection within 0.5 s the bridge
      * left it behind as a receiver, and the source then skipped packets of other receivers.
      */
+    /**
+     * #249: after a failed attempt, a connection whose stream header arrives is connected, and the
+     * operator no longer reads the earlier reason, even before WinLaufen sends any data.
+     */
+    @Test @Timeout(20)
+    void aConnectionWithoutDataClearsTheReasonOfAnEarlierFailedAttempt() throws Exception {
+        int port;
+        try (ServerSocket probe = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            port = probe.getLocalPort();
+        }
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        try (WinLaufenClient client = new WinLaufenClient("127.0.0.1", port, store)) {
+            client.start();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (client.diagnostics().reason() == null && System.nanoTime() < deadline) Thread.sleep(10);
+            assertNotNull(client.diagnostics().reason(), "the refused attempt has a reason");
+            try (ServerSocket server = new ServerSocket(port, 1, InetAddress.getLoopbackAddress())) {
+                server.setSoTimeout(10_000);
+                try (var connection = server.accept()) {
+                    var output = new ObjectOutputStream(connection.getOutputStream());
+                    output.flush();
+                    awaitHealth(store, SourceHealth.CONNECTED);
+                    assertNull(client.diagnostics().reason(), "no stale reason while connected");
+                    assertNull(client.diagnostics().lastDataAt(), "still no data from WinLaufen");
+                }
+            }
+        }
+    }
+
     @Test @Timeout(20)
     void aLateStreamHeaderKeepsTheFirstConnection() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
