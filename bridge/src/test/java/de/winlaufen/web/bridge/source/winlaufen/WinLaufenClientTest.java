@@ -222,11 +222,6 @@ class WinLaufenClientTest {
      * timeout; results arrive, no competition time is made up, and the client sends nothing.
      */
     /**
-     * A source that accepts the connection but writes the stream header only later keeps the one
-     * connection. Observed with WinSpringen: after giving up such a connection within 0.5 s the bridge
-     * left it behind as a receiver, and the source then skipped packets of other receivers.
-     */
-    /**
      * #249: after a failed attempt, a connection whose stream header arrives is connected, and the
      * operator no longer reads the earlier reason, even before WinLaufen sends any data.
      */
@@ -255,6 +250,11 @@ class WinLaufenClientTest {
         }
     }
 
+    /**
+     * A source that accepts the connection but writes the stream header only later keeps the one
+     * connection. Observed with WinSpringen: after giving up such a connection within 0.5 s the bridge
+     * left it behind as a receiver, and the source then skipped packets of other receivers.
+     */
     @Test @Timeout(20)
     void aLateStreamHeaderKeepsTheFirstConnection() throws Exception {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
