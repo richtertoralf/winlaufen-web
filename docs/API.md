@@ -386,8 +386,9 @@ Eine Klasse ohne `snapshot` ist bekannt, hat aber noch keine Ergebnisse. Ein
 Jeder Abruf liefert den vollständigen aktuellen Stand, kein Protokoll von
 Ereignissen. Eine spätere Tabelle darf vorhandene Zeilen ändern, etwa nach
 einer Korrektur in WinLaufen. Ändern sich Wettkampfart, Auswertungsart oder
-Klassenliste, entfallen die Tabellen der übrigen Klassen und die bisherigen
-Einlaufhinweise. Einen Wechsel zu einem Wettkampf mit gleicher Wettkampfart,
+Klassenliste, entfallen die Tabellen der übrigen Klassen. Die bisherigen
+Einlaufhinweise entfallen nur bei einem erkannten Wettkampfwechsel
+([Einlaufhinweise](#einlaufhinweise-finishhistory)). Einen Wechsel zu einem Wettkampf mit gleicher Wettkampfart,
 Auswertungsart und Klassenliste erkennt Sprecher-Web nicht, weil WinLaufen dafür
 kein Signal sendet; dann bleibt die Tabelle jeder Klasse, bis WinLaufen für sie
 neu liefert.
@@ -440,9 +441,16 @@ Folge kommen:
 - Ein Hinweis kann eine Korrektur oder eine Zwischenzeit sein. Ob er ein
   Zieleinlauf ist, entscheidet die Anwendung. Aktuelle Ergebnisse kommen aus
   `snapshot`, nicht aus älteren Hinweisen.
-- Ändern sich Wettkampfart, Auswertungsart oder Klassenliste, beginnt der
-  Verlauf leer. `lastSequence` zählt weiter, und `streamId` bleibt: Der nächste
-  Hinweis folgt lückenlos auf den zuletzt gelesenen.
+- Ein Wettkampfwechsel wird nur erkannt, nie geraten (#254). Als Wechsel gilt
+  eine andere Wettkampfart oder, bei gleicher Auswertungsart, eine andere
+  Klassenliste. Dann beginnt der Verlauf leer (#160). `lastSequence` zählt
+  weiter, und `streamId` bleibt: Der nächste Hinweis folgt lückenlos auf den
+  zuletzt gelesenen.
+- Eine andere Auswertungsart bei gleicher Wettkampfart ist kein Wechsel:
+  WinLaufen stellt sie im laufenden Wettkampf um und sendet dann eine neue
+  Klassenliste ([Auswertungsart](WINLAUFEN_PROTOCOL.md#auswertungsart)). Die
+  Hinweise bleiben. `classIndex` und `className` eines Hinweises nennen die
+  Klasse zum Zeitpunkt seines Blocks.
 - Gehalten werden höchstens 256 Hinweise und 262 144 JSON-Zeichen, die
   ältesten entfallen zuerst. `lastSequence` zählt auch einen Hinweis mit, der
   zu groß zum Halten ist. Fehlt der Anschluss an die zuletzt gelesene

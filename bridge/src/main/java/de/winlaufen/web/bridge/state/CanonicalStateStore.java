@@ -193,18 +193,24 @@ public final class CanonicalStateStore {
     /**
      * Adopts one complete class snapshot. Snapshots of the other classes are retained only while
      * the competition structure is unchanged, exactly as the pre-modular store behaved; the same
-     * holds for the round tables of every class and for the finish hints.
+     * holds for the round tables of every class. The finish hints go only with a recognized
+     * competition change (#160, #254).
      */
     public synchronized void result(ResultBlock block) {
         CanonicalSnapshot old = current.get();
         long revision = old.sourceRevision() + 1;
         Competition prior = old.state().competition();
-        boolean sameCompetition = prior != null
-                && prior.type().equals(block.competitionType())
-                && prior.evaluationMode() == block.evaluationMode()
+        boolean sameType = prior != null && prior.type().equals(block.competitionType());
+        boolean sameMode = prior != null && prior.evaluationMode() == block.evaluationMode();
+        boolean sameClasses = prior != null
                 && prior.classes().size() == block.classNames().length
                 && Arrays.equals(prior.classes().stream().map(CompetitionClass::name).toArray(String[]::new),
                         block.classNames());
+        // Tables are kept by class index, so they survive only an unchanged structure.
+        boolean sameCompetition = sameType && sameMode && sameClasses;
+        // #254: a competition change is recognized, never guessed. WinLaufen switches the evaluation
+        // mode within the running competition and then sends a new class list; that is no change.
+        boolean competitionChanged = prior != null && (!sameType || (sameMode && !sameClasses));
         ClassSnapshot incoming = new ClassSnapshot(revision, block.headers(), block.rows(), block.roundOrHeat());
         if (sameCompetition && isTableOfAnotherClass(prior, block.classIndex(), incoming)) {
             LOG.log(System.Logger.Level.WARNING, "Ergebnistabelle verworfen: Klasse " + block.classIndex()
@@ -237,7 +243,7 @@ public final class CanonicalStateStore {
                 ? roundTable(prior.classes().get(block.classIndex()).rounds(), block.roundOrHeat()) : null;
         String className = block.classNames()[block.classIndex()];
         FinishHistory history = old.state().finishHistory();
-        if (prior != null && !sameCompetition) {
+        if (competitionChanged) {
             // #160: the hints of the replaced competition go with its tables. The sequence keeps
             // counting within this stream, so a reader holding the last sequence it saw finds the
             // next hint right after it instead of a counter that went backwards.

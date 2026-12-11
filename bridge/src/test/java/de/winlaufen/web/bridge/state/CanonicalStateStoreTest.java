@@ -156,6 +156,39 @@ class CanonicalStateStoreTest {
     }
 
     /**
+     * #254: WinLaufen switches the evaluation mode within the running competition and then sends a
+     * new class list. That is no competition change: the tables of the other classes go, because
+     * they are kept by class index, but nobody's finish is undone, so the hints stay.
+     */
+    @Test void switchingTheEvaluationModeKeepsTheFinishHistory() {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        store.result(classBlock(new String[]{"Herren 21", "Damen 21"}, 0, "1"));
+        store.result(classBlock(new String[]{"Herren 21", "Damen 21"}, 1, "6"));
+
+        store.result(new ResultBlock("Standardwettkampf", 2, new String[]{"Männer", "Frauen"},
+                new int[]{0, 0}, 0, 0, 0, 0, List.of(List.of("1", "2")), HEADERS));
+
+        var state = store.get().state();
+        assertEquals(List.of(1L, 2L, 3L), state.finishHistory().hints().stream().map(FinishHint::sequence).toList());
+        assertEquals(List.of("Herren 21", "Damen 21", "Männer"),
+                state.finishHistory().hints().stream().map(FinishHint::className).toList());
+        assertNull(state.competition().classes().get(1).snapshot(), "no table of the previous mode");
+    }
+
+    /** #160: another competition type is another competition, also with the same class list. */
+    @Test void anotherCompetitionTypeStartsTheFinishHistoryAfresh() {
+        CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
+        store.result(classBlock(new String[]{"Herren 21"}, 0, "1"));
+
+        store.result(new ResultBlock("Kombination 2. Rennen", 1, new String[]{"Herren 21"},
+                new int[]{0}, 0, 0, 0, 0, List.of(List.of("1", "1")), HEADERS));
+
+        var history = store.get().state().finishHistory();
+        assertEquals(2, history.lastSequence());
+        assertEquals(List.of(2L), history.hints().stream().map(FinishHint::sequence).toList());
+    }
+
+    /**
      * #166: the operator's new competition discards what belongs to the previous one and keeps
      * the source. Every copy of the state carries the statement until WinLaufen sends a result.
      */
