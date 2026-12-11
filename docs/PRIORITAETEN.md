@@ -9,13 +9,16 @@
 
 | Issue | Aufgabe | Status | Ziel |
 |---|---|---|---|
+| [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Teilweise blockiert: Die Finalaufstellung kommt über keinen untersuchten Weg zuverlässig (Hersteller, #227 Priorität 1a). Mit den vorhandenen Daten geht die Arbeit weiter | – |
+| [#243](https://github.com/richtertoralf/winlaufen-web/issues/243) | WinSpringen: Startliste aus Wettkampfdatei oder Export importieren | Blockiert (Testdateien oder Testzugang, #227 Priorität 1b) | – |
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem nächsten Feldtest |
-| [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Blockiert (Hersteller) | – |
-| [#243](https://github.com/richtertoralf/winlaufen-web/issues/243) | WinSpringen: Startliste aus Wettkampfdatei oder Export importieren | Blockiert (Testdateien) | – |
 
 ## Blocker und Entscheidungen des Betreibers
 
-- **Hersteller (#227):** Fragen und Fehlermeldungen an den Hersteller von WinLaufen und WinSpringen werden dort verfolgt; sie blockieren die Entwicklung nicht. Daran hängen #203 (Finalrunden kommen nicht über die Schnittstelle) und #243 (Testdateien). Die Korrektur der Tabelle einer anderen Klasse (#222, Umgehung seit 0.5.7) wird ebenfalls dort verfolgt. Ebenso die Frage nach einer Kennung des Wettkampfs im Strom; Sprecher-Web wartet nicht darauf (#254).
+- **Hersteller (#227):** Fragen und Fehlermeldungen an den Hersteller von WinLaufen und WinSpringen werden dort verfolgt; sie blockieren die Entwicklung nicht. Maßgeblich ist die Priorisierung des Betreibers vom 11.12.2026 in #227: Priorität 1 bis 4 und akzeptierte Grenzen, etwa ein Lauf über Mitternacht und höchstens 2000 Teilnehmer.
+  - Priorität 1: #203 (1a, Finalrunden kommen nicht über die Schnittstelle) und #243 (1b, Testdateien oder Testzugang). Beide sind die wichtigsten funktionalen Anschlussarbeiten und gehen mit den vorhandenen Daten weiter.
+  - Priorität 2c: eine Kennung des Wettkampfs im Strom; Sprecher-Web wartet nicht darauf (#254).
+  - Priorität 4: die Tabelle einer anderen Klasse (#222, Umgehung seit 0.5.7).
 - **Favoriten in der Ergebnisanzeige (#133):** zurückgestellt (Entscheidung vom 09.12.). Sie lohnen sich erst, wenn Sprecher-Web erkennt, dass derselbe Wettkampf weiterläuft; die Daten liefern dafür kein Merkmal.
 
 ## Ideen ohne Issue
