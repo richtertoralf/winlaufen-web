@@ -28,11 +28,23 @@ Bridge Control von mehreren Browsern zugleich bedienen:
 - **Leere Ergebnistabelle** (#237): Den Zeiger −1 nimmt die Bridge nur noch bei
   einer Tabelle ohne Zeilen an. Eine Tabelle mit Zeilen und Zeiger −1 lehnt sie
   wie vor 0.5.6 ab.
+- **Verbindungsgrund in Bridge Control** (#249): Nach dem Verbinden zeigt Bridge
+  Control den Grund des letzten Fehlversuchs nicht mehr. Bisher stand er dort,
+  bis WinLaufen die ersten Daten sendete.
+- **NK-Laufwettkampf in LIVE** (#250): LIVE nennt beim NK-Laufwettkampf keinen
+  Abschnitt mehr. WinSpringen liefert dort die Runde des letzten
+  Sprungdurchgangs mit, deshalb stand bisher „Runde/Durchgang 2“
+  ([PRODUCT_SPEC.md](PRODUCT_SPEC.md#ergebnisse)).
 - **Live Server** (#240): Java-WebSocket 1.6.0 konnte einen Frame in der
   Warteschlange einer Verbindung liegen lassen. Der Live Server fordert alle
   2 s für jede Verbindung mit wartender Ausgabe einen Schreibvorgang an, so
   kommen ein ACK oder ein Close-Frame spätestens nach etwa 2 s an
   ([MODULAR_ARCHITECTURE.md](MODULAR_ARCHITECTURE.md#konkrete-ausfallszenarien)).
+
+Unter Windows ist 0.6.0 vor dem Tag mit dem originalen WinLaufen 21.0 und der
+Demo von WinSpringen/NK über die Wettkampfformen beider Programme geprüft, auch
+mit 1999 Teilnehmern und in einem Dauerlauf von 2 h 49 min
+([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-060-10-und-11122026)).
 
 Der Vertrag zwischen Bridge und Live Server ist unverändert; von 0.5.5 aus ist
 die Reihenfolge beim Aktualisieren frei
