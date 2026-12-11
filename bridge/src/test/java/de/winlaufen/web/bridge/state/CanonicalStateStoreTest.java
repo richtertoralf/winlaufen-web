@@ -123,22 +123,22 @@ class CanonicalStateStoreTest {
     }
 
     /**
-     * #160: a competition change seen at the structure takes the hints of the replaced competition
-     * along with its tables. The sequence keeps counting, so the new hint follows the last one a
-     * reader saw without a gap and without a counter that went backwards.
+     * #254: WinLaufen changes the class list within the running competition, for example with a
+     * late entry into an empty class. The tables of the other classes go, because they are kept by
+     * class index, but no finish is undone, so the hints stay and the sequence goes on.
      */
-    @Test void aChangedCompetitionStructureStartsTheFinishHistoryAfreshAndKeepsCounting() throws Exception {
+    @Test void aChangedClassListKeepsTheFinishHistory() throws Exception {
         CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
         store.result(classBlock(new String[]{"Männer", "Frauen"}, 0, "1"));
         store.result(classBlock(new String[]{"Männer", "Frauen"}, 1, "6"));
-        assertEquals(2, store.get().state().finishHistory().hints().size());
 
         store.result(classBlock(new String[]{"Junioren", "Männer"}, 0, "6"));
 
         var history = store.get().state().finishHistory();
         assertEquals(3, history.lastSequence());
-        assertEquals(List.of(3L), history.hints().stream().map(FinishHint::sequence).toList());
-        assertEquals("Junioren", history.hints().getFirst().className());
+        assertEquals(List.of(1L, 2L, 3L), history.hints().stream().map(FinishHint::sequence).toList());
+        assertEquals(List.of("Männer", "Frauen", "Junioren"), history.hints().stream().map(FinishHint::className).toList());
+        assertNull(store.get().state().competition().classes().get(1).snapshot(), "no table of the previous class list");
         var envelope = new SnapshotEnvelope("local", "stream", store.get().sourceRevision(),
                 store.get().state(), store.get().presentation());
         assertEquals(history, ContractJson.readSnapshot(ContractJson.snapshot(envelope)).state().finishHistory());
@@ -175,17 +175,16 @@ class CanonicalStateStoreTest {
         assertNull(state.competition().classes().get(1).snapshot(), "no table of the previous mode");
     }
 
-    /** #160: another competition type is another competition, also with the same class list. */
-    @Test void anotherCompetitionTypeStartsTheFinishHistoryAfresh() {
+    /** #254: WinLaufen also changes the competition type within the running competition. */
+    @Test void anotherCompetitionTypeKeepsTheFinishHistory() {
         CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
         store.result(classBlock(new String[]{"Herren 21"}, 0, "1"));
 
-        store.result(new ResultBlock("Kombination 2. Rennen", 1, new String[]{"Herren 21"},
-                new int[]{0}, 0, 0, 0, 0, List.of(List.of("1", "1")), HEADERS));
+        store.result(new ResultBlock("DSV-Sprint", 1, new String[]{"Herren 21"},
+                new int[]{0}, 0, 0, 0, 0, List.of(List.of("1", "2")), HEADERS));
 
         var history = store.get().state().finishHistory();
-        assertEquals(2, history.lastSequence());
-        assertEquals(List.of(2L), history.hints().stream().map(FinishHint::sequence).toList());
+        assertEquals(List.of(1L, 2L), history.hints().stream().map(FinishHint::sequence).toList());
     }
 
     /**

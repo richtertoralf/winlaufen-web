@@ -6,7 +6,7 @@
 
 | Issue | Aufgabe | Status | Ziel |
 |---|---|---|---|
-| [#254](https://github.com/richtertoralf/winlaufen-web/issues/254) | Wettkampfwechsel nur an sicheren Merkmalen erkennen, nie raten; bei gleicher Klassenliste fehlt eine Kennung im Strom (#227) | In Arbeit: Auswertungsart umgesetzt, Klassenliste in Prüfung, gleiche Klassenliste blockiert (Hersteller) | – |
+| [#254](https://github.com/richtertoralf/winlaufen-web/issues/254) | Wettkampfwechsel nur an sicheren Merkmalen erkennen, nie raten; bei gleicher Klassenliste fehlt eine Kennung im Strom (#227) | In Arbeit: kein Merkmal im Strom ist sicher, die Hinweise bleiben (#255 und dieser Schritt); Erkennung blockiert, bis WinLaufen eine Kennung sendet (Hersteller) | – |
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem nächsten Feldtest |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Blockiert (Hersteller) | – |
 | [#243](https://github.com/richtertoralf/winlaufen-web/issues/243) | WinSpringen: Startliste aus Wettkampfdatei oder Export importieren | Blockiert (Testdateien) | – |

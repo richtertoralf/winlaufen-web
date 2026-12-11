@@ -120,6 +120,33 @@ class ReferenceRecordingTest {
         assertEquals(20, store.get().state().finishHistory().hints().size(), "every block is a hint");
     }
 
+    /**
+     * #254: within one competition, WinLaufen 21.0 adds a class for a late entry, drops it again,
+     * renames a class and changes the competition type; each arrives with the next time. None of
+     * it is a competition change, so every block keeps its hint.
+     */
+    @Test
+    void classListAndCompetitionTypeChangeWithinOneCompetitionKeepEveryHint() throws Exception {
+        List<ResultBlock> blocks = read("/protocol/class-list-changes/server-stream.bin");
+
+        assertEquals(8, blocks.size());
+        String[] four = {"Herren 21", "Damen 21", "Herren 31", "Damen 31"};
+        assertArrayEquals(four, blocks.get(0).classNames());
+        assertArrayEquals(new String[]{"Herren 21", "Damen 21", "Herren 31", "Damen 31", "Herren 36"},
+                blocks.get(3).classNames(), "late entry into an empty class");
+        assertArrayEquals(four, blocks.get(5).classNames(), "the class is empty again");
+        assertArrayEquals(new String[]{"Herren 21", "Damen 21", "Herren 31", "Damen 31 Elite"},
+                blocks.get(6).classNames(), "renamed class");
+        assertEquals("Standardwettkampf", blocks.get(6).competitionType());
+        assertEquals("DSV-Sprint", blocks.get(7).competitionType());
+        assertArrayEquals(blocks.get(6).classNames(), blocks.get(7).classNames());
+
+        CanonicalStateStore store = replay(blocks);
+        var history = store.get().state().finishHistory();
+        assertEquals(8, history.lastSequence());
+        assertEquals(8, history.hints().size(), "every block is a hint, none is discarded");
+    }
+
     @Test
     void pursuitIsTheSecondRaceOfASeriesWithTotalTimeAndGapToTheLeader() throws Exception {
         List<ResultBlock> blocks = read("/protocol/pursuit/server-stream.bin");
