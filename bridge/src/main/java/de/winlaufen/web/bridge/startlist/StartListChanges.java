@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 /**
  * The changes of a new start list against the previous one (#158), for the operator only.
@@ -70,7 +71,7 @@ public final class StartListChanges {
             for (Field field : FIELDS) {
                 String was = field.value().apply(old);
                 String is = field.value().apply(entry);
-                if (!was.equals(is)) {
+                if (!withoutLeadingZero(was).equals(withoutLeadingZero(is))) {
                     count = add(changes, count, new StartListChange(entry.bib(),
                             entry.className(), field.name(), was, is));
                     if (field.name().equals("startTime") && is.isEmpty()) {
@@ -89,6 +90,17 @@ public final class StartListChanges {
         }
         return new Result(changes, count, emptied);
     }
+
+    /**
+     * The export of WinLaufen writes a start time before ten o'clock as {@code 9:00:00}, the
+     * start time computed from the competition file is {@code 09:00:00} (#204). Both are the same
+     * time and no change; the values themselves stay as delivered.
+     */
+    private static String withoutLeadingZero(String value) {
+        return LEADING_ZERO.matcher(value).replaceAll("$1$2");
+    }
+
+    private static final Pattern LEADING_ZERO = Pattern.compile("(^|, )0(\\d:\\d\\d:\\d\\d)");
 
     private static int add(List<StartListChange> changes, int count, StartListChange change) {
         if (changes.size() < MAX_LISTED) {
