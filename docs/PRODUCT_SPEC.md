@@ -555,6 +555,9 @@ Läufer einer Staffel und die Zeitnahmen eines Standardwettkampfs:
     Das ist die Position der Zeitnahme, wie WinLaufen sie nennt; Läufer einer
     Staffel oder Zwischenzeit lassen sich daraus nicht ablesen (#207).
   - Sprungwettkampf aus WinSpringen: „Durchgang 1, 2, …“ (#225), auch in LIVE.
+  - NK-Laufwettkampf aus WinSpringen: ein einziger Abschnitt, LIVE nennt
+    keinen. WinSpringen liefert dazu die Runde des letzten Sprungdurchgangs
+    mit (#250).
   - Andere Wettkampfarten: „Runde/Durchgang 1, 2, …“, bis ihre Bedeutung
     belegt ist.
 

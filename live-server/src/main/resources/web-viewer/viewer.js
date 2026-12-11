@@ -171,6 +171,12 @@ function roundLabel() {
   if (type === 'Sprungwettkampf') return 'Durchgang';
   return type === 'Standardwettkampf' ? 'Runde' : 'Runde/Durchgang';
 }
+// #250: Der NK-Laufwettkampf hat einen einzigen Abschnitt; WinSpringen liefert dazu die Runde
+// des letzten Sprungdurchgangs mit. LIVE nennt dort deshalb keinen Abschnitt.
+function liveRoundText() {
+  if (!state.competition || state.competition.type?.trim() === 'NK-Laufwettkampf') return '';
+  return ` · ${roundLabel()} ${displayRoundOrHeat(state.competition.roundOrHeat)}`;
+}
 function renderTables() {
   const classes = state.competition?.classes || [];
   // Ein Uhrtelegramm laesst die Klassenliste unveraendert. Die Auswahl wird deshalb nur
@@ -186,7 +192,7 @@ function renderTables() {
     if (resultsClassIndex !== null) select.value = resultsClassIndex;
   }
   const live = classes.find(item => item.index === liveClassIndex);
-  const round = state.competition ? ` · ${roundLabel()} ${displayRoundOrHeat(state.competition.roundOrHeat)}` : '';
+  const round = liveRoundText();
   document.querySelector('#live-context').textContent = live ? `${live.name}${round}` : 'Noch keine aktuellen Ergebnisse von WinLaufen.';
   updateStickyOffsets();
   snapshotTable(document.querySelector('#live-table'), live, currentRow(live), 'Noch keine aktuellen Ergebnisse von WinLaufen.');

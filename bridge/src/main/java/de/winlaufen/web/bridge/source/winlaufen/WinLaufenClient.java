@@ -191,6 +191,8 @@ public final class WinLaufenClient implements AutoCloseable {
         ObjectInputStream objects = new ObjectInputStream(connection.getInputStream());
         connection.setSoTimeout(500);
         // #115: the stream header arrived, so WinLaufen is connected, with or without a clock.
+        // #249: a reason from an earlier failed attempt no longer applies.
+        reason = null;
         store.health(SourceHealth.CONNECTED);
         Heartbeat heartbeat = new Heartbeat(System.nanoTime());
         WinLaufenProtocolReader reader = new WinLaufenProtocolReader(objects, value -> {

@@ -1,9 +1,56 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 09.12.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 10.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
+
+**Version `0.6.0`.** Dieses Release zeigt Skispringen aus WinSpringen und lässt
+Bridge Control von mehreren Browsern zugleich bedienen:
+
+- **WinSpringen** (#225): LIVE und Ergebnisse zeigen den Sprungwettkampf so, wie
+  WinSpringen ihn liefert. Der Abschnitt heißt „Durchgang“, `Total` bleibt wie
+  eine Zeit immer sichtbar. Auf schmalen Bildschirmen wandern `km/h`, `Wind`
+  und `Luke` mit Verein und Vbd zuerst in die Details, die Weiten als letzte
+  ([PRODUCT_SPEC.md](PRODUCT_SPEC.md#jede-bildschirmgröße)). Belegt ist das mit Mitschnitten
+  der Herstellerdemo. Eine Startliste aus WinSpringen gibt es noch nicht (#243).
+  Der Langlauf der Nordischen Kombination ist ein eigener Wettkampf.
+- **Unverändert erneut gesendete Zeile** (#225): Zeigt ein Block auf eine Zeile,
+  die in der vorigen Tabelle derselben Klasse und Runde unverändert stand und
+  für deren Startnummer schon ein Einlaufhinweis gehalten wird, entsteht kein
+  neuer Hinweis; der aktuelle Einlauf folgt dem Zeiger trotzdem. So sendet
+  WinLaufen nach „d“ und WinSpringen beim erneuten Bestätigen einer Zeile
+  ([API.md](API.md#einlaufhinweise-finishhistory)).
+- **Bridge Control von mehreren Browsern** (#229): Jede offene Seite folgt dem
+  gespeicherten Stand der Bridge. Hat jemand anderes inzwischen gespeichert,
+  meldet der Abschnitt das, statt ihn unbemerkt zu überschreiben; erst ein
+  zweites Speichern ersetzt den neueren Stand bewusst.
+- **Leere Ergebnistabelle** (#237): Den Zeiger −1 nimmt die Bridge nur noch bei
+  einer Tabelle ohne Zeilen an. Eine Tabelle mit Zeilen und Zeiger −1 lehnt sie
+  wie vor 0.5.6 ab.
+- **Verbindungsgrund in Bridge Control** (#249): Nach dem Verbinden zeigt Bridge
+  Control den Grund des letzten Fehlversuchs nicht mehr. Bisher stand er dort,
+  bis WinLaufen die ersten Daten sendete.
+- **NK-Laufwettkampf in LIVE** (#250): LIVE nennt beim NK-Laufwettkampf keinen
+  Abschnitt mehr. WinSpringen liefert dort die Runde des letzten
+  Sprungdurchgangs mit, deshalb stand bisher „Runde/Durchgang 2“
+  ([PRODUCT_SPEC.md](PRODUCT_SPEC.md#ergebnisse)).
+- **Live Server** (#240): Java-WebSocket 1.6.0 konnte einen Frame in der
+  Warteschlange einer Verbindung liegen lassen. Der Live Server fordert alle
+  2 s für jede Verbindung mit wartender Ausgabe einen Schreibvorgang an, so
+  kommen ein ACK oder ein Close-Frame spätestens nach etwa 2 s an
+  ([MODULAR_ARCHITECTURE.md](MODULAR_ARCHITECTURE.md#konkrete-ausfallszenarien)).
+
+Unter Windows ist 0.6.0 vor dem Tag mit dem originalen WinLaufen 21.0 und der
+Demo von WinSpringen/NK über die Wettkampfformen beider Programme geprüft, auch
+mit 1999 Teilnehmern und in einem Dauerlauf von 2 h 49 min
+([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-060-10-und-11122026)).
+
+Der Vertrag zwischen Bridge und Live Server ist unverändert; von 0.5.5 aus ist
+die Reihenfolge beim Aktualisieren frei
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+<details><summary>Version 0.5.7</summary>
 
 **Version `0.5.7`.** Dieses Release behebt eine Fehlanzeige nach „n“ oder „d“:
 
@@ -20,6 +67,8 @@ Stand: 09.12.2026. [Dokumentationsübersicht](INDEX.md).
 Der Vertrag zwischen Bridge und Live Server ist unverändert; von 0.5.5 und 0.5.6
 aus ist die Reihenfolge beim Aktualisieren frei
 ([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+</details>
 
 <details><summary>Version 0.5.6</summary>
 

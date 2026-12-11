@@ -775,8 +775,11 @@ class WebViewerContractTest {
                 "#200: named after the competition type WinLaufen delivers, not after the start list");
         assertTrue(script.contains("return type === 'Standardwettkampf' ? 'Runde' : 'Runde/Durchgang';"),
                 "#207: a timing position is a round, as WinLaufen calls it; other types stay neutral");
-        assertTrue(script.contains("const round = state.competition ? ` · ${roundLabel()} ${displayRoundOrHeat(state.competition.roundOrHeat)}` : '';"),
+        assertTrue(script.contains("return ` · ${roundLabel()} ${displayRoundOrHeat(state.competition.roundOrHeat)}`;"),
                 "LIVE names the reported round and has no picker of its own");
+        assertTrue(script.contains("if (!state.competition || state.competition.type?.trim() === 'NK-Laufwettkampf') return '';"),
+                "#250: the NK cross-country race has one section; WinSpringen's round number is not shown in LIVE");
+        assertTrue(script.contains("const round = liveRoundText();"));
         assertFalse(html.contains("id=\"live-round\""), "no manual round choice in LIVE");
     }
 }

@@ -7,7 +7,7 @@ Lesergruppe und verweist für alles Weitere auf die jeweilige Referenz.
 
 | Dokument | Leser | Primärer Inhalt |
 |---|---|---|
-| [README](../README.md) | Interessierte, auch Besucher von der WinLaufen-Herstellerseite | Produktvorstellung: Nutzen, Zielgruppen, Voraussetzungen, typische Einsätze, Erprobungsstand, Download, Lizenz, geplante Unterstützung von WinSpringen/NK |
+| [README](../README.md) | Interessierte, auch Besucher von der WinLaufen-Herstellerseite | Produktvorstellung: Nutzen, Zielgruppen, Voraussetzungen, typische Einsätze, Erprobungsstand, Download, Lizenz, WinSpringen |
 | [Kurzanleitung](KURZANLEITUNG.md) | Zeitnehmer und Vereinshelfer ohne IT-Fachkenntnisse | Installation unter Windows auf dem WinLaufen-PC oder einem eigenen Rechner, Inbetriebnahme bei jedem Wettkampf, Aktualisierung, Passwort, Deinstallation |
 | [Bedienerhandbuch](BEDIENERHANDBUCH.md) | Stadionsprecher, Zeitnehmer, Veranstalter | Wettkampfbetrieb nach Aufgaben: Ergebnisanzeige, Verbindung zu WinLaufen, Startliste, Anzeige und Bereitstellung, Ablauf am Wettkampftag, Hilfe bei Störungen, Pflege |
 

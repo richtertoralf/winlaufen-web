@@ -1,14 +1,6 @@
 # Prioritäten und Roadmap – winlaufen-web
 
-**Veröffentlicht:** [v0.5.7](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.5.7) · **Nächste Version:** 0.6.0 – WinSpringen in LIVE und Ergebnissen
-
-## Release 0.6.0
-
-| Issue | Aufgabe | Status |
-|---|---|---|
-| [#225](https://github.com/richtertoralf/winlaufen-web/issues/225) | WinSpringen in LIVE und Ergebnissen darstellen; Startliste in #243 | Gemergt (#245) |
-| [#229](https://github.com/richtertoralf/winlaufen-web/issues/229) | Bridge Control von mehreren Browsern zugleich bedienen, der Stand der Bridge ist maßgeblich | Gemergt (#236) |
-| [#240](https://github.com/richtertoralf/winlaufen-web/issues/240) | Zeitabhängige WebSocket-Tests stabilisieren, damit der Release-Workflow nicht zufällig scheitert | Erledigt (#242) |
+**Veröffentlicht:** [v0.6.0](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.6.0) · **Nächste Version:** noch nicht festgelegt. Auf `main` liegt schon #246: Eine Startzeit ohne führende Null gilt beim Reimport nicht mehr als geändert.
 
 ## Danach, in dieser Reihenfolge
 

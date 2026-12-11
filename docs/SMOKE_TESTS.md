@@ -729,6 +729,52 @@ verworfen, alle anderen mit demselben Ergebnis wie an der installierten Bridge.
 - Aktualisiert wurde mit dem Verwaltungskommando; den Klickweg „Aktualisieren“ aus Bridge Control gibt es erst nach der Veröffentlichung.
 - Nicht geprüft: WinSpringen an der installierten Bridge (nur im Mitschnitt-Test des Builds), getrennte Rechner und Linux.
 
+### Protokoll: Abnahme 0.6.0, 10. und 11.12.2026
+
+Windows, Rolle All-in-One. Ausgangsstand war die installierte Version `0.5.7`.
+Installiert wurde die Setup-EXE, lokal gebaut aus dem Release-Branch
+`release/0.6.0` (`c399c1e`); das Upgrade von 0.5.7 auf 0.6.0 lief ohne Befund.
+Quellen waren das originale WinLaufen 21.0 und die Demo von WinSpringen/NK, jeweils
+mit erfundenen Teilnehmern. Die Bedienung lief nach einem Testprogramm über die
+Wettkampfformen beider Programme. Jeder Lauf wurde mitgeschnitten. Am Ende
+jedes gültigen Laufs stimmte der Stand der Read API mit dem Abspielen des
+Mitschnitts überein.
+
+| Block | Inhalt | Ergebnis |
+|---|---|---|
+| A | Frühere Fehlerfälle: #108, #115, #118, #160, #175, #177, #189, #191, #206, #207, #219, #222, #225, #228, #232 | bestanden |
+| B Langlauf | Einzelstart, Massenstart, Verfolgung, Staffel, Sprint und Techniksprint mit Heats, Serie mit Wettkampf 1 und 2, KO-Sprint, Lauf über Mitternacht | bestanden |
+| B Biathlon | Einzel, Sprint, Staffel mit 240 Einlaufhinweisen, Schießen-Spalte mit HoRa | bestanden |
+| B WinSpringen/NK | Sprungwettkampf mit Probedurchgang und Abbruch, Wind und Luke, NK Gundersen, Kinder FLA | bestanden |
+| Betrieb | WinLaufen und WinSpringen: „Neuer Wettkampf“ bei bestehender Verbindung, Neustart fünfmal bzw. zweimal, Reimport mit Umnummerierung | bestanden |
+| C | 1999 Teilnehmer in 34 Klassen: Import, `/startlist` mit 600 KB in 7 ms, 20 von 20 Einlaufhinweisen (höchstens 0,33 s), Suche über alle Klassen im Browser | bestanden |
+| D | Dauerlauf 2 h 49 min, 16 Biathlon-Staffeln mit 3840 Zeiten, jede mit Einlaufhinweis (Median 0,05–0,06 s, höchstens 0,18 s), durchgehend verbunden, nichts abgelehnt. Bridge 541–544 Handles und 58–59 Threads, Live Server 626 Handles und 74 Threads, beide gleichbleibend | bestanden |
+
+Einlaufhinweise kamen über alle gültigen Läufe im Median nach 0,05–0,16 s,
+höchstens nach 0,33 s. 13 falsche Pakete aus einer Fehlbedienung (zu wenige
+Zeitnahmen eingestellt) hat die Bridge nach #222 verworfen.
+
+Dabei gefunden und vor dem Release behoben: #249 (Bridge Control zeigte nach dem
+Verbinden den Grund des letzten Fehlversuchs, bis Daten kamen) und #250 (der
+NK-Laufwettkampf erschien in LIVE als „Runde/Durchgang 2“).
+
+**Nachprüfung auf `af05b87`:** Installiert wurde die Setup-EXE, lokal gebaut aus `af05b87`; die JARs sind per Prüfsumme gleich dem Build. Zeiten in MEZ.
+- #249: Nach „Verbindung abgelehnt“ zeigte Bridge Control um 15:52:44 „Verbunden“ ohne Grund, vor dem ersten Uhrtelegramm um 15:52:46. Zwei Zielzeiten ergaben zwei Einlaufhinweise.
+- #250: NK-Laufwettkampf (Gundersen, drei Läufer, im Paket Runde 1): LIVE zeigt „Schüler S14 m“ ohne Abschnitt.
+
+**Grenzen:**
+- Der Fuß der lokal gebauten Ergebnisanzeige nennt `Build e3f15e1` statt `af05b87`, weil das Paket in einem zusätzlichen Git-Worktree gebaut wurde. Version und Inhalt sind die des Release-Branches.
+- Nicht geprüft:
+  - Teamspringen;
+  - Korrektur und „n“ im NK-Laufwettkampf;
+  - Reimport bei WinSpringen, weil die Demo nicht speichert;
+  - eine Unterbrechung des Netzes von 60 s zwischen Bridge und Live Server;
+  - getrennte Rechner und Linux.
+- Eine Wettkampfdatei mit gleicher Wettkampfart und Klassenliste wie die vorige gilt nicht als Wechsel. Das gilt auch für mehrere Springen eines Tages in WinSpringen. Das ist die Regel aus #160, die Serie mit Wettkampf 1 und 2 wurde richtig erkannt.
+- Beobachtungen an WinLaufen stehen in #227:
+  - Eine gelöschte Zielzeit erzeugt kein Paket. Sprecher-Web zeigt sie wie jeder Abnehmer bis zum nächsten Paket der Klasse weiter.
+  - Bei einem Lauf über Mitternacht kam die Tabelle einer anderen Klasse; die Bridge hat sie nach #222 verworfen.
+
 ---
 
 ## E — Fan-out
