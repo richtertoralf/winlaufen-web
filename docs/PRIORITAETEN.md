@@ -9,7 +9,7 @@
 
 | Issue | Aufgabe | Status | Ziel |
 |---|---|---|---|
-| [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Teilweise blockiert: Die Finalaufstellung kommt über keinen untersuchten Weg zuverlässig (Hersteller, #227 Priorität 1a). Mit den vorhandenen Daten geht die Arbeit weiter | – |
+| [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Teilweise blockiert: Die Startaufstellung einer Gruppe vor dem Start liefert kein Datenweg (Hersteller, #227 Priorität 1a). Mit den vorhandenen Daten möglich: DSV-Heats nach dem Einlauf aus `H1`–`H3`, KO-Finals nur aus der Wettkampfdatei mit Verzug ([Befund](https://github.com/richtertoralf/winlaufen-web/issues/203#issuecomment-7637643829)) | – |
 | [#243](https://github.com/richtertoralf/winlaufen-web/issues/243) | WinSpringen: Startliste aus Wettkampfdatei oder Export importieren | Blockiert (Testdateien oder Testzugang, #227 Priorität 1b) | – |
 | [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | Geplant | vor dem nächsten Feldtest |
 
