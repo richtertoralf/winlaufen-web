@@ -1,6 +1,6 @@
 # Sprecher-Web
 
-[![Version](https://img.shields.io/badge/version-0.6.0-blue)](pom.xml)
+[![Version](https://img.shields.io/badge/version-0.6.1-blue)](pom.xml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
 
 **Live-Ergebnisse aus WinLaufen auf Notebook, Tablet und Smartphone –
@@ -81,10 +81,10 @@ Schritt mit Bildern, auch zu Aktualisierung, Passwort und Deinstallation:
 
 ## Download
 
-- **Windows 11:** [Setup-Assistent herunterladen](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.6.0/winlaufen-web-0.6.0-windows-x64-setup.exe),
+- **Windows 11:** [Setup-Assistent herunterladen](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.6.1/winlaufen-web-0.6.1-windows-x64-setup.exe),
   Installation nach der [Kurzanleitung](docs/KURZANLEITUNG.md).
 - **Linux** (64-Bit-PC mit Intel- oder AMD-Prozessor):
-  [Paket herunterladen](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.6.0/winlaufen-web-0.6.0-linux-amd64.tar.gz),
+  [Paket herunterladen](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.6.1/winlaufen-web-0.6.1-linux-amd64.tar.gz),
   Installation nach der [Installationsanleitung](docs/INSTALLATION.md#11-linux).
 
 Die nötige Java-Umgebung ist enthalten. Alle Versionen und Prüfsummen stehen auf
@@ -135,7 +135,7 @@ Sprecher-Web als eigenen Wettkampf.
 
 ## Projektstatus und Lizenz
 
-**Version 0.6.0 — Entwicklungsversion für kontrollierte Vereins- und
+**Version 0.6.1 — Entwicklungsversion für kontrollierte Vereins- und
 Veranstaltungsnetze.** Testen Sie Ihren Aufbau vor dem ersten Einsatz.
 
 Sprecher-Web ist Open Source unter der [GNU AGPL-3.0](LICENSE) und kostenlos

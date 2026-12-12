@@ -1,9 +1,50 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 10.12.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 12.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
+
+**Version `0.6.1`.** Dieses Release zeigt die Heats eines DSV-Sprints und
+zeichnet auf Wunsch auf, was WinLaufen sendet:
+
+- **Heats im DSV-Sprint** (#203): Bei „DSV-Sprint“ und „DSV-Sprint mit FF“
+  bieten die Ergebnisse neben der Klasse „Prolog“ und jeden Heat mit Ergebnis
+  an. Ein Heat zeigt je Gruppe die Personen nach ihrem Platz aus `H1`–`H3` der
+  jüngsten Tabelle. Berechnet wird nichts, LIVE und Read API bleiben
+  unverändert ([PRODUCT_SPEC.md](PRODUCT_SPEC.md#ergebnisse)). Die Finalläufe
+  des KO-Sprints und die Startaufstellung einer Gruppe vor dem Start liefert
+  kein Datenweg; sie bleiben in #203 offen.
+- **Wettkampfwechsel** (#254): Sprecher-Web erkennt einen anderen Wettkampf
+  nicht mehr selbst. Eine geänderte Klassenliste, Wettkampf- oder
+  Auswertungsart leert die Einlaufhinweise nicht mehr; das tut nur „Neuer
+  Wettkampf“. WinLaufen ändert diese Angaben auch im laufenden Wettkampf, etwa
+  bei einer Nachmeldung, und der Strom nennt den Wettkampf nicht. Die Tabellen
+  der übrigen Klassen entfallen wie bisher bei jeder Strukturänderung
+  ([Bedienerhandbuch](BEDIENERHANDBUCH.md#mehrere-wettkämpfe-nacheinander)).
+- **Rohdatenaufzeichnung** (#26): „Rohdaten aufzeichnen“ in Bridge Control
+  unter „WinLaufen verbinden“ legt je Verbindung die unveränderten Bytes von
+  WinLaufen und ihre Empfangszeiten ab, standardmäßig aus. Alle Aufzeichnungen
+  zusammen bleiben unter 1 GiB. Sie enthalten Teilnehmerdaten; lesen können sie
+  nur das Konto der Bridge und Administratoren
+  ([PRODUCT_SPEC.md](PRODUCT_SPEC.md#rohdatenaufzeichnung)). Für Entwickler
+  spielt `devtools/WinLaufenReplay.java` eine Aufzeichnung als Ersatz für
+  WinLaufen wieder ab ([DEVELOPMENT.md](DEVELOPMENT.md#aufzeichnungen-wiedergeben)).
+- **Startzeit beim Reimport** (#246): Eine Startzeit ohne führende Null, wie
+  `9:00:00` aus dem Startlisten-Export, gilt nach dem Wechsel der Importquelle
+  nicht mehr als geändert gegenüber `09:00:00` aus der Wettkampfdatei.
+
+Unter Windows ist 0.6.1 vor dem Tag als Upgrade über 0.6.0 mit dem originalen
+WinLaufen 21.0 geprüft
+([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-061-12122026)). Eine
+Nachmeldung in eine neue Klasse verwirft weiterhin die Tabellen der übrigen
+Klassen (#262).
+
+Der Vertrag zwischen Bridge und Live Server ist unverändert; von 0.5.5 aus ist
+die Reihenfolge beim Aktualisieren frei
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+<details><summary>Version 0.6.0</summary>
 
 **Version `0.6.0`.** Dieses Release zeigt Skispringen aus WinSpringen und lässt
 Bridge Control von mehreren Browsern zugleich bedienen:
@@ -49,6 +90,8 @@ mit 1999 Teilnehmern und in einem Dauerlauf von 2 h 49 min
 Der Vertrag zwischen Bridge und Live Server ist unverändert; von 0.5.5 aus ist
 die Reihenfolge beim Aktualisieren frei
 ([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+</details>
 
 <details><summary>Version 0.5.7</summary>
 

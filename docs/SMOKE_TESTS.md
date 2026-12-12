@@ -775,6 +775,28 @@ NK-Laufwettkampf erschien in LIVE als „Runde/Durchgang 2“).
   - Eine gelöschte Zielzeit erzeugt kein Paket. Sprecher-Web zeigt sie wie jeder Abnehmer bis zum nächsten Paket der Klasse weiter.
   - Bei einem Lauf über Mitternacht kam die Tabelle einer anderen Klasse; die Bridge hat sie nach #222 verworfen.
 
+### Protokoll: Abnahme 0.6.1, 12.12.2026
+
+Windows 11, Rolle All-in-One. Zuerst wurde die veröffentlichte Setup-EXE 0.6.0
+installiert (Prüfsumme laut `SHA256SUMS`), darüber die Setup-EXE 0.6.1, lokal
+gebaut aus `release/0.6.1` (`b41a0f7`; 817 Tests, 0 Fehler). Der Fuß zeigt
+`Version 0.6.1 · Build b41a0f7`. Quelle war das originale WinLaufen 21.0 mit
+erfundenen Teilnehmern; der Lauf wurde mitgeschnitten. #254, #258 und #259
+waren vorher schon einzeln unter Windows geprüft, deshalb ist der Umfang klein.
+
+| Prüfung | Inhalt | Ergebnis |
+|---|---|---|
+| Upgrade 0.6.0 → 0.6.1 | Einstellungen (Revisionen aller Abschnitte), Schlüssel des Übertragungsziels, Konto und Startliste unverändert | bestanden |
+| DSV-Sprint mit Heats (#203) | 22 Personen, Herren 31 in drei Gruppen, Prolog und Heat 1–3, in Heat 2 eine Korrektur von Heat 1: 90 Pakete, 89 Einlaufhinweise (der erste Korrekturblock zeigt auf eine unveränderte Zeile). `H1`–`H3` wie im Referenzmitschnitt `dsv-groups`, auch die Neubildung der Gruppen von Heat 2 nach der Korrektur. Ergebnisse in Edge: Heat-Auswahl, Gruppen je Heat | bestanden |
+| Klassenliste ändert sich (#254) | Nachmeldung in die neue Klasse Herren 36 im laufenden Wettkampf: alle 89 Einlaufhinweise bleiben | bestanden |
+| Rohdaten aufzeichnen (#26) | Nach dem Upgrade aus. Einschalten erzeugt eine Aufzeichnung, Ausschalten beendet sie sofort | bestanden |
+| Startzeit beim Reimport (#246) | DSV-Sprint ab 9:00:00: erst Wettkampfdatei (22 Personen), dann Startlisten-Export mit `9:00:00`: 0 Änderungen | bestanden |
+
+**Grenzen:**
+- Wie dokumentiert ([API](API.md#get-apiv1state)) verwirft die Nachmeldung in eine neue Klasse die Tabellen der übrigen Klassen. Die Ergebnisse von Herren 31 und Damen 31 waren danach leer, bis WinLaufen sie wieder sendet. Gegenüber 0.6.0 bleiben jetzt die Einlaufhinweise erhalten.
+- Die Heats in Edge wurden nach dem Lauf mit dem Fixture `dsv-groups` geprüft, weil die Nachmeldung die Tabellen schon verworfen hatte.
+- Nicht geprüft: WinSpringen, getrennte Rechner und Linux.
+
 ---
 
 ## E — Fan-out

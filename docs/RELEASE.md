@@ -3,7 +3,7 @@
 Zielgruppe: Entwickler und Integratoren sowie Maintainer.
 [Dokumentationsübersicht](INDEX.md) · [Schnittstellenreferenz](API.md).
 
-Aktuelle Version: `0.6.0`.
+Aktuelle Version: `0.6.1`.
 
 Ein Release wird ausschließlich aus einem Git-Tag im Format `vX.Y.Z` gebaut.
 Die Version im Root-POM und die Parent-Versionen aller dort aufgeführten Module
@@ -255,6 +255,14 @@ aktualisiert ist, veröffentlicht er von dieser Bridge nichts, auch keine
 Ergebnisse. **Wer bei getrennten Rechnern eine Wettkampfdatei importiert,
 aktualisiert deshalb zuerst den Live Server**; das gehört in die
 Versionshinweise.
+
+**Version `0.6.1` ändert den Vertrag zwischen Bridge und Live Server nicht.**
+Wer von 0.5.5 bis 0.6.0 kommt, kann Bridge und Live Server in beliebiger
+Reihenfolge aktualisieren. Die Heats des DSV-Sprints (#203) zeigt der Live
+Server; die Regel zum Wettkampfwechsel (#254), die Startzeiten beim Reimport
+(#246) und die Rohdatenaufzeichnung (#26) liegen in der Bridge. Jede Änderung
+wirkt erst, wenn der jeweilige Teil aktualisiert ist. Von älteren Versionen gilt
+die Regel für 0.5.5.
 
 **Version `0.6.0` ändert den Vertrag zwischen Bridge und Live Server nicht.**
 Wer von 0.5.5, 0.5.6 oder 0.5.7 kommt, kann Bridge und Live Server in
