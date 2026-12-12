@@ -379,18 +379,6 @@ const MIN_NAME_EM = 9;
 // ab Schritt 1 gilt der schmale; Schritt 2 ist Stufe 1 und so fort.
 const MAX_STEP = MAX_LEVEL + 1;
 function levelOf(step) { return Math.max(0, step - 1); }
-/**
- * Lesegroesse (#133): Die Tabelle beginnt bei der Grundschrift aus viewer.css und waechst bis zu
- * einer Obergrenze, die der Platz am Geraet vorgibt, solange sie auf ihrer Stufe passt. So nutzt
- * ein breiter Bildschirm seine Flaeche fuer groessere Schrift, ohne dass ein Wert in die Details
- * wandert. Bis etwa 1600 px Breite bleibt die Grundschrift, damit HD-Notebooks so viele Zeilen zeigen
- * wie bisher; auf Full HD (1920 px) sind es hoechstens 20 px, auf Telefonen 14 px.
- */
-function maxTableFont() {
-  const width = window.innerWidth;
-  if (width <= 520) return 14;
-  return Math.min(20, Math.max(16, Math.floor(width * 0.0105)));
-}
 function hiddenAt(role, level) {
   if (role === 'master') return level >= 1;
   if (role === 'origin') return level === 1;
@@ -411,7 +399,6 @@ function pairedBelow(column, roles) {
 // Platz; die geoeffneten Details je Teilnehmer.
 const tables = new Map();
 const layoutSteps = new Map();
-const layoutFonts = new Map();
 const openDetails = new Set();
 
 /**
@@ -451,7 +438,6 @@ function renderTable(target, classKey, headers, rows, highlighted, pinLeader = f
     tr.append(toggleCell('td'));
   });
   const step = layoutSteps.get(layoutKey(target, headers)) ?? 0;
-  setFont(node, layoutFonts.get(layoutKey(target, headers)));
   const meta = {node, headers, roles, rows, level: levelOf(step)};
   tables.set(target.id, meta);
   // Mit gemerktem Schritt und offenen Details eingesetzt, wird die Tabelle nicht erst kuerzer und
@@ -500,11 +486,6 @@ function toggleCell(tag) {
 function setLevel(node, level) {
   for (let step = 1; step <= MAX_LEVEL; step += 1) node.classList.toggle(`l${step}`, step <= level);
 }
-/** Schrift der Tabelle in px; ohne Wert gilt die Grundschrift aus viewer.css. */
-function setFont(node, font) {
-  if (font) node.style.fontSize = `${font}px`;
-  else node.style.removeProperty('font-size');
-}
 function setStep(node, step) {
   node.classList.toggle('tight', step > 0);
   setLevel(node, levelOf(step));
@@ -523,21 +504,10 @@ function layoutTable(target) {
   const key = layoutKey(target, meta.headers);
   // Das Vermessen kann die Seite kurz kuerzen; der Bildlauf des Betrachters bleibt trotzdem.
   const scroll = window.scrollY;
-  // Die Stufe gilt fuer die Grundschrift; danach waechst die Schrift, solange diese Stufe passt.
-  setFont(meta.node, null);
-  const base = parseFloat(getComputedStyle(meta.node).fontSize);
   let step = layoutSteps.get(key) ?? 0;
   while (step < MAX_STEP && !fits(meta, width, step)) step += 1;
-  // Wie die Stufe nur steigt, wird die Schrift waehrend eines Rennens nur kleiner, nie wieder groesser.
-  let font = Math.min(layoutFonts.get(key) ?? Infinity, maxTableFont());
-  for (; font > base; font -= 1) {
-    setFont(meta.node, font);
-    if (fits(meta, width, step)) break;
-  }
-  if (font <= base) { font = base; setFont(meta.node, null); }
   setStep(meta.node, step);
   layoutSteps.set(key, step);
-  layoutFonts.set(key, font);
   meta.level = levelOf(step);
   applyDetails(target);
   // Der Fuehrende steht direkt unter den Spaltenkoepfen, deren Hoehe von der Stufe abhaengt.

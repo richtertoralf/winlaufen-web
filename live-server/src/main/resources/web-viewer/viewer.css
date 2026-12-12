@@ -94,9 +94,12 @@ body.link-lost #clock,body.link-lost .view{opacity:.5}
 /* Steht statt einer Tabelle nur ein Hinweis darin, traegt der Hinweis den einzigen Rahmen. */
 .table-wrap:has(>.compact-empty){background:none;border:0}
 /* Tabelle und Rahmen sind so breit wie der Inhalt, nie breiter als der Platz (#133). Jede Spalte
-   bekommt so viel, wie ihr laengster Wert braucht; der Platz rechts davon bleibt frei. 16 px bzw. 13 px
-   auf Telefonen sind die Grundschrift; viewer.js vergroessert sie, wo der Platz es erlaubt (Lesegroesse). */
+   bekommt so viel, wie ihr laengster Wert braucht; der Platz rechts davon bleibt frei.
+   Lesegroesse (#133): 18 px ab Tablet-Breite, darunter 16 px, auf Telefonen hochkant 13 px. Die Schrift
+   haengt nur an diesen Breiten, damit der Browser-Zoom jede Tabelle gleichmaessig vergroessert; Koepfe,
+   zweite Zeile und Details wachsen mit. */
 table{--cell-pad:10px;border-collapse:collapse;font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums}
+@media(min-width:768px){table{font-size:18px}}
 /* Erst zusammenruecken, dann auslagern (#133). Passt die Tabelle nicht, wird der Abstand in den Zellen schmaler, bevor Werte in die Details wandern. */
 table.tight{--cell-pad:6px}
 th,td{padding:5px var(--cell-pad);text-align:left;vertical-align:top;white-space:nowrap;border-bottom:1px solid var(--line)}

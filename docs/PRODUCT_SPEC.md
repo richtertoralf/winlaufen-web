@@ -560,16 +560,21 @@ wenn sich Breite oder Spalten ändern. Ein neues Ergebnis beginnt bei der
 bisherigen Stufe und erhöht sie nur, wenn die Tabelle nicht mehr passt; so
 springt sie während eines Rennens nicht.
 
-**Lesegröße:** Die Grundschrift der Tabellen ist 16 px, auf Telefonen im
-Hochformat (bis 520 px Breite) 13 px. Nach der Stufe wählt die Anzeige die
-Schrift: Sie wächst mit der Fensterbreite, solange die Tabelle auf derselben
-Stufe passt. Bis etwa 1600 px Breite bleibt es bei 16 px, damit HD-Notebooks
-so viele Zeilen zeigen wie bisher. Bei 1920 px sind es höchstens 20 px, auf
-Telefonen höchstens 14 px. Spaltenköpfe, zweite Zeile und Details wachsen
-mit. Eine größere Schrift bringt nie einen Wert in die Details. Während eines
-Rennens wird sie nur kleiner, nie wieder größer (#133). Auf Full HD kostet
-das in einer langen Klasse einige sichtbare Zeilen (45 Einläufe: 25 statt
-30). Mehr Zeilen zeigt der Browser-Zoom (Strg und Minus).
+**Lesegröße:** Die Tabellen haben ab 768 px Fensterbreite (Tablet, Notebook,
+Monitor) 18 px Schrift, darunter 16 px, auf Telefonen im Hochformat (bis
+520 px) 13 px. Spaltenköpfe, zweite Zeile und Details wachsen mit (#133). Die
+Schrift richtet sich nur nach diesen Breiten, nicht stufenlos nach dem
+Fenster: So vergrößert der Browser-Zoom (Strg und Plus, Strg und 0 zurück)
+jede Tabelle gleichmäßig, und die Stufen passen sich dabei an. Eine eigene
+Einstellung für die Schriftgröße gibt es nicht. Die Arbeitsstättenverordnung
+verlangt eine individuell einstellbare Zeichengröße; diese Aufgabe erfüllt der
+Zoom, ohne andere Betrachter zu beeinflussen. Maßstab für die Grundschrift ist
+die Zeichenhöhe nach DGUV Information 215-410 und ASR A6: Großbuchstaben
+erscheinen unter 22 bis 31 Bogenminuten, also mit Sehabstand/155 bis
+Sehabstand/110. 18 px ergeben auf üblichen Notebooks 2,9 bis 3,3 mm, genug
+für etwa 45 bis 50 cm (16 px: 2,5 bis 2,8 mm). Für einen größeren Abstand sieht das
+[Bedienerhandbuch](BEDIENERHANDBUCH.md#vom-sprecher-pc-zu-sprecher-web) den
+Zoom vor.
 
 **Teilnehmerdetails:** Eine Zeile mit ausgeblendeten Werten trägt einen Pfeil.
 Antippen klappt diese Werte auf, jeweils mit dem Spaltenkopf aus WinLaufen.

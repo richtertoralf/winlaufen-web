@@ -155,6 +155,9 @@ class WebViewerContractTest {
                 "no scroll area of its own: the table fits, and the sticky heads follow the page");
         assertTrue(css.contains("table{--cell-pad:10px;border-collapse:collapse;font-size:16px;"),
                 "table content stays readable on the standard display");
+        assertTrue(css.contains("@media(min-width:768px){table{font-size:18px}}"),
+                "#133: from tablet width the table is 18 px; only the width decides, so browser zoom always enlarges it");
+        assertFalse(script.contains("maxTableFont"), "no font that follows the window width and would undo the browser zoom");
         assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:max(13px,.8125em);"),
                 "headers remain smaller than table content");
         assertTrue(css.contains("th.numeric-cell,td.numeric-cell{text-align:right}"),
@@ -662,25 +665,6 @@ class WebViewerContractTest {
         assertTrue(css.contains("tbody tr.current{background:var(--current);box-shadow:inset 4px 0 var(--current-bar);"));
         assertTrue(css.contains("[data-mode=\"light\"]{--current:#d7e7f8;"));
         assertTrue(css.contains(".connected:before{background:var(--rp-ok)}"));
-    }
-
-    /** #133: wide screens use their room for a larger table font; HD notebooks and phones keep their density. */
-    @Test
-    void growsTheTableFontWhereTheScreenHasRoom() throws Exception {
-        String script = resource("/web-viewer/viewer.js");
-        String css = resource("/web-viewer/viewer.css");
-        assertTrue(script.contains("if (width <= 520) return 14;")
-                        && script.contains("return Math.min(20, Math.max(16, Math.floor(width * 0.0105)));"),
-                "up to about 1600 px the base font stays, Full HD grows to at most 20 px, phones to at most 14 px");
-        assertTrue(script.contains("while (step < MAX_STEP && !fits(meta, width, step)) step += 1;\n"
-                        + "  // Wie die Stufe nur steigt"),
-                "the level is chosen at the base font, so a larger font never moves a value into the details");
-        assertTrue(script.contains("let font = Math.min(layoutFonts.get(key) ?? Infinity, maxTableFont());"),
-                "during a race the font only ever shrinks, so the table does not jump");
-        assertTrue(script.contains("setFont(node, layoutFonts.get(layoutKey(target, headers)));"),
-                "a redrawn table keeps its font, so an unchanged result does not rebuild at another size");
-        assertTrue(css.contains("tr.details dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0;font-size:max(14px,.875em)}"),
-                "details grow with the table");
     }
 
     /** #133: the second line stays legible on phones, also in the current finish; pickers stand by their title. */
