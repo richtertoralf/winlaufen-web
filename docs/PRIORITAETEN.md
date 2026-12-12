@@ -1,6 +1,6 @@
 # Prioritäten und Roadmap – winlaufen-web
 
-**Veröffentlicht:** [v0.6.0](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.6.0) · **Nächste Version:** 0.6.1, Release-PR mit:
+**Veröffentlicht:** [v0.6.0](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.6.0) · **Nächste Version:** 0.6.1, [Release-PR #261](https://github.com/richtertoralf/winlaufen-web/pull/261) mit:
 
 - #246: Eine Startzeit ohne führende Null gilt beim Reimport nicht mehr als geändert.
 - #254: Sprecher-Web erkennt einen Wettkampfwechsel nicht mehr selbst. Eine geänderte Klassenliste, Wettkampf- oder Auswertungsart leert die Einlaufhinweise nicht mehr, das tut nur „Neuer Wettkampf“.
@@ -16,7 +16,7 @@
 
 ## Blocker und Entscheidungen des Betreibers
 
-- **Release 0.6.1:** Der Release-PR steht. Nach dem Abnahmelauf unter Windows folgen Freigabe und Tag durch den Betreiber.
+- **Release 0.6.1:** Der Release-PR #261 steht. Nach dem Abnahmelauf unter Windows folgen Freigabe und Tag durch den Betreiber.
 - **Hersteller (#227):** Fragen und Fehlermeldungen an den Hersteller von WinLaufen und WinSpringen werden dort verfolgt; sie blockieren die Entwicklung nicht. Maßgeblich ist die Priorisierung des Betreibers vom 11.12.2026 in #227: Priorität 1 bis 4 und akzeptierte Grenzen, etwa ein Lauf über Mitternacht und höchstens 2000 Teilnehmer.
   - Priorität 1: #203 (1a, Finalrunden kommen nicht über die Schnittstelle) und #243 (1b, Testdateien oder Testzugang). Beide sind die wichtigsten funktionalen Anschlussarbeiten und gehen mit den vorhandenen Daten weiter.
   - Priorität 2c: eine Kennung des Wettkampfs im Strom; Sprecher-Web wartet nicht darauf (#254).
