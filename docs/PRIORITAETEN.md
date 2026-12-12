@@ -5,6 +5,7 @@
 - #246: Eine Startzeit ohne führende Null gilt beim Reimport nicht mehr als geändert.
 - #254: Sprecher-Web erkennt einen Wettkampfwechsel nicht mehr selbst. Eine geänderte Klassenliste, Wettkampf- oder Auswertungsart leert die Einlaufhinweise nicht mehr, das tut nur „Neuer Wettkampf“.
 - #203, Teil DSV-Sprint (#258): Die Ergebnisse zeigen bei DSV-Sprint und DSV-Sprint mit FF jeden Heat je Gruppe, nach dem Einlauf aus `H1`–`H3`.
+- #26 (#259): Die Bridge zeichnet die Daten von WinLaufen auf Wunsch unverändert auf, für den nächsten Feldtest; dazu ein Programm, das eine Aufzeichnung wiedergibt. Die Prüfung unter Windows steht aus.
 
 ## Danach, in dieser Reihenfolge
 
@@ -12,7 +13,6 @@
 |---|---|---|---|
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Teilweise umgesetzt: DSV-Heats je Gruppe in den Ergebnissen (#258). Offen: KO-Finals, zurückgestellt, denn sie kämen nur aus der Wettkampfdatei mit Verzug; die Startaufstellung einer Gruppe vor dem Start liefert kein Datenweg (Hersteller, #227 Priorität 1a) ([Befund](https://github.com/richtertoralf/winlaufen-web/issues/203#issuecomment-7637643829)) | – |
 | [#243](https://github.com/richtertoralf/winlaufen-web/issues/243) | WinSpringen: Startliste aus Wettkampfdatei oder Export importieren | Blockiert (Testdateien oder Testzugang, #227 Priorität 1b) | – |
-| [#26](https://github.com/richtertoralf/winlaufen-web/issues/26) | Rohdatenaufzeichnung des WinLaufen-Stroms für den Feldtest | In Umsetzung (PR #259) | vor dem nächsten Feldtest |
 
 ## Blocker und Entscheidungen des Betreibers
 
