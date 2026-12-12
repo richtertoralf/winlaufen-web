@@ -22,7 +22,11 @@ am 13.09.2026 im End-to-End-Betrieb mit Uhr- und Ergebnisdaten erprobt
 ([Projektstatus](docs/STATUS.md)). Biathlon und WinSpringen sind bisher nur mit
 Testdaten geprüft, WinSpringen mit der Demoversion des Herstellers.
 
-<img src="WinLaufenSprecherWEB.png" alt="Beispiel mit einem Testwettkampf: WinLaufen, Sprecher-PC, Live-Ergebnisse im Browser und die Einrichtung von Sprecher-Web" width="100%">
+<img src="docs/images/sprecher-web-geraete.png" alt="Die Ergebnisanzeige von Sprecher-Web auf Notebook, Tablet und Smartphone: Biathlon und Skilanglauf aus WinLaufen, Skispringen aus WinSpringen" width="100%">
+
+*Die Ergebnisanzeige auf Notebook, Tablet und Smartphone: Biathlon und
+Skilanglauf (Verfolgung) aus WinLaufen, Skispringen aus WinSpringen.
+Testwettkämpfe mit erfundenen Namen.*
 
 ## Wem hilft es?
 
@@ -57,11 +61,6 @@ das Programm über die Sprecher-PC-Schnittstelle liefert.
 | Durchgänge und Heats | Auswahl von Heat, Staffelläufer oder Zeitnahme; beim DSV-Sprint Prolog und Heats je Gruppe | Auswahl des Durchgangs |
 | Startliste | Import der Wettkampfdatei oder des Startlisten-Exports | noch nicht |
 | Wettkampfzeit | wenn WinLaufen die Uhrzeit sendet (Einstellung „PC-Zeit einblenden“) | WinSpringen sendet keine |
-
-<img src="docs/images/ergebnisanzeige.png" alt="Ergebnisanzeige mit WinLaufen: LIVE-Tabelle einer Biathlon-Klasse mit Schießen, Gesamtzeit und Rückstand" width="49%"> <img src="docs/images/ergebnisanzeige-skispringen.png" alt="Ergebnisanzeige mit WinSpringen: Ergebnisse einer Klasse im 2. Durchgang mit beiden Weiten, Total, km/h, Wind und Luke" width="49%">
-
-*Testwettkämpfe mit erfundenen Namen: Biathlon aus WinLaufen, Skispringen aus
-der Demoversion von WinSpringen.*
 
 Grenzen der Datenquelle: Die Finalläufe des KO-Sprints und die Aufstellung
 einer DSV-Sprint-Gruppe vor ihrem Start kommen nicht über die Schnittstelle.
