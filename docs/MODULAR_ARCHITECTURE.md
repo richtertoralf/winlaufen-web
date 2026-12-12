@@ -158,6 +158,10 @@ veröffentlichten Zustand ohne synchrone Rückfrage bei Bridge oder WinLaufen.
 | C. Published Live Server State | je Live-Server-Channel der Live Server | Kopie des zuletzt akzeptierten vollständigen Bridge-Snapshots; eigene `publicationRevision` für Browser (nur prozesslaufzeitgültig, startet nach Neustart wieder bei 0) | memory-only in v0.1 | startet leer; Bridge-Verbindung liefert sofort Vollsnapshot; bleibt bei Ausfall als stale/disconnected markierte letzte Kopie sichtbar |
 | D. Browser State | jeweiliger Browser | flüchtige Kopie des letzten Live-Server-Snapshots; Revisionsschutz pro Verbindung | keine Serverpersistenz; optionaler Browser-UI-State out of scope | WebSocket-Reconnect erhält sofort autoritativen Vollsnapshot |
 
+- Die [Rohdatenaufzeichnung](PRODUCT_SPEC.md#rohdatenaufzeichnung) (#26)
+  speichert die empfangenen Bytes der Quelle, keinen Canonical State. Die
+  Bridge liest sie nie zurück; nach einem Neustart füllt allein die Quelle den
+  Zustand.
 - `sourceRevision` monoton innerhalb einer `streamId`; jeder
   Bridge-Prozessstart erzeugt eine neue zufällige `streamId` (eindeutiger
   Revision-Neustart).
@@ -930,6 +934,7 @@ Die aktuelle Konfiguration:
 | `targets` | je Ziel: `id`, `type` (`LOCAL`/`SELFHOST`/`RICHTER_PROJECTS`), `enabled`, `endpoint`, `channelId`, `secretConfigured`, `transportWarning`, `keyId` |
 | `presentation` | `showClub`, `showAssociation`, `showNation`, `showShooting`, `showPublicMessages` |
 | `competitionTimeZone` | eingestellte Wettkampf-Zeitzone (IANA-Name) oder `null`; dann gilt `Europe/Berlin` (#23) |
+| `sourceRecording` | `true`, wenn die Bridge die Daten von WinLaufen aufzeichnet ([Rohdatenaufzeichnung](PRODUCT_SPEC.md#rohdatenaufzeichnung), #26); sonst `false` |
 | `revisions` | Fingerabdruck je Abschnitt (#229): `source`, `outputs`, `presentation`, `event`, je 16 Hexadezimalzeichen. Gebildet aus der öffentlichen Ansicht des Abschnitts, also ohne Geheimnis; dieselbe gespeicherte Konfiguration ergibt auch nach einem Neustart dieselben Werte |
 
 **Verbindungsschlüssel werden nie ausgegeben.** `secretConfigured` sagt nur, ob
@@ -952,7 +957,7 @@ Der Laufzeitzustand:
 | `startList` | `generation`, `source`, `sourceLabel`, `entryCount`, `classCount` |
 | `configRevisions` | dieselben Fingerabdrücke wie `revisions` in `GET /api/v1/config` (#229). Jede offene Seite vergleicht sie mit dem, was sie zeigt, und lädt einen anderswo gespeicherten Abschnitt nach |
 | `platform` | Plattform der Bridge: `windows`, `linux` oder `other`. Bridge Control nennt danach unter der Versionsangabe die Befehle zum Aktualisieren und für ein vergessenes Passwort; bei `other` keine |
-| `sourceDiagnostics` | lokale Diagnose der WinLaufen-Quelle (#22): `reason` (Grund einer Störung als Text oder `null`), `lastDataAt` (letzte gültige Daten, UTC, oder `null`), `reconnects` (Wiederverbindungen seit dem Start), `rejectedLastMinute` (verworfene Objekte der letzten 60 s, auch übersprungene Datenblöcke nach #108; ändert den Zustand nicht) |
+| `sourceDiagnostics` | lokale Diagnose der WinLaufen-Quelle (#22): `reason` (Grund einer Störung als Text oder `null`), `lastDataAt` (letzte gültige Daten, UTC, oder `null`), `reconnects` (Wiederverbindungen seit dem Start), `rejectedLastMinute` (verworfene Objekte der letzten 60 s, auch übersprungene Datenblöcke nach #108; ändert den Zustand nicht), `recording` (Dateiname der laufenden [Rohdatenaufzeichnung](PRODUCT_SPEC.md#rohdatenaufzeichnung) oder `null`, #26), `recordingProblem` (warum die letzte Aufzeichnung vorzeitig endete oder nicht beginnen konnte, als Text, sonst `null`), `recordingDirectory` (Verzeichnis der Aufzeichnungen) |
 | `update` | Hinweis auf eine neuere Version (#13): `installed` (Version dieser Bridge), `latest` (neuestes veröffentlichtes Release aus der letzten erfolgreichen Prüfung oder `null`), `state` (`UNKNOWN` vor der ersten Antwort, `CURRENT`, `AVAILABLE` oder `FAILED`, wenn die letzte Prüfung nicht möglich war), `requestPending` (`true`, solange eine Anforderung aus Bridge Control jünger als 60 Sekunden ist, siehe [`POST /api/v1/update/request`](#post-apiv1updaterequest)). Die Bridge fragt `https://api.github.com/repos/richtertoralf/winlaufen-web/releases/latest` beim ersten Abruf und danach alle sechs Stunden, nach einem Fehlschlag nach 30 Minuten; nie bei jedem Statusabruf |
 | `resultAddresses` | Adressen der Live-Ergebnisse zum Weitergeben (#126): `addresses`, je Adresse `scope` (`NETWORK`: dieser Rechner für andere Geräte; `LIVE_SERVER`: ein weiterer Live Server; `THIS_COMPUTER`: nur auf diesem Rechner), `url`, `adapter` (Name des Netzwerkadapters bei `NETWORK`, sonst `null`), `usable` (der Live Server dahinter ist verbunden) und `note` (warum die Adresse gerade nicht taugt, als Text, sonst `null`); `hints`: verständliche Hinweise zur Erreichbarkeit. Ableitung: [INSTALLATION.md](INSTALLATION.md#ergebnisadressen-in-bridge-control) |
 
@@ -979,7 +984,7 @@ Speichert die Konfiguration aus dem Formular der Oberfläche.
   ergeben `400`. Jeder Bereich validiert und ersetzt nur seine eigenen Felder
   und übernimmt alles andere unverändert aus der gespeicherten Konfiguration:
   - `all` (Default): alles wie bisher;
-  - `source`: `sourceHost` und `competitionTimeZone`;
+  - `source`: `sourceHost`, `competitionTimeZone` und `sourceRecording`;
   - `outputs`: die Targets;
   - `presentation`: die Schalter der öffentlichen Darstellung;
   - `event`: Titel, Ort und Datum der Veranstaltung.
@@ -991,6 +996,11 @@ Speichert die Konfiguration aus dem Formular der Oberfläche.
   Wettkampf-Zeitzone; `""` setzt den Standard `Europe/Berlin`. Eine unbekannte
   Kennung ergibt `400`, und nichts wird gespeichert. Fehlt das Feld, bleibt der
   gespeicherte Wert erhalten. Die Zone gilt ab dem nächsten Uhrtelegramm.
+- `sourceRecording` (nur bei `all` und `source`, #26): `on` schaltet die
+  [Rohdatenaufzeichnung](PRODUCT_SPEC.md#rohdatenaufzeichnung) ein. Fehlt das
+  Feld, ist sie aus, denn ein Formular sendet ein Häkchen nur, wenn es gesetzt
+  ist. Einschalten verbindet die Quelle neu, damit die Aufzeichnung mit dem
+  Anfang des Stroms beginnt; Ausschalten beendet sie sofort.
 - Optionales `revision` (nicht bei `all`, #229): der Fingerabdruck des
   Abschnitts, wie die Seite ihn gezeigt hat. Ist der gespeicherte Abschnitt
   inzwischen ein anderer, antwortet die Bridge `409` mit `{"error": "..."}` und

@@ -347,6 +347,26 @@ class BridgeConfigStoreTest {
         return properties;
     }
 
+    /** #26: the recording of the WinLaufen stream is off unless switched on, and a save keeps it. */
+    @Test
+    void theRecordingSwitchIsOffByDefaultAndSurvivesASave() throws Exception {
+        Path file = temp.resolve("bridge.properties");
+        Files.writeString(file, "source.host=127.0.0.1\noutputs.count=0\n");
+        BridgeConfigStore store = new BridgeConfigStore(file);
+        assertFalse(store.load().sourceRecording());
+
+        BridgeConfig loaded = store.load();
+        store.save(new BridgeConfig(loaded.sourceType(), loaded.sourceHost(), loaded.controlBindAddress(),
+                loaded.controlPort(), loaded.targets(), loaded.presentation(), loaded.competitionTimeZone(), true));
+        assertTrue(Files.readString(file).contains("source.recording=true"));
+        assertTrue(store.load().sourceRecording());
+
+        store.save(new BridgeConfig(loaded.sourceType(), loaded.sourceHost(), loaded.controlBindAddress(),
+                loaded.controlPort(), loaded.targets(), loaded.presentation(), loaded.competitionTimeZone(), false));
+        assertFalse(Files.readString(file).contains("source.recording"), "off leaves no key behind");
+        assertFalse(store.load().sourceRecording());
+    }
+
     @Test
     void anExplicitCompetitionTimeZoneIsLoadedAndKept() throws Exception {
         Path file = temp.resolve("bridge.properties");

@@ -1070,7 +1070,7 @@ Type=simple
 User=$SERVICE_USER
 Group=$SERVICE_GROUP
 WorkingDirectory=$STATE_DIR
-ExecStart=$JAVA_BIN -D$WINLAUFEN_BRIDGE_CONFIG_PROPERTY=$bridge_config -jar $INSTALL_PREFIX/lib/$WINLAUFEN_BRIDGE_JAR
+ExecStart=$JAVA_BIN -D$WINLAUFEN_BRIDGE_CONFIG_PROPERTY=$bridge_config -D$WINLAUFEN_BRIDGE_RECORDINGS_PROPERTY=$STATE_DIR/recordings -jar $INSTALL_PREFIX/lib/$WINLAUFEN_BRIDGE_JAR
 Restart=on-failure
 RestartSec=5
 # Java endet bei SIGTERM mit 143; ein regulärer Stopp ist kein Fehler.

@@ -46,10 +46,13 @@ public final class BridgeControlJson {
                              String channelId, boolean secretConfigured,
                              String transportWarning, String keyId) { }
 
-    /** {@code competitionTimeZone}: the configured zone, {@code null} when none is configured. */
+    /**
+     * {@code competitionTimeZone}: the configured zone, {@code null} when none is configured.
+     * {@code sourceRecording}: whether the WinLaufen stream is recorded (#26).
+     */
     public record ConfigView(String sourceType, String sourceHost, int sourcePort,
                              List<TargetView> targets, PresentationConfig presentation,
-                             String competitionTimeZone, Revisions revisions) { }
+                             String competitionTimeZone, boolean sourceRecording, Revisions revisions) { }
 
     /**
      * #229: a short fingerprint of each section as Bridge Control shows it. Every open page reads
@@ -76,7 +79,8 @@ public final class BridgeControlJson {
 
     /** Local diagnosis of the WinLaufen source (#22); see {@link SourceDiagnostics}. */
     public record SourceDiagnosticsView(String reason, String lastDataAt, int reconnects,
-                                        int rejectedLastMinute) { }
+                                        int rejectedLastMinute, String recording, String recordingProblem,
+                                        String recordingDirectory) { }
 
     /**
      * The imported start list at a glance. {@code generation == 0} means none was imported yet;
@@ -131,14 +135,16 @@ public final class BridgeControlJson {
     public static String config(BridgeConfig config) {
         return ContractJson.write(new ConfigView("WINLAUFEN", config.sourceHost(),
                 BridgeConfig.WINLAUFEN_PORT, views(config), config.presentation(),
-                config.competitionTimeZone(), revisions(config)));
+                config.competitionTimeZone(), config.sourceRecording(), revisions(config)));
     }
 
     /** #229: the fingerprints of the four sections Bridge Control saves on their own. */
     public static Revisions revisions(BridgeConfig config) {
         PresentationConfig shown = config.presentation();
         return new Revisions(
-                fingerprint(config.sourceHost() + "\n" + config.competitionTimeZone()),
+                // #26: only a switched-on recording enters, so earlier fingerprints stay valid.
+                fingerprint(config.sourceHost() + "\n" + config.competitionTimeZone()
+                        + (config.sourceRecording() ? "\nrecording" : "")),
                 fingerprint(ContractJson.write(views(config))),
                 fingerprint(shown.showClub() + "," + shown.showAssociation() + "," + shown.showNation() + ","
                         + shown.showShooting() + "," + shown.showPublicMessages()),
@@ -211,7 +217,8 @@ public final class BridgeControlJson {
                 .toList();
         SourceDiagnosticsView source = new SourceDiagnosticsView(diagnostics.reason(),
                 diagnostics.lastDataAt() == null ? null : diagnostics.lastDataAt().toString(),
-                diagnostics.reconnects(), diagnostics.rejectedLastMinute());
+                diagnostics.reconnects(), diagnostics.rejectedLastMinute(), diagnostics.recording(),
+                diagnostics.recordingProblem(), diagnostics.recordingDirectory());
         return ContractJson.write(new StatusView(snapshot.sourceRevision(),
                 snapshot.state().sourceHealth().name(), snapshot.state().clock(), outputs,
                 startList(startList),

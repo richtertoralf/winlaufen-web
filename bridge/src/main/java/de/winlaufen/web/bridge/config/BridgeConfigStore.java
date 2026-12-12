@@ -38,6 +38,8 @@ public final class BridgeConfigStore {
     public static final int DEFAULT_LIVE_HTTP_PORT = 44440;
     /** Key of the competition time zone in {@code bridge.properties}. */
     public static final String COMPETITION_TIMEZONE_KEY = "competition.timezone";
+    /** #26: whether the WinLaufen stream is recorded; absent means off. */
+    public static final String SOURCE_RECORDING_KEY = "source.recording";
 
     /** Older equivalent as a system property; still honoured when the file says nothing. */
     public static final String COMPETITION_TIMEZONE_PROPERTY = "winlaufen.competition.timezone";
@@ -136,7 +138,8 @@ public final class BridgeConfigStore {
         BridgeConfig config = new BridgeConfig("WINLAUFEN", host,
                 values.getProperty("bridge.control.bind", DEFAULT_CONTROL_BIND),
                 controlPort(values.getProperty("bridge.control.port"), notices),
-                keyed, presentation(values), competitionTimeZone(values, notices));
+                keyed, presentation(values), competitionTimeZone(values, notices),
+                bool(values, SOURCE_RECORDING_KEY, false));
         return new LoadResult(config, List.copyOf(notices), keysCreated);
     }
 
@@ -277,6 +280,9 @@ public final class BridgeConfigStore {
         values.setProperty("bridge.control.port", Integer.toString(config.controlPort()));
         if (config.competitionTimeZone() != null) {
             values.setProperty(COMPETITION_TIMEZONE_KEY, config.competitionTimeZone());
+        }
+        if (config.sourceRecording()) {
+            values.setProperty(SOURCE_RECORDING_KEY, "true");
         }
         values.setProperty("outputs.count", Integer.toString(config.targets().size()));
         for (int index = 0; index < config.targets().size(); index++) {

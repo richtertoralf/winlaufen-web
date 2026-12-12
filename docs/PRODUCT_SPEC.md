@@ -397,7 +397,9 @@ Mindestens vorhanden:
   Wettkampfdatei selbst eintragen; ein leeres Feld übernimmt den Wert aus der
   Datei. Eine neue Wettkampfdatei und „Neuer Wettkampf“ löschen die Einträge,
   damit kein Titel des vorigen Wettkampfs über dem nächsten steht; ein
-  Startlisten-Export ohne Veranstaltung lässt sie stehen.
+  Startlisten-Export ohne Veranstaltung lässt sie stehen,
+- der Schalter für die [Rohdatenaufzeichnung](#rohdatenaufzeichnung) im
+  Abschnitt „WinLaufen verbinden“ (#26).
 
 **Mehrere Browser zugleich (#229):** Maßgeblich ist der gespeicherte Stand der
 Bridge, nicht der eines Browsers. Bridge Control lässt sich ohne exklusive
@@ -413,6 +415,43 @@ importierte Startliste verwirft eine offene Auswahl mit Hinweis.
 
 TCP-Port 4444 ist der Protokollstandard und muss in der normalen Oberfläche
 nicht prominent sein.
+
+### Rohdatenaufzeichnung
+
+Für die Fehlersuche nach einem Wettkampf zeichnet die Bridge auf Wunsch auf,
+was WinLaufen über TCP 4444 sendet (#26). Ein unerklärliches Telegramm lässt
+sich so nachträglich nachvollziehen, und die Aufzeichnung dient danach als
+Testquelle.
+
+- **Schalter:** „Rohdaten aufzeichnen“ in Bridge Control, Abschnitt
+  „WinLaufen verbinden“, gespeichert als `source.recording`. Standardmäßig aus;
+  dann schreibt die Bridge nichts und verhält sich wie ohne diese Funktion.
+- **Je Verbindung zwei Dateien:** `winlaufen-<UTC-Zeit>.bin` mit den
+  unveränderten Bytes ab dem ersten (`aced0005`), im selben Format wie die
+  Testaufzeichnungen, und `winlaufen-<UTC-Zeit>.times` mit einer Zeile je
+  gelesenem Abschnitt: wie viele Bytes bis dahin angekommen sind und wann (UTC).
+  Ablage: [INSTALLATION.md](INSTALLATION.md#5-verzeichnisse).
+- **Beginn und Ende:** Eine Aufzeichnung beginnt mit ihrer Verbindung, weil ein
+  Teil ohne den Anfang des Java-Serialisierungsstroms nicht lesbar ist.
+  Einschalten verbindet deshalb neu mit WinLaufen; Ausschalten beendet die
+  laufende Aufzeichnung sofort. Eine Verbindung ohne ein einziges Byte hinterlässt
+  keine Datei.
+- **Größengrenze:** Alle Aufzeichnungen zusammen bleiben unter 1 GiB. Für Platz
+  löscht die Bridge die ältesten abgeschlossenen. Passt die laufende allein
+  nicht mehr, endet sie dort; die Verbindung bleibt. Geteilt wird eine
+  Aufzeichnung nie.
+- **Störungen:** Ein Schreibfehler beendet die Aufzeichnung, nie die
+  Verbindung. Bridge Control zeigt die laufende Datei, das Verzeichnis und den
+  Grund, wenn eine Aufzeichnung vorzeitig endete.
+- **Verworfene Anwendungsdaten** (#22) nennt das Log der Bridge bei laufender
+  Aufzeichnung mit Datei und Byteposition. Weil die Deserialisierung
+  vorausliest, liegt das verworfene Objekt vor dieser Position.
+- **Nur lokal:** Die Dateien enthalten die Teilnehmerdaten aus WinLaufen. Sie
+  bleiben auf dem Rechner der Bridge; nichts davon geht an den Live Server.
+  Die Bridge liest sie nie zurück.
+- **Wiedergabe:** Ein eigenes Programm spielt eine Aufzeichnung als Ersatz für
+  WinLaufen aus ([DEVELOPMENT.md](DEVELOPMENT.md#aufzeichnungen-wiedergeben)).
+  Die Bridge kennt keinen Wiedergabemodus.
 
 ## 9. Output Targets
 

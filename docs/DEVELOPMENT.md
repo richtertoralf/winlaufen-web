@@ -181,6 +181,49 @@ Die realen Protokollaufzeichnungen unter `testdata/protocol/` sind für das
 Quellprotokoll maßgeblich; die Regeln dazu stehen in
 [WINLAUFEN_PROTOCOL.md](WINLAUFEN_PROTOCOL.md#status).
 
+## Aufzeichnungen wiedergeben
+
+`devtools/WinLaufenReplay.java` spielt eine Aufzeichnung des Stroms von TCP
+4444 als Ersatz für WinLaufen aus (#26). Das kann eine
+[Rohdatenaufzeichnung](PRODUCT_SPEC.md#rohdatenaufzeichnung) der Bridge sein
+oder eine Testaufzeichnung unter `bridge/src/test/resources/protocol/`. Jede
+Verbindung bekommt den Strom ab dem ersten Byte; danach bleibt sie offen, bis
+der Client sie schließt. Die Bridge kennt keinen Wiedergabemodus: Sie verbindet
+sich damit wie mit WinLaufen und liefert dieselben Snapshots und dieselbe
+Wettkampfzeit (`RecordingReplayTest`). Gestartet wird es als Quelltext, mit
+einem JDK:
+
+```sh
+java devtools/WinLaufenReplay.java recordings/winlaufen-20261212T090000.000Z.bin
+```
+
+| Option | Wirkung |
+|---|---|
+| ohne | Liegt die `.times`-Datei daneben, kommen die Bytes in den aufgezeichneten Abständen, sonst gleichmäßig mit 2048 Bytes/s |
+| `--speed F` | aufgezeichnete Abstände F-mal schneller |
+| `--rate N` | gleichmäßig N Bytes/s statt der aufgezeichneten Abstände; `0` sendet alles auf einmal |
+| `--port P` | Port, Standard `4444`; `0` wählt einen freien und nennt ihn |
+| `--bind A` | Adresse, Standard `127.0.0.1`; `0.0.0.0` bedient auch andere Rechner |
+| `--once` | endet nach der ersten Verbindung |
+
+In Bridge Control steht dann unter „Wo läuft WinLaufen?“ „Auf diesem Computer“
+oder die Adresse des Rechners mit der Wiedergabe. Die Quelle der Bridge bleibt
+fest auf TCP 4444. Auf einem Rechner, auf dem WinLaufen läuft, gehört dieser
+Port WinLaufen; dort läuft die Wiedergabe deshalb auf einem anderen Rechner mit
+`--bind 0.0.0.0`.
+
+Format einer Rohdatenaufzeichnung:
+
+- `winlaufen-<UTC-Zeit>.bin`: die empfangenen Bytes einer Verbindung,
+  unverändert ab `aced0005`, wie die Testaufzeichnungen;
+- `winlaufen-<UTC-Zeit>.times`: die Kopfzeile `# bytes-received
+  receive-time-utc`, danach je gelesenem Abschnitt eine Zeile mit der Zahl der
+  bis dahin empfangenen Bytes und der Empfangszeit als ISO-8601 in UTC, etwa
+  `131769 2026-12-12T09:45:00.123Z`.
+
+Aufzeichnungen aus einem echten Wettkampf enthalten echte Teilnehmerdaten und
+kommen nicht ins Repository.
+
 ## Konfiguration
 
 Die einzige Veranstalter-Konfiguration liegt in der Bridge. Bridge Control

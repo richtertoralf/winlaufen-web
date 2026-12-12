@@ -602,6 +602,9 @@ function showConfig(config, scope = 'all') {
   if (all || scope === 'source') {
     showSourceHost(config.sourceHost);
     form.elements.competitionTimeZone.value = config.competitionTimeZone || '';
+    form.elements.sourceRecording.checked = config.sourceRecording === true;
+    // Eine laufende Aufzeichnung bleibt sichtbar, auch wenn der Abschnitt sonst zugeklappt ist.
+    if (config.sourceRecording === true) document.querySelector('#recording-settings').open = true;
   }
   if (all || scope === 'presentation') {
     for (const [name, checked] of Object.entries(config.presentation)) {
@@ -885,6 +888,24 @@ function showSourceDiagnostics(diagnostics, health) {
   rejectedLine.textContent = value.rejectedLastMinute > 0
     ? `Ungültige Daten in der letzten Minute: ${value.rejectedLastMinute}` : '';
   rejectedLine.hidden = !(value.rejectedLastMinute > 0);
+  showRecording(value);
+}
+
+/**
+ * #26: Ob gerade aufgezeichnet wird und wohin. Ein Abbruch der Aufzeichnung steht als Warnung da;
+ * die Verbindung zu WinLaufen bleibt davon unberührt.
+ */
+function showRecording(value) {
+  const line = document.querySelector('#recording-status');
+  const where = value.recordingDirectory ? `Ablage: ${value.recordingDirectory}` : '';
+  if (value.recordingProblem) {
+    line.textContent = [value.recordingProblem, where].filter(Boolean).join(' · ');
+    line.className = 'warn';
+  } else {
+    line.textContent = [value.recording ? `Aufzeichnung läuft: ${value.recording}` : '', where]
+      .filter(Boolean).join(' · ');
+    line.className = 'hint';
+  }
 }
 
 /**

@@ -74,6 +74,16 @@
         nächsten Wettkampfzeit, ohne Neustart.</span></label>
       <datalist id="timezones"></datalist>
     </details>
+    <!-- #26: Rohdaten für die Fehlersuche nach einem Feldtest. Standardmäßig aus; dann schreibt die
+         Bridge nichts. Eine Aufzeichnung beginnt mit ihrer Verbindung, deshalb verbindet Einschalten neu. -->
+    <details data-role="advanced" id="recording-settings">
+      <summary>Rohdaten aufzeichnen</summary>
+      <label><input type="checkbox" name="sourceRecording" form="config"> Daten von WinLaufen unverändert aufzeichnen</label>
+      <span class="hint">Für die Fehlersuche nach einem Wettkampf. Je Verbindung entsteht eine Datei.
+      Alle zusammen bleiben unter 1 GiB; dafür werden die ältesten gelöscht. Die Dateien enthalten die
+      Teilnehmerdaten aus WinLaufen. Einschalten verbindet beim Speichern neu mit WinLaufen.</span>
+      <p id="recording-status" class="hint"></p>
+    </details>
     <!-- Hinweise aus der Konfigurationsdatei, etwa eine unbrauchbare Wettkampf-Zeitzone,
          die von Hand eingetragen wurde. Nach dem Speichern gilt die Datei, wie sie dann ist. -->
     <p id="config-notices" class="warn" hidden></p>

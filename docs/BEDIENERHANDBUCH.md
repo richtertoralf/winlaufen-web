@@ -680,6 +680,28 @@ hält und dass Sie nichts von Hand nachstarten müssen.
 | Nach einem Update verhält sich eine offene Seite seltsam | Diese eine Seite einmal neu laden; sie führt noch das alte Skript aus. |
 | Meldungen zu einem weiteren Live-Server unter **Weitere Übertragung** | Siehe [Cloud-Kurzanleitung](QUICKSTART_CLOUD.md#wenn-etwas-nicht-funktioniert) und [Weitere Übertragung](INSTALLATION.md#weitere-übertragung-in-bridge-control). |
 
+### Rohdaten für die Fehlersuche aufzeichnen
+
+Zeigt Sprecher-Web etwas, das Sie sich nicht erklären können, hilft eine
+Aufzeichnung dessen, was WinLaufen gesendet hat. Damit lässt sich der Fall
+nachträglich prüfen.
+
+1. In Bridge Control unter **WinLaufen verbinden** den Punkt **Rohdaten
+   aufzeichnen** aufklappen.
+2. **Daten von WinLaufen unverändert aufzeichnen** ankreuzen und **Speichern**.
+   Die Verbindung zu WinLaufen wird dabei kurz neu aufgebaut; die angezeigten
+   Ergebnisse bleiben stehen.
+3. Darunter steht, welche Datei gerade entsteht und in welchem Ordner.
+
+Je Verbindung zu WinLaufen entsteht eine Datei mit einer zweiten, gleichnamigen
+Datei für die Zeiten. Alle zusammen bleiben unter 1 GiB; dafür löscht
+Sprecher-Web die ältesten. Ausschalten beendet die Aufzeichnung sofort.
+
+Die Dateien enthalten die Teilnehmerdaten aus WinLaufen. Geben Sie sie nur
+weiter, wenn das erlaubt ist, und löschen Sie sie, wenn sie nicht mehr gebraucht
+werden. Wo der Ordner liegt, steht in
+[Verzeichnisse](INSTALLATION.md#5-verzeichnisse).
+
 ---
 
 ## Pflege der Anwendung

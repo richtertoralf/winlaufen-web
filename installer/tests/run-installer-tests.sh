@@ -526,6 +526,8 @@ if run_install all-in-one "$root"; then
     assert_contains "$unit" "/opt/winlaufen-web/lib/$WINLAUFEN_BRIDGE_JAR" "Bridge-Service zeigt auf das Bridge-Artefakt"
     assert_contains "$unit" "-D$WINLAUFEN_BRIDGE_CONFIG_PROPERTY=/etc/winlaufen-web/bridge.properties" \
         "Bridge-Service verweist auf die systemweite Konfiguration"
+    assert_contains "$unit" "-D$WINLAUFEN_BRIDGE_RECORDINGS_PROPERTY=/var/lib/winlaufen-web/recordings" \
+        "Bridge-Service legt Rohdatenaufzeichnungen im Arbeitsverzeichnis ab, nicht unter /etc"
     assert_contains "$unit" "WantedBy=multi-user.target" "Bridge-Service startet beim Boot"
     assert_contains "$unit" "User=winlaufen" "Bridge-Service läuft nicht als root"
     assert_absent "$unit" "User=root" "Bridge-Service fordert keine Root-Rechte an"
@@ -884,7 +886,12 @@ if run_install all-in-one "$root"; then
     rm -f "$root/etc/winlaufen-web/bridge-control-users"
     ln -s "$work/purge-ziel.txt" "$root/etc/winlaufen-web/bridge-control-users"
     printf 'x' > "$root/etc/winlaufen-web/config123.tmp"
+    mkdir -p "$root/var/lib/winlaufen-web/recordings"
+    printf 'x' > "$root/var/lib/winlaufen-web/recordings/winlaufen-20261212T090000.000Z.bin"
+    printf 'x' > "$root/var/lib/winlaufen-web/recordings/winlaufen-20261212T090000.000Z.times"
     bash "$uninstaller_linux" --staging-root "$root" --no-systemd --purge > "$work/purge-foreign.log" 2>&1
+    assert_no_file "$root/var/lib/winlaufen-web/recordings" \
+        "--purge entfernt die Rohdatenaufzeichnungen der Bridge samt Verzeichnis (#26)"
     assert_no_file "$root/etc/winlaufen-web/bridge.properties" "--purge entfernt die eigene Konfiguration"
     assert_no_file "$root/etc/winlaufen-web/config123.tmp" "--purge entfernt eigene Zwischendateien"
     assert_file "$root/etc/winlaufen-web/notizen.txt" "--purge erhält eine fremde Datei im Konfigurationsverzeichnis"
