@@ -105,6 +105,8 @@ th.numeric-cell,td.numeric-cell{text-align:right}
 /* Einzeilig bis Stufe 1; ab Stufe 2 bricht nur der Name samt zweiter Zeile um, nie ab. */
 .l2 .c-name{white-space:normal;overflow-wrap:break-word}
 tbody tr:nth-child(even){background:var(--surface-alt)}
+/* #203: Im Heat eines DSV-Sprints beginnt jede Gruppe mit einer Zeile, die sie nennt. */
+tbody tr.group-head td{background:var(--surface);font-weight:700;padding-top:14px;border-bottom:2px solid var(--line)}
 /* Der Fuehrende (erste Zeile einer Ergebnistabelle) ist hellgold und fett und bleibt beim Scrollen unter den
    Spaltenkoepfen stehen; ist er zugleich der aktuelle Einlauf, gilt Blau (#188). */
 .pin-leader tbody tr:first-child td{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px) + var(--head-height,0px));z-index:1;background:var(--leader);font-weight:700;border-bottom:0;box-shadow:inset 0 -2px var(--leader-line)}
