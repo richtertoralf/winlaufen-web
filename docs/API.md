@@ -443,8 +443,9 @@ Folge kommen:
 - Ein Hinweis kann eine Korrektur oder eine Zwischenzeit sein. Ob er ein
   Zieleinlauf ist, entscheidet die Anwendung. Aktuelle Ergebnisse kommen aus
   `snapshot`, nicht aus älteren Hinweisen.
-- Ein Wettkampfwechsel wird nur erkannt, nie geraten (#254). Wettkampfart,
-  Auswertungsart und Klassenliste ändern sich auch im laufenden Wettkampf
+- Sprecher-Web erkennt einen Wettkampfwechsel nicht selbst (#254).
+  Wettkampfart, Auswertungsart und Klassenliste ändern sich auch im laufenden
+  Wettkampf
   ([Klassenliste und Wettkampfart](WINLAUFEN_PROTOCOL.md#klassenliste-und-wettkampfart-im-laufenden-wettkampf)),
   und der Strom nennt den Wettkampf nicht. Kein Block leert deshalb den
   Verlauf; das tut nur „Neuer Wettkampf“ (siehe unten). `classIndex` und
