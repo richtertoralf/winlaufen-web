@@ -24,13 +24,16 @@ Evidenz und Herkunft werden bewusst unterschieden:
   stillschweigend geändert, damit ein Test wieder grün wird; neu entdecktes
   Protokollverhalten kommt als zusätzliche Fixture dazu.
 - Referenzmitschnitt: Mitschnitte der Referenzumgebung mit der originalen
-  WinLaufen-Software, an einer Testinstallation mit
-  erzeugten Eingaben. Sie belegen das Wire-Format von WinLaufen 20, keinen
-  Feldeinsatz. Freigegebene Mitschnitte liegen unverändert unter
-  `bridge/src/test/resources/protocol/` (`relay`, `multiple-timings`,
-  `evaluation-modes`, `pursuit`, `biathlon-individual`, dazu `wrong-class` mit
-  WinLaufen und der WinSpringen/NK-Demo, je mit Aufbau und
-  Prüfsumme) und sichern `ReferenceRecordingTest` ab. Sie enthalten nur erfundene Namen.
+  Software, an einer Testinstallation mit erzeugten Eingaben. Sie belegen das
+  Wire-Format, keinen Feldeinsatz. Freigegebene Mitschnitte liegen unverändert
+  unter `bridge/src/test/resources/protocol/`, je mit Aufbau und Prüfsumme:
+  WinLaufen 20 in `relay`, `multiple-timings`, `evaluation-modes`, `pursuit`
+  und `biathlon-individual`; WinLaufen 21.0 in `biathlon-no-clock`,
+  `device-clock-short`, `device-clock-before-block`, `class-list-changes` und
+  `dsv-groups`; dazu `wrong-class` mit WinLaufen und der WinSpringen/NK-Demo.
+  Sie sichern `ReferenceRecordingTest` und weitere Tests ab und enthalten nur
+  erfundene Namen. `running` daneben ist aus der PCAP-Fixture unter
+  `testdata/protocol/running/` abgeleitet.
 - Beobachtetes Anwendungsverhalten: die originale Sprecher-PC-Anzeige und die
   WinLaufen-Oberfläche bzw. der Workflow während einer Aufzeichnung. Solche
   Beobachtungen liefern Szenariokontext, sind aber keine zusätzlichen
@@ -1107,7 +1110,8 @@ Beispiele:
 
 - Darstellungen von DNS und DSQ,
 - künftiger Startlistentransport,
-- WinSpringen-spezifische Ergebnisstrukturen.
+- Ergebnisstrukturen von WinSpringen über den Sprungwettkampf hinaus, etwa
+  Teamspringen und NK-Team.
 
 Die vorhandene reale Biathlon-Aufzeichnung beginnt mitten in einem bereits
 etablierten Java-Serialisierungsstream. Sie bleibt gültige aufgezeichnete
