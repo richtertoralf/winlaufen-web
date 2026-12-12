@@ -84,6 +84,7 @@ if ((PURGE)); then
     purge_dir "$CONFIG_DIR/instances"
     purge_dir "$STATE_DIR/instances"
     purge_dir "$CONFIG_DIR" "${OWN_CONFIG_FILES[@]}"
+    purge_dir "$STATE_DIR/recordings" "${OWN_RECORDING_FILES[@]}"
     purge_dir "$STATE_DIR" "${OWN_STATE_FILES[@]}"
     if [[ -z "$STAGING_ROOT" ]] && getent passwd "$SERVICE_USER" >/dev/null 2>&1; then
         userdel "$SERVICE_USER" >/dev/null 2>&1 || true

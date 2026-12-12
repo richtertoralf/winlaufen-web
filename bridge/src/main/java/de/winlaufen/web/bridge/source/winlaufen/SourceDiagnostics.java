@@ -12,8 +12,16 @@ import java.time.Instant;
  * @param reconnects         connections re-established since the bridge started
  * @param rejectedLastMinute application objects discarded in the last 60 seconds; the connection
  *                           stays up, so this is a hint, not a state
+ * @param recording          file name of the running recording of the stream (#26), or {@code null}
+ * @param recordingProblem   why the last recording ended early or could not start, or {@code null}
+ * @param recordingDirectory where recordings are written, or {@code null} where none is ever written
  */
-public record SourceDiagnostics(String reason, Instant lastDataAt, int reconnects, int rejectedLastMinute) {
+public record SourceDiagnostics(String reason, Instant lastDataAt, int reconnects, int rejectedLastMinute,
+                                String recording, String recordingProblem, String recordingDirectory) {
+    public SourceDiagnostics(String reason, Instant lastDataAt, int reconnects, int rejectedLastMinute) {
+        this(reason, lastDataAt, reconnects, rejectedLastMinute, null, null, null);
+    }
+
     public static SourceDiagnostics none() {
         return new SourceDiagnostics(null, null, 0, 0);
     }

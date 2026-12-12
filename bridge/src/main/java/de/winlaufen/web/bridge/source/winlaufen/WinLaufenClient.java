@@ -5,6 +5,7 @@ import de.winlaufen.web.contract.SourceHealth;
 
 import java.io.EOFException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.net.ConnectException;
 import java.net.InetSocketAddress;
@@ -34,6 +35,8 @@ public final class WinLaufenClient implements AutoCloseable {
     // Owned by the source thread, reset for every connection.
     private boolean protocolConflictReported;
     private final CanonicalStateStore store;
+    // #26: records each connection's stream when switched on; null where nothing is ever recorded.
+    private final StreamRecorder recorder;
     private final AtomicBoolean running = new AtomicBoolean();
     private final int port;
     private volatile String host;
@@ -47,7 +50,12 @@ public final class WinLaufenClient implements AutoCloseable {
     private final Deque<Instant> rejected = new ArrayDeque<>();
 
     public WinLaufenClient(String host, CanonicalStateStore store) {
-        this(host, WINLAUFEN_PORT, store);
+        this(host, WINLAUFEN_PORT, store, null);
+    }
+
+    /** @param recorder records the stream of every connection while it is switched on (#26) */
+    public WinLaufenClient(String host, CanonicalStateStore store, StreamRecorder recorder) {
+        this(host, WINLAUFEN_PORT, store, recorder);
     }
 
     /**
@@ -58,9 +66,14 @@ public final class WinLaufenClient implements AutoCloseable {
      * uses {@link #WINLAUFEN_PORT} through the constructor above.
      */
     WinLaufenClient(String host, int port, CanonicalStateStore store) {
+        this(host, port, store, null);
+    }
+
+    WinLaufenClient(String host, int port, CanonicalStateStore store, StreamRecorder recorder) {
         this.host = host;
         this.port = port;
         this.store = store;
+        this.recorder = recorder;
     }
 
     public ProtocolVariant protocolVariant() {
@@ -73,7 +86,9 @@ public final class WinLaufenClient implements AutoCloseable {
             forgetOldRejections();
             rejectedNow = rejected.size();
         }
-        return new SourceDiagnostics(reason, lastDataAt, Math.max(0, connections.get() - 1), rejectedNow);
+        return new SourceDiagnostics(reason, lastDataAt, Math.max(0, connections.get() - 1), rejectedNow,
+                recorder == null ? null : recorder.current(), recorder == null ? null : recorder.problem(),
+                recorder == null ? null : recorder.directory().toString());
     }
 
     private void dataArrived() {
@@ -188,7 +203,17 @@ public final class WinLaufenClient implements AutoCloseable {
         // still a receiver for the source, and WinSpringen then skips packets of other receivers.
         connection.setSoTimeout(HEADER_TIMEOUT_MS);
         keepAlive(connection);
-        ObjectInputStream objects = new ObjectInputStream(connection.getInputStream());
+        InputStream input = recorder == null ? connection.getInputStream()
+                : recorder.record(connection.getInputStream());
+        try {
+            read(targetHost, connection, input);
+        } finally {
+            if (recorder != null) recorder.connectionEnded();
+        }
+    }
+
+    private void read(String targetHost, Socket connection, InputStream input) throws Exception {
+        ObjectInputStream objects = new ObjectInputStream(input);
         connection.setSoTimeout(500);
         // #115: the stream header arrived, so WinLaufen is connected, with or without a clock.
         // #249: a reason from an earlier failed attempt no longer applies.
@@ -208,10 +233,16 @@ public final class WinLaufenClient implements AutoCloseable {
         }, this::recognizeProtocolVariant);
         while (running.get() && targetHost.equals(host)) {
             try { reader.readNext(); }
-            catch (WinLaufenProtocolReader.ProtocolException ignored) {
+            catch (WinLaufenProtocolReader.ProtocolException rejectedData) {
                 // Unsupported application data does not invalidate Java serialization or TCP;
                 // it is counted, so a disturbed source shows without changing the state.
                 rejectedObject();
+                // #26: with a recording running, the place in it is logged, so it can be found there.
+                String position = recorder == null ? null : recorder.position();
+                if (position != null) {
+                    LOG.log(System.Logger.Level.WARNING, "Verworfene Anwendungsdaten (Aufzeichnung "
+                            + position + "): " + rejectedData.getMessage());
+                }
             }
             catch (SocketTimeoutException ignored) { }
             catch (EOFException ex) { throw ex; }

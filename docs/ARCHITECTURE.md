@@ -82,6 +82,8 @@ Fünf Dinge bleiben dabei getrennt und werden nie ineinander gerechnet:
 - Bridge zusätzlich: in Bridge Control importierte Startliste mit eigener
   `generation`, neben der Konfiguration persistiert und über einen Neustart
   hinweg gültig. Veranstalterdaten, kein Quell-State
+- Bridge auf Wunsch: [Rohdatenaufzeichnung](PRODUCT_SPEC.md#rohdatenaufzeichnung)
+  der empfangenen Bytes je Verbindung, nur lokal und nie zurückgelesen (#26)
 - Startliste als eigener Nachrichtentyp im Fan-out: nach jedem Import und
   auf jeder neuen Output-Verbindung, **nicht** mit Uhr- oder
   Ergebnisänderungen

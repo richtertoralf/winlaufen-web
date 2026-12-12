@@ -7,6 +7,7 @@ import de.winlaufen.web.bridge.control.BridgeControlServer;
 import de.winlaufen.web.bridge.control.ResultAddresses;
 import de.winlaufen.web.bridge.control.UpdateCheck;
 import de.winlaufen.web.bridge.output.OutputTargetManager;
+import de.winlaufen.web.bridge.source.winlaufen.StreamRecorder;
 import de.winlaufen.web.bridge.source.winlaufen.WinLaufenClient;
 import de.winlaufen.web.bridge.startlist.CanonicalStartList;
 import de.winlaufen.web.bridge.startlist.HeatResults;
@@ -71,7 +72,10 @@ public final class BridgeMain {
         startLists.addListener(publishEvent);
         // #199: results of a heat release it in the start list, on a thread of its own.
         releaseHeatsOnResults(state, startLists, heatReleaseThread());
-        WinLaufenClient source = new WinLaufenClient(config.get().sourceHost(), state);
+        // #26: recording follows the switch in Bridge Control; nothing is written while it is off.
+        StreamRecorder recorder = new StreamRecorder(StreamRecorder.directoryFor(configStore.path()));
+        recorder.enabled(config.get().sourceRecording());
+        WinLaufenClient source = new WinLaufenClient(config.get().sourceHost(), state, recorder);
         String streamId = UUID.randomUUID().toString();
         OutputTargetManager outputs = new OutputTargetManager(config.get().targets(), streamId,
                 state, startLists);
@@ -99,7 +103,7 @@ public final class BridgeMain {
             control[0] = new BridgeControlServer(config.get().controlBindAddress(),
                     config.get().controlPort(), state, configStore, startLists, config::get,
                     outputs::runtimes, next -> {
-                        apply(config, next, source, state, outputs, startLists);
+                        apply(config, next, source, recorder, state, outputs, startLists);
                         notices.set(noticesAfterSave(configStore, notices.get()));
                     },
                     notices::get, source::protocolVariant, accounts, source::diagnostics,
@@ -117,6 +121,8 @@ public final class BridgeMain {
                     config.get().controlBindAddress(), config.get().controlPort(), streamId);
             System.out.println("Konfiguration: " + configStore.path());
             System.out.println("Startliste: " + startListSummary(startLists));
+            System.out.println("Aufzeichnung der WinLaufen-Daten: "
+                    + (recorder.enabled() ? "an, " : "aus; Ablage bei Bedarf ") + recorder.directory());
             new CountDownLatch(1).await();
         } catch (Exception ex) {
             shutdown.run();
@@ -283,11 +289,16 @@ public final class BridgeMain {
      * Applies a configuration change to exactly the components it affects. Targets are reconciled
      * incrementally, so an unrelated target keeps its connection, ACK state and retry counter.
      */
-    private static void apply(AtomicReference<BridgeConfig> config, BridgeConfig next,
-                              WinLaufenClient source, CanonicalStateStore state,
-                              OutputTargetManager outputs, StartListStore startLists) {
+    static void apply(AtomicReference<BridgeConfig> config, BridgeConfig next,
+                      WinLaufenClient source, StreamRecorder recorder, CanonicalStateStore state,
+                      OutputTargetManager outputs, StartListStore startLists) {
         BridgeConfig old = config.getAndSet(next);
-        if (!old.sourceHost().equals(next.sourceHost())) {
+        if (old.sourceRecording() != next.sourceRecording()) {
+            recorder.enabled(next.sourceRecording());
+        }
+        // #26: a recording starts with its connection, so switching it on connects anew.
+        if (!old.sourceHost().equals(next.sourceHost())
+                || next.sourceRecording() && !old.sourceRecording()) {
             source.reconnectTo(next.sourceHost());
         }
         if (!old.presentation().equals(next.presentation())) {

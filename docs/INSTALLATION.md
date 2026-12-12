@@ -660,6 +660,7 @@ Windows x64. Für Raspberry Pi OS auf ARM ist der [Entwicklerweg](DEVELOPMENT.md
     startlist.properties         importierte Startliste (nur bei Rollen mit Bridge)
     live-server.env              technische Live-Server-Parameter
 /var/lib/winlaufen-web/          Arbeitsverzeichnis des Dienstkontos
+    recordings/                  Rohdatenaufzeichnung der Bridge, nur wenn eingeschaltet (#26)
 ```
 
 ### Windows
@@ -674,7 +675,15 @@ C:\ProgramData\WinLaufen Web\
     live-server.properties                 technische Live-Server-Parameter (Rollen mit Live Server)
     live-server-bridges                    freigegebene Bridges (Rollen mit Live Server)
     live-server-pending                    wartende Bridges, vom Live Server geschrieben
+    recordings\                            Rohdatenaufzeichnung der Bridge, nur wenn eingeschaltet (#26)
 ```
+
+Das Verzeichnis `recordings` legt die Bridge erst an, wenn die
+[Rohdatenaufzeichnung](PRODUCT_SPEC.md#rohdatenaufzeichnung) eingeschaltet ist.
+Unter Linux nennt der Dienst es der Bridge mit der Systemproperty
+`winlaufen.bridge.recordings`; ohne sie liegt es neben `bridge.properties`,
+so unter Windows und im Entwicklungsbetrieb. Die Dateien enthalten die
+Teilnehmerdaten aus WinLaufen; alle zusammen bleiben unter 1 GiB.
 
 `startlist.properties` entsteht erst beim ersten erfolgreichen
 Startlistenimport in Bridge Control. Der Installer legt diese Datei
@@ -727,6 +736,7 @@ weiterhin gelesen und übernommen.
 | `bridge.control.bind` | Adresse von Bridge Control | IP-Adresse | `0.0.0.0` | nein |
 | `bridge.control.port` | Port von Bridge Control | 1–65535; ein ungültiger Wert fällt auf den Standard zurück und erscheint als Hinweis in Bridge Control | `44442` | nein |
 | `competition.timezone` | Wettkampf-Zeitzone, siehe unten | IANA-Zonenname, z. B. `Europe/Prague` | leer = `Europe/Berlin` | ja |
+| `source.recording` | [Rohdatenaufzeichnung](PRODUCT_SPEC.md#rohdatenaufzeichnung) der Daten von WinLaufen (#26) | `true`, `false` | fehlt = aus | ja |
 | `outputs.count` | Anzahl der Output Targets | ganze Zahl ≥ 0 | 1 (All-in-One), 0 (Bridge only) | ja |
 | `outputs.<n>.id` | Name des Targets | `A–Z a–z 0–9 . _ -`, 1–64 Zeichen | `local` | ja |
 | `outputs.<n>.type` | Art des Ziels | `LOCAL`, `SELFHOST`, `RICHTER_PROJECTS` | `LOCAL` | ja |
@@ -896,7 +906,7 @@ erhalten, **Kommentare und unbekannte Schlüssel gehen verloren**.
 | Upgrade (Installer erneut mit derselben Rolle) | vorhandene Dateien bleiben; nur exakt die früheren Installer-Standardports und -adressen werden auf den heutigen Portblock umgestellt, siehe [Was das Upgrade erhält](#36-was-das-upgrade-erhält-und-was-es-ersetzt) |
 | Erster Start einer älteren Bridge-Datei | die Bridge übernimmt alte Werte und meldet das in Bridge Control; geschrieben wird erst beim nächsten Speichern |
 | Deinstallation | Dateien und Startliste bleiben, siehe [Deinstallation](#9-deinstallation) |
-| `--purge` / `-Purge` | löscht Konfiguration samt Startliste (Linux zusätzlich die Dateien in `/var/lib/winlaufen-web` und das Dienstkonto); unter Linux nur die eigenen Dateien, siehe [Deinstallation](#9-deinstallation) |
+| `--purge` / `-Purge` | löscht Konfiguration samt Startliste und Rohdatenaufzeichnungen (Linux zusätzlich die Dateien in `/var/lib/winlaufen-web` und das Dienstkonto); unter Linux nur die eigenen Dateien, siehe [Deinstallation](#9-deinstallation) |
 
 ### 9. Prüfung und Fehlerdiagnose
 
@@ -1290,11 +1300,13 @@ sudo ./installer/linux/uninstall.sh --purge    # zusätzlich Konfiguration
 Ohne `--purge` bleiben `/etc/winlaufen-web` und `/var/lib/winlaufen-web`
 erhalten, damit eine gepflegte WinLaufen-Adresse, die Target-Liste und die
 importierte Startliste eine Neuinstallation überleben. `--purge` entfernt auch
-`startlist.properties`; danach ist ein erneuter Import nötig.
+`startlist.properties`; danach ist ein erneuter Import nötig. Ebenso entfernt
+es die Rohdatenaufzeichnungen der Bridge unter `/var/lib/winlaufen-web/recordings`.
 
 `--purge` löscht nur Dateien, die Sprecher-Web selbst anlegt: Konfiguration,
 Freigabe- und Kontendatei, Startliste, die Liste wartender Bridges, gesicherte
-defekte Kontendateien und Zwischendateien. Ein Verzeichnis fällt erst, wenn es
+defekte Kontendateien, Zwischendateien und die Rohdatenaufzeichnungen
+(`winlaufen-*.bin`, `winlaufen-*.times`). Ein Verzeichnis fällt erst, wenn es
 danach leer ist. Fremde Dateien, Unterverzeichnisse und symbolische Links bleiben
 erhalten; die Ausgabe nennt sie mit „BEIBEHALTEN“. Ist eines der Verzeichnisse
 selbst ein symbolischer Link, wird darin nichts gelöscht.

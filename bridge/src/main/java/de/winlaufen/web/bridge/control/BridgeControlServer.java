@@ -417,7 +417,9 @@ public final class BridgeControlServer implements AutoCloseable {
                 // A client without the field (older page, another section) keeps the stored zone:
                 // the whole configuration is rewritten from what is passed here.
                 !source || !form.containsKey("competitionTimeZone") ? old.competitionTimeZone()
-                        : BridgeConfigStore.validateCompetitionTimeZone(form.get("competitionTimeZone")));
+                        : BridgeConfigStore.validateCompetitionTimeZone(form.get("competitionTimeZone")),
+                // #26: a checkbox is only sent when ticked, so a saved source section without it means off.
+                source ? on(form, "sourceRecording") : old.sourceRecording());
         store.save(next);
         changed.accept(next);
         logWarnings(next);

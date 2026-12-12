@@ -10,6 +10,9 @@ OWN_CONFIG_FILES=(bridge.properties live-server.env live-server-bridges bridge-c
     'bridge-control-users.defekt-*' startlist.properties
     'config[0-9]*.tmp' 'startlist[0-9]*.tmp' '.accounts[0-9]*.tmp' '.bridges[0-9]*.tmp')
 OWN_STATE_FILES=(live-server-pending '.pending[0-9]*.tmp')
+# Rohdatenaufzeichnung der Bridge (#26) im Unterverzeichnis recordings des Zustands.
+# Die Dateien enthalten Teilnehmerdaten aus WinLaufen; --purge entfernt sie mit.
+OWN_RECORDING_FILES=('winlaufen-*.bin' 'winlaufen-*.times')
 
 # Entfernt nur nachweislich eigene Dateien. Fremde Dateien, symbolische Links und
 # Unterverzeichnisse bleiben und werden genannt; das Verzeichnis selbst fällt nur,
