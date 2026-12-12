@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -363,6 +364,55 @@ class ReferenceRecordingTest {
         assertEveryHintNamesARunnerOfItsClass(store, Map.of("Schüler S14 m", numbers(1, 3), "Schüler S15 m", numbers(4, 6)));
         assertEquals(7, store.get().state().finishHistory().hints().size(),
                 "one per block, none for the two dropped and none for the two unchanged repeats (#225)");
+    }
+
+    /**
+     * #203, WinLaufen 21.0, DSV-Sprint with three groups in Herren 31 and one in Damen 31. The
+     * round stays 0; H1–H3 carry "Platz/Gruppe" of each heat for every group, "-/-" means no
+     * result. A correction of heat 1 while heat 2 runs arrives in two blocks; WinLaufen then
+     * forms the groups of heat 2 again from the corrected heat 1. The table is WinLaufen's current
+     * calculation, not a record of the groups that ran, and Sprecher-Web keeps it as delivered.
+     */
+    @Test
+    void dsvSprintDeliversPlaceAndGroupOfEveryHeatAndFormsThemAgainAfterACorrection() throws Exception {
+        List<ResultBlock> blocks = read("/protocol/dsv-groups/server-stream.bin");
+
+        assertEquals(90, blocks.size(), "22 prolog times, 3 × 22 heat finishes, 2 correction blocks");
+        assertTrue(blocks.stream().allMatch(block -> block.competitionType().equals("DSV-Sprint")
+                && block.roundOrHeat() == 0), "the round stays 0 in every heat");
+        List<String> headers = List.of("Rang", "StNr", "Name, Vorname", "Verein", "Vbd", "H1", "H2", "H3",
+                "RP", "Laufzeit", "Rückstand");
+        assertTrue(blocks.stream().allMatch(block -> block.headers().equals(headers)));
+        Pattern placeAndGroup = Pattern.compile("-/-|[1-6]/[1-3]");
+        assertTrue(blocks.stream().flatMap(block -> block.rows().stream())
+                .flatMap(row -> row.subList(5, 8).stream())
+                .allMatch(value -> placeAndGroup.matcher(value).matches()));
+
+        ResultBlock correctionStart = blocks.get(56);
+        ResultBlock correctionEnd = blocks.get(57);
+        assertEquals(List.of("-/-", "-/-", "-/-"), heats(correctionStart, "10"), "first block of the correction");
+        assertEquals(List.of("5/1", "1/2", "-/-"), heats(correctionEnd, "10"),
+                "ran heat 2 in group 1, counts to group 2 after the correction");
+        assertEquals(List.of("4/1", "6/1", "-/-"), heats(correctionEnd, "16"),
+                "ran heat 2 in group 2, counts to group 1 after the correction");
+
+        CanonicalStateStore store = replay(blocks);
+        var history = store.get().state().finishHistory();
+        assertEquals(89, history.lastSequence(),
+                "the first correction block points to an unchanged row and gives no hint (#225)");
+        ClassSnapshot men = store.get().state().competition().classes().get(0).snapshot();
+        assertEquals(headers, men.headers());
+        assertEquals(18, men.rows().size());
+        assertEquals(List.of("5/1", "1/2", "6/1"), heatsOf(men.rows(), "10"), "kept as WinLaufen delivered it");
+    }
+
+    private static List<String> heats(ResultBlock block, String startNumber) {
+        return heatsOf(block.rows(), startNumber);
+    }
+
+    private static List<String> heatsOf(List<List<String>> rows, String startNumber) {
+        return rows.stream().filter(row -> row.get(1).equals(startNumber)).findFirst()
+                .orElseThrow().subList(5, 8);
     }
 
     private static void assertEveryHintNamesARunnerOfItsClass(CanonicalStateStore store, Map<String, List<String>> classes) {

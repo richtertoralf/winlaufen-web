@@ -194,7 +194,7 @@ class WebViewerContractTest {
 
         for (String role : new String[]{
                 "if (header === name) return 'name';",
-                "if (header === 'Rang' || header === 'Startzeit') return 'lead';",
+                "if (header === 'Rang' || header === 'Platz' || header === 'Startzeit') return 'lead';",
                 "if (header === time) return 'time';",
                 "if (header === 'Rückstand') return time ? 'gap' : 'keep';",
                 "if (header === 'Name, Vorname' && name === 'Staffel') return 'runner';",
@@ -781,5 +781,35 @@ class WebViewerContractTest {
                 "#250: the NK cross-country race has one section; WinSpringen's round number is not shown in LIVE");
         assertTrue(script.contains("const round = liveRoundText();"));
         assertFalse(html.contains("id=\"live-round\""), "no manual round choice in LIVE");
+    }
+
+    /**
+     * #203: In a DSV sprint the round stays 0 and WinLaufen delivers each heat in H1, H2, … as
+     * "Platz/Gruppe". Results offer "Prolog" (the table as delivered, the default) and every heat
+     * with a result; a heat lists each group by place, always from the newest table, because a
+     * correction makes WinLaufen form the groups of later heats again. Nothing is computed, rows
+     * with "-/-" are left out, and rank, time and gap of the prolog are not shown in a heat. LIVE
+     * keeps the table as delivered.
+     */
+    @Test
+    void resultsOfADsvSprintListEachHeatByGroupAndPlaceFromTheNewestTable() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+
+        assertTrue(script.contains("const GROUP_HEAT_COMPETITIONS = new Set(['DSV-Sprint', 'DSV-Sprint mit FF']);"));
+        assertTrue(script.contains("const PLACE_AND_GROUP = /^(\\d+)\\/(\\d+)$/;"), "only place/group, never -/-");
+        assertTrue(script.contains("return heat && snapshot.rows.some(row => PLACE_AND_GROUP.test(row[column] ?? ''))"),
+                "a heat is offered once it has a result");
+        assertTrue(script.contains("roundSelect.replaceChildren(new Option('Prolog', ''),"),
+                "the prolog comes first and is the table as delivered");
+        assertTrue(script.contains("if (!shown) { snapshotTable(target, item, -1, 'Noch keine Ergebnisdaten verfügbar.'); return; }"),
+                "without a choice, or a heat this class lacks, the table as delivered");
+        assertTrue(script.contains("const snapshot = item.snapshot;"), "always the newest table");
+        assertTrue(script.contains("return value ? [{place: value[1], group: value[2], row}] : [];"),
+                "place and group as WinLaufen delivers them, rows without a result are left out");
+        assertTrue(script.contains(".sort((a, b) => Number(a.group) - Number(b.group) || Number(a.place) - Number(b.place));"));
+        assertTrue(script.contains("(column.header === 'StNr' || NAME_HEADERS.includes(column.header) || ORIGIN_HEADERS.includes(column.header))"),
+                "rank, time and gap belong to the prolog");
+        assertTrue(script.contains("if (heats.length) { renderGroupHeats(item, heats); return; }"));
+        assertEquals(2, script.split("groupHeats\\(", -1).length - 1, "defined once and used by results only, not by LIVE");
     }
 }

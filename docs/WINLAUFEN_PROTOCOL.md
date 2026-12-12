@@ -540,6 +540,41 @@ Merkmal für Datei oder Wettkampf. Ein Wechsel des Wettkampfs ist deshalb aus
 dem Strom nicht sicher zu erkennen; Sprecher-Web leitet ihn nicht ab, der
 Bediener sagt ihn mit „Neuer Wettkampf“ an (#166, #254).
 
+## DSV-Sprint: Heats in H1–H3
+
+Referenzmitschnitt vom 12.12.2026: WinLaufen 21.0, DSV-Sprint, Herren 31 mit
+18 Personen in drei Gruppen, Damen 31 mit 4 in einer, je Prolog und Heat 1–3,
+Auf- und Abstieg zwei, erfundene Teilnehmer (Fixture
+`bridge/src/test/resources/protocol/dsv-groups/`). Die Gesamtläufe vom 08. und
+09.12.2026 (DSV-Sprint mit FF) zeigen dasselbe mit einer Gruppe je Heat.
+
+- **Runde:** immer 0, im Prolog wie in den Heats. Jede Eingabe eines Heats
+  sendet einen Block der Klasse; der Mitschnitt hat 90 Blöcke, 22 aus dem
+  Prolog, 3 × 22 aus den Heats und 2 aus einer Korrektur.
+- **Spalten:** `Rang`, `StNr`, `Name, Vorname`, `Verein`, `Vbd`, `H1`, `H2`,
+  `H3`, `RP`, dazu `Laufzeit` und `Rückstand`, beim DSV-Sprint mit FF
+  `Gesamtzeit` statt `Laufzeit`. `Laufzeit` und `Rückstand` sind die Werte
+  des Prologs, `RP` ist der Prolog-Rang. Sortiert ist die Tabelle nach dem
+  letzten Heat.
+- **`H1`–`H3`:** Platz und Gruppe der Person in diesem Heat, etwa `3/2`;
+  `-/-` heißt kein Ergebnis. Gruppen und Auf- und Abstieg stehen so für alle
+  Gruppen im Strom. Die Startzeit einer Gruppe steht nicht darin.
+- **Korrektur:** Eine Korrektur in Heat 1, während Heat 2 lief, kam in zwei
+  Blöcken. Im ersten stand die betroffene Startnummer in allen Heats auf
+  `-/-`. Danach bildete WinLaufen die Gruppen von Heat 2 aus dem korrigierten
+  Heat 1 neu und rechnete `H2` aus den vorhandenen Einläufen neu: Startnummer
+  10 lief Heat 2 in Gruppe 1 und stand danach mit `1/2` in Gruppe 2,
+  Startnummer 16 umgekehrt mit `6/1` in Gruppe 1. `H1`–`H3` sind also der
+  aktuelle Rechenstand von WinLaufen, kein Protokoll der gelaufenen Gruppen.
+- **Startaufstellung vor dem Start:** Weder Strom noch Wettkampfdatei noch
+  Export liefern sie (#203).
+- **KO-Sprint:** Im selben Mitschnitt sendeten Viertel-, Halb- und Finalläufe
+  keinen Block, nur der Prolog.
+
+Umgesetzt: Der Strom wird unverändert gehalten (`ReferenceRecordingTest`). Die
+Web-Ansicht zeigt die Heats aus der jüngsten Tabelle je Gruppe
+([PRODUCT_SPEC](PRODUCT_SPEC.md#ergebnisse)).
+
 ## Verfolgung
 
 Referenzmitschnitt Verfolgung vom 29.11.2026: WinLaufen 20, Langlauf, Klasse
