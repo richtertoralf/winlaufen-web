@@ -1,6 +1,6 @@
 # Sprecher-Web — Bedienerhandbuch
 
-**Live-Ergebnisse aus WinLaufen im Wettkampfbetrieb**
+**Live-Ergebnisse aus WinLaufen und WinSpringen im Wettkampfbetrieb**
 
 Dieses Handbuch ist nach Aufgaben gegliedert. Stadionsprecher, Zeitnehmer und
 Veranstalter lesen jeweils ihren Teil; der Ablauf am Wettkampftag und die Hilfe
@@ -18,7 +18,7 @@ Notebooks, ohne App und ohne Anmeldung.
 
 1. [Was ist Sprecher-Web?](#was-ist-sprecher-web)
 2. [Für Stadionsprecher: die Ergebnisanzeige](#für-stadionsprecher-die-ergebnisanzeige)
-3. [Für Zeitnehmer: Verbindung zu WinLaufen](#für-zeitnehmer-verbindung-zu-winlaufen)
+3. [Für Zeitnehmer: Verbindung zu WinLaufen oder WinSpringen](#für-zeitnehmer-verbindung-zu-winlaufen-oder-winspringen)
 4. [Für Veranstalter: Startliste, Anzeige und Bereitstellung](#für-veranstalter-startliste-anzeige-und-bereitstellung)
 5. [Ablauf am Wettkampftag](#ablauf-am-wettkampftag)
 6. [Hilfe bei Störungen](#hilfe-bei-störungen)
@@ -28,26 +28,39 @@ Notebooks, ohne App und ohne Anmeldung.
 
 ## Was ist Sprecher-Web?
 
-WinLaufen kann seine Live-Ergebnisse über die eingebaute Funktion
-**Sprecher-PC** an ein zweites Programm weitergeben. Genau dort setzt
+WinLaufen und WinSpringen/NK können ihre Live-Ergebnisse über die eingebaute
+Funktion **Sprecher-PC** an ein zweites Programm weitergeben. Genau dort setzt
 Sprecher-Web an: Es liest diese Daten mit und zeigt sie zusätzlich in jedem
 Browser an — auf Notebooks, Tablets und Smartphones.
 
 ```text
-WinLaufen  ──►  Sprecher-Web  ──►  Browser der Zuschauer
+WinLaufen oder WinSpringen  ──►  Sprecher-Web  ──►  Browser der Zuschauer
 ```
 
 Wichtig zum Verständnis:
 
-* Sprecher-Web ist **keine** Web-Version von WinLaufen. WinLaufen bleibt Ihre
-  Wettkampfsoftware und läuft unverändert weiter.
-* Sprecher-Web liest **nur mit**. Es schreibt nichts nach WinLaufen zurück und
-  kann Ihre Wettkampfdaten nicht verändern.
-* Im Browser erscheint genau das, was WinLaufen über die Sprecher-PC-Funktion
-  herausgibt — nicht mehr und nicht weniger.
+* Sprecher-Web ist **keine** Web-Version von WinLaufen oder WinSpringen. Ihr
+  Wettkampfprogramm bleibt, wie es ist, und läuft unverändert weiter.
+* Sprecher-Web liest **nur mit**. Es schreibt nichts zurück und kann Ihre
+  Wettkampfdaten nicht verändern.
+* Im Browser erscheint genau das, was das Programm über die Sprecher-PC-Funktion
+  herausgibt — nicht mehr und nicht weniger. Sprecher-Web berechnet keine
+  eigene Wertung.
 
-Der Name lehnt sich an den WinLaufen-Begriff „Sprecher-PC" an. **Sprecher-PC**
-meint immer die WinLaufen-Funktion, **Sprecher-Web** immer dieses Programm.
+Der Name lehnt sich an den Begriff „Sprecher-PC" an. **Sprecher-PC** meint
+immer die Funktion in WinLaufen und WinSpringen, **Sprecher-Web** immer dieses
+Programm.
+
+Bridge Control und die Meldungen von Sprecher-Web sprechen von „WinLaufen“.
+WinSpringen wird genauso verbunden und bedient; wo es sich unterscheidet, sagt
+dieses Handbuch es ausdrücklich:
+
+| | WinLaufen | WinSpringen/NK |
+|---|---|---|
+| Verbinden | **Abwicklung → Sprecher-PC… → Verbinden** | gleich |
+| Ergebnisse kommen | mit jeder Zeitnahme | mit jedem bestätigten Sprung; im NK-Laufwettkampf mit jeder Zielzeit |
+| Startliste importieren | Wettkampfdatei oder Startlisten-Export | noch nicht möglich |
+| Wettkampfzeit | wenn WinLaufen die Uhrzeit sendet | keine; Bridge Control zeigt **Verbunden** |
 
 Sprecher-Web hat zwei Seiten:
 
@@ -70,13 +83,15 @@ Aushangs. Am Rechner mit Sprecher-Web geht es auch über das Startmenü:
 ### Die drei Ansichten
 
 Die Seite hat drei Ansichten: **Startliste**, **LIVE** und **Ergebnisse**.
-LIVE folgt automatisch der Klasse, aus der WinLaufen zuletzt ein Ergebnis
-gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Liefert
+LIVE folgt automatisch der Klasse, aus der WinLaufen oder WinSpringen zuletzt
+ein Ergebnis gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Liefert
 WinLaufen mehrere Durchgänge, etwa die Heats eines Techniksprints, die Läufer
 einer Staffel oder Zwischenzeiten, wählen Sie unter Ergebnisse daneben auch den
 Durchgang; LIVE zeigt immer den zuletzt gemeldeten. Beim DSV-Sprint wählen
 Sie dort „Prolog“ oder einen Heat; ein Heat zeigt die Gruppen mit dem Platz
-jeder Person, wie WinLaufen sie gerade berechnet hat. Beim Skispringen aus
+jeder Person, wie WinLaufen sie gerade berechnet hat. Die Finalläufe eines
+KO-Sprints liefert WinLaufen nicht über die Schnittstelle, ebenso wenig die
+Aufstellung einer Gruppe vor ihrem Start. Beim Skispringen aus
 WinSpringen heißen sie „Durchgang 1“ und „Durchgang 2“; Name und Total
 bleiben auf dem Telefon sichtbar, die Weiten so lange wie möglich, Verein, km/h, Wind und Luke stehen dort in
 den Teilnehmerdetails. Der aktuelle
@@ -85,6 +100,8 @@ Einlauf zu dieser Zeile. Hat der Veranstalter die Wettkampfdatei importiert
 oder Titel, Ort und Datum in Bridge Control eingetragen, stehen über den Reitern Datum, Ort und Titel der Veranstaltung; die Zeile
 bleibt beim Scrollen sichtbar. Der Führende steht hellgold hinterlegt oben und bleibt
 beim Scrollen unter den Spaltenköpfen sichtbar.
+
+<img src="images/ergebnisanzeige-skispringen.png" alt="Ergebnisanzeige mit WinSpringen: Ergebnisse einer Klasse im 2. Durchgang mit beiden Weiten, Total, km/h, Wind und Luke" width="600">
 
 Auf jedem Bildschirm passt die Tabelle in die Breite. Sie müssen weder
 seitlich wischen noch das Smartphone drehen. Rang, Name, Zeit und Rückstand
@@ -143,7 +160,8 @@ noch nicht geprüft.
 
 ### Die Wettkampfzeit
 
-Oben rechts steht eine Zeit, sofern WinLaufen eine liefert, auf breiteren Bildschirmen mit der Beschriftung
+Oben rechts steht eine Zeit, sofern WinLaufen eine liefert; WinSpringen liefert
+keine, dort bleibt das Feld leer. Auf breiteren Bildschirmen steht sie mit der Beschriftung
 „Wettkampfzeit (WinLaufen)“; auf dem Smartphone nennt sie die Tafel hinter dem
 Statussymbol. Das ist die **Wettkampfzeit aus WinLaufen**, nicht die Uhr Ihres Geräts oder
 eines anderen Rechners. Sprecher-Web zeigt den Wert, den WinLaufen liefert, und
@@ -185,47 +203,66 @@ verbindet sich von selbst wieder, ohne Neuladen.
 
 ---
 
-## Für Zeitnehmer: Verbindung zu WinLaufen
+## Für Zeitnehmer: Verbindung zu WinLaufen oder WinSpringen
 
-### WinLaufen freigeben
+<a id="winlaufen-freigeben"></a>
+
+### Im Wettkampfprogramm freigeben
 
 Sprecher-Web kann die Sprecher-PC-Schnittstelle **nicht selbst einschalten**.
-Sie geben sie in WinLaufen frei, bei jedem Wettkampf:
+Sie geben sie im Wettkampfprogramm frei, bei jedem Wettkampf. In WinLaufen und
+WinSpringen ist der Weg derselbe:
 
-1. WinLaufen starten und den Wettkampf öffnen.
+1. Das Programm starten und den Wettkampf öffnen.
 2. **Abwicklung → Sprecher-PC… → Verbinden** wählen.
 
    <img src="images/winlaufen-menue-sprecher-pc.png" alt="WinLaufen: Menü Abwicklung, Untermenü Sprecher-PC mit Verbinden, Trennen und Nachricht" width="500">
+   <img src="images/winspringen-menue-sprecher-pc.png" alt="WinSpringen/NK: Menü Abwicklung mit Weiten- und Notenprotokoll, Untermenü Sprecher-PC mit Verbinden, Trennen und Nachricht" width="500">
 
 3. Die Meldung „Verbindung für Sprecher-PC wird bereitgestellt.“ mit **OK**
    bestätigen.
-4. Für die Zeitnahme wie gewohnt das **Abwicklungsfenster** öffnen:
-   **Abwicklung → Zeitenprotokolle** (Strg+Z); von dort sendet WinLaufen die
-   Ergebnisse.
+4. Wie gewohnt in der Abwicklung arbeiten; von dort sendet das Programm die
+   Ergebnisse:
+   - **WinLaufen:** Abwicklungsfenster mit **Abwicklung → Zeitenprotokolle**
+     (Strg+Z). Jede Zeitnahme sendet den Stand der Klasse.
+   - **WinSpringen, Sprungwettkampf:** Jeder Sprung, den Sie im Weiten- und
+     Notenprotokoll mit der Eingabetaste bestätigen, sendet den Stand des
+     Durchgangs.
+   - **WinSpringen, Laufwettkampf der Nordischen Kombination:** Jede Zielzeit
+     sendet den Stand, wie bei WinLaufen.
+
+Nicht gesendet werden Startlisten, auch die eines zweiten Durchgangs, und der
+Aufruf einer Ergebnisliste. Das Löschen einer Zeit sendet ebenfalls nichts;
+Sprecher-Web zeigt sie bis zum nächsten Stand der Klasse weiter, wie jeder
+andere Empfänger.
 
 Sprecher-Web verbindet sich nach wenigen Sekunden von selbst. Bridge Control
 wechselt auf **Verbunden**, mit laufender Wettkampfzeit auf **Daten aktuell**.
-Die Ergebnisse erscheinen mit der nächsten Zeitnahme. Solange Schritt 2 fehlt,
-zeigt Bridge Control **Keine Verbindung**; das ist ein normaler Zustand und kein
-Fehler.
+WinSpringen sendet keine Uhrzeit; dort bleibt es bei **Verbunden**. Die
+Ergebnisse erscheinen mit der nächsten Zeitnahme oder dem nächsten bestätigten
+Sprung. Solange Schritt 2 fehlt, zeigt Bridge Control **Keine Verbindung**; das
+ist ein normaler Zustand und kein Fehler.
 
-**Ein vorhandener Sprecher-PC kann verbunden bleiben.** WinLaufen beliefert
+**Ein vorhandener Sprecher-PC kann verbunden bleiben.** Das Programm beliefert
 mehrere Empfänger gleichzeitig mit denselben Daten; Sprecher-Web nutzt dieselbe
 Schnittstelle wie der originale Sprecher-PC. Bricht ein anderer Empfänger ab,
 bekommt Sprecher-Web trotzdem alle Daten. Zum Beenden: **Abwicklung →
 Sprecher-PC… → Trennen**; die Meldung „Verbindung zum Sprecher-PC wurde
 getrennt.“ bestätigen.
 
-Läuft Sprecher-Web auf einem anderen Rechner als WinLaufen, steht in Bridge
-Control die Adresse des WinLaufen-PCs
+Läuft Sprecher-Web auf einem anderen Rechner als das Wettkampfprogramm, steht
+in Bridge Control die Adresse dieses Rechners
 ([Wo läuft WinLaufen?](#wo-läuft-winlaufen)).
 
 Nachlesen im [Handbuch von WinLaufen](referenz/Handbuch%20WinLaufen%2021.0.pdf) (Version 21.0):
 Kapitel 3.7.6 „Wie funktioniert der Sprecher-PC?“, Seite 42–44, und Kapitel 4.3.4, Seite 60.
 
-*Bildschirmfoto: WinLaufen, © Hersteller ([www.winlaufen.de](http://www.winlaufen.de)); Testdatei mit erfundenen Namen.*
+*Bildschirmfotos: WinLaufen und WinSpringen/NK (Demoversion), © Hersteller ([www.winlaufen.de](http://www.winlaufen.de)); Testdateien mit erfundenen Namen.*
 
 ### Uhrquelle in WinLaufen
+
+Dieser Abschnitt gilt nur für WinLaufen. WinSpringen sendet keine Uhrzeit, und
+dort ist nichts einzustellen.
 
 WinLaufen überträgt die Uhrzeit nur „ggf.“ (Handbuch Kap. 3.7.6, S. 43). Welche
 Uhr gilt, steht unter **Optionen → Setup → Abwicklung** (Handbuch S. 55 und 74):
@@ -263,8 +300,8 @@ die beim Blättern stehen bleibt; ausführlich steht er im Abschnitt
 | Zustand | Bedeutung |
 |---|---|
 | **Daten aktuell** | Verbunden, und WinLaufen liefert laufend die Wettkampfzeit. |
-| **Verbunden** | Verbunden; WinLaufen liefert keine Uhrzeit. Die Ergebnisse kommen trotzdem. |
-| **Keine Verbindung** | Sprecher-Web erreicht WinLaufen nicht, zum Beispiel weil in WinLaufen **Verbinden** nicht gewählt ist. |
+| **Verbunden** | Verbunden; das Programm liefert keine Uhrzeit, bei WinSpringen immer. Die Ergebnisse kommen trotzdem. |
+| **Keine Verbindung** | Sprecher-Web erreicht das Programm nicht, zum Beispiel weil dort **Verbinden** nicht gewählt ist. |
 | **WinLaufen noch nicht konfiguriert** | „Auf einem anderen Computer“ ist gewählt, aber keine Adresse eingetragen. |
 
 Darunter steht in einer Zeile, warum, etwa „Verbindung abgelehnt – ist in
@@ -367,7 +404,11 @@ WinLaufen-PC im Netzwerk am Wettkampfort ist.
 
 ### Startliste importieren
 
-Sie haben zwei Wege:
+Eine Startliste ist freiwillig; LIVE und Ergebnisse kommen auch ohne sie. Sie
+lässt sich bisher nur aus WinLaufen importieren. Für WinSpringen gibt es noch
+keinen Import; die Ansicht **Startliste** bleibt dann leer.
+
+Für WinLaufen haben Sie zwei Wege:
 
 - **Die Wettkampfdatei** von WinLaufen (`.wtk`, die Datei, die Sie in
   WinLaufen öffnen und speichern). Sprecher-Web liest daraus die Teilnehmer mit
@@ -561,57 +602,75 @@ Bei jedem Wettkampf sind es dann nur noch wenige Handgriffe.
 
 ### Wettkampfvorbereitung
 
-- [ ] Wettkampf in WinLaufen einrichten, Teilnehmer erfassen und Startlisten vorbereiten
-- [ ] Wettkampfdatei in WinLaufen speichern, oder die Startliste exportieren („aus Startliste/Startboxenliste“), am besten als XLSX
-- [ ] Uhrquelle in WinLaufen festlegen: „PC-Zeit einblenden“ nur, wenn kein
-      Zeitmessgerät die Uhrzeit liefert ([Uhrquelle](#uhrquelle-in-winlaufen))
+- [ ] Wettkampf im Programm einrichten, Teilnehmer erfassen und Startlisten vorbereiten
+- [ ] Nur WinLaufen, wenn Sie eine Startliste zeigen wollen: Wettkampfdatei
+      speichern oder die Startliste exportieren („aus Startliste/Startboxenliste“),
+      am besten als XLSX
+- [ ] Nur WinLaufen, wenn Sie eine Wettkampfzeit wollen: Uhrquelle festlegen,
+      „PC-Zeit einblenden“ nur, wenn kein Zeitmessgerät die Uhrzeit liefert
+      ([Uhrquelle](#uhrquelle-in-winlaufen))
 - [ ] Passwort für Bridge Control bereithalten
 
 ### Rechtzeitig vor Wettkampfbeginn
 
 - [ ] Rechner und Netzwerk aufbauen und einschalten; Sprecher-Web startet von selbst
-- [ ] WinLaufen starten, Wettkampf öffnen, **Abwicklung → Sprecher-PC… → Verbinden**
-- [ ] Läuft Sprecher-Web auf einem eigenen Rechner: Adresse des WinLaufen-PCs
+- [ ] WinLaufen oder WinSpringen starten, Wettkampf öffnen, **Abwicklung → Sprecher-PC… → Verbinden**
+- [ ] Läuft Sprecher-Web auf einem eigenen Rechner: Adresse des Zeitnahme-PCs
       prüfen und bei Bedarf in Bridge Control eintragen
 - [ ] Bridge Control zeigt **Verbunden** oder **Daten aktuell**
-- [ ] Startliste importieren, falls sie neu ist
+- [ ] Lief vorher ein anderer Wettkampf: **Neuer Wettkampf …** in Bridge Control
+      ([Mehrere Wettkämpfe](#mehrere-wettkämpfe-nacheinander))
+- [ ] Nur WinLaufen: Startliste importieren, falls sie neu ist
 - [ ] Öffentliche Darstellung prüfen
-- [ ] In Bridge Control oben die Adresse für andere Geräte als QR-Code drucken und aushängen
+- [ ] In Bridge Control die Adresse für andere Geräte als QR-Code drucken und aushängen
 - [ ] Funktion prüfen: Ergebnisanzeige auf einem Smartphone im WLAN öffnen;
-      mit „PC-Zeit einblenden“ läuft die Wettkampfzeit
+      bei WinLaufen mit „PC-Zeit einblenden“ läuft die Wettkampfzeit
 
 ### Während des Wettkampfs
 
-Die Ergebnisse erscheinen mit jeder Zeitnahme in WinLaufen. Die laufende
-Wettkampfzeit ist die Kontrollanzeige; steht sie still, prüfen Sie WinLaufen.
-Anzeigeeinstellungen können Sie jederzeit ändern; sie wirken sofort. Nach
-Störungen im Netzwerk verbindet sich Sprecher-Web von selbst wieder.
+Die Ergebnisse erscheinen mit jeder Zeitnahme in WinLaufen und jedem
+bestätigten Sprung in WinSpringen. Bei WinLaufen ist die laufende
+Wettkampfzeit die Kontrollanzeige; steht sie still, prüfen Sie WinLaufen. Ohne
+Wettkampfzeit zeigt der grüne Punkt der Statusanzeige, dass die Verbindung
+steht. Anzeigeeinstellungen können Sie jederzeit ändern; sie wirken sofort.
+Nach Störungen im Netzwerk verbindet sich Sprecher-Web von selbst wieder.
 
 ### Mehrere Wettkämpfe nacheinander
 
-Öffnen Sie in WinLaufen einen anderen Wettkampf, meldet WinLaufen das nicht.
+Öffnen Sie im Programm einen anderen Wettkampf, meldet das Programm das nicht.
 Sprecher-Web erkennt den Wechsel deshalb nicht selbst: Klassen, Wettkampfart
 und Auswertungsart ändern sich auch im laufenden Wettkampf, etwa bei einer
-Nachmeldung. Die Ergebnisse kommen mit den Zeitnahmen des neuen Wettkampfs; bis
-dahin zeigt die Ergebnisanzeige noch den vorigen, wie der Sprecher-PC von
-WinLaufen.
+Nachmeldung. Die Ergebnisse kommen mit den Zeitnahmen oder Sprüngen des neuen
+Wettkampfs; bis dahin zeigt die Ergebnisanzeige noch den vorigen, wie der
+Sprecher-PC.
 
-- **Andere Klassen als im vorigen Wettkampf:** Die erste Zeitnahme ersetzt alle
-  bisherigen Ergebnisse.
-- **Dieselben Klassen**, etwa Prolog und Lauf: Jede Klasse wird erst mit ihrer
-  ersten Zeitnahme ersetzt; bis dahin
-  zeigt sie noch den vorigen Wettkampf. Der Sprecher-PC zeigt dasselbe.
-- Ist die Startliste des neuen Wettkampfs anders, importieren Sie sie neu
-  ([Startliste importieren](#startliste-importieren)).
+Typische Fälle für **Neuer Wettkampf …**:
+
+- **WinLaufen:** der nächste Wettkampf des Tages, also eine andere
+  Wettkampfdatei. Prolog und Heats eines Sprints sind ein Wettkampf.
+- **WinSpringen:** das nächste Springen des Tages, auch mit denselben Klassen.
+- **Nordische Kombination:** nach dem Sprung der Laufwettkampf. Sprung und Lauf
+  sind in WinSpringen eigene Wettkämpfe mit eigenen Startnummern;
+  Sprecher-Web verbindet sie nicht.
+
+Ohne **Neuer Wettkampf …** geschieht Folgendes:
+
+- **Andere Klassen als im vorigen Wettkampf:** Die erste Zeitnahme oder der
+  erste Sprung ersetzt alle bisherigen Ergebnisse.
+- **Dieselben Klassen**, etwa zwei Springen derselben Klassen: Jede Klasse wird
+  erst mit ihrem ersten neuen Ergebnis ersetzt; bis dahin zeigt sie noch den
+  vorigen Wettkampf. Der Sprecher-PC zeigt dasselbe.
+- Die Startliste des vorigen Wettkampfs bleibt stehen. Bei WinLaufen
+  importieren Sie die neue ([Startliste importieren](#startliste-importieren)).
 
 Einen neuen Wettkampf beginnt Sprecher-Web nur mit **Neuer Wettkampf …** in
 Bridge Control. So trennen Sie die Wettkämpfe sauber:
 
-1. In WinLaufen den neuen Wettkampf öffnen.
+1. Im Programm den neuen Wettkampf öffnen.
 2. In Bridge Control **Neuer Wettkampf …** anklicken und anmelden, falls der
    Browser fragt. Die Rückfrage erscheint im selben Abschnitt; **Abbrechen**
    schließt sie, ohne etwas zu ändern.
-3. Optional die Startliste des neuen Wettkampfs auswählen.
+3. Optional, nur bei WinLaufen: die Startliste des neuen Wettkampfs auswählen.
 4. **Neuen Wettkampf beginnen** anklicken.
 
 Ergebnisse, aktueller Einlauf, WinLaufen-Nachricht und Startliste des
@@ -622,8 +681,10 @@ Datei keine gültige Startliste, ändert sich nichts.
 
 ### Nach dem Wettkampf
 
-- [ ] In WinLaufen **Abwicklung → Sprecher-PC… → Trennen**
-- [ ] Falls ein gemieteter Server im Internet lief: abschalten oder löschen
+- [ ] Im Programm **Abwicklung → Sprecher-PC… → Trennen**
+- [ ] Falls ein gemieteter Server im Internet lief: beim Anbieter löschen.
+      Abschalten allein beendet die Kosten je nach Anbieter nicht
+      ([Cloud-Kurzanleitung](QUICKSTART_CLOUD.md))
 - [ ] Rechner herunterfahren und Technik abbauen
 
 Sprecher-Web bleibt installiert und startet beim nächsten Wettkampf mit dem
@@ -643,7 +704,7 @@ voneinander in Ordnung oder gestört sein.
 | Anzeige | Bedeutung | Wahrscheinliche Ursache | Was tun |
 |---|---|---|---|
 | **Daten aktuell** | Verbunden, und WinLaufen liefert laufend die Wettkampfzeit. | – | Nichts. Normalbetrieb. |
-| **Verbunden**, Wettkampfzeit `--:--:--` (Ergebnisanzeige: keine Zeit) | Verbunden, aber WinLaufen liefert keine Wettkampfzeit. Ergebnisse kommen trotzdem an. | In WinLaufen ist nicht „PC-Zeit einblenden“ gewählt, oder die Uhrquelle wurde während der Verbindung umgestellt. | Nichts nötig. Zur Wettkampfzeit siehe [Uhrquelle](#uhrquelle-in-winlaufen). |
+| **Verbunden**, Wettkampfzeit `--:--:--` (Ergebnisanzeige: keine Zeit) | Verbunden, aber das Programm liefert keine Wettkampfzeit. Ergebnisse kommen trotzdem an. | WinSpringen sendet nie eine Uhrzeit. In WinLaufen ist nicht „PC-Zeit einblenden“ gewählt, oder die Uhrquelle wurde während der Verbindung umgestellt. | Nichts nötig. Zur Wettkampfzeit siehe [Uhrquelle](#uhrquelle-in-winlaufen). |
 | **Keine aktuellen Daten** | Nur mit einer Version bis 0.5.0: seit über 4 Sekunden keine Wettkampfzeit aus WinLaufen. | ältere Version von Sprecher-Web | Sprecher-Web [aktualisieren](#aktualisieren). |
 | **Keine Verbindung** | Sprecher-Web erreicht WinLaufen nicht. | In WinLaufen ist **Abwicklung → Sprecher-PC… → Verbinden** nicht aktiv; die eingetragene Adresse des WinLaufen-PCs stimmt nicht; eine Firewall am WinLaufen-PC sperrt die Verbindung; das Netz zum WinLaufen-PC ist unterbrochen (erkannt nach etwa 15 Sekunden); Sprecher-Web läuft nicht. | In Bridge Control den Grund unter dem Zustand lesen, etwa „Verbindung abgelehnt“ oder „Rechner nicht gefunden“. Danach in WinLaufen **Verbinden** wählen oder die Adresse korrigieren. |
 | **WinLaufen noch nicht konfiguriert** (nur Bridge Control) | Es ist keine WinLaufen-Adresse eingetragen; Sprecher-Web versucht keine Verbindung. | „Auf einem anderen Computer“ gewählt, Adresse leer. | Adresse des WinLaufen-PCs eintragen und speichern. |
@@ -673,7 +734,8 @@ hält und dass Sie nichts von Hand nachstarten müssen.
 |---|---|
 | Bridge Control zeigt „Keine Verbindung zur Bridge seit …“ | Sprecher-Web läuft nicht oder sein Rechner ist nicht erreichbar. Rechner und Netzwerk prüfen; die Seite verbindet selbst wieder. Technische Prüfung: [Betriebszustand prüfen](INSTALLATION.md#betriebszustand-prüfen). |
 | Ergebnisanzeige am Rechner selbst erreichbar, aus dem WLAN nicht | Gleiches Netzwerk? Steht in Bridge Control unter den Adressen ein Hinweis, folgen Sie ihm. Trennt das WLAN die Geräte voneinander, ein anderes WLAN nehmen. [Netzwerkhilfe](INSTALLATION.md#fehlerdiagnose). |
-| Zeit läuft, aber keine Ergebnisse | WinLaufen hat noch keinen Ergebnisstand gesendet. Erscheint mit dem ersten Zieleinlauf. |
+| Verbunden, aber keine Ergebnisse | Das Programm hat noch keinen Ergebnisstand gesendet. Erscheint mit dem ersten Zieleinlauf oder dem ersten bestätigten Sprung. |
+| Ergebnisse des vorigen Wettkampfs stehen noch da | **Neuer Wettkampf …** in Bridge Control ([Mehrere Wettkämpfe](#mehrere-wettkämpfe-nacheinander)). |
 | Wettkampfzeit steht still, Status „Daten aktuell“ | Sollte nicht auftreten. Ergebnisanzeige einmal neu laden und den Zustand melden. |
 | Speichern fragt nach einem Passwort, das fehlt | Siehe [Passwort](#passwort). |
 | Adresse eingetragen, Speichern schlägt fehl | Im Adressfeld steht nur die IPv4-Adresse oder der Rechnername, ohne `http://` und ohne Port. |
@@ -714,8 +776,8 @@ Unter Windows: Startmenü → **Sprecher-Web – aktualisieren**. Nach einer
 Rückfrage lädt es die neue Version und startet den Setup-Assistenten.
 Einstellungen, Passwort und Startliste bleiben erhalten. Aktualisieren Sie nicht
 während eines Wettkampfs: Die Live-Anzeige ist dabei etwa eine Minute
-unterbrochen. Vorher in WinLaufen **Abwicklung → Sprecher-PC… → Trennen**,
-danach wieder **Verbinden**. Offene Seiten danach einmal neu laden.
+unterbrochen. Vorher in WinLaufen oder WinSpringen **Abwicklung → Sprecher-PC…
+→ Trennen**, danach wieder **Verbinden**. Offene Seiten danach einmal neu laden.
 
 Unter Linux, und wenn zusätzlich ein Server im Internet läuft:
 [Upgrade](INSTALLATION.md#3-upgrade).

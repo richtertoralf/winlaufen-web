@@ -325,7 +325,7 @@ class WebViewerContractTest {
         assertTrue(html.contains("<title>Live-Ergebnisse · Sprecher-Web</title>"),
                 "the browser tab names the surface and the product");
         assertTrue(html.contains(
-                        "<span class=\"brand\">Sprecher-Web<span>Live-Ergebnisse aus WinLaufen</span></span>"),
+                        "<span class=\"brand\">Sprecher-Web<span>Live-Ergebnisse aus WinLaufen und WinSpringen</span></span>"),
                 "the header names the product and where the shown data comes from");
         assertFalse(html.contains("WinLaufen Sprecher Web"), "the former product name is gone");
         assertFalse(html.contains("WinLaufen Web"), "the former ambiguous product name is gone");

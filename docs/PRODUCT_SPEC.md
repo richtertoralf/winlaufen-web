@@ -21,7 +21,7 @@ Verbindliche sichtbare Benennung:
 | Ort | Text |
 |---|---|
 | Produktname | Sprecher-Web |
-| Untertitel der öffentlichen Live-Oberfläche | Live-Ergebnisse aus WinLaufen |
+| Untertitel der öffentlichen Live-Oberfläche | Live-Ergebnisse aus WinLaufen und WinSpringen |
 | Browsertitel der öffentlichen Oberfläche | Live-Ergebnisse · Sprecher-Web |
 | Browsertitel der Veranstalteroberfläche | Bridge Control · Sprecher-Web |
 

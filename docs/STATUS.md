@@ -37,8 +37,9 @@ zeichnet auf Wunsch auf, was WinLaufen sendet:
 Unter Windows ist 0.6.1 vor dem Tag als Upgrade über 0.6.0 mit dem originalen
 WinLaufen 21.0 geprüft
 ([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-061-12122026)). Eine
-Nachmeldung in eine neue Klasse verwirft weiterhin die Tabellen der übrigen
-Klassen (#262).
+Nachmeldung in eine neue Klasse verwirft die Tabellen der übrigen Klassen. Das
+bleibt so: Im Skisport ändert sich die Startliste ab dem ersten Start nicht
+mehr.
 
 Der Vertrag zwischen Bridge und Live Server ist unverändert; von 0.5.5 aus ist
 die Reihenfolge beim Aktualisieren frei
