@@ -3,6 +3,7 @@ package de.winlaufen.web.bridge.source.winlaufen;
 import de.winlaufen.web.bridge.state.CanonicalStateStore;
 import de.winlaufen.web.contract.SourceHealth;
 
+import java.io.BufferedInputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -203,8 +204,11 @@ public final class WinLaufenClient implements AutoCloseable {
         // still a receiver for the source, and WinSpringen then skips packets of other receivers.
         connection.setSoTimeout(HEADER_TIMEOUT_MS);
         keepAlive(connection);
-        InputStream input = recorder == null ? connection.getInputStream()
-                : recorder.record(connection.getInputStream());
+        InputStream received = connection.getInputStream();
+        InputStream recorded = recorder == null ? received : recorder.record(received);
+        // #26: the deserializer reads a few bytes at a time; behind a buffer the recording sees the
+        // reads from the network, so its .times file gets one line per arrival, not per byte.
+        InputStream input = recorded == received ? received : new BufferedInputStream(recorded, 8192);
         try {
             read(targetHost, connection, input);
         } finally {

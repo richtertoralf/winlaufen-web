@@ -67,7 +67,10 @@ class RecordingReplayTest {
             CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
             try (WinLaufenClient client = new WinLaufenClient("localhost", server.getLocalPort(), store, recorder)) {
                 client.start();
-                await(() -> (".bin, gelesen bis Byte " + sent.length).equals(suffix(recorder.position())));
+                List<String> expected = tables(sent);
+                // The recording reads ahead of the deserializer, so the tables decide when all is in.
+                await(() -> expected.equals(tables(store)));
+                assertEquals(".bin, gelesen bis Byte " + sent.length, suffix(recorder.position()));
                 assertNotNull(client.diagnostics().recording());
                 assertEquals(recordings.toString(), client.diagnostics().recordingDirectory());
             } finally {
@@ -78,7 +81,8 @@ class RecordingReplayTest {
             assertArrayEquals(sent, Files.readAllBytes(recorded));
             List<String> times = Files.readAllLines(only(recordings, ".times"));
             assertEquals(sent.length + "", times.getLast().split(" ")[0]);
-            assertEquals(tables(sent), tables(store.get().state().competition()));
+            // One line per read from the network, not per read of the deserializer (a few bytes each).
+            assertTrue(times.size() < 200, "lines in .times: " + times.size());
         }
     }
 
@@ -96,10 +100,10 @@ class RecordingReplayTest {
             CanonicalStateStore store = new CanonicalStateStore(PresentationConfig.defaults(), null);
             try (WinLaufenClient client = new WinLaufenClient("localhost", port, store, recorder)) {
                 client.start();
-                await(() -> (".bin, gelesen bis Byte " + original.length).equals(suffix(recorder.position())));
+                List<String> expected = tables(original);
+                await(() -> expected.equals(tables(store)));
             }
             assertArrayEquals(original, Files.readAllBytes(only(again, ".bin")), "the same bytes again");
-            assertEquals(tables(original), tables(store.get().state().competition()));
         } finally {
             replay.destroy();
         }
@@ -165,6 +169,11 @@ class RecordingReplayTest {
 
     private static List<String> tables(byte[] stream) throws Exception {
         return tables(competition(stream));
+    }
+
+    private static List<String> tables(CanonicalStateStore store) {
+        Competition competition = store.get().state().competition();
+        return competition == null ? List.of() : tables(competition);
     }
 
     /** The competition a bridge builds from the stream read directly, without a socket. */
