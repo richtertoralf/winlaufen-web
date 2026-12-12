@@ -207,6 +207,53 @@ Wie die Web View sie umsetzt, beschreiben [§10](#10-web-view) und
 [§13](#13-verbindungszustand) ([#188](https://github.com/richtertoralf/winlaufen-web/issues/188)). Ob Zuschauer sie ohne Anleitung bedienen,
 zeigt erst ein Versuch mit echten Personen ([#208](https://github.com/richtertoralf/winlaufen-web/issues/208)).
 
+### Einsatzrealität und Verhältnismäßigkeit
+
+Produktgrundsatz, festgelegt vom Produktverantwortlichen am 12.12.2026, im
+Wortlaut; ausgelassen ist nur, was die unten genannten Stellen schon regeln:
+
+> Sprecher-Web ergänzt WinLaufen und WinSpringen im realen Wettkampfbetrieb.
+> Die Anwendungen sind über Jahrzehnte gewachsen und ermöglichen
+> Sportvereinen die eigenständige und kostengünstige Organisation
+> unterschiedlichster Wettkämpfe.
+>
+> Typische Einsatzorte sind Vereinswettkämpfe, regionale Meisterschaften,
+> Nachwuchswettkämpfe und nationale Wettbewerbe. Die Organisation erfolgt
+> vielfach durch ehrenamtliche Helfer und erfahrene Zeitnehmer mit begrenzten
+> personellen, technischen und finanziellen Ressourcen. Sprecher-Web soll
+> diese bewährten Strukturen unterstützen, nicht ersetzen.
+>
+> - Möglichst alle bereits vorhandenen und zur Veröffentlichung vorgesehenen
+>   Wettkampfdaten für Sprecher, Zuschauer, Veranstalter und
+>   Medienproduktionen über die gemeinsamen Datenwege nutzbar machen.
+> - Wiederkehrende Tätigkeiten automatisieren und den Zeitnehmer entlasten.
+> - Seltene Ausnahmesituationen mit einfachen, verständlichen und
+>   zuverlässigen Bedienmöglichkeiten beherrschbar machen, sofern zumutbar.
+> - Bekannte Grenzen der Herstellerprogramme akzeptieren, sofern sie den
+>   vorgesehenen Einsatz nicht wesentlich beeinträchtigen.
+> - Keine zusätzliche Komplexität für theoretische Anforderungen ohne
+>   nachgewiesenen praktischen Bedarf schaffen.
+>
+> Bei Erweiterungen, Fehlern und Untersuchungsaufträgen sind Häufigkeit,
+> konkrete Auswirkungen, bestehende Bedienmöglichkeiten, praktischer Nutzen
+> und langfristiger Wartungsaufwand gemeinsam zu betrachten. Schwerwiegende
+> Fehler wie erheblicher Datenverlust, falsche Ergebnisdarstellungen und
+> Sicherheitsprobleme sind unabhängig von ihrer Häufigkeit gesondert zu
+> bewerten. Tests sollen typische vollständige Wettkampfabläufe und
+> realistische Betriebsstörungen abdecken; seltene Sonderfälle gezielt, wenn
+> Risiko, Auswirkungen oder konkreter Bedarf dies rechtfertigen.
+>
+> Ziel ist nicht die vollständige technische Beherrschung jeder denkbaren
+> Wettkampfsituation, sondern eine zuverlässige, verständliche und wartbare
+> Anwendung mit größtmöglichem Nutzen für den tatsächlichen Sportbetrieb.
+
+Die einfache Installation und Nutzung regelt
+[Minimale Komplexität für den Veranstalter](#minimale-komplexität-für-den-veranstalter),
+die Datenhoheit der Herstellerprogramme der Anfang dieses Abschnitts. Welche
+Grenzen akzeptiert sind, etwa ein Lauf über Mitternacht und höchstens 2000
+Teilnehmer, steht in [PRIORITAETEN.md](PRIORITAETEN.md) und
+[#227](https://github.com/richtertoralf/winlaufen-web/issues/227).
+
 ## 3. Unterstützte Deployment-Topologie
 
 Die Bridge muss beide normalen Deployment-Varianten unterstützen.

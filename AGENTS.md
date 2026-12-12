@@ -56,6 +56,27 @@ Dokumente des betroffenen Bereichs, nicht alle.
   wenn der Auftrag sie umfasst.
 - Größere Verbesserungen als Folgeauftrag vorschlagen.
 
+## Praxisorientierte Entwicklung
+
+- Entwicklungsaufwand, Testumfang und technische Komplexität stehen in einem
+  angemessenen Verhältnis zum praktischen Nutzen.
+- Vor der Bearbeitung eines Sonderfalls seine tatsächliche Häufigkeit und
+  seine Auswirkung im Wettkampfbetrieb bewerten. Technische
+  Reproduzierbarkeit allein begründet keine hohe Priorität. Ist die
+  Praxisrelevanz unbekannt, das kenntlich machen.
+- Schwere Fehler, insbesondere erheblicher Datenverlust, falsche
+  Ergebnisdarstellung und Sicherheitsprobleme, unabhängig von ihrer
+  Häufigkeit gesondert bewerten.
+- Für seltene Ausnahmesituationen eine einfache, zuverlässige Bedienerlösung
+  einem komplexen Automatismus vorziehen, sofern die Auswirkungen vertretbar
+  sind.
+- Bekannte und bewusst akzeptierte Systemgrenzen respektieren.
+- Maßstab sind Einsatzrealität und Produktziele in
+  [PRODUCT_SPEC.md §2](docs/PRODUCT_SPEC.md#einsatzrealität-und-verhältnismäßigkeit)
+  und die Prioritäten in `docs/PRIORITAETEN.md`. Die Bewertung trifft, wer
+  die Aufgabe bearbeitet; sie ist keine zusätzliche Freigabe. Der Prüfumfang
+  richtet sich weiter auch nach Risiko und Folgen einer Änderung.
+
 ## Gemeinsame Regeln
 
 Gemeinsam beschlossene Regeln der Produktfamilie. **Heute** beschreibt den
