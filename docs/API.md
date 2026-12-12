@@ -153,8 +153,10 @@ einer Klasse: `headers` mit den Spaltenüberschriften, `rows` mit den Zeilen,
 alle Zellen als Zeichenketten wie in WinLaufen. Die Spalten hängen von
 Wettkampfart und Sportart ab. Ein Laufwettkampf liefert etwa `Rang`, `StNr`,
 `Name, Vorname`, `Verein`, `Vbd`, `Laufzeit`, `Rückstand`, ein Biathlon
-zusätzlich `Schießen` und `Gesamtzeit` statt `Laufzeit`. Eine Anwendung sucht
-Spalten deshalb über die Überschrift, nicht über die Position.
+zusätzlich `Schießen` und `Gesamtzeit` statt `Laufzeit`. Ein DSV-Sprint
+liefert die Heats in `H1`, `H2`, … als „Platz/Gruppe“
+([Protokoll](WINLAUFEN_PROTOCOL.md#dsv-sprint-heats-in-h1h3)). Eine Anwendung
+sucht Spalten deshalb über die Überschrift, nicht über die Position.
 
 Die Zelle `Schießen` enthält je Schießeinlage die Fehlerzahl, getrennt durch
 Leerzeichen, mit allen Leerzeichen unverändert

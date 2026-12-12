@@ -561,6 +561,25 @@ Läufer einer Staffel und die Zeitnahmen eines Standardwettkampfs:
   - Andere Wettkampfarten: „Runde/Durchgang 1, 2, …“, bis ihre Bedeutung
     belegt ist.
 
+**DSV-Sprint (#203):** WinLaufen meldet die Runde dort immer als 0 und liefert
+die Heats in den Spalten `H1`, `H2`, … als „Platz/Gruppe“ des jeweiligen Heats
+([Protokoll](WINLAUFEN_PROTOCOL.md#dsv-sprint-heats-in-h1h3)). Das gilt für
+„DSV-Sprint“ und „DSV-Sprint mit FF“. Die Auswahl neben der Klasse heißt dann
+„Heat“ und bietet „Prolog“ und jeden Heat an, der schon ein Ergebnis hat:
+
+- „Prolog“ zeigt die Tabelle, wie WinLaufen sie liefert. Ohne Wahl, oder wenn
+  der gewählte Heat in einer Klasse noch kein Ergebnis hat, gilt sie.
+- Ein Heat zeigt je Gruppe eine Zeile „Heat 2 · Gruppe 1“ und darunter die
+  Personen nach ihrem Platz: `Platz`, `StNr`, Name, Verein, Vbd und Nation.
+  Wer in diesem Heat `-/-` hat, fehlt. Rang, Zeit und Rückstand gehören zum
+  Prolog und stehen im Heat nicht.
+- Grundlage ist immer die jüngste Tabelle. Nach einer Korrektur bildet
+  WinLaufen die Gruppen späterer Heats neu. Die Anzeige folgt dem, auch wenn
+  jemand dann in einer anderen Gruppe steht als der, in der er gelaufen ist.
+- Berechnet wird nichts, auch keine Gruppe und kein Platz. LIVE zeigt die
+  Tabelle, wie WinLaufen sie liefert. Die Finalläufe des KO-Sprints kommen
+  nicht über die Schnittstelle.
+
 ### Startliste
 
 Die Ansicht zeigt die Startliste, die der Veranstalter in Bridge Control

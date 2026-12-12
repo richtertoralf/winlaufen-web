@@ -74,7 +74,9 @@ LIVE folgt automatisch der Klasse, aus der WinLaufen zuletzt ein Ergebnis
 gemeldet hat; unter Ergebnisse wählen Sie eine Klasse selbst aus. Liefert
 WinLaufen mehrere Durchgänge, etwa die Heats eines Techniksprints, die Läufer
 einer Staffel oder Zwischenzeiten, wählen Sie unter Ergebnisse daneben auch den
-Durchgang; LIVE zeigt immer den zuletzt gemeldeten. Beim Skispringen aus
+Durchgang; LIVE zeigt immer den zuletzt gemeldeten. Beim DSV-Sprint wählen
+Sie dort „Prolog“ oder einen Heat; ein Heat zeigt die Gruppen mit dem Platz
+jeder Person, wie WinLaufen sie gerade berechnet hat. Beim Skispringen aus
 WinSpringen heißen sie „Durchgang 1“ und „Durchgang 2“; Name und Total
 bleiben auf dem Telefon sichtbar, die Weiten so lange wie möglich, Verein, km/h, Wind und Luke stehen dort in
 den Teilnehmerdetails. Der aktuelle

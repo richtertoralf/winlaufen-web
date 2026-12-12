@@ -20,6 +20,8 @@ let liveClassIndex = null;
 let resultsClassIndex = null;
 // #189: die in Ergebnisse gewaehlte Runde (roundOrHeat); null heisst die zuletzt gelieferte.
 let resultsRound = null;
+// #203: der im DSV-Sprint gewaehlte Heat (1, 2, …); null heisst Prolog, die Tabelle wie geliefert.
+let resultsHeat = null;
 let renderedClasses = null;
 let publicationRevision = -1;
 const health = document.querySelector('#health');
@@ -64,7 +66,12 @@ document.querySelectorAll('.tabs button').forEach(button => button.addEventListe
 }));
 select.addEventListener('change', () => { resultsClassIndex = Number(select.value); renderResults(); });
 const roundSelect = document.querySelector('#round-select');
-roundSelect.addEventListener('change', () => { resultsRound = Number(roundSelect.value); renderResults(); });
+roundSelect.addEventListener('change', () => {
+  // #203: Im DSV-Sprint waehlt dieselbe Auswahl den Heat ("H1", …) oder den Prolog ("").
+  if (roundSelect.dataset.mode === 'heats') resultsHeat = roundSelect.value ? Number(roundSelect.value.slice(1)) : null;
+  else resultsRound = Number(roundSelect.value);
+  renderResults();
+});
 
 // Technische Einzelheiten nur auf Antippen (#188): das Statussymbol oeffnet und schliesst die Tafel,
 // Escape und ein Tippen daneben schliessen sie.
@@ -234,6 +241,8 @@ function currentRow(item) {
  */
 function renderResults() {
   const item = state?.competition?.classes.find(value => value.index === resultsClassIndex);
+  const heats = groupHeats(item?.snapshot);
+  if (heats.length) { renderGroupHeats(item, heats); return; }
   const rounds = item?.rounds || [];
   const shown = (resultsRound !== null && rounds.find(round => round.roundOrHeat === resultsRound)) || item?.snapshot;
   const picker = roundSelect.parentElement;
@@ -244,6 +253,7 @@ function renderResults() {
     const signature = JSON.stringify([roundLabel(), rounds.map(round => round.roundOrHeat)]);
     if (signature !== roundSelect.dataset.signature) {
       roundSelect.dataset.signature = signature;
+      roundSelect.dataset.mode = 'rounds';
       roundSelect.replaceChildren(...rounds.map(round =>
         new Option(`${roundLabel()} ${displayRoundOrHeat(round.roundOrHeat)}`, round.roundOrHeat)));
     }
@@ -251,6 +261,53 @@ function renderResults() {
   }
   snapshotTable(document.querySelector('#results-table'), item && {index: item.index, snapshot: shown}, -1,
     'Noch keine Ergebnisdaten verfügbar.');
+}
+
+// #203: Im DSV-Sprint bleibt die Runde 0. WinLaufen liefert die Heats in den Spalten H1, H2, …
+// als "Platz/Gruppe" des jeweiligen Heats; "-/-" heisst kein Ergebnis. Das ist der aktuelle
+// Rechenstand von WinLaufen: Nach einer Korrektur bildet es die Gruppen spaeterer Heats neu.
+const GROUP_HEAT_COMPETITIONS = new Set(['DSV-Sprint', 'DSV-Sprint mit FF']);
+const PLACE_AND_GROUP = /^(\d+)\/(\d+)$/;
+/** Die Heats einer Tabelle des DSV-Sprints, die schon ein Ergebnis haben, mit ihrer Spalte. */
+function groupHeats(snapshot) {
+  if (!snapshot || !GROUP_HEAT_COMPETITIONS.has(state.competition?.type?.trim())) return [];
+  return snapshot.headers.flatMap((header, column) => {
+    const heat = /^H(\d+)$/.exec(header);
+    return heat && snapshot.rows.some(row => PLACE_AND_GROUP.test(row[column] ?? ''))
+      ? [{heat: Number(heat[1]), column}] : [];
+  });
+}
+/**
+ * Ergebnisse eines DSV-Sprints (#203). "Prolog" zeigt die Tabelle, wie WinLaufen sie liefert. Ein
+ * Heat zeigt je Gruppe die Personen nach ihrem Platz, immer aus der juengsten Tabelle; wer dort
+ * "-/-" hat, fehlt. Berechnet wird nichts. Rang, Zeit und Rueckstand gehoeren zum Prolog und
+ * stehen deshalb nicht im Heat.
+ */
+function renderGroupHeats(item, heats) {
+  roundSelect.parentElement.hidden = false;
+  document.querySelector('#round-label').textContent = 'Heat';
+  const signature = JSON.stringify(['heats', heats.map(value => value.heat)]);
+  if (signature !== roundSelect.dataset.signature) {
+    roundSelect.dataset.signature = signature;
+    roundSelect.dataset.mode = 'heats';
+    roundSelect.replaceChildren(new Option('Prolog', ''),
+      ...heats.map(value => new Option(`Heat ${value.heat}`, `H${value.heat}`)));
+  }
+  const shown = heats.find(value => value.heat === resultsHeat);
+  roundSelect.value = shown ? `H${shown.heat}` : '';
+  const target = document.querySelector('#results-table');
+  if (!shown) { snapshotTable(target, item, -1, 'Noch keine Ergebnisdaten verfügbar.'); return; }
+  const snapshot = item.snapshot;
+  const columns = snapshot.headers.map((header, index) => ({header, index})).filter(column =>
+    (column.header === 'StNr' || NAME_HEADERS.includes(column.header) || ORIGIN_HEADERS.includes(column.header))
+    && visibleColumn(column.header));
+  const entries = snapshot.rows.flatMap(row => {
+    const value = PLACE_AND_GROUP.exec(row[shown.column] ?? '');
+    return value ? [{place: value[1], group: value[2], row}] : [];
+  }).sort((a, b) => Number(a.group) - Number(b.group) || Number(a.place) - Number(b.place));
+  renderTable(target, `${item.index}|H${shown.heat}`, ['Platz', ...columns.map(column => column.header)],
+    entries.map(entry => [entry.place, ...columns.map(column => entry.row[column.index] ?? '')]), -1, false,
+    entries.map(entry => `Heat ${shown.heat} · Gruppe ${entry.group}`));
 }
 function visibleColumn(header) {
   if (header === 'Verein') return display.showClub;
@@ -260,7 +317,7 @@ function visibleColumn(header) {
   return true;
 }
 const NUMERIC_COLUMNS = new Set([
-  'Rang', 'StNr', 'Startzeit', 'Jahrgang', 'Strecke',
+  'Rang', 'Platz', 'StNr', 'Startzeit', 'Jahrgang', 'Strecke',
   'Schießen', 'Laufzeit', 'Gesamtzeit', 'Rückstand',
   '1. Weite', '2. Weite', 'Total', 'km/h', 'Wind', 'Luke'
 ]);
@@ -289,10 +346,11 @@ const ORIGIN_HEADERS = ['Verein', 'Vbd', 'Nation'];
 function columnRoles(headers) {
   const name = NAME_HEADERS.find(header => headers.includes(header));
   const time = TIME_HEADERS.find(header => headers.includes(header));
-  const rank = headers.includes('Rang');
+  // #203: "Platz" ist der Platz in einem Heat des DSV-Sprints, aus "Platz/Gruppe" von WinLaufen.
+  const rank = headers.includes('Rang') || headers.includes('Platz');
   return headers.map(header => {
     if (header === name) return 'name';
-    if (header === 'Rang' || header === 'Startzeit') return 'lead';
+    if (header === 'Rang' || header === 'Platz' || header === 'Startzeit') return 'lead';
     if (header === time) return 'time';
     if (header === 'Rückstand') return time ? 'gap' : 'keep';
     if (header === 'Name, Vorname' && name === 'Staffel') return 'runner';
@@ -346,9 +404,10 @@ const openDetails = new Set();
 /**
  * Zeichnet eine Tabelle neu und behaelt gewaehlte Stufe und geoeffnete Details. In einer
  * Ergebnistabelle (pinLeader) bleibt die erste Zeile, wie WinLaufen sie liefert, also der
- * Fuehrende, beim Scrollen unter den Spaltenkoepfen stehen (#188).
+ * Fuehrende, beim Scrollen unter den Spaltenkoepfen stehen (#188). Mit groups (#203) beginnt
+ * jede Gruppe mit einer Zeile, die sie nennt.
  */
-function renderTable(target, classKey, headers, rows, highlighted, pinLeader = false) {
+function renderTable(target, classKey, headers, rows, highlighted, pinLeader = false, groups = null) {
   const roles = columnRoles(headers);
   const node = document.createElement('table');
   node.classList.toggle('pin-leader', pinLeader);
@@ -364,6 +423,13 @@ function renderTable(target, classKey, headers, rows, highlighted, pinLeader = f
   const bib = Math.max(roles.indexOf('bib-paired'), roles.indexOf('bib'));
   const name = roles.indexOf('name');
   rows.forEach((row, index) => {
+    if (groups && groups[index] !== groups[index - 1]) {
+      const heading = body.insertRow();
+      heading.className = 'group-head';
+      const cell = heading.insertCell();
+      cell.colSpan = headers.length + 1;
+      cell.textContent = groups[index];
+    }
     const tr = body.insertRow();
     if (index === highlighted) { tr.className = 'current'; tr.setAttribute('aria-current', 'true'); }
     // Geoeffnete Details haengen am Teilnehmer: StNr, sonst Name, sonst Position in der Liste.
@@ -473,7 +539,7 @@ function applyDetails(target) {
   const meta = tables.get(target.id);
   meta.node.querySelectorAll('tr.details').forEach(row => row.remove());
   let any = false;
-  meta.node.querySelectorAll('tbody tr').forEach((tr, index) => {
+  meta.node.querySelectorAll('tbody tr:not(.group-head)').forEach((tr, index) => {
     const values = hiddenValues(meta, meta.rows[index]);
     const open = values.length > 0 && openDetails.has(tr.dataset.key);
     tr.classList.toggle('has-details', values.length > 0);
