@@ -5,12 +5,13 @@ Zielgruppe: Entwickler und Integratoren.
 
 ## 1. Zweck
 
-Sprecher-Web ist eine kleine, quelloffene Bridge für WinLaufen.
+Sprecher-Web ist eine kleine, quelloffene Bridge für WinLaufen und WinSpringen.
 
-Es ist **keine Web-Version der Wettkampfsoftware WinLaufen**. Die Anwendung
-verbindet sich read-only mit der bestehenden Sprecher-PC-Schnittstelle des
-WinLaufen-PCs und stellt die dort gelieferten Live-Ergebnisdaten in einer
-modernen, responsiven Browseroberfläche bereit.
+Es ist **keine Web-Version der Wettkampfsoftware WinLaufen oder WinSpringen**.
+Die Anwendung verbindet sich read-only mit der bestehenden
+Sprecher-PC-Schnittstelle des WinLaufen- oder WinSpringen-PCs und stellt die
+dort gelieferten Live-Ergebnisdaten in einer modernen, responsiven
+Browseroberfläche bereit.
 
 Der sichtbare Produktname ist **Sprecher-Web**, angelehnt an den etablierten
 WinLaufen-„Sprecher-PC". Die beiden sichtbaren Oberflächen heißen
@@ -45,18 +46,22 @@ Anwendungen. Die README sagt das in einem Satz.
 
 WinSpringen/NK heißt in der Anwenderdoku einfach „WinSpringen“. Es gibt dafür
 keinen eigenen Produktnamen und keine eigenen Einrichtungsschritte: Die Quelle
-wird wie WinLaufen über die Sprecher-PC-Schnittstelle verbunden.
+wird wie WinLaufen über die Sprecher-PC-Schnittstelle verbunden. Wo diese
+Spezifikation WinLaufen als Quelle nennt, gilt sie für WinSpringen ebenso.
+Abweichungen nennt sie ausdrücklich: WinSpringen sendet keine Uhr
+([§13](#13-verbindungszustand)), eine Startliste daraus gibt es noch nicht
+(#243), und der Sprungwettkampf hat eigene Spalten ([§5](#5-unterstützte-sportarten)).
 
 Die Open-Source-Version soll einfach genug sein, dass Sportvereine sie ohne
 zusätzliche Serverinfrastruktur und ohne laufende Kosten einsetzen können.
 
 ## 2. Produktprinzip
 
-WinLaufen bleibt das autoritative Wettkampfsystem.
+WinLaufen bleibt das autoritative Wettkampfsystem, ebenso WinSpringen.
 
 Sprecher-Web:
 
-- liest Daten aus WinLaufen,
+- liest Daten aus WinLaufen oder WinSpringen,
 - normalisiert den empfangenen State,
 - verteilt vollständige kanonische Snapshots an konfigurierte Live Server,
 - veröffentlicht den Published State über HTTP und WebSocket des Live Servers,
@@ -238,24 +243,30 @@ Rechner; siehe [INSTALLATION.md](INSTALLATION.md).
 
 ## 4. Unterstützte Plattformen
 
-v0.1:
-
-- Windows x64
+- Windows x64 (Windows 11)
 - Linux amd64 und arm64 (Debian, Ubuntu 24.04/26.04, Raspberry Pi OS)
+
+Releasepakete gibt es für Windows x64 und Linux amd64; auf ARM gilt der Weg
+über den Quellcode ([INSTALLATION.md](INSTALLATION.md#unterstützte-plattformen)).
 
 Der Code muss plattformneutral bleiben, wo immer das technisch möglich ist.
 
-## 5. Unterstützte Sportarten in v0.1
+## 5. Unterstützte Sportarten
 
 Verifiziert und unterstützt:
 
-- Laufwettkämpfe
-- Biathlon
+- Laufwettkämpfe aus WinLaufen, auch Staffel, Techniksprint, Alpine
+  Fahrformen und Target Sprint; beim DSV-Sprint seit 0.6.1 die Heats je
+  Gruppe in den Ergebnissen (#203). Die
+  Finalläufe des KO-Sprints und die Startaufstellung einer Gruppe vor dem
+  Start kommen nicht über die Schnittstelle.
+- Biathlon aus WinLaufen
 - Skispringen aus WinSpringen (Sprungwettkampf), seit 0.6.0 in LIVE und
   Ergebnissen; belegt mit Mitschnitten der Herstellerdemo (#225). Eine
-  Startliste aus WinSpringen gibt es noch nicht (#243). Der Langlauf der
-  Nordischen Kombination ist ein eigener Wettkampf mit eigenen Startnummern;
-  Sprung und Lauf werden nicht verbunden.
+  Startliste aus WinSpringen gibt es noch nicht (#243). Teamspringen und
+  NK-Team sind nicht geprüft. Der Langlauf der Nordischen Kombination ist ein
+  eigener Wettkampf mit eigenen Startnummern; Sprung und Lauf werden nicht
+  verbunden.
 
 Was WinSpringen nicht liefert (Haltungsnoten, Punkte je Sprung, Wind- und
 Lukenpunkte, Uhr), zeigt Sprecher-Web nicht und berechnet es nicht.
@@ -758,6 +769,9 @@ Die WinLaufen-Uhr ist autoritativ, aber optional: WinLaufen überträgt sie nur
 „ggf.“ (Handbuch Kap. 3.7.6). Verbindung und Wettkampfzeit sind deshalb
 getrennt (#115, Entscheidung vom 02.12.2026); die Regeln stehen in
 [WINLAUFEN_PROTOCOL.md](WINLAUFEN_PROTOCOL.md#gemeinsame-uhr--und-heartbeat-semantik).
+WinSpringen sendet nie eine Uhr
+([Protokoll](WINLAUFEN_PROTOCOL.md#winspringen)); verbunden ohne
+Wettkampfzeit ist dort der Normalfall und kein Fehler.
 
 Zu unterscheiden sind:
 

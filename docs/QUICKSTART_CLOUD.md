@@ -26,6 +26,8 @@ WinLaufen-PC  ->  Bridge im Vereinsnetz  ->  Cloud-Server  ->  Zuschauer
                   (Ihr Notebook)             (gemietet)        (Browser)
 ```
 
+Für WinSpringen gilt dasselbe; dann steht der WinSpringen-PC am Anfang.
+
 Der Cloud-Server bekommt die Rolle (Installationsprofil) **Presentation Node**. Ihre Bridge im
 Vereinsnetz bleibt, wie sie ist, und schickt die Ergebnisse von sich aus dorthin.
 
@@ -206,7 +208,7 @@ Ob der einfache Betrieb reicht, entscheiden Sie als Betreiber.
 | Ziel bleibt „Nicht erreichbar" | TCP 44441 in der Firewall des Anbieters nicht freigegeben |
 | Ziel bleibt „Wartet auf Freigabe am Live Server" | Auf dem Cloud-Server `sudo winlaufen-web --approve <Kennung>` ausführen (Schritt 6) |
 | Ziel lässt sich nicht speichern | Adresse mit `http://` oder Port eingetragen — nur die IP-Adresse eintragen |
-| Seite bleibt leer | Die Bridge hat noch keine Verbindung zu WinLaufen; siehe [Bedienerhandbuch, WinLaufen freigeben](BEDIENERHANDBUCH.md#winlaufen-freigeben) |
+| Seite bleibt leer | Die Bridge hat noch keine Verbindung zu WinLaufen oder WinSpringen; siehe [Bedienerhandbuch, WinLaufen freigeben](BEDIENERHANDBUCH.md#winlaufen-freigeben) |
 
 Weitere Hilfe: [BEDIENERHANDBUCH.md](BEDIENERHANDBUCH.md),
 [INSTALLATION.md](INSTALLATION.md) und [DEVELOPMENT.md](DEVELOPMENT.md).
