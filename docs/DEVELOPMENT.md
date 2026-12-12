@@ -212,6 +212,11 @@ fest auf TCP 4444. Auf einem Rechner, auf dem WinLaufen läuft, gehört dieser
 Port WinLaufen; dort läuft die Wiedergabe deshalb auf einem anderen Rechner mit
 `--bind 0.0.0.0`.
 
+Die Bridge nimmt eine Wiedergabe wie neue Daten von WinLaufen. Hat sie schon
+einen Stand, kann eine Wiedergabe ab dem ersten Byte die Einlaufhinweise ein
+zweites Mal auslösen. Für einen sauberen Ausgangsstand vorher in Bridge Control
+**Neuer Wettkampf …** wählen.
+
 Format einer Rohdatenaufzeichnung:
 
 - `winlaufen-<UTC-Zeit>.bin`: die empfangenen Bytes einer Verbindung,

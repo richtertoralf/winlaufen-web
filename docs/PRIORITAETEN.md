@@ -5,7 +5,7 @@
 - #246: Eine Startzeit ohne führende Null gilt beim Reimport nicht mehr als geändert.
 - #254: Sprecher-Web erkennt einen Wettkampfwechsel nicht mehr selbst. Eine geänderte Klassenliste, Wettkampf- oder Auswertungsart leert die Einlaufhinweise nicht mehr, das tut nur „Neuer Wettkampf“.
 - #203, Teil DSV-Sprint (#258): Die Ergebnisse zeigen bei DSV-Sprint und DSV-Sprint mit FF jeden Heat je Gruppe, nach dem Einlauf aus `H1`–`H3`.
-- #26 (#259): Die Bridge zeichnet die Daten von WinLaufen auf Wunsch unverändert auf, für den nächsten Feldtest; dazu ein Programm, das eine Aufzeichnung wiedergibt. Die Prüfung unter Windows steht aus.
+- #26 (#259): Die Bridge zeichnet die Daten von WinLaufen auf Wunsch unverändert auf, für den nächsten Feldtest; dazu ein Programm, das eine Aufzeichnung wiedergibt.
 
 ## Danach, in dieser Reihenfolge
 

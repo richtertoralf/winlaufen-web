@@ -7,6 +7,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** #26: the recording of the WinLaufen stream, without a socket. */
 class StreamRecorderTest {
@@ -65,6 +67,22 @@ class StreamRecorderTest {
                 "300 2026-12-12T09:00:00Z",
                 "600 2026-12-12T09:00:01.250Z",
                 "700 2026-12-12T09:00:01.290Z"), Files.readAllLines(temp.resolve(name + ".times")));
+    }
+
+    @Test
+    void onlyTheBridgesAccountCanReadARecording() throws Exception {
+        assumeTrue(temp.getFileSystem().supportedFileAttributeViews().contains("posix"), "POSIX rights only");
+        Path directory = temp.resolve("recordings");
+        StreamRecorder recorder = new StreamRecorder(directory);
+        recorder.enabled(true);
+
+        recorder.record(new ByteArrayInputStream(bytes(10))).readAllBytes();
+        String name = recorder.current();
+        recorder.connectionEnded();
+
+        assertEquals("rwx------", rights(directory));
+        assertEquals("rw-------", rights(directory.resolve(name + ".bin")));
+        assertEquals("rw-------", rights(directory.resolve(name + ".times")));
     }
 
     @Test
@@ -152,6 +170,10 @@ class StreamRecorderTest {
         byte[] value = new byte[size];
         for (int i = 0; i < size; i++) value[i] = (byte) (i * 31 + 7);
         return value;
+    }
+
+    private static String rights(Path path) throws Exception {
+        return PosixFilePermissions.toString(Files.getPosixFilePermissions(path));
     }
 
     private static List<String> files(Path directory) throws Exception {
