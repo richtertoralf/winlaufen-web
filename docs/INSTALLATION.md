@@ -880,11 +880,14 @@ erhalten, **Kommentare und unbekannte Schlüssel gehen verloren**.
   gehört `winlaufen:winlaufen` (`0640` nach der Installation, `0600` nach dem
   ersten Speichern in Bridge Control); `live-server.env` und
   `live-server-bridges` sind `0640 root:winlaufen`, geschrieben nur von root.
+  Die Rohdatenaufzeichnungen enthalten Teilnehmerdaten; die Bridge legt
+  `recordings` mit `0700` und die Dateien darin mit `0600` für `winlaufen` an.
 - Windows: `C:\ProgramData\WinLaufen Web` erbt nicht von `ProgramData` und
   gewährt nur SYSTEM und den Administratoren Zugriff. Alle Dateien darin erben
   das, auch die später von Bridge und Live Server geschriebenen
-  (`bridge.properties`, Freigaben, Startliste, Zustand, Protokolle). Ein
-  Upgrade setzt diese Rechte bei bestehenden Installationen nach.
+  (`bridge.properties`, Freigaben, Startliste, Zustand, Protokolle,
+  Rohdatenaufzeichnungen). Ein Upgrade setzt diese Rechte bei bestehenden
+  Installationen nach.
   `live-server.properties` und `bridge-control-users` haben zusätzlich eigene
   Rechte mit denselben Konten.
 - Kein Secret steht in einer Prozesskommandozeile oder einer Aktion einer

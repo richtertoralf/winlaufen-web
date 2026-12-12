@@ -448,7 +448,9 @@ Testquelle.
   vorausliest, liegt das verworfene Objekt vor dieser Position.
 - **Nur lokal:** Die Dateien enthalten die Teilnehmerdaten aus WinLaufen. Sie
   bleiben auf dem Rechner der Bridge; nichts davon geht an den Live Server.
-  Die Bridge liest sie nie zurück.
+  Die Bridge liest sie nie zurück. Lesen können sie nur das Konto der Bridge
+  und Administratoren
+  ([Berechtigungen](INSTALLATION.md#7-geheimnisse-und-berechtigungen)).
 - **Wiedergabe:** Ein eigenes Programm spielt eine Aufzeichnung als Ersatz für
   WinLaufen aus ([DEVELOPMENT.md](DEVELOPMENT.md#aufzeichnungen-wiedergeben)).
   Die Bridge kennt keinen Wiedergabemodus.

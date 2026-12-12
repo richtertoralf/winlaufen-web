@@ -700,7 +700,9 @@ Sprecher-Web die ältesten. Ausschalten beendet die Aufzeichnung sofort.
 Die Dateien enthalten die Teilnehmerdaten aus WinLaufen. Geben Sie sie nur
 weiter, wenn das erlaubt ist, und löschen Sie sie, wenn sie nicht mehr gebraucht
 werden. Wo der Ordner liegt, steht in
-[Verzeichnisse](INSTALLATION.md#5-verzeichnisse).
+[Verzeichnisse](INSTALLATION.md#5-verzeichnisse). Öffnen können ihn nur
+Administratoren: unter Windows im Explorer mit **Fortsetzen**, unter Linux mit
+`sudo`.
 
 ---
 

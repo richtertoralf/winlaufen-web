@@ -4,10 +4,14 @@ import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.channels.Channels;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -15,6 +19,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -30,6 +35,10 @@ import java.util.TreeMap;
  * <p>All recordings together stay below {@link #LIMIT_BYTES}: the oldest finished ones are deleted
  * for room, and a running one that alone no longer fits ends there. Recording never disturbs the
  * source: a failure to write ends the recording and is reported, the connection goes on.
+ *
+ * <p>The files hold the participant data from WinLaufen, so only the bridge's account may read them:
+ * with POSIX rights the directory gets {@code rwx------} and the files {@code rw-------}. Windows has
+ * no POSIX rights; there they inherit the rights of the data folder.
  */
 public final class StreamRecorder {
     /** Bridge system property naming the directory; without it the directory is beside the config. */
@@ -105,7 +114,7 @@ public final class StreamRecorder {
         if (current != null) current.finish();
         if (!enabled) return input;
         try {
-            current = new Recording(Files.createDirectories(directory));
+            current = new Recording(Files.createDirectories(directory, ownerOnly(directory, "rwx------")));
             problem = null;
             return new Tee(input, current);
         } catch (IOException | RuntimeException failure) {
@@ -194,6 +203,18 @@ public final class StreamRecorder {
         return found;
     }
 
+    private static OutputStream create(Path file) throws IOException {
+        return Channels.newOutputStream(Files.newByteChannel(file,
+                Set.of(StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE),
+                ownerOnly(file, "rw-------")));
+    }
+
+    /** The rights for the bridge's account alone, where the file system has POSIX rights. */
+    private static FileAttribute<?>[] ownerOnly(Path path, String permissions) {
+        if (!path.getFileSystem().supportedFileAttributeViews().contains("posix")) return new FileAttribute<?>[0];
+        return new FileAttribute<?>[] {PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(permissions))};
+    }
+
     /** One connection's recording. Guarded by the recorder. */
     private final class Recording {
         final String name;
@@ -214,10 +235,10 @@ public final class StreamRecorder {
             this.name = name;
             // Read before any file is opened, so a failure here leaves nothing open behind.
             for (long finishedSize : finishedRecordings(name).values()) others += finishedSize;
-            this.stream = Files.newOutputStream(directory.resolve(name + STREAM_SUFFIX));
+            this.stream = create(directory.resolve(name + STREAM_SUFFIX));
             OutputStream index;
             try {
-                index = Files.newOutputStream(directory.resolve(name + TIMES_SUFFIX));
+                index = create(directory.resolve(name + TIMES_SUFFIX));
                 index.write(TIMES_HEADER.getBytes(StandardCharsets.US_ASCII));
             } catch (IOException failure) {
                 stream.close();
