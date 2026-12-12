@@ -94,13 +94,14 @@ body.link-lost #clock,body.link-lost .view{opacity:.5}
 /* Steht statt einer Tabelle nur ein Hinweis darin, traegt der Hinweis den einzigen Rahmen. */
 .table-wrap:has(>.compact-empty){background:none;border:0}
 /* Tabelle und Rahmen sind so breit wie der Inhalt, nie breiter als der Platz (#133). Jede Spalte
-   bekommt so viel, wie ihr laengster Wert braucht; der Platz rechts davon bleibt frei. */
+   bekommt so viel, wie ihr laengster Wert braucht; der Platz rechts davon bleibt frei. 16 px bzw. 13 px
+   auf Telefonen sind die Grundschrift; viewer.js vergroessert sie, wo der Platz es erlaubt (Lesegroesse). */
 table{--cell-pad:10px;border-collapse:collapse;font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums}
 /* Erst zusammenruecken, dann auslagern (#133). Passt die Tabelle nicht, wird der Abstand in den Zellen schmaler, bevor Werte in die Details wandern. */
 table.tight{--cell-pad:6px}
 th,td{padding:5px var(--cell-pad);text-align:left;vertical-align:top;white-space:nowrap;border-bottom:1px solid var(--line)}
 /* Stehende Zellen zeichnen ihre Trennlinie selbst: Rahmen einer zusammengelegten Tabelle bleiben beim Scrollen nicht mit stehen. */
-th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;font-weight:700;border-bottom:0;box-shadow:inset 0 -2px var(--line)}
+th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:max(13px,.8125em);font-weight:700;border-bottom:0;box-shadow:inset 0 -2px var(--line)}
 th.numeric-cell,td.numeric-cell{text-align:right}
 /* Einzeilig bis Stufe 1; ab Stufe 2 bricht nur der Name samt zweiter Zeile um, nie ab. */
 .l2 .c-name{white-space:normal;overflow-wrap:break-word}
@@ -119,7 +120,7 @@ tbody tr.current .sub{color:var(--ink)}
 @keyframes arrival{0%,55%{background:var(--current-flash)}100%{background:var(--current)}}
 /* Stufen der Spaltenwahl (viewer.js, PRODUCT_SPEC §10): 1 Stammdaten in die Details; 2 Paare
    in einer zweiten Zeile; 3 StNr und 4 Schiessen in die Details. */
-.sub{display:none;font-size:12px;font-weight:400;color:var(--muted)}
+.sub{display:none;font-size:max(12px,.75em);font-weight:400;color:var(--muted)}
 .l1 .c-master,.l1 .c-origin{display:none}
 .l2 .c-gap,.l2 .c-bib-paired,.l2 .c-runner,.l2 .c-class{display:none}
 .l2 .sub{display:block}
@@ -134,11 +135,11 @@ tbody tr.current .sub{color:var(--ink)}
 tr:not(.has-details) .row-toggle{visibility:hidden}
 tr.has-details{cursor:pointer}
 tr.details td{padding:6px 12px 8px;background:var(--surface-alt);white-space:normal}
-tr.details dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0;font-size:14px}
+tr.details dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0;font-size:max(14px,.875em)}
 tr.details dt{color:var(--muted)}
 tr.details dd{margin:0}
 /* Telefone und schmale Fenster: Ueberschrift und Beschriftung, die schon Reiter und Auswahl
    sagen, entfallen sichtbar; Klassenauswahl und Blaettern teilen sich eine Zeile. */
 @media(max-width:700px){.context-title,.picker-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.context{min-height:0;padding:5px 0}.class-picker,.class-nav{flex:1}.class-picker select{flex:1;width:100%;max-width:none}.class-nav{flex-wrap:wrap;row-gap:2px}.class-nav span[role="status"]{flex-basis:100%;text-align:center;font-size:12px}.class-picker.round-picker{flex:0 0 auto}.round-picker select{width:auto}.search{flex-basis:100%}.search input{flex:1;width:auto}}
-@media(max-width:520px){:root{--tabs-height:50px}.tabs{padding:5px 0}.tabs button{min-height:40px}#live .context{min-height:0;padding:4px 0}header{min-height:44px;padding-block:2px}.brand{font-size:15px}.brand span,.clock small{display:none}.clock strong{font-size:15px}table{font-size:13px}th,td{padding:4px 5px}th{font-size:12px}.context h1{font-size:14px}tr.details dl{font-size:13px}}
+@media(max-width:520px){:root{--tabs-height:50px}.tabs{padding:5px 0}.tabs button{min-height:40px}#live .context{min-height:0;padding:4px 0}header{min-height:44px;padding-block:2px}.brand{font-size:15px}.brand span,.clock small{display:none}.clock strong{font-size:15px}table{font-size:13px}th,td{padding:4px 5px}th{font-size:max(12px,.8125em)}.context h1{font-size:14px}tr.details dl{font-size:max(13px,.875em)}}
 @media(prefers-reduced-motion:reduce){tbody tr.current{animation:none}*{scroll-behavior:auto!important}}

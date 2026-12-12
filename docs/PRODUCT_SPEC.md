@@ -560,6 +560,17 @@ wenn sich Breite oder Spalten ändern. Ein neues Ergebnis beginnt bei der
 bisherigen Stufe und erhöht sie nur, wenn die Tabelle nicht mehr passt; so
 springt sie während eines Rennens nicht.
 
+**Lesegröße:** Die Grundschrift der Tabellen ist 16 px, auf Telefonen im
+Hochformat (bis 520 px Breite) 13 px. Nach der Stufe wählt die Anzeige die
+Schrift: Sie wächst mit der Fensterbreite, solange die Tabelle auf derselben
+Stufe passt. Bis etwa 1600 px Breite bleibt es bei 16 px, damit HD-Notebooks
+so viele Zeilen zeigen wie bisher. Bei 1920 px sind es höchstens 20 px, auf
+Telefonen höchstens 14 px. Spaltenköpfe, zweite Zeile und Details wachsen
+mit. Eine größere Schrift bringt nie einen Wert in die Details. Während eines
+Rennens wird sie nur kleiner, nie wieder größer (#133). Auf Full HD kostet
+das in einer langen Klasse einige sichtbare Zeilen (45 Einläufe: 25 statt
+30). Mehr Zeilen zeigt der Browser-Zoom (Strg und Minus).
+
 **Teilnehmerdetails:** Eine Zeile mit ausgeblendeten Werten trägt einen Pfeil.
 Antippen klappt diese Werte auf, jeweils mit dem Spaltenkopf aus WinLaufen.
 Geöffnete Details gehören zum Teilnehmer: In LIVE und Ergebnisse erkennt die

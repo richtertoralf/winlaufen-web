@@ -155,7 +155,7 @@ class WebViewerContractTest {
                 "no scroll area of its own: the table fits, and the sticky heads follow the page");
         assertTrue(css.contains("table{--cell-pad:10px;border-collapse:collapse;font-size:16px;"),
                 "table content stays readable on the standard display");
-        assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;"),
+        assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:max(13px,.8125em);"),
                 "headers remain smaller than table content");
         assertTrue(css.contains("th.numeric-cell,td.numeric-cell{text-align:right}"),
                 "numeric cells are right aligned semantically");
@@ -664,12 +664,31 @@ class WebViewerContractTest {
         assertTrue(css.contains(".connected:before{background:var(--rp-ok)}"));
     }
 
+    /** #133: wide screens use their room for a larger table font; HD notebooks and phones keep their density. */
+    @Test
+    void growsTheTableFontWhereTheScreenHasRoom() throws Exception {
+        String script = resource("/web-viewer/viewer.js");
+        String css = resource("/web-viewer/viewer.css");
+        assertTrue(script.contains("if (width <= 520) return 14;")
+                        && script.contains("return Math.min(20, Math.max(16, Math.floor(width * 0.0105)));"),
+                "up to about 1600 px the base font stays, Full HD grows to at most 20 px, phones to at most 14 px");
+        assertTrue(script.contains("while (step < MAX_STEP && !fits(meta, width, step)) step += 1;\n"
+                        + "  // Wie die Stufe nur steigt"),
+                "the level is chosen at the base font, so a larger font never moves a value into the details");
+        assertTrue(script.contains("let font = Math.min(layoutFonts.get(key) ?? Infinity, maxTableFont());"),
+                "during a race the font only ever shrinks, so the table does not jump");
+        assertTrue(script.contains("setFont(node, layoutFonts.get(layoutKey(target, headers)));"),
+                "a redrawn table keeps its font, so an unchanged result does not rebuild at another size");
+        assertTrue(css.contains("tr.details dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0;font-size:max(14px,.875em)}"),
+                "details grow with the table");
+    }
+
     /** #133: the second line stays legible on phones, also in the current finish; pickers stand by their title. */
     @Test
     void keepsTheSecondLineLegibleAndThePickersNextToTheirTitle() throws Exception {
         String css = resource("/web-viewer/viewer.css");
-        assertTrue(css.contains(".sub{display:none;font-size:12px;"), "the second line carries the gap and is not smaller than 12 px");
-        assertTrue(css.contains("th,td{padding:4px 5px}th{font-size:12px}"), "column heads on phones are not smaller than 12 px");
+        assertTrue(css.contains(".sub{display:none;font-size:max(12px,.75em);"), "the second line carries the gap and is not smaller than 12 px");
+        assertTrue(css.contains("th,td{padding:4px 5px}th{font-size:max(12px,.8125em)}"), "column heads on phones are not smaller than 12 px");
         assertTrue(css.contains("tbody tr.current .sub{color:var(--ink)}"),
                 "grey on the blue of the current finish and its flash stays below 4.5 to 1, so the second line uses the ink colour");
         assertTrue(css.contains(".context{display:flex;align-items:center;justify-content:flex-start;"),
