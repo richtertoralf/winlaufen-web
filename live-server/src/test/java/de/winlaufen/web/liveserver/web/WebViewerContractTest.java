@@ -388,7 +388,8 @@ class WebViewerContractTest {
                 "#133: without a competition time from WinLaufen the header shows no clock at all");
         assertTrue(script.contains("statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'nicht geliefert';"),
                 "#133: the panel says the clock is missing, worded alike for WinLaufen and WinSpringen, which never sends one; no hint of a disturbance");
-        assertFalse(resource("/web-viewer/viewer.html").contains("von WinLaufen gerade nicht geliefert"));
+        assertFalse(resource("/web-viewer/viewer.html").contains("gerade nicht geliefert") || script.contains("gerade nicht geliefert"),
+                "no word that suggests a passing disturbance");
         assertEquals(1, occurrences(script, "clock.textContent"),
                 "there is exactly one place that writes the competition time");
         assertEquals("10:07:41", clockOfPublished("10:07:41"),
