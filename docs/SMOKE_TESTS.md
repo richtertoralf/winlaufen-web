@@ -777,6 +777,26 @@ NK-Laufwettkampf erschien in LIVE als „Runde/Durchgang 2“).
   - Eine gelöschte Zielzeit erzeugt kein Paket. Sprecher-Web zeigt sie wie jeder Abnehmer bis zum nächsten Paket der Klasse weiter.
   - Bei einem Lauf über Mitternacht kam die Tabelle einer anderen Klasse; die Bridge hat sie nach #222 verworfen.
 
+### Protokoll: Abnahme 0.6.2, 13.12.2026
+
+Windows 11, Rolle All-in-One. Über die installierte 0.6.1 (`b41a0f7`) lief die
+Setup-EXE 0.6.2 still (`/SILENT /PROFILE=AllInOne`), lokal gebaut aus
+`release/0.6.2` (`5d4646f`; `verify-release-tag.sh v0.6.2` bestätigt,
+`mvnw clean package` 817 Tests, 0 Fehler). Der Fuß zeigt
+`Version 0.6.2 · Build 5d4646f`. Geändert ist seit 0.6.1 nur die
+Ergebnisanzeige (#133); Installer und Bridge sind unverändert.
+
+| Prüfung | Inhalt | Ergebnis |
+|---|---|---|
+| Upgrade 0.6.1 → 0.6.2 | Setup ohne Fehler; Quelle, Übertragungsziel, Darstellung und ihre Revisionen in Bridge Control erhalten; Bridge mit dem Live Server verbunden | bestanden |
+| Ausgelieferte Anzeige | 18 px ab 768 px, flachere Kopfzeile, Umschalter; Text ohne Wettkampfzeit „nicht geliefert“ | bestanden |
+| Bedienelemente ausblenden (Edge) | Symbol blendet aus, Neuladen behält die Wahl, Esc stellt her; ohne WinLaufen-Verbindung bleibt die volle Kopfzeile mit roter Leiste stehen | bestanden |
+| Bildschirmgrößen | Messreihe mit Aufzeichnungen erfundener Wettkämpfe: Tablet, HD 1280 und 1366, FHD mit 125 und 100 % Skalierung, 4K mit 150 und 100 %, Zoom 100–200 %; LIVE, Startliste, Ergebnisse mit Heats, Skispringen, Telefon ([#267](https://github.com/richtertoralf/winlaufen-web/pull/267)) | bestanden |
+
+**Grenzen:** Ohne WinLaufen-Lauf; die Startliste der Testinstallation war leer.
+Die Bildschirmgrößen sind im Browser nachgebildet, nicht an echten Geräten.
+Nicht geprüft: WinSpringen live, getrennte Rechner und Linux.
+
 ### Protokoll: Abnahme 0.6.1, 12.12.2026
 
 Windows 11, Rolle All-in-One. Zuerst wurde die veröffentlichte Setup-EXE 0.6.0

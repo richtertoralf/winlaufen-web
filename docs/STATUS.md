@@ -27,6 +27,8 @@ verglichen mit dem originalen Sprecher-PC:
   für WinLaufen und WinSpringen.
 
 Dazu ist die Dokumentation für WinLaufen und WinSpringen nachgeführt (#263).
+Unter Windows ist 0.6.2 vor dem Tag als Upgrade über 0.6.1 geprüft
+([Protokoll](SMOKE_TESTS.md#protokoll-abnahme-062-13122026)).
 Der Vertrag zwischen Bridge und Live Server ist unverändert; geändert ist nur
 der Live Server, die Reihenfolge beim Aktualisieren ist frei
 ([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
