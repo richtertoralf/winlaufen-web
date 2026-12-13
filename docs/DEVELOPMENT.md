@@ -316,7 +316,7 @@ Werte außerhalb dieser ehemaligen Defaults bleiben unverändert.
 
 Sichtbar heißt das Produkt **Sprecher-Web**. Der Name lehnt sich bewusst an
 den etablierten WinLaufen-„Sprecher-PC" an. Die öffentliche Oberfläche trägt den
-Untertitel **Live-Ergebnisse aus WinLaufen** — das beschreibt die Herkunft der
+Untertitel **Live-Ergebnisse aus WinLaufen und WinSpringen** — das beschreibt die Herkunft der
 angezeigten Daten. Die Browsertitel lauten **Live-Ergebnisse · Sprecher-Web**
 und **Bridge Control · Sprecher-Web**.
 

@@ -6,7 +6,6 @@
 
 | Issue | Aufgabe | Status | Ziel |
 |---|---|---|---|
-| [#263](https://github.com/richtertoralf/winlaufen-web/issues/263) | README und Anwenderdoku für WinLaufen und WinSpringen zum Stand 0.6.1, Konsistenz der übrigen Doku | In Arbeit, zwei PRs | – |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Teilweise umgesetzt: DSV-Heats je Gruppe in den Ergebnissen (#258). Offen: KO-Finals, zurückgestellt, denn sie kämen nur aus der Wettkampfdatei mit Verzug; die Startaufstellung einer Gruppe vor dem Start liefert kein Datenweg (Hersteller, #227 Priorität 1a) ([Befund](https://github.com/richtertoralf/winlaufen-web/issues/203#issuecomment-7637643829)) | – |
 | [#243](https://github.com/richtertoralf/winlaufen-web/issues/243) | WinSpringen: Startliste aus Wettkampfdatei oder Export importieren | Blockiert (Testdateien oder Testzugang, #227 Priorität 1b) | – |
 

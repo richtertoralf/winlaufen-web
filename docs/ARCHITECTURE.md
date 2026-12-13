@@ -10,7 +10,7 @@ und Sicherheitsregeln stehen ausschließlich dort — hier keine Duplikate.
 ## Produktname
 
 - Sichtbar: **Sprecher-Web**, öffentliche Oberfläche mit dem Untertitel
-  „Live-Ergebnisse aus WinLaufen"
+  „Live-Ergebnisse aus WinLaufen und WinSpringen"
 - Technisch (Kompatibilität): `winlaufen-web-*`, Java-Packages,
   Installationspfade bleiben unverändert
 - Keine Web-Version von WinLaufen — nutzt nur dessen Sprecher-PC-Schnittstelle
