@@ -17,10 +17,9 @@ berechnet nichts selbst.
 · Einrichtung Schritt für Schritt: **[Kurzanleitung](docs/KURZANLEITUNG.md)**
 · [Linux und weitere Pakete](#download)
 
-**Status:** Im Praxistest. Mit WinLaufen bei einem realen Wettkampf in Oederan
-am 13.09.2026 im End-to-End-Betrieb mit Uhr- und Ergebnisdaten erprobt
-([Projektstatus](docs/STATUS.md)). Biathlon und WinSpringen sind bisher nur mit
-Testdaten geprüft, WinSpringen mit der Demoversion des Herstellers.
+**Status:**
+>Teststand WinSpringen/NK: Die Übernahme und Anzeige der Live-Ergebnisse wurde erfolgreich mit der Demoversion von WinSpringen getestet. Da die verfügbare Demoversion das Speichern von Wettkampfdateien und den Export von Startlisten nicht ermöglicht, konnte deren Import in Sprecher-Web bisher nicht umgesetzt und geprüft werden. Dafür benötigen wir geeignete Testdateien aus der Vollversion oder einen entsprechenden Testzugang. Teamspringen und Teamwettkämpfe der Nordischen Kombination stehen ebenfalls noch zur Prüfung aus.
+
 
 <img src="docs/images/sprecher-web-geraete.png" alt="Die Ergebnisanzeige von Sprecher-Web auf Notebook, Tablet und Smartphone: Biathlon und Skilanglauf aus WinLaufen, Skispringen aus WinSpringen" width="100%">
 
