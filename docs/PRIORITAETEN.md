@@ -1,6 +1,6 @@
 # Prioritäten und Roadmap – winlaufen-web
 
-**Veröffentlicht:** [v0.6.1](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.6.1), mit #246, #254, den DSV-Heats aus #203 und der Rohdatenaufzeichnung (#26) ([STATUS](STATUS.md#versionsstand)) · **Nächste Version:** 0.6.2, Release-PR mit #133: Lesegröße 18 px, flachere Kopfzeile in niedrigen Fenstern, Bedienelemente ausblendbar, Umstieg vom Sprecher-PC im Bedienerhandbuch.
+**Veröffentlicht:** [v0.6.2](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.6.2) ([Release-PR #269](https://github.com/richtertoralf/winlaufen-web/pull/269)), mit #133: Lesegröße 18 px, flachere Kopfzeile in niedrigen Fenstern, Bedienelemente ausblendbar, Umstieg vom Sprecher-PC im Bedienerhandbuch ([STATUS](STATUS.md#versionsstand)) · **Nächste Version:** noch nicht festgelegt.
 
 ## Danach, in dieser Reihenfolge
 
