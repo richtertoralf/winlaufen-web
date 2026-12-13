@@ -47,6 +47,11 @@ header{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:c
 .mode-toggle{display:grid;place-items:center;width:36px;height:40px;padding:0;background:none;border:1px solid transparent;border-radius:var(--radius);color:var(--ink);font-size:0;cursor:pointer}
 .mode-toggle:before{content:"\263E\FE0E";font-size:19px;line-height:1}
 [data-mode="dark"] .mode-toggle:before{content:"\2600\FE0E"}
+/* Bedienelemente ein- und ausblenden (#133): Ecken nach aussen blendet aus, Ecken nach innen holt zurueck. */
+.reduce-toggle{display:grid;place-items:center;width:36px;height:40px;padding:0;background:none;border:1px solid transparent;border-radius:var(--radius);color:var(--ink);cursor:pointer}
+.reduce-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.reduce-toggle .to-restore,.reduced .reduce-toggle .to-reduce{display:none}
+.reduced .reduce-toggle .to-restore{display:inline}
 main{flex:1 0 auto;width:100%;max-width:1600px;margin:0 auto;padding:0 var(--pad) 16px}
 /* Die Version steht bewusst nur hier unten und nimmt dem Header keinen Platz weg. */
 footer.version{position:sticky;bottom:0;z-index:5;flex-shrink:0;background:var(--paper);border-top:1px solid var(--line);padding:3px var(--pad) max(3px,env(safe-area-inset-bottom));color:var(--muted);font-size:11px;text-align:center}
@@ -149,5 +154,13 @@ tr.details dd{margin:0}
    flacher, damit mehr Tabellenzeilen sichtbar bleiben: ohne Untertitel, Beschriftung der Wettkampfzeit neben der Zeit,
    Bedienelemente 34 px hoch. Schrift und Navigation bleiben gleich; mit Zoom wird das
    Fenster logisch niedriger, deshalb greift die Regel dann frueher. */
-@media(min-width:521px) and (max-height:800px){header{min-height:38px;padding-block:2px}.brand span{display:none}.clock{flex-direction:row;align-items:baseline;gap:8px}.status-button,.mode-toggle{height:34px}:root{--tabs-height:42px}.tabs{padding:4px 0}.tabs button{min-height:34px}.context{min-height:0;padding:3px 0}.class-picker select,.class-nav button,.search input{min-height:34px;padding-block:3px}.event{padding:2px 0 1px}}
+@media(min-width:521px) and (max-height:800px){header{min-height:38px;padding-block:2px}.brand span{display:none}.clock{flex-direction:row;align-items:baseline;gap:8px}.status-button,.mode-toggle,.reduce-toggle{height:34px}:root{--tabs-height:42px}.tabs{padding:4px 0}.tabs button{min-height:34px}.context{min-height:0;padding:3px 0}.class-picker select,.class-nav button,.search input{min-height:34px;padding-block:3px}.event{padding:2px 0 1px}}
+/* Reduzierte Darstellung (#133), etwa fuer einen Bildschirm fuer Zuschauer: Titel, Reiter, Fusszeile, Hell/Dunkel,
+   Suche und Blaettern treten zurueck; Veranstaltung, Klasse, Runde und Tabelle bleiben. Wettkampfzeit, Statussymbol
+   und Umschalter schweben klein oben rechts. Bei einer Stoerung steht die volle Kopfzeile mit der roten Leiste wieder
+   da, damit sie nicht unbemerkt bleibt. Schrift und Zoom bleiben unveraendert. */
+html.reduced{--tabs-height:0px}
+.reduced .brand,.reduced .mode-toggle,.reduced .clock small,.reduced .tabs,.reduced footer.version,.reduced .search,.reduced .class-nav>button,.reduced #startlist-position{display:none}
+.reduced header:not(:has(.status-bar:not([hidden]))){position:fixed;top:0;right:0;min-height:0;padding:2px var(--pad);background:var(--paper);border:0;border-bottom-left-radius:var(--radius)}
+.reduced .event,.reduced .view>.context{padding-right:min(200px,45vw)}
 @media(prefers-reduced-motion:reduce){tbody tr.current{animation:none}*{scroll-behavior:auto!important}}

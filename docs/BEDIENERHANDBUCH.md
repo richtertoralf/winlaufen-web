@@ -112,7 +112,7 @@ gewohnten Handgriffe so wieder (Sprecher-PC laut
 | Untere Tabelle mit den Pfeiltasten für Klasse und Runde | Eine Klasse gezielt ansehen | Reiter **Ergebnisse** mit Klasse und Durchgang |
 | Anzeige → Tabellen anzeigen: nur obere oder nur untere | Mehr Platz für eine Tabelle | Jeder Reiter nutzt ohnehin das ganze Fenster. Beides zugleich: die Seite in einem zweiten Fenster öffnen. |
 | Anzeige → Spalten ausblenden (Verband, Verein, Schießen) | Mehr Platz für die wichtigen Spalten | Der Veranstalter blendet Spalten in Bridge Control aus ([Öffentliche Darstellung](#öffentliche-darstellung)). Bei wenig Platz rücken Spalten von selbst in die [Teilnehmerdetails](#die-drei-ansichten). |
-| Als Großanzeige: nur obere Tabelle, große Schrift | Bildschirm für Zuschauer | LIVE oder eine Ergebnisliste wählen, **F11** für Vollbild, dann Zoom |
+| Als Großanzeige: nur obere Tabelle, große Schrift | Bildschirm für Zuschauer | LIVE oder eine Ergebnisliste wählen, Bedienelemente ausblenden (Symbol mit den vier Ecken oben rechts), dazu **F11** für Vollbild und Zoom |
 | Anzeige → Autom. Durchlauf | Klassen nacheinander zeigen | nicht vorhanden |
 | Server → Nachrichten vom Server anzeigen oder blockieren | Text aus WinLaufen (Abwicklung → Sprecher-PC Nachricht, Strg+N) | erscheint als kurzer Hinweis oben auf der Seite, wenn der Veranstalter WinLaufen-Nachrichten in der [Öffentlichen Darstellung](#öffentliche-darstellung) freigibt; standardmäßig aus |
 | Server → Pulkeinlauf-Delay | Kurz nacheinander gemeldete Durchläufe lesbar halten | nicht nötig: LIVE zeigt jeden Einlauf sofort, der letzte bleibt hervorgehoben |
@@ -128,11 +128,21 @@ Abstand bemessen. Als Anhalt für Windows-Rechner mit üblicher Skalierung:
 | 1 bis 1,5 m (großer Sprecher-Monitor) | 200 % und mehr |
 
 Der Browser merkt sich den Zoom für diese Adresse. Wer schlecht sieht oder
-ohne Brille liest, wählt eine Stufe mehr. Für einen **Bildschirm für
-Zuschauer**, etwa im Verpflegungsbereich statt ausgehängter Listen, genügt ein
-Rechner mit Browser im Veranstaltungsnetz oder ein Live-Server im Internet:
-LIVE oder die gewünschte Ergebnisliste wählen, **F11**, und so weit zoomen,
-dass die Schrift aus dem weitesten Abstand lesbar ist.
+ohne Brille liest, wählt eine Stufe mehr.
+
+**Bedienelemente ausblenden:** Das Symbol mit den vier Ecken oben rechts
+blendet Titel, Reiter, Fußzeile, Suche und Blätterpfeile aus. Veranstaltung,
+Klasse, Runde und Tabelle bleiben stehen, Wettkampfzeit und Verbindungssymbol
+rücken klein in die obere rechte Ecke. Auf einem Notebook passen so zwei bis
+drei Zeilen mehr ins Fenster, mit Zoom bis zu vier. Bei einer Störung erscheint
+die rote Leiste wie gewohnt. Dasselbe Symbol oder **Esc** holt die
+Bedienelemente zurück; das Gerät merkt sich die Wahl.
+
+Für einen **Bildschirm für Zuschauer**, etwa im Verpflegungsbereich statt
+ausgehängter Listen, genügt ein Rechner mit Browser im Veranstaltungsnetz oder
+ein Live-Server im Internet: LIVE oder die gewünschte Ergebnisliste wählen,
+Bedienelemente ausblenden, **F11** für Vollbild und so weit zoomen, dass die
+Schrift aus dem weitesten Abstand lesbar ist.
 
 ### Ansicht „Startliste"
 

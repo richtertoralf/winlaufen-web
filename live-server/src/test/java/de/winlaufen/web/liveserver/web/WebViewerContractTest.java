@@ -282,7 +282,7 @@ class WebViewerContractTest {
                 "one definition, one call after LIVE is drawn, one when LIVE is opened");
         assertTrue(script.contains("+ (leader && leader !== row ? leader.getBoundingClientRect().height : 0);"),
                 "the current finisher never hides below the pinned leader");
-        assertTrue(script.contains("const covered = ['header', '#event', '.tabs', '#live .context', '#live thead']"),
+        assertTrue(script.contains("const covered = headerCover() + ['#event', '.tabs', '#live .context', '#live thead']"),
                 "nor below the rows that stay at the top");
         assertTrue(script.contains("snapshot.rows.map(row => columns.map(column => row[column.index] ?? '')), highlighted, true);"),
                 "result tables pin their first row");
@@ -322,7 +322,7 @@ class WebViewerContractTest {
         assertTrue(script.contains("statusButton.setAttribute('aria-label', `Verbindung: ${health.textContent}`);"),
                 "screen readers still hear the word");
         assertTrue(script.contains("statusBar.hidden = !notice;"), "a disturbance adds the one-line bar");
-        assertTrue(script.contains("if (event.key === 'Escape') setPanel(false);"));
+        assertTrue(script.contains("if (!statusPanel.hidden) setPanel(false);"), "Escape closes the panel first");
     }
 
     @Test
@@ -386,8 +386,9 @@ class WebViewerContractTest {
                 "the shown time comes from the received state and from nothing else");
         assertTrue(script.contains("clockBox.hidden = !state?.clock;"),
                 "#133: without a competition time from WinLaufen the header shows no clock at all");
-        assertTrue(script.contains("statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'von WinLaufen gerade nicht geliefert';"),
-                "#133: the panel says why the clock is missing");
+        assertTrue(script.contains("statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'gerade nicht geliefert';"),
+                "#133: the panel says the clock is missing, worded alike for WinLaufen and WinSpringen, which sends none");
+        assertFalse(resource("/web-viewer/viewer.html").contains("von WinLaufen gerade nicht geliefert"));
         assertEquals(1, occurrences(script, "clock.textContent"),
                 "there is exactly one place that writes the competition time");
         assertEquals("10:07:41", clockOfPublished("10:07:41"),
@@ -650,6 +651,21 @@ class WebViewerContractTest {
         assertTrue(html.contains("localStorage.getItem('rp-mode')"), "the stored mode applies before the first paint");
         assertTrue(html.contains("<button type=\"button\" id=\"mode-toggle\" class=\"mode-toggle\">Dunkel</button>"));
         assertTrue(script.contains("try { localStorage.setItem('rp-mode', next); } catch (e) {}"));
+        // #133: Bedienelemente ein- und ausblenden, je Geraet gemerkt, vor dem ersten Zeichnen angewendet.
+        assertTrue(html.contains("if (localStorage.getItem('sw-reduced') === '1') document.documentElement.classList.add('reduced');"));
+        assertTrue(html.contains("<button type=\"button\" id=\"reduce-toggle\" class=\"reduce-toggle\" aria-pressed=\"false\" aria-label=\"Bedienelemente ausblenden\""));
+        assertTrue(script.contains("try { localStorage.setItem('sw-reduced', on ? '1' : '0'); } catch (e) {}"));
+        assertTrue(script.contains("const label = on ? 'Bedienelemente einblenden' : 'Bedienelemente ausblenden';"),
+                "the button names what it does and reports its state");
+        assertTrue(script.contains("if (!statusPanel.hidden) setPanel(false); else if (document.documentElement.classList.contains('reduced')) setReduced(false);"),
+                "Escape restores the normal view");
+        assertTrue(css.contains(".reduced .brand,.reduced .mode-toggle,.reduced .clock small,.reduced .tabs,.reduced footer.version,.reduced .search,.reduced .class-nav>button,.reduced #startlist-position{display:none}"),
+                "title, tabs, footer and controls step back; event, class, round and table stay");
+        assertTrue(css.contains(".reduced header:not(:has(.status-bar:not([hidden]))){position:fixed;"),
+                "a disruption brings back the full header with the red bar");
+        assertTrue(css.contains("html.reduced{--tabs-height:0px}"));
+        assertTrue(script.contains("return getComputedStyle(header).position === 'fixed' ? 0 : header.getBoundingClientRect().height;"),
+                "the floating header pushes nothing down");
         assertTrue(script.contains("=== 'dark' ? 'Hell' : 'Dunkel'"), "the button names the target mode");
         String outsideDomainColours = css.replaceAll("(?s)/\\* Fachfarben:.*?\\*/\\n[^\\n]*\\n[^\\n]*\\n", "");
         assertTrue(outsideDomainColours.length() < css.length(), "the named block Fachfarben exists");

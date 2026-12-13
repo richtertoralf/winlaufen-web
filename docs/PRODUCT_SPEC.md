@@ -584,6 +584,18 @@ Reihenfolge bleiben gleich. Ein HD-Notebook zeigt so in LIVE mit 18 px so viele
 Zeilen wie zuvor mit 16 px; der Zoom macht das Fenster logisch niedriger, die
 Regel greift dann früher.
 
+**Reduzierte Darstellung:** Ein Symbol in der Kopfzeile blendet die
+Bedienelemente aus und wieder ein (#133), etwa für einen Bildschirm für
+Zuschauer oder mehr Zeilen am Sprecherplatz. Ausgeblendet werden Produkttitel,
+Reiter, Fußzeile, der Umschalter Hell/Dunkel, die Suche und die Pfeile zum
+Blättern der Startliste. Veranstaltung, Ansicht, Klasse bzw. ihre Auswahl,
+Runde oder Heat und die Tabelle bleiben; die gewählte Ansicht bleibt dieselbe.
+Wettkampfzeit, Statussymbol und Umschalter stehen klein oben rechts. Bei einer
+Störung steht die volle Kopfzeile mit der roten Leiste wieder da. Dasselbe
+Symbol oder Escape stellt die normale Ansicht her. Der Browser merkt sich die
+Wahl je Gerät wie Hell/Dunkel. Schrift und Zoom ändern sich nicht; es gibt
+keine eigene Großbildanzeige und keine weitere Einstellung.
+
 **Teilnehmerdetails:** Eine Zeile mit ausgeblendeten Werten trägt einen Pfeil.
 Antippen klappt diese Werte auf, jeweils mit dem Spaltenkopf aus WinLaufen.
 Geöffnete Details gehören zum Teilnehmer: In LIVE und Ergebnisse erkennt die
@@ -880,9 +892,11 @@ denselben Wörtern; der Maschinenwert steht im Tooltip:
 
 Die Zeit im Kopf beider Oberflächen trägt die Beschriftung „Wettkampfzeit
 (WinLaufen)“; in der Web View steht sie in niedrigen Fenstern links neben der
-Zeit, auf Bildschirmen bis 520 px in der Tafel des Statussymbols. Ohne Wettkampfzeit zeigt die Web View im Kopf keine
-Zeit; ein Zeichen ohne Wert sagt Zuschauern nichts. Die Tafel nennt dann „von
-WinLaufen gerade nicht geliefert“ (#133).
+Zeit, auf Bildschirmen bis 520 px und in der reduzierten Darstellung in der
+Tafel des Statussymbols. Ohne Wettkampfzeit zeigt die Web View im Kopf keine
+Zeit; ein Zeichen ohne Wert sagt Zuschauern nichts. Die Tafel nennt dann
+„gerade nicht geliefert“, gleich für WinLaufen und WinSpringen, das keine Uhr
+sendet (#133).
 
 **Web View** ([Grundsatz 1 in §2](#wettkampfdaten-vor-technik-auf-jeder-bildschirmgröße), #188): Den
 Zustand zeigt dort ein kleines Symbol neben der Wettkampfzeit, ohne Wort. Normal
