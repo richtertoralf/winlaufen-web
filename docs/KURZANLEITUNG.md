@@ -140,7 +140,7 @@ Liefert WinLaufen die Uhrzeit, steht dort **Daten aktuell**, und oben rechts
 läuft die Wettkampfzeit. WinSpringen sendet keine Uhrzeit; dort bleibt es bei
 **Verbunden**, und das ist in Ordnung.
 
-   <img src="images/bridge-control-verbunden.png" alt="Bridge Control, Schritt 1 WinLaufen verbinden: Wo läuft WinLaufen, Zustand Daten aktuell" width="443">
+   <img src="images/bridge-control-verbunden.png" alt="Bridge Control, Schritt 1 WinLaufen verbinden: Wo läuft WinLaufen, Zustand Verbunden, darunter die Hinweise zum Verbinden in WinLaufen und die aufklappbaren Abschnitte Wettkampf-Zeitzone und Rohdaten aufzeichnen" width="443">
 
 ### 5. Neuen Wettkampf ansagen (nur wenn vorher ein anderer lief)
 

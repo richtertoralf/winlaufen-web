@@ -21,11 +21,13 @@ berechnet nichts selbst.
 >Teststand WinSpringen/NK: Die Übernahme und Anzeige der Live-Ergebnisse wurde erfolgreich mit der Demoversion von WinSpringen getestet. Da die verfügbare Demoversion das Speichern von Wettkampfdateien und den Export von Startlisten nicht ermöglicht, konnte deren Import in Sprecher-Web bisher nicht umgesetzt und geprüft werden. Dafür benötigen wir geeignete Testdateien aus der Vollversion oder einen entsprechenden Testzugang. Teamspringen und Teamwettkämpfe der Nordischen Kombination stehen ebenfalls noch zur Prüfung aus.
 
 
-<img src="docs/images/sprecher-web-geraete.png" alt="Die Ergebnisanzeige von Sprecher-Web auf Notebook, Tablet und Smartphone: Biathlon und Skilanglauf aus WinLaufen, Skispringen aus WinSpringen" width="100%">
+<img src="docs/images/sprecher-web-geraete.png" alt="Die Ergebnisanzeige von Sprecher-Web 0.6.2: auf einem Großbildschirm Skispringen aus WinSpringen mit ausgeblendeten Bedienelementen, auf dem Notebook Skilanglauf (Verfolgung) und auf dem Tablet Biathlon aus WinLaufen" width="100%">
 
-*Die Ergebnisanzeige auf Notebook, Tablet und Smartphone: Biathlon und
-Skilanglauf (Verfolgung) aus WinLaufen, Skispringen aus WinSpringen.
-Testwettkämpfe mit erfundenen Namen.*
+*Sprecher-Web 0.6.2 mit Browser-Zoom für den jeweiligen Leseabstand:
+Großbildschirm für Zuschauer (65 Zoll, 4K, Bedienelemente ausgeblendet,
+lesbar bis etwa 3 m) mit Skispringen aus WinSpringen, Notebook (15,6 Zoll,
+Zoom 150 %) mit Skilanglauf und Tablet (Zoom 125 %) mit Biathlon aus
+WinLaufen. Testwettkämpfe mit erfundenen Namen.*
 
 ## Wem hilft es?
 

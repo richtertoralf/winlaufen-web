@@ -101,7 +101,7 @@ oder Titel, Ort und Datum in Bridge Control eingetragen, stehen über den Reiter
 bleibt beim Scrollen sichtbar. Der Führende steht hellgold hinterlegt oben und bleibt
 beim Scrollen unter den Spaltenköpfen sichtbar.
 
-<img src="images/ergebnisanzeige-skispringen.png" alt="Ergebnisanzeige mit WinSpringen: Ergebnisse einer Klasse im 2. Durchgang mit beiden Weiten, Total, km/h, Wind und Luke" width="600">
+<img src="images/ergebnisanzeige-skispringen.png" alt="Ergebnisanzeige mit WinSpringen: LIVE-Tabelle einer Klasse im 2. Durchgang mit beiden Weiten, Total, km/h, Wind und Luke" width="600">
 
 Auf jedem Bildschirm passt die Tabelle in die Breite. Sie müssen weder
 seitlich wischen noch das Smartphone drehen. Rang, Name, Zeit und Rückstand
@@ -160,6 +160,11 @@ ausgehängter Listen, genügt ein Rechner mit Browser im Veranstaltungsnetz oder
 ein Live-Server im Internet: LIVE oder die gewünschte Ergebnisliste wählen,
 Bedienelemente ausblenden, **F11** für Vollbild und so weit zoomen, dass die
 Schrift aus dem weitesten Abstand lesbar ist.
+
+<img src="images/ergebnisanzeige-reduziert.png" alt="Ergebnisanzeige mit ausgeblendeten Bedienelementen auf einem Großbildschirm: Veranstaltung, LIVE-Zeile und die Tabelle eines Skispringens über die ganze Breite, oben rechts nur das Symbol zum Einblenden und das Verbindungssymbol" width="800">
+
+*Bedienelemente ausgeblendet, auf einem 65-Zoll-Fernseher mit 4K: Windows-Skalierung
+300 % und Zoom 150 %, lesbar bis etwa 3 m.*
 
 ### Ansicht „Startliste"
 
