@@ -332,7 +332,7 @@ class WebViewerContractTest {
         assertTrue(html.contains("<title>Live-Ergebnisse · Sprecher-Web</title>"),
                 "the browser tab names the surface and the product");
         assertTrue(html.contains(
-                        "<span class=\"brand\">Sprecher-Web<span>Live-Ergebnisse aus WinLaufen</span></span>"),
+                        "<span class=\"brand\">Sprecher-Web<span>Live-Ergebnisse aus WinLaufen und WinSpringen</span></span>"),
                 "the header names the product and where the shown data comes from");
         assertFalse(html.contains("WinLaufen Sprecher Web"), "the former product name is gone");
         assertFalse(html.contains("WinLaufen Web"), "the former ambiguous product name is gone");
@@ -386,8 +386,8 @@ class WebViewerContractTest {
                 "the shown time comes from the received state and from nothing else");
         assertTrue(script.contains("clockBox.hidden = !state?.clock;"),
                 "#133: without a competition time from WinLaufen the header shows no clock at all");
-        assertTrue(script.contains("statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'gerade nicht geliefert';"),
-                "#133: the panel says the clock is missing, worded alike for WinLaufen and WinSpringen, which sends none");
+        assertTrue(script.contains("statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'nicht geliefert';"),
+                "#133: the panel says the clock is missing, worded alike for WinLaufen and WinSpringen, which never sends one; no hint of a disturbance");
         assertFalse(resource("/web-viewer/viewer.html").contains("von WinLaufen gerade nicht geliefert"));
         assertEquals(1, occurrences(script, "clock.textContent"),
                 "there is exactly one place that writes the competition time");

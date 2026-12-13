@@ -3,81 +3,106 @@
 [![Version](https://img.shields.io/badge/version-0.6.1-blue)](pom.xml)
 [![Lizenz](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
 
-**Live-Ergebnisse aus WinLaufen auf Notebook, Tablet und Smartphone –
-kostenlos und ohne App.**
+**Live-Ergebnisse aus WinLaufen und WinSpringen auf Notebook, Tablet und
+Smartphone – kostenlos und ohne App.**
 
-Sprecher-Web ist eine kostenlose, unabhängige Ergänzung zur
-Wettkampfsoftware [WinLaufen](http://www.winlaufen.de). Es liest mit, was
-WinLaufen über seine Sprecher-PC-Schnittstelle ohnehin bereitstellt, und zeigt
-Wettkampfzeit, Zieleinläufe und Ergebnisse im Browser. Zeitnahme und
-Ergebnisberechnung bleiben in WinLaufen.
+Sprecher-Web ist eine kostenlose, unabhängige Ergänzung zu den
+Wettkampfprogrammen [WinLaufen](http://www.winlaufen.de) und WinSpringen/NK. Es
+liest mit, was diese Programme über ihre Sprecher-PC-Schnittstelle ohnehin
+bereitstellen, und zeigt Zieleinläufe, Sprünge und Ergebnisse im Browser.
+Zeitnahme, Wertung und Ergebnislisten bleiben im gewohnten Programm; Sprecher-Web
+berechnet nichts selbst.
 
-**Status:** Im Praxistest – bei einem realen Wettkampf in Oederan am
-13.09.2026 im End-to-End-Betrieb mit Uhr- und Ergebnisdaten erprobt
-([Projektstatus](docs/STATUS.md)). Die Biathlon-Darstellung ist bisher nur mit
-Demo-Daten aus WinLaufen geprüft.
+**Download:** [Windows 11 – Setup-Assistent 0.6.1](https://github.com/richtertoralf/winlaufen-web/releases/download/v0.6.1/winlaufen-web-0.6.1-windows-x64-setup.exe)
+· Einrichtung Schritt für Schritt: **[Kurzanleitung](docs/KURZANLEITUNG.md)**
+· [Linux und weitere Pakete](#download)
 
-<img src="WinLaufenSprecherWEB.png" alt="Beispiel mit einem Testwettkampf: WinLaufen, Sprecher-PC, Live-Ergebnisse im Browser und die Einrichtung von Sprecher-Web" width="100%">
+**Status:** Im Praxistest. Mit WinLaufen bei einem realen Wettkampf in Oederan
+am 13.09.2026 im End-to-End-Betrieb mit Uhr- und Ergebnisdaten erprobt
+([Projektstatus](docs/STATUS.md)). Biathlon und WinSpringen sind bisher nur mit
+Testdaten geprüft, WinSpringen mit der Demoversion des Herstellers.
+
+<img src="docs/images/sprecher-web-geraete.png" alt="Die Ergebnisanzeige von Sprecher-Web auf Notebook, Tablet und Smartphone: Biathlon und Skilanglauf aus WinLaufen, Skispringen aus WinSpringen" width="100%">
+
+*Die Ergebnisanzeige auf Notebook, Tablet und Smartphone: Biathlon und
+Skilanglauf (Verfolgung) aus WinLaufen, Skispringen aus WinSpringen.
+Testwettkämpfe mit erfundenen Namen.*
 
 ## Wem hilft es?
 
-- **Stadionsprecher:** laufende Wettkampfzeit, aktuelle Zieleinläufe und
-  Ergebnistabellen auf dem eigenen Notebook oder Tablet, unabhängig vom
-  Zeitnahme-PC.
+- **Stadionsprecher:** aktuelle Zieleinläufe, Sprünge und Ergebnistabellen auf
+  dem eigenen Notebook oder Tablet, unabhängig vom Zeitnahme-PC; bei WinLaufen
+  auch die laufende Wettkampfzeit.
 - **Zuschauer, Trainer und Sportler:** Ergebnisse und Startlisten nach Klassen
   im Browser des Smartphones. Sie brauchen nur die Adresse oder den QR-Code des
-  Aushangs, keine App und keine Anmeldung. Bei Biathlon erscheint die Spalte „Schießen“ mit dem Zieleinlauf,
-  so wie WinLaufen sie überträgt.
-- **Zeitnehmer:** WinLaufen bleibt, wie es ist. Sprecher-Web liest nur mit und
-  wird in WinLaufen mit einem Menüpunkt freigegeben. Ein vorhandener
-  Sprecher-PC kann gleichzeitig verbunden bleiben.
-- **Veranstalter:** Startliste aus WinLaufen importieren, als Export oder
-  direkt aus der Wettkampfdatei mit Startzeiten und Ausschreibungsdaten, festlegen, welche
-  Angaben die Zuschauer sehen (Verein, Verband, Nation, Schießen,
-  WinLaufen-Nachrichten), die Ergebnisadresse als Link oder ausgedruckten
-  QR-Code weitergeben und die Verbindung im Blick behalten. Vor Ort ist kein
-  Internet nötig; die Ergebnisse können zusätzlich über einen Server im
-  Internet erscheinen.
-- **Livestreamer und TV-Produzenten:** Wettkampfzeit, Ergebnisse,
-  Zieleinläufe und Startliste aus WinLaufen stehen über eine Datenschnittstelle
-  bereit, im lokalen Netzwerk ebenso wie über einen Server im Internet. Eigene
-  Grafik- und Overlay-Systeme machen daraus automatisch Einblendungen für den
-  Stream. Sprecher-Web liefert die Daten, die Gestaltung übernimmt das
-  Produktionssystem. Einstieg: [Daten für eigene Grafiken](docs/API.md#überblick).
+  Aushangs, keine App und keine Anmeldung.
+- **Zeitnehmer:** WinLaufen und WinSpringen bleiben, wie sie sind. Sprecher-Web
+  liest nur mit und wird im Programm mit einem Menüpunkt freigegeben. Ein
+  vorhandener Sprecher-PC kann gleichzeitig verbunden bleiben.
+- **Vereine und Veranstalter:** Vor Ort ist kein Internet nötig; alles läuft im
+  Netz der Veranstaltung. Startliste aus WinLaufen importieren, festlegen, welche
+  Angaben die Zuschauer sehen, die Ergebnisadresse als Link oder ausgedruckten
+  QR-Code weitergeben. Auf Wunsch erscheinen die Ergebnisse zusätzlich über
+  einen Server im Internet.
+- **Livestream und Grafik:** Ergebnisse, Zieleinläufe, Startliste und, wenn die
+  Quelle sie liefert, die Wettkampfzeit stehen über eine Datenschnittstelle
+  bereit. Eigene Grafik- und Overlay-Systeme machen daraus Einblendungen.
+  Einstieg: [Daten für eigene Grafiken](docs/API.md#überblick).
+
+## Was zeigt Sprecher-Web?
+
+Die Ergebnisanzeige hat drei Ansichten: **Startliste**, **LIVE** mit dem
+jüngsten Einlauf oder Sprung und **Ergebnisse** je Klasse. Angezeigt wird, was
+das Programm über die Sprecher-PC-Schnittstelle liefert.
+
+| | WinLaufen | WinSpringen/NK |
+|---|---|---|
+| Wettkämpfe | Laufwettkämpfe, Langlauf (Einzel-, Massen- und Jagdstart, Staffel, Sprint, Techniksprint mit Heats) und Biathlon mit der Spalte „Schießen“ | Sprungwettkampf mit Durchgängen, Weiten, Total, km/h, Wind und Luke; der Langlauf der Nordischen Kombination als eigener Wettkampf |
+| Durchgänge und Heats | Auswahl von Heat, Staffelläufer oder Zeitnahme; beim DSV-Sprint Prolog und Heats je Gruppe | Auswahl des Durchgangs |
+| Startliste | Import der Wettkampfdatei oder des Startlisten-Exports | noch nicht |
+| Wettkampfzeit | wenn WinLaufen die Uhrzeit sendet (Einstellung „PC-Zeit einblenden“) | WinSpringen sendet keine |
+
+Grenzen der Datenquelle: Die Finalläufe des KO-Sprints und die Aufstellung
+einer DSV-Sprint-Gruppe vor ihrem Start kommen nicht über die Schnittstelle.
+Teamspringen und der Teamwettkampf der Nordischen Kombination sind noch nicht
+geprüft. Was das Programm nicht liefert, etwa Haltungsnoten oder Punkte je
+Sprung, zeigt Sprecher-Web nicht.
 
 ## Was braucht der Verein?
 
-- **WinLaufen** auf dem Zeitnahme-PC, wie bisher; geprüft mit mehreren
-  Versionen, zuletzt WinLaufen 21.0.
+- **WinLaufen oder WinSpringen/NK** auf dem Zeitnahme-PC, wie bisher, mit der
+  Sprecher-PC-Schnittstelle; geprüft mit mehreren Versionen von WinLaufen,
+  zuletzt 21.0, und der aktuellen Demoversion von WinSpringen.
 - **Einen Rechner für Sprecher-Web** mit Windows 11 oder Linux: für den
-  Einstieg den WinLaufen-PC selbst, für den regelmäßigen Wettkampfbetrieb einen
+  Einstieg den Zeitnahme-PC selbst, für den regelmäßigen Wettkampfbetrieb einen
   eigenen Rechner im selben Netzwerk.
 - **Ein Netzwerk** (LAN oder WLAN), über das Sprecher und Zuschauer die
   Ergebnisadresse erreichen.
 
-## Typische Einsätze
-
-- **Einstieg auf dem WinLaufen-PC:** Sprecher-Web läuft neben WinLaufen auf
-  demselben Rechner; in Sprecher-Web ist nichts einzutragen.
-- **Eigener Rechner im selben Netzwerk**, die Empfehlung für den regelmäßigen
-  Wettkampfbetrieb: Der WinLaufen-PC bleibt unberührt, der Sprecher arbeitet
-  unabhängig von der Zeitnahme, beliebig viele Geräte lesen mit.
-- **Zusätzlich im Internet:** Ein für den Wettkampftag gemieteter Server zeigt
-  die Ergebnisse auch außerhalb des Veranstaltungsnetzes. Das ist etwas für
-  technisch versierte Anwender ([Cloud-Kurzanleitung](docs/QUICKSTART_CLOUD.md)).
-
 ## So kommen Sie zum ersten Ergebnis
 
 1. **Einmal installieren:** unter Windows mit dem Setup-Assistenten.
-2. **In WinLaufen freigeben:** Wettkampf öffnen, **Abwicklung → Sprecher-PC… →
-   Verbinden**.
+2. **Im Wettkampfprogramm freigeben:** in WinLaufen oder WinSpringen den
+   Wettkampf öffnen und **Abwicklung → Sprecher-PC… → Verbinden** wählen.
 3. **Ergebnisse ansehen:** Läuft Sprecher-Web auf einem eigenen Rechner,
-   tragen Sie dort einmal die Adresse des WinLaufen-PCs ein. Die Ergebnisse
+   tragen Sie dort einmal die Adresse des Zeitnahme-PCs ein. Die Ergebnisse
    erscheinen mit der nächsten Zeitnahme im Browser.
 
 Bei jedem weiteren Wettkampf sind es nur noch wenige Handgriffe. Schritt für
 Schritt mit Bildern, auch zu Aktualisierung, Passwort und Deinstallation:
-**[Kurzanleitung](docs/KURZANLEITUNG.md)**.
+**[Kurzanleitung](docs/KURZANLEITUNG.md)**. Den Wettkampftag beschreibt das
+**[Bedienerhandbuch](docs/BEDIENERHANDBUCH.md)**.
+
+## Typische Einsätze
+
+- **Einstieg auf dem Zeitnahme-PC:** Sprecher-Web läuft neben WinLaufen oder
+  WinSpringen auf demselben Rechner; in Sprecher-Web ist nichts einzutragen.
+- **Eigener Rechner im selben Netzwerk**, die Empfehlung für den regelmäßigen
+  Wettkampfbetrieb: Der Zeitnahme-PC bleibt unberührt, der Sprecher arbeitet
+  unabhängig von der Zeitnahme.
+- **Zusätzlich im Internet:** Ein für den Wettkampftag gemieteter Server zeigt
+  die Ergebnisse auch außerhalb des Veranstaltungsnetzes. Das ist etwas für
+  technisch versierte Anwender ([Cloud-Kurzanleitung](docs/QUICKSTART_CLOUD.md)).
 
 ## Download
 
@@ -114,7 +139,7 @@ keine Wettkampf- oder Teilnehmerdaten. Ohne Internet unterbleibt die Anzeige.
 ## Anleitungen
 
 - **[Kurzanleitung](docs/KURZANLEITUNG.md)** für Zeitnehmer und Vereinshelfer:
-  installieren, mit WinLaufen verbinden, Ergebnisse aufrufen.
+  installieren, mit WinLaufen oder WinSpringen verbinden, Ergebnisse aufrufen.
 - **[Bedienerhandbuch](docs/BEDIENERHANDBUCH.md)** für Stadionsprecher,
   Zeitnehmer und Veranstalter: Ergebnisanzeige, Verbindung, Startliste, Ablauf
   am Wettkampftag, Hilfe bei Störungen.
@@ -125,14 +150,6 @@ Für Entwickler und Integratoren: [Schnittstelle (API)](docs/API.md),
 [Entwicklung](docs/DEVELOPMENT.md) und die
 [Dokumentationsübersicht](docs/INDEX.md).
 
-## WinSpringen
-
-Skispringen aus WinSpringen/NK zeigt Sprecher-Web in LIVE und Ergebnissen, mit
-Weiten, Total und der Auswahl des Durchgangs, so wie WinSpringen es liefert.
-Erprobt ist das mit der Demoversion des Herstellers. Eine Startliste aus
-WinSpringen gibt es noch nicht. Den Langlauf der Nordischen Kombination zeigt
-Sprecher-Web als eigenen Wettkampf.
-
 ## Projektstatus und Lizenz
 
 **Version 0.6.1 — Entwicklungsversion für kontrollierte Vereins- und
@@ -140,13 +157,14 @@ Veranstaltungsnetze.** Testen Sie Ihren Aufbau vor dem ersten Einsatz.
 
 Sprecher-Web ist Open Source unter der [GNU AGPL-3.0](LICENSE) und kostenlos
 nutzbar. Es wird von [RICHTER.PROJECTS](https://github.com/richtertoralf)
-entwickelt und steht in keiner Verbindung zum Hersteller von WinLaufen
-([www.winlaufen.de](http://www.winlaufen.de)).
+entwickelt und steht in keiner Verbindung zum Hersteller von WinLaufen und
+WinSpringen ([www.winlaufen.de](http://www.winlaufen.de)).
 
 ## Mitmachen
 
 - **Fehler und Wünsche:** als [Issue auf GitHub](https://github.com/richtertoralf/winlaufen-web/issues)
-  melden, gern mit WinLaufen-Version und einer kurzen Beschreibung des Aufbaus.
+  melden, gern mit Programm und Version (WinLaufen oder WinSpringen) und einer
+  kurzen Beschreibung des Aufbaus.
 - **Erfahrungen vom Wettkampf:** Rückmeldungen aus dem Einsatz helfen, die
   Bedienung und die Anleitungen zu verbessern.
 - **Code und Dokumentation:** Der Einstieg steht unter
@@ -155,7 +173,8 @@ entwickelt und steht in keiner Verbindung zum Hersteller von WinLaufen
 ## RICHTER.PROJECTS
 
 **Möglichkeiten schaffen.** Sprecher-Web gehört zu RICHTER.PROJECTS: Die
-Ergebnisse, die WinLaufen ohnehin erzeugt, werden für alle im
-Veranstaltungsnetz nutzbar. Das Projekt ist bei einem realen Wettkampf
-erprobt, für Biathlon bisher mit Demo-Daten, und offen für Vereine,
-Veranstalter und Entwickler, die es mit uns weiterentwickeln möchten.
+Ergebnisse, die WinLaufen und WinSpringen ohnehin erzeugen, werden für alle im
+Veranstaltungsnetz nutzbar. Das Projekt ist mit WinLaufen bei einem realen
+Wettkampf erprobt, für Biathlon und Skispringen bisher mit Testdaten, und offen
+für Vereine, Veranstalter und Entwickler, die es mit uns weiterentwickeln
+möchten.

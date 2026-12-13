@@ -1,13 +1,17 @@
 # Sprecher-Web — Schnittstellenreferenz
 
 Zielgruppe: Entwickler, Livestreamer und TV-Produzenten, die Wettkampfdaten aus
-WinLaufen in eigene Grafiken, Anzeigen oder Anwendungen übernehmen.
+WinLaufen oder WinSpringen in eigene Grafiken, Anzeigen oder Anwendungen
+übernehmen.
 [Dokumentationsübersicht](INDEX.md).
 
 ## Überblick
 
-Sprecher-Web liest die Daten des WinLaufen-Sprecher-PCs und stellt sie auf
-jedem Live Server als JSON bereit, nur lesend und ohne Anmeldung. Daraus
+Sprecher-Web liest, was WinLaufen oder WinSpringen über die
+Sprecher-PC-Schnittstelle sendet, und stellt es auf jedem Live Server als JSON
+bereit, nur lesend und ohne Anmeldung. Beide Programme liefern dasselbe Format;
+die Felder unten gelten für beide, die Unterschiede stehen unter
+[Welche Daten es gibt](#welche-daten-es-gibt). Daraus
 entstehen Startgrafiken, Zieleinlaufgrafiken, Ergebnislisten, Zwischenstände
 und eine Wettkampfuhr. Wie etwas im Bild erscheint, entscheidet die eigene
 Anwendung; Sprecher-Web erzeugt keine Einblendungen.
@@ -24,30 +28,35 @@ curl http://192.168.1.30:44440/api/v1/startlist
 curl -N http://192.168.1.30:44440/api/v1/events
 ```
 
-Sprecher-Web gibt weiter, was WinLaufen sendet. Es berechnet keine Ränge,
-Zeiten oder Rückstände, korrigiert keine Wettkampfzeit und führt keine anderen
-Zeitnahmequellen zusammen. Was WinLaufen nicht liefert, bleibt `null` oder
-leer; nichts wird ergänzt oder geschätzt.
+Sprecher-Web gibt weiter, was die Quelle sendet. Es berechnet keine Ränge,
+Zeiten, Rückstände oder Punkte, korrigiert keine Wettkampfzeit und führt keine
+anderen Zeitnahmequellen zusammen. Was die Quelle nicht liefert, bleibt `null`
+oder leer; nichts wird ergänzt oder geschätzt.
 
 ## Welche Daten es gibt
 
 | Daten | Wo | Hinweis |
 |---|---|---|
-| Wettkampfzeit | `time.competitionTime` | Tageszeit der WinLaufen-Uhr mit Sekundenauflösung |
-| Ergebnistabelle je Klasse | `state.competition.classes[].snapshot` | Spalten und Zellen wie in WinLaufen, etwa Rang, StNr, Name, Verein, Laufzeit, Rückstand; im Biathlon zusätzlich Schießen |
+| Wettkampfzeit | `time.competitionTime` | Tageszeit der WinLaufen-Uhr mit Sekundenauflösung; WinSpringen sendet keine Uhr, dann `null` |
+| Ergebnistabelle je Klasse | `state.competition.classes[].snapshot` | Spalten und Zellen wie geliefert, etwa Rang, StNr, Name, Verein, Laufzeit, Rückstand; im Biathlon zusätzlich Schießen, im Skispringen Weiten, Total, km/h, Wind und Luke |
 | Tabelle je Runde oder Zeitnahme | `state.competition.classes[].rounds` | bei mehreren Zeitnahmen je Läufer und in der Staffel |
 | aktueller Einlauf | `state.currentFinish` | Zeiger auf eine Zeile der Ergebnistabelle |
 | Verlauf der Einlaufhinweise | `state.finishHistory` | die letzten bis zu 256 Hinweise, fortlaufend nummeriert |
 | Nachricht | `state.message` | Text einer WinLaufen-Nachricht |
 | Wettkampfart, Auswertungsart | `state.competition` | `type`, `evaluationMode` |
-| Teilnehmer | `entries` in `/startlist` | Startnummer, Name, Verein, Verband, Nation, Klasse, Strecke, Jahrgang, Geschlecht, Startzeit |
+| Teilnehmer | `entries` in `/startlist` | Startnummer, Name, Verein, Verband, Nation, Klasse, Strecke, Jahrgang, Geschlecht, Startzeit; nur aus WinLaufen, eine Startliste aus WinSpringen gibt es noch nicht (#243) |
 | Staffeln | `entries` in `/startlist` | Mannschaftsname und Mitglieder |
 | Verbindungszustand | `connection` | ob die Kette WinLaufen → Bridge → Live Server gerade steht |
 | Anzeigeeinstellungen | `presentation` | Spaltenauswahl der Ergebnisanzeige im Browser und Veranstaltung |
 
-Nicht enthalten sind eine Teilnehmer-ID, denn WinLaufen liefert keine, und
-Zwischenzeiten als eigene Felder: Sie stehen in der Tabelle der jeweiligen
-Runde ([Zwischenstände](#zwischenstände)).
+Nicht enthalten sind:
+
+- eine Teilnehmer-ID, denn keine der beiden Quellen liefert eine;
+- Zwischenzeiten als eigene Felder: Sie stehen in der Tabelle der jeweiligen
+  Runde ([Zwischenstände](#zwischenstände));
+- aus WinSpringen Haltungsnoten, Punkte je Sprung sowie Wind- und Lukenpunkte,
+  denn WinSpringen sendet sie nicht
+  ([Protokoll](WINLAUFEN_PROTOCOL.md#winspringen)).
 
 ## Adresse: lokal und im Internet
 
@@ -118,7 +127,8 @@ SSE-Bibliothek kann den Strom lesen. Einzelheiten:
 ### Wettkampfuhr
 
 `time.competitionTime` ist die Uhrzeit, die WinLaufen meldet, als Zeichenkette
-`HH:MM:SS`. Sie ist `null`, solange WinLaufen keine Uhr sendet. Zählt eine
+`HH:MM:SS`. Sie ist `null`, solange WinLaufen keine Uhr sendet; WinSpringen
+sendet nie eine. Zählt eine
 Grafik zwischen zwei Werten selbst weiter, ist `time.clockChangedAt` der
 Zeitpunkt, zu dem Sprecher-Web den aktuellen Wert zuerst gesehen hat. Eine
 Genauigkeit ist damit nicht zugesagt ([Zeitblock](#zeitblock-time)).
@@ -153,10 +163,15 @@ einer Klasse: `headers` mit den Spaltenüberschriften, `rows` mit den Zeilen,
 alle Zellen als Zeichenketten wie in WinLaufen. Die Spalten hängen von
 Wettkampfart und Sportart ab. Ein Laufwettkampf liefert etwa `Rang`, `StNr`,
 `Name, Vorname`, `Verein`, `Vbd`, `Laufzeit`, `Rückstand`, ein Biathlon
-zusätzlich `Schießen` und `Gesamtzeit` statt `Laufzeit`. Ein DSV-Sprint
-liefert die Heats in `H1`, `H2`, … als „Platz/Gruppe“
-([Protokoll](WINLAUFEN_PROTOCOL.md#dsv-sprint-heats-in-h1h3)). Eine Anwendung
-sucht Spalten deshalb über die Überschrift, nicht über die Position.
+zusätzlich `Schießen` und `Gesamtzeit` statt `Laufzeit`. Ein Sprungwettkampf
+aus WinSpringen liefert `1. Weite`, `2. Weite`, `Total`, `km/h`, `Wind` und
+`Luke`, mit dem Durchgang in `roundOrHeat`. Ein DSV-Sprint liefert die Heats in
+`H1`, `H2`, … als „Platz/Gruppe“
+([Protokoll](WINLAUFEN_PROTOCOL.md#dsv-sprint-heats-in-h1h3)). Die Schnittstelle
+gibt diese Spalten wie geliefert weiter. Die Gruppen je Heat bildet nur die
+Ergebnisanzeige im Browser; eine eigene Heat-Struktur gibt es in der
+Schnittstelle nicht. Eine Anwendung sucht Spalten deshalb über die Überschrift,
+nicht über die Position.
 
 Die Zelle `Schießen` enthält je Schießeinlage die Fehlerzahl, getrennt durch
 Leerzeichen, mit allen Leerzeichen unverändert
@@ -334,7 +349,9 @@ Grenzen:
 
 ### Verbindung `connection`
 
-`status` fasst die Kette WinLaufen → Bridge → Live Server zusammen:
+`status` fasst die Kette WinLaufen → Bridge → Live Server zusammen. Die Namen
+`WINLAUFEN_DISCONNECTED` und `winlaufen` gelten ebenso für WinSpringen; sie
+meinen die Quelle, mit der die Bridge verbunden ist.
 
 | `status` | Bedeutung | Was lesbar bleibt |
 |---|---|---|

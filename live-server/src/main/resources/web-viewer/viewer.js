@@ -151,11 +151,11 @@ function renderChrome() {
   // Zuschauer kennen keinen Live Server: Die Texte sagen, was die Stoerung fuer die Ergebnisse
   // bedeutet (#133, PRODUCT_SPEC §13).
   statusLink.textContent = linkLive ? 'verbunden' : 'Keine Verbindung, es wird automatisch neu verbunden';
-  // Ohne Wettkampfzeit zeigt die Kopfzeile keine Uhr; die Tafel sagt es, gleich fuer WinLaufen und WinSpringen,
-  // das keine Uhr sendet (#133).
+  // Ohne Wettkampfzeit zeigt die Kopfzeile keine Uhr; die Tafel sagt es ohne Stoerungston, gleich fuer WinLaufen
+  // und WinSpringen, das nie eine Uhr sendet (#133).
   clockBox.hidden = !state?.clock;
   clock.textContent = state?.clock || '';
-  statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'gerade nicht geliefert';
+  statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'nicht geliefert';
   // Die letzten Ergebnisse bleiben lesbar, werden aber sichtbar als nicht aktuell markiert.
   document.body.classList.toggle('link-lost', !linkLive);
   // Eine Stoerung bleibt eindeutig: zum Symbol kommt eine einzeilige Leiste. Die Meldung zum

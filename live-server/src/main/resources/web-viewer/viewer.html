@@ -16,14 +16,14 @@
 </head>
 <body>
 <header>
-  <span class="brand">Sprecher-Web<span>Live-Ergebnisse aus WinLaufen</span></span>
+  <span class="brand">Sprecher-Web<span>Live-Ergebnisse aus WinLaufen und WinSpringen</span></span>
   <div class="status"><span class="clock" id="clock-box" title="Wettkampfzeit aus WinLaufen, keine Uhr dieses Geräts" hidden><small>Wettkampfzeit (WinLaufen)</small><strong id="clock"></strong></span><button type="button" id="reduce-toggle" class="reduce-toggle" aria-pressed="false" aria-label="Bedienelemente ausblenden" title="Bedienelemente ausblenden"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="to-reduce" d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/><path class="to-restore" d="M7 2v5H2M18 7h-5V2M13 18v-5h5M2 13h5v5"/></svg></button><button type="button" id="mode-toggle" class="mode-toggle">Dunkel</button><button type="button" id="status-button" class="status-button" aria-expanded="false" aria-controls="status-panel" aria-label="Verbindung: Keine Verbindung"><span id="health" class="pill disconnected" title="DISCONNECTED">Keine Verbindung</span></button></div>
   <!-- Technik nimmt nur ein Symbol ein; die Einzelheiten stehen hier und erscheinen auf Antippen
        (#188, PRODUCT_SPEC §2 und §13). -->
   <div id="status-panel" class="status-panel" hidden>
     <dl>
       <dt>WinLaufen</dt><dd id="status-source">Keine Verbindung</dd>
-      <dt>Wettkampfzeit</dt><dd id="status-clock">gerade nicht geliefert</dd>
+      <dt>Wettkampfzeit</dt><dd id="status-clock">nicht geliefert</dd>
       <dt>Dieses Gerät</dt><dd id="status-link">Keine Verbindung</dd>
     </dl>
   </div>

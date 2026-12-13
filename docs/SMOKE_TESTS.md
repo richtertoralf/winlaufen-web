@@ -11,9 +11,11 @@ Was bereits automatisiert geprüft ist, steht in
 [INSTALLATION.md](INSTALLATION.md) und wird durch
 `installer/tests/run-installer-tests.sh` sowie `./mvnw test` abgedeckt.
 
-Ein Szenario mit WinLaufen setzt voraus, dass die Sprecher-PC-Schnittstelle in
-WinLaufen unter **Abwicklung → Sprecher-PC… → Verbinden** aktiviert wurde. Vorher
-ist „Keine Verbindung“ (`DISCONNECTED`) der erwartete Zustand und kein Fehler.
+Ein Szenario mit WinLaufen oder WinSpringen setzt voraus, dass die
+Sprecher-PC-Schnittstelle dort unter **Abwicklung → Sprecher-PC… → Verbinden**
+aktiviert wurde; beide Programme haben dasselbe Menü. Vorher ist „Keine
+Verbindung“ (`DISCONNECTED`) der erwartete Zustand und kein Fehler. WinSpringen
+sendet keine Uhr; „Verbunden“ ohne Wettkampfzeit ist dort richtig.
 
 Erwartete HTTP-/WebSocket-Endpunkte: [Endpunktübersicht](MODULAR_ARCHITECTURE.md#endpunktübersicht).
 WinLaufen wird read-only über TCP 4444 angesprochen.
@@ -847,8 +849,11 @@ Takt der WinLaufen-Uhr. Die Kurve ist: sofort, nach 2 s, nach 5 s, danach alle
 ### Ausfall der Quelle
 
 1. WinLaufen beenden.
-2. Source-Health wechselt nach spätestens 4 Sekunden auf `STALE`, danach auf
-   `DISCONNECTED`.
+2. Source-Health wechselt auf `DISCONNECTED`, sobald die Verbindung endet
+   (bei einem still abgerissenen Netz nach etwa 15 Sekunden). `STALE` setzt
+   eine Bridge ab 0.5.1 nicht mehr. Bleibt bei bestehender Verbindung nur die
+   Uhr aus, verschwindet nach 4 Sekunden die Wettkampfzeit, die Quelle bleibt
+   `CONNECTED` ([PRODUCT_SPEC.md](PRODUCT_SPEC.md#13-verbindungszustand)).
 3. Der zuletzt bekannte Wettkampfstand bleibt in der Web View sichtbar, der
    Status wird aber als nicht verbunden angezeigt.
 4. WinLaufen wieder starten: die Bridge verbindet sich selbständig neu.
