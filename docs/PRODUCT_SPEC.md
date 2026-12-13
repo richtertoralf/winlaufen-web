@@ -576,6 +576,14 @@ für etwa 45 bis 50 cm (16 px: 2,5 bis 2,8 mm). Für einen größeren Abstand si
 [Bedienerhandbuch](BEDIENERHANDBUCH.md#vom-sprecher-pc-zu-sprecher-web) den
 Zoom vor.
 
+**Niedrige Fenster:** Ist das Fenster höchstens 800 px hoch (ab 521 px
+Breite), werden Kopfzeile, Reiter und Klassenzeile flacher (#133): Der
+Untertitel entfällt, die Beschriftung der Wettkampfzeit steht links neben der
+Zeit, Reiter und Bedienelemente sind 34 px hoch. Schrift, Reiter und
+Reihenfolge bleiben gleich. Ein HD-Notebook zeigt so in LIVE mit 18 px so viele
+Zeilen wie zuvor mit 16 px; der Zoom macht das Fenster logisch niedriger, die
+Regel greift dann früher.
+
 **Teilnehmerdetails:** Eine Zeile mit ausgeblendeten Werten trägt einen Pfeil.
 Antippen klappt diese Werte auf, jeweils mit dem Spaltenkopf aus WinLaufen.
 Geöffnete Details gehören zum Teilnehmer: In LIVE und Ergebnisse erkennt die
@@ -871,8 +879,8 @@ denselben Wörtern; der Maschinenwert steht im Tooltip:
 | `DISCONNECTED` | Keine Verbindung | Fehler |
 
 Die Zeit im Kopf beider Oberflächen trägt die Beschriftung „Wettkampfzeit
-(WinLaufen)“; in der Web View auf Bildschirmen bis 520 px steht sie in der
-Tafel des Statussymbols. Ohne Wettkampfzeit zeigt die Web View im Kopf keine
+(WinLaufen)“; in der Web View steht sie in niedrigen Fenstern links neben der
+Zeit, auf Bildschirmen bis 520 px in der Tafel des Statussymbols. Ohne Wettkampfzeit zeigt die Web View im Kopf keine
 Zeit; ein Zeichen ohne Wert sagt Zuschauern nichts. Die Tafel nennt dann „von
 WinLaufen gerade nicht geliefert“ (#133).
 

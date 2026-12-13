@@ -158,6 +158,10 @@ class WebViewerContractTest {
         assertTrue(css.contains("@media(min-width:768px){table{font-size:18px}}"),
                 "#133: from tablet width the table is 18 px; only the width decides, so browser zoom always enlarges it");
         assertFalse(script.contains("maxTableFont"), "no font that follows the window width and would undo the browser zoom");
+        assertTrue(css.contains("@media(min-width:521px) and (max-height:800px){header{min-height:38px;"),
+                "#133: low windows get a flatter header, tabs and context so more rows stay visible");
+        assertTrue(css.contains(".brand span{display:none}.clock{flex-direction:row;"),
+                "the clock keeps its label in low windows, next to the time");
         assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:max(13px,.8125em);"),
                 "headers remain smaller than table content");
         assertTrue(css.contains("th.numeric-cell,td.numeric-cell{text-align:right}"),

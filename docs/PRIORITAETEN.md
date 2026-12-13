@@ -11,7 +11,7 @@
 
 | Issue | Aufgabe | Status | Ziel |
 |---|---|---|---|
-| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Lesbarkeit am Sprecher-Arbeitsplatz, verglichen mit dem originalen Sprecher-PC | In Arbeit: 18 px ab Tablet-Breite, Browser-Zoom im Bedienerhandbuch; Grundschrift entscheidet der Betreiber | 0.6.2 |
+| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Lesbarkeit am Sprecher-Arbeitsplatz, verglichen mit dem originalen Sprecher-PC | In Arbeit: 18 px ab Tablet-Breite (Entscheidung vom 13.12.), flachere Kopfzeile in niedrigen Fenstern, Browser-Zoom im Bedienerhandbuch | 0.6.2 |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Teilweise umgesetzt: DSV-Heats je Gruppe in den Ergebnissen (#258). Offen: KO-Finals, zurückgestellt, denn sie kämen nur aus der Wettkampfdatei mit Verzug; die Startaufstellung einer Gruppe vor dem Start liefert kein Datenweg (Hersteller, #227 Priorität 1a) ([Befund](https://github.com/richtertoralf/winlaufen-web/issues/203#issuecomment-7637643829)) | – |
 | [#243](https://github.com/richtertoralf/winlaufen-web/issues/243) | WinSpringen: Startliste aus Wettkampfdatei oder Export importieren | Blockiert (Testdateien oder Testzugang, #227 Priorität 1b) | – |
 
