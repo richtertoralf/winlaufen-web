@@ -116,6 +116,51 @@ Das Symbol **Mond** bzw. **Sonne** oben rechts wechselt zwischen heller und
 dunkler Darstellung, etwa für einen abgedunkelten Raum. Der Browser merkt sich die Wahl; andere Geräte sind davon
 nicht betroffen.
 
+### Vom Sprecher-PC zu Sprecher-Web
+
+Wer den Sprecher-PC aus WinLaufen oder WinSpringen kennt, findet seine
+gewohnten Handgriffe so wieder (Sprecher-PC laut
+[WinLaufen-Handbuch](referenz/Handbuch%20WinLaufen%2021.0.pdf), Kap. 3.7.6):
+
+| Im Sprecher-PC | Wozu | In Sprecher-Web |
+|---|---|---|
+| Anzeige → Schriftgröße (14 bis 60 px) | Lesbar aus dem eigenen Abstand | Browser-Zoom: **Strg** und **+** bzw. **−**, **Strg** und **0** zurück. Die Tabelle passt sich an und kürzt keine Namen. Die Einstellung gilt nur für dieses Gerät. |
+| Obere Tabelle: aktueller Zwischenstand | Den letzten Einlauf verfolgen | Reiter **LIVE** |
+| Untere Tabelle mit den Pfeiltasten für Klasse und Runde | Eine Klasse gezielt ansehen | Reiter **Ergebnisse** mit Klasse und Durchgang |
+| Anzeige → Tabellen anzeigen: nur obere oder nur untere | Mehr Platz für eine Tabelle | Jeder Reiter nutzt ohnehin das ganze Fenster. Beides zugleich: die Seite in einem zweiten Fenster öffnen. |
+| Anzeige → Spalten ausblenden (Verband, Verein, Schießen) | Mehr Platz für die wichtigen Spalten | Der Veranstalter blendet Spalten in Bridge Control aus ([Öffentliche Darstellung](#öffentliche-darstellung)). Bei wenig Platz rücken Spalten von selbst in die [Teilnehmerdetails](#die-drei-ansichten). |
+| Als Großanzeige: nur obere Tabelle, große Schrift | Bildschirm für Zuschauer | LIVE oder eine Ergebnisliste wählen, Bedienelemente ausblenden (Symbol mit den vier Ecken oben rechts), dazu **F11** für Vollbild und Zoom |
+| Anzeige → Autom. Durchlauf | Klassen nacheinander zeigen | nicht vorhanden |
+| Server → Nachrichten vom Server anzeigen oder blockieren | Text aus WinLaufen (Abwicklung → Sprecher-PC Nachricht, Strg+N) | erscheint als kurzer Hinweis oben auf der Seite, wenn der Veranstalter WinLaufen-Nachrichten in der [Öffentlichen Darstellung](#öffentliche-darstellung) freigibt; standardmäßig aus |
+| Server → Pulkeinlauf-Delay | Kurz nacheinander gemeldete Durchläufe lesbar halten | nicht nötig: LIVE zeigt jeden Einlauf sofort, der letzte bleibt hervorgehoben |
+
+**Welcher Zoom passt?** Die Schrift ist ab Tablet-Breite für etwa 50 cm
+Abstand bemessen. Als Anhalt für Windows-Rechner mit üblicher Skalierung:
+
+| Abstand zum Bildschirm | Zoom |
+|---|---|
+| bis 50 cm (Notebook, Tablet) | 100 % |
+| 60 bis 70 cm (Notebook auf dem Tisch) | 125 % |
+| 70 bis 100 cm (Monitor) | 150 % |
+| 1 bis 1,5 m (großer Sprecher-Monitor) | 200 % und mehr |
+
+Der Browser merkt sich den Zoom für diese Adresse. Wer schlecht sieht oder
+ohne Brille liest, wählt eine Stufe mehr.
+
+**Bedienelemente ausblenden:** Das Symbol mit den vier Ecken oben rechts
+blendet Titel, Reiter, Fußzeile, Suche und Blätterpfeile aus. Veranstaltung,
+Klasse, Runde und Tabelle bleiben stehen, Wettkampfzeit und Verbindungssymbol
+rücken klein in die obere rechte Ecke. Auf einem Notebook passen so zwei bis
+drei Zeilen mehr ins Fenster, mit Zoom bis zu vier. Bei einer Störung erscheint
+die rote Leiste wie gewohnt. Dasselbe Symbol oder **Esc** holt die
+Bedienelemente zurück; das Gerät merkt sich die Wahl.
+
+Für einen **Bildschirm für Zuschauer**, etwa im Verpflegungsbereich statt
+ausgehängter Listen, genügt ein Rechner mit Browser im Veranstaltungsnetz oder
+ein Live-Server im Internet: LIVE oder die gewünschte Ergebnisliste wählen,
+Bedienelemente ausblenden, **F11** für Vollbild und so weit zoomen, dass die
+Schrift aus dem weitesten Abstand lesbar ist.
+
 ### Ansicht „Startliste"
 
 Hier steht die Startliste, die der Veranstalter importiert hat. Weil eine

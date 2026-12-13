@@ -82,7 +82,32 @@ function setPanel(open) {
 statusButton.addEventListener('click', event => { event.stopPropagation(); setPanel(statusPanel.hidden); });
 statusPanel.addEventListener('click', event => event.stopPropagation());
 document.addEventListener('click', () => setPanel(false));
-document.addEventListener('keydown', event => { if (event.key === 'Escape') setPanel(false); });
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  // Escape schliesst zuerst die Tafel, danach holt es die Bedienelemente zurueck (#133).
+  if (!statusPanel.hidden) setPanel(false); else if (document.documentElement.classList.contains('reduced')) setReduced(false);
+});
+
+// Reduzierte Darstellung (#133), etwa fuer einen Bildschirm fuer Zuschauer: Titel, Reiter, Fusszeile und
+// Bedienelemente treten zurueck, Veranstaltung, Klasse, Runde und Tabelle bleiben. Nur eine Klasse am
+// html-Element; dieselbe Schaltflaeche oder Escape stellt die normale Ansicht wieder her.
+const reduceToggle = document.querySelector('#reduce-toggle');
+function setReduced(on) {
+  document.documentElement.classList.toggle('reduced', on);
+  try { localStorage.setItem('sw-reduced', on ? '1' : '0'); } catch (e) {}
+  showReduceToggle();
+  updateStickyOffsets();
+  layoutTable(document.querySelector('.view.active .table-wrap'));
+}
+function showReduceToggle() {
+  const on = document.documentElement.classList.contains('reduced');
+  const label = on ? 'Bedienelemente einblenden' : 'Bedienelemente ausblenden';
+  reduceToggle.setAttribute('aria-pressed', String(on));
+  reduceToggle.setAttribute('aria-label', label);
+  reduceToggle.title = label;
+}
+reduceToggle.addEventListener('click', () => setReduced(!document.documentElement.classList.contains('reduced')));
+showReduceToggle();
 
 function receive(message) {
   noteTraffic();
@@ -126,10 +151,11 @@ function renderChrome() {
   // Zuschauer kennen keinen Live Server: Die Texte sagen, was die Stoerung fuer die Ergebnisse
   // bedeutet (#133, PRODUCT_SPEC §13).
   statusLink.textContent = linkLive ? 'verbunden' : 'Keine Verbindung, es wird automatisch neu verbunden';
-  // Ohne Wettkampfzeit von WinLaufen zeigt die Kopfzeile keine Uhr; die Tafel nennt den Grund (#133).
+  // Ohne Wettkampfzeit zeigt die Kopfzeile keine Uhr; die Tafel sagt es ohne Stoerungston, gleich fuer WinLaufen
+  // und WinSpringen, das nie eine Uhr sendet (#133).
   clockBox.hidden = !state?.clock;
   clock.textContent = state?.clock || '';
-  statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'von WinLaufen gerade nicht geliefert';
+  statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'nicht geliefert';
   // Die letzten Ergebnisse bleiben lesbar, werden aber sichtbar als nicht aktuell markiert.
   document.body.classList.toggle('link-lost', !linkLive);
   // Eine Stoerung bleibt eindeutig: zum Symbol kommt eine einzeilige Leiste. Die Meldung zum
@@ -221,7 +247,7 @@ function showCurrentFinish(opened) {
   // Kopfzeile, Reiter, Klassenzeile, Spaltenkoepfe und der Fuehrende bleiben oben stehen und
   // verdecken diesen Teil des Bildschirms.
   const leader = view.querySelector('tbody tr:first-child');
-  const covered = ['header', '#event', '.tabs', '#live .context', '#live thead']
+  const covered = headerCover() + ['#event', '.tabs', '#live .context', '#live thead']
     .reduce((sum, selector) => sum + document.querySelector(selector).getBoundingClientRect().height, 0)
     + (leader && leader !== row ? leader.getBoundingClientRect().height : 0);
   // Unten bleibt die Fusszeile stehen.
@@ -587,10 +613,16 @@ window.addEventListener('resize', () => {
   });
 });
 
+/** Hoehe, um die die Kopfzeile den Inhalt nach unten schiebt; in der reduzierten Darstellung schwebt sie oben rechts. */
+function headerCover() {
+  const header = document.querySelector('header');
+  return getComputedStyle(header).position === 'fixed' ? 0 : header.getBoundingClientRect().height;
+}
+
 /** Hoehen der stehenden Zeilen; Stoerungsleiste, Breite und ein langer Klassenname aendern sie. */
 function updateStickyOffsets() {
   const root = document.documentElement.style;
-  root.setProperty('--header-height', `${document.querySelector('header').getBoundingClientRect().height}px`);
+  root.setProperty('--header-height', `${headerCover()}px`);
   root.setProperty('--event-height', `${document.querySelector('#event').getBoundingClientRect().height}px`);
   root.setProperty('--context-height', `${document.querySelector('#live .context').getBoundingClientRect().height}px`);
 }

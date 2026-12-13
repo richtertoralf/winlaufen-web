@@ -155,7 +155,14 @@ class WebViewerContractTest {
                 "no scroll area of its own: the table fits, and the sticky heads follow the page");
         assertTrue(css.contains("table{--cell-pad:10px;border-collapse:collapse;font-size:16px;"),
                 "table content stays readable on the standard display");
-        assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:13px;"),
+        assertTrue(css.contains("@media(min-width:768px){table{font-size:18px}}"),
+                "#133: from tablet width the table is 18 px; only the width decides, so browser zoom always enlarges it");
+        assertFalse(script.contains("maxTableFont"), "no font that follows the window width and would undo the browser zoom");
+        assertTrue(css.contains("@media(min-width:521px) and (max-height:800px){header{min-height:38px;"),
+                "#133: low windows get a flatter header, tabs and context so more rows stay visible");
+        assertTrue(css.contains(".brand span{display:none}.clock{flex-direction:row;"),
+                "the clock keeps its label in low windows, next to the time");
+        assertTrue(css.contains("th{position:sticky;top:calc(var(--header-height,0px) + var(--event-height,0px) + var(--tabs-height) + var(--sticky-context,0px));z-index:1;background:var(--surface-alt);color:var(--ink);font-size:max(13px,.8125em);"),
                 "headers remain smaller than table content");
         assertTrue(css.contains("th.numeric-cell,td.numeric-cell{text-align:right}"),
                 "numeric cells are right aligned semantically");
@@ -275,7 +282,7 @@ class WebViewerContractTest {
                 "one definition, one call after LIVE is drawn, one when LIVE is opened");
         assertTrue(script.contains("+ (leader && leader !== row ? leader.getBoundingClientRect().height : 0);"),
                 "the current finisher never hides below the pinned leader");
-        assertTrue(script.contains("const covered = ['header', '#event', '.tabs', '#live .context', '#live thead']"),
+        assertTrue(script.contains("const covered = headerCover() + ['#event', '.tabs', '#live .context', '#live thead']"),
                 "nor below the rows that stay at the top");
         assertTrue(script.contains("snapshot.rows.map(row => columns.map(column => row[column.index] ?? '')), highlighted, true);"),
                 "result tables pin their first row");
@@ -315,7 +322,7 @@ class WebViewerContractTest {
         assertTrue(script.contains("statusButton.setAttribute('aria-label', `Verbindung: ${health.textContent}`);"),
                 "screen readers still hear the word");
         assertTrue(script.contains("statusBar.hidden = !notice;"), "a disturbance adds the one-line bar");
-        assertTrue(script.contains("if (event.key === 'Escape') setPanel(false);"));
+        assertTrue(script.contains("if (!statusPanel.hidden) setPanel(false);"), "Escape closes the panel first");
     }
 
     @Test
@@ -379,8 +386,10 @@ class WebViewerContractTest {
                 "the shown time comes from the received state and from nothing else");
         assertTrue(script.contains("clockBox.hidden = !state?.clock;"),
                 "#133: without a competition time from WinLaufen the header shows no clock at all");
-        assertTrue(script.contains("statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'von WinLaufen gerade nicht geliefert';"),
-                "#133: the panel says why the clock is missing");
+        assertTrue(script.contains("statusClock.textContent = state?.clock ? 'aus WinLaufen, keine Uhr dieses Geräts' : 'nicht geliefert';"),
+                "#133: the panel says the clock is missing, worded alike for WinLaufen and WinSpringen, which never sends one; no hint of a disturbance");
+        assertFalse(resource("/web-viewer/viewer.html").contains("gerade nicht geliefert") || script.contains("gerade nicht geliefert"),
+                "no word that suggests a passing disturbance");
         assertEquals(1, occurrences(script, "clock.textContent"),
                 "there is exactly one place that writes the competition time");
         assertEquals("10:07:41", clockOfPublished("10:07:41"),
@@ -643,6 +652,21 @@ class WebViewerContractTest {
         assertTrue(html.contains("localStorage.getItem('rp-mode')"), "the stored mode applies before the first paint");
         assertTrue(html.contains("<button type=\"button\" id=\"mode-toggle\" class=\"mode-toggle\">Dunkel</button>"));
         assertTrue(script.contains("try { localStorage.setItem('rp-mode', next); } catch (e) {}"));
+        // #133: Bedienelemente ein- und ausblenden, je Geraet gemerkt, vor dem ersten Zeichnen angewendet.
+        assertTrue(html.contains("if (localStorage.getItem('sw-reduced') === '1') document.documentElement.classList.add('reduced');"));
+        assertTrue(html.contains("<button type=\"button\" id=\"reduce-toggle\" class=\"reduce-toggle\" aria-pressed=\"false\" aria-label=\"Bedienelemente ausblenden\""));
+        assertTrue(script.contains("try { localStorage.setItem('sw-reduced', on ? '1' : '0'); } catch (e) {}"));
+        assertTrue(script.contains("const label = on ? 'Bedienelemente einblenden' : 'Bedienelemente ausblenden';"),
+                "the button names what it does and reports its state");
+        assertTrue(script.contains("if (!statusPanel.hidden) setPanel(false); else if (document.documentElement.classList.contains('reduced')) setReduced(false);"),
+                "Escape restores the normal view");
+        assertTrue(css.contains(".reduced .brand,.reduced .mode-toggle,.reduced .clock small,.reduced .tabs,.reduced footer.version,.reduced .search,.reduced .class-nav>button,.reduced #startlist-position{display:none}"),
+                "title, tabs, footer and controls step back; event, class, round and table stay");
+        assertTrue(css.contains(".reduced header:not(:has(.status-bar:not([hidden]))){position:fixed;"),
+                "a disruption brings back the full header with the red bar");
+        assertTrue(css.contains("html.reduced{--tabs-height:0px}"));
+        assertTrue(script.contains("return getComputedStyle(header).position === 'fixed' ? 0 : header.getBoundingClientRect().height;"),
+                "the floating header pushes nothing down");
         assertTrue(script.contains("=== 'dark' ? 'Hell' : 'Dunkel'"), "the button names the target mode");
         String outsideDomainColours = css.replaceAll("(?s)/\\* Fachfarben:.*?\\*/\\n[^\\n]*\\n[^\\n]*\\n", "");
         assertTrue(outsideDomainColours.length() < css.length(), "the named block Fachfarben exists");
@@ -668,8 +692,8 @@ class WebViewerContractTest {
     @Test
     void keepsTheSecondLineLegibleAndThePickersNextToTheirTitle() throws Exception {
         String css = resource("/web-viewer/viewer.css");
-        assertTrue(css.contains(".sub{display:none;font-size:12px;"), "the second line carries the gap and is not smaller than 12 px");
-        assertTrue(css.contains("th,td{padding:4px 5px}th{font-size:12px}"), "column heads on phones are not smaller than 12 px");
+        assertTrue(css.contains(".sub{display:none;font-size:max(12px,.75em);"), "the second line carries the gap and is not smaller than 12 px");
+        assertTrue(css.contains("th,td{padding:4px 5px}th{font-size:max(12px,.8125em)}"), "column heads on phones are not smaller than 12 px");
         assertTrue(css.contains("tbody tr.current .sub{color:var(--ink)}"),
                 "grey on the blue of the current finish and its flash stays below 4.5 to 1, so the second line uses the ink colour");
         assertTrue(css.contains(".context{display:flex;align-items:center;justify-content:flex-start;"),
