@@ -1,11 +1,6 @@
 # Prioritäten und Roadmap – winlaufen-web
 
-**Veröffentlicht:** [v0.6.1](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.6.1) ([Release-PR #261](https://github.com/richtertoralf/winlaufen-web/pull/261)) mit:
-
-- #246: Eine Startzeit ohne führende Null gilt beim Reimport nicht mehr als geändert.
-- #254: Sprecher-Web erkennt einen Wettkampfwechsel nicht mehr selbst. Eine geänderte Klassenliste, Wettkampf- oder Auswertungsart leert die Einlaufhinweise nicht mehr, das tut nur „Neuer Wettkampf“.
-- #203, Teil DSV-Sprint (#258): Die Ergebnisse zeigen bei DSV-Sprint und DSV-Sprint mit FF jeden Heat je Gruppe, nach dem Einlauf aus `H1`–`H3`.
-- #26 (#259, #260): Die Bridge zeichnet die Daten von WinLaufen auf Wunsch unverändert auf, für den nächsten Feldtest; lesen können die Aufzeichnungen nur das Konto der Bridge und Administratoren. Dazu ein Programm, das eine Aufzeichnung wiedergibt.
+**Veröffentlicht:** [v0.6.1](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.6.1), mit #246, #254, den DSV-Heats aus #203 und der Rohdatenaufzeichnung (#26) ([STATUS](STATUS.md#versionsstand)) · **Nächste Version:** noch nicht festgelegt.
 
 ## Danach, in dieser Reihenfolge
 

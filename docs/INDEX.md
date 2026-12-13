@@ -7,9 +7,9 @@ Lesergruppe und verweist für alles Weitere auf die jeweilige Referenz.
 
 | Dokument | Leser | Primärer Inhalt |
 |---|---|---|
-| [README](../README.md) | Interessierte, auch Besucher von der WinLaufen-Herstellerseite | Produktvorstellung: Nutzen, Zielgruppen, Voraussetzungen, typische Einsätze, Erprobungsstand, Download, Lizenz, WinSpringen |
-| [Kurzanleitung](KURZANLEITUNG.md) | Zeitnehmer und Vereinshelfer ohne IT-Fachkenntnisse | Installation unter Windows auf dem WinLaufen-PC oder einem eigenen Rechner, Inbetriebnahme bei jedem Wettkampf, Aktualisierung, Passwort, Deinstallation |
-| [Bedienerhandbuch](BEDIENERHANDBUCH.md) | Stadionsprecher, Zeitnehmer, Veranstalter | Wettkampfbetrieb nach Aufgaben: Ergebnisanzeige, Verbindung zu WinLaufen, Startliste, Anzeige und Bereitstellung, Ablauf am Wettkampftag, Hilfe bei Störungen, Pflege |
+| [README](../README.md) | Interessierte, auch Besucher der Herstellerseite von WinLaufen und WinSpringen | Produktvorstellung für WinLaufen und WinSpringen: Nutzen, Zielgruppen, Voraussetzungen, typische Einsätze, Erprobungsstand, Download, Lizenz |
+| [Kurzanleitung](KURZANLEITUNG.md) | Zeitnehmer und Vereinshelfer ohne IT-Fachkenntnisse | Installation unter Windows auf dem PC mit WinLaufen oder WinSpringen oder einem eigenen Rechner, Inbetriebnahme bei jedem Wettkampf, Aktualisierung, Passwort, Deinstallation |
+| [Bedienerhandbuch](BEDIENERHANDBUCH.md) | Stadionsprecher, Zeitnehmer, Veranstalter | Wettkampfbetrieb nach Aufgaben: Ergebnisanzeige, Verbindung zu WinLaufen oder WinSpringen, Startliste, Anzeige und Bereitstellung, Ablauf am Wettkampftag, Hilfe bei Störungen, Pflege |
 
 Zuschauer bekommen nur die Adresse der Ergebnisanzeige; für sie gibt es kein
 eigenes Dokument.
@@ -29,7 +29,7 @@ eigenes Dokument.
 | [Entwicklung](DEVELOPMENT.md) | Voraussetzungen, Quellcode-Build, Entwicklungsinstallation, Git-Update, Entwicklungsbetrieb, Tests und technische Namen |
 | [Architektur: Ist-Stand](ARCHITECTURE.md) | Umsetzung und Modulgrenzen; zusammen mit den Architekturentscheidungen lesen |
 | [Architekturentscheidungen](MODULAR_ARCHITECTURE.md) | verbindliche Architektur, interne Zustands- und Transportkonzepte, interne Schnittstellen (Web Viewer, Browser-WebSocket, Bridge-Ingest, Bridge Control) sowie Begründungen |
-| [WinLaufen-Protokoll](WINLAUFEN_PROTOCOL.md) | Quellprotokoll, reale Telegrammbelege und Datenfluss laut [WinLaufen-Handbuch](referenz/Handbuch%20WinLaufen%2021.0.pdf) |
+| [WinLaufen-Protokoll](WINLAUFEN_PROTOCOL.md) | Quellprotokoll von WinLaufen und WinSpringen, reale Telegrammbelege und Datenfluss laut [WinLaufen-Handbuch](referenz/Handbuch%20WinLaufen%2021.0.pdf) |
 | [Produktspezifikation](PRODUCT_SPEC.md) | fachlicher Umfang, Anforderungen, technische Rahmenbedingungen, Oberflächenregeln und [Sprache der WinLaufen-Fachbegriffe](PRODUCT_SPEC.md#18-sprache-und-winlaufen-fachbegriffe) |
 | [Abnahmetests](SMOKE_TESTS.md) | manuelle Tests, historische Testprotokolle und reale Nachweise |
 | [Technischer Projektstatus](STATUS.md) | Versionshistorie, offene Punkte und Grenzen des Abnahmestands |

@@ -10,6 +10,12 @@ Sichtbar heißt das Programm Sprecher-Web. Kommando, Dienste und
 Installationsordner heißen technisch `winlaufen-web` bzw. „WinLaufen Web“
 ([technische Namen](DEVELOPMENT.md)).
 
+Sprecher-Web zeigt Ergebnisse aus WinLaufen und aus WinSpringen. WinSpringen
+wird genauso angebunden, über die Sprecher-PC-Schnittstelle und ohne eigene
+Einrichtungsschritte
+([PRODUCT_SPEC.md](PRODUCT_SPEC.md#1-zweck)). Wo diese Anleitung WinLaufen als
+Quelle nennt, gilt sie für WinSpringen ebenso.
+
 - [Releasepakete installieren](#1-installation-aus-dem-releasepaket)
 - [Upgrade](#3-upgrade)
 - [Rollen und Plattformen](#4-rollen-installationsprofile)
@@ -46,11 +52,15 @@ Release herunter. Der berechnete SHA256-Wert muss mit dem Eintrag für genau
 Ihre Paketdatei übereinstimmen.
 
 Vor Installation oder Upgrade einer Rolle mit Bridge (**All-in-One** oder
-**Bridge only**) eine aktive Sprecher-PC-Verbindung in WinLaufen mit
-**Abwicklung → Sprecher-PC… → Trennen** lösen. WinLaufen selbst bleibt geöffnet.
-Nach erfolgreicher Installation wieder **Verbinden** wählen. Ob ein Upgrade
-bei aktiver Verbindung zuverlässig funktioniert, ist noch nicht vollständig
-abgenommen. Für einen **Presentation Node** entfällt dieser Schritt.
+**Bridge only**) eine aktive Sprecher-PC-Verbindung in WinLaufen oder
+WinSpringen mit **Abwicklung → Sprecher-PC… → Trennen** lösen; beide Programme
+haben dafür dasselbe Menü. Das Programm selbst bleibt geöffnet.
+Nach erfolgreicher Installation wieder **Verbinden** wählen. Unter Windows ist
+das Upgrade auch bei aktiver Verbindung mit WinLaufen 21.0 abgenommen, unter
+Linux nicht geprüft
+([STATUS](STATUS.md#bekannte-technische-punkte-für-den-nächsten-arbeitsblock)).
+Die Ergebnisanzeige ist währenddessen ohnehin unterbrochen. Für einen
+**Presentation Node** entfällt dieser Schritt.
 
 ### 1.1 Linux
 
@@ -1205,8 +1215,9 @@ Der vollständige Bedienablauf — WinLaufen verbinden, Bridge Control einrichte
 Browseradressen, Statusanzeigen, Verhalten bei Ausfällen — steht im
 [Bedienerhandbuch](BEDIENERHANDBUCH.md). Kurz zusammengefasst:
 
-1. In WinLaufen **Abwicklung → Sprecher-PC… → Verbinden** wählen. Erst dann
-   stellt WinLaufen die Schnittstelle auf TCP 4444 bereit; die Bridge verbindet
+1. In WinLaufen oder WinSpringen **Abwicklung → Sprecher-PC… → Verbinden**
+   wählen. Erst dann stellt das Programm die Schnittstelle bereit, bei WinLaufen
+   auf TCP 4444; die Bridge verbindet
    sich von selbst dorthin. Solange das fehlt, meldet Bridge Control **Keine
    Verbindung** — ein erwarteter Betriebszustand, kein Installationsfehler.
 2. Bridge Control unter `http://<bridge-ip>:44442/` öffnen und, falls WinLaufen
