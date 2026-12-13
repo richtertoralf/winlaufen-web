@@ -1,17 +1,17 @@
 # Prioritäten und Roadmap – winlaufen-web
 
-**Veröffentlicht:** [v0.6.1](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.6.1), mit #246, #254, den DSV-Heats aus #203 und der Rohdatenaufzeichnung (#26) ([STATUS](STATUS.md#versionsstand)) · **Nächste Version:** 0.6.2 mit #133 (Lesegröße 18 px, flachere Kopfzeile, Bedienelemente ausblendbar).
+**Veröffentlicht:** [v0.6.1](https://github.com/richtertoralf/winlaufen-web/releases/tag/v0.6.1), mit #246, #254, den DSV-Heats aus #203 und der Rohdatenaufzeichnung (#26) ([STATUS](STATUS.md#versionsstand)) · **Nächste Version:** 0.6.2, Release-PR mit #133: Lesegröße 18 px, flachere Kopfzeile in niedrigen Fenstern, Bedienelemente ausblendbar, Umstieg vom Sprecher-PC im Bedienerhandbuch.
 
 ## Danach, in dieser Reihenfolge
 
 | Issue | Aufgabe | Status | Ziel |
 |---|---|---|---|
-| [#133](https://github.com/richtertoralf/winlaufen-web/issues/133) | Lesbarkeit am Sprecher-Arbeitsplatz, verglichen mit dem originalen Sprecher-PC | Umgesetzt (#267): 18 px ab Tablet-Breite, flachere Kopfzeile in niedrigen Fenstern, Bedienelemente ein- und ausblendbar, Browser-Zoom im Bedienerhandbuch | 0.6.2 |
 | [#203](https://github.com/richtertoralf/winlaufen-web/issues/203) | DSV- und KO-Sprint: Finalrunden übernehmen und darstellen | Teilweise umgesetzt: DSV-Heats je Gruppe in den Ergebnissen (#258). Offen: KO-Finals, zurückgestellt, denn sie kämen nur aus der Wettkampfdatei mit Verzug; die Startaufstellung einer Gruppe vor dem Start liefert kein Datenweg (Hersteller, #227 Priorität 1a) ([Befund](https://github.com/richtertoralf/winlaufen-web/issues/203#issuecomment-7637643829)) | – |
 | [#243](https://github.com/richtertoralf/winlaufen-web/issues/243) | WinSpringen: Startliste aus Wettkampfdatei oder Export importieren | Blockiert (Testdateien oder Testzugang, #227 Priorität 1b) | – |
 
 ## Blocker und Entscheidungen des Betreibers
 
+- **Release 0.6.2:** vom Betreiber am 13.12. freigegeben, Veröffentlichung nach Abschluss der Prüfungen.
 - **Hersteller (#227):** Fragen und Fehlermeldungen an den Hersteller von WinLaufen und WinSpringen werden dort verfolgt; sie blockieren die Entwicklung nicht. Maßgeblich ist die Priorisierung des Betreibers vom 11.12.2026 in #227: Priorität 1 bis 4 und akzeptierte Grenzen, etwa ein Lauf über Mitternacht und höchstens 2000 Teilnehmer.
   - Priorität 1: #203 (1a, Finalrunden kommen nicht über die Schnittstelle) und #243 (1b, Testdateien oder Testzugang). Beide sind die wichtigsten funktionalen Anschlussarbeiten und gehen mit den vorhandenen Daten weiter.
   - Priorität 2c: eine Kennung des Wettkampfs im Strom; Sprecher-Web wartet nicht darauf (#254).

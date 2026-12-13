@@ -1,9 +1,37 @@
 # Sprecher-Web — Technischer Projektstatus
 
 Zielgruppe: Entwickler, Maintainer und Administratoren.
-Stand: 12.12.2026. [Dokumentationsübersicht](INDEX.md).
+Stand: 13.12.2026. [Dokumentationsübersicht](INDEX.md).
 
 ## Versionsstand
+
+**Version `0.6.2`.** Dieses Release macht die Ergebnisanzeige am
+Sprecherplatz und auf einem Bildschirm für Zuschauer besser lesbar (#133),
+verglichen mit dem originalen Sprecher-PC:
+
+- **Lesegröße:** Die Tabellen haben ab Tablet-Breite 18 statt 16 px Schrift,
+  bemessen nach DGUV Information 215-410 und ASR A6 für etwa 50 cm Sehabstand.
+  Für größere Abstände vergrößert der Browser-Zoom jede Tabelle gleichmäßig
+  ([PRODUCT_SPEC.md](PRODUCT_SPEC.md#10-web-view)).
+- **Niedrige Fenster:** Bis 800 px Fensterhöhe sind Kopfzeile, Reiter und
+  Klassenzeile flacher; ein HD-Notebook zeigt mit 18 px so viele Zeilen wie
+  zuvor mit 16 px.
+- **Bedienelemente ausblenden:** Ein Symbol oben rechts blendet Titel, Reiter,
+  Fußzeile und Bedienelemente aus; Veranstaltung, Klasse, Runde und Tabelle
+  bleiben, eine Störung bleibt sichtbar. Dasselbe Symbol oder Esc stellt die
+  normale Ansicht her. In LIVE passen so zwei bis vier Zeilen mehr ins Fenster.
+- **Umstieg vom Sprecher-PC:** Das Bedienerhandbuch ordnet jeder Option des
+  Sprecher-PC ihren Weg in Sprecher-Web zu und nennt den Zoom je Sehabstand
+  ([Bedienerhandbuch](BEDIENERHANDBUCH.md#vom-sprecher-pc-zu-sprecher-web)).
+- Ohne Wettkampfzeit sagt die Tafel des Statussymbols „nicht geliefert“, gleich
+  für WinLaufen und WinSpringen.
+
+Dazu ist die Dokumentation für WinLaufen und WinSpringen nachgeführt (#263).
+Der Vertrag zwischen Bridge und Live Server ist unverändert; geändert ist nur
+der Live Server, die Reihenfolge beim Aktualisieren ist frei
+([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+<details><summary>Version 0.6.1</summary>
 
 **Version `0.6.1`.** Dieses Release zeigt die Heats eines DSV-Sprints und
 zeichnet auf Wunsch auf, was WinLaufen sendet:
@@ -44,6 +72,8 @@ mehr.
 Der Vertrag zwischen Bridge und Live Server ist unverändert; von 0.5.5 aus ist
 die Reihenfolge beim Aktualisieren frei
 ([RELEASE.md](RELEASE.md#upgrade-reihenfolge-bei-getrennten-rechnern)).
+
+</details>
 
 <details><summary>Version 0.6.0</summary>
 
