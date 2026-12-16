@@ -117,12 +117,22 @@ und [#204](https://github.com/richtertoralf/winlaufen-web/issues/204)
   - Ergänzende Daten überschreiben den Stand der Sprecher-PC-Schnittstelle
     nicht.
   - Mehrere Wege erzeugen keine doppelten Teilnehmer, Starts oder Einläufe.
-- **Weitere Wege von WinLaufen** (RaceControl, FIS Live Results) sind optional.
+- **Für alle Wege gilt:**
   - Abnehmer brauchen keine eigene Logik je Weg.
   - Vollständige Wettkampfdateien und nicht veröffentlichte personenbezogene
     Daten gehen nicht an den Live Server.
   - Die Grundsätze gelten für Ergebnisanzeige, Read API, gfx-engine, LPE und
     externe Abnehmer.
+- **RaceControl und FIS Live Results bleiben dem Veranstalter** (Produktverantwortlicher,
+  16.12.2026; Untersuchung in [#204](https://github.com/richtertoralf/winlaufen-web/issues/204)).
+  - Sprecher-Web setzt sie nicht voraus und belegt keines ihrer Ziele. WinLaufen
+    lässt dafür nur ein Ziel einstellen; die eigenständige Nutzung durch den
+    Veranstalter darf nicht beeinträchtigt werden.
+  - Was nur diese Wege liefern, etwa Status je Startnummer sowie Wettkampf- und
+    Wetterangaben, erbittet Sprecher-Web über die Sprecher-PC-Schnittstelle
+    ([#227](https://github.com/richtertoralf/winlaufen-web/issues/227)).
+  - Verbesserungen an der Sprecher-PC-Schnittstelle kommen so auch dem
+    Original-Sprecher-PC zugute.
 
 ### Minimale Komplexität für den Veranstalter
 
