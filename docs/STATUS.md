@@ -346,9 +346,8 @@ Einlauf mehr:
   Abbrüche erkennt die Bridge an der Verbindung, auch über TCP-Keepalive.
   Bridge Control und Web View zeigen „Daten aktuell“ mit Wettkampfzeit,
   „Verbunden“ ohne sie und „Keine Verbindung“ (#115).
-- **Ereignisstrom:** `GET /api/v1/events` meldet externen Lesern wie
-  gfx-engine und LPE jede neue Veröffentlichung; der Zustand bleibt bei REST
-  (#93).
+- **Ereignisstrom:** `GET /api/v1/events` meldet externen Lesern jede
+  neue Veröffentlichung; der Zustand bleibt bei REST (#93).
 - **Windows:** Setup-EXE, Startmenü und Meldungen zeigen den Anzeigenamen
   „Sprecher-Web“; im Startmenü stehen „Bridge Control öffnen“,
   „Ergebnisanzeige öffnen“, „aktualisieren“ und „Passwort ändern“, dazu das

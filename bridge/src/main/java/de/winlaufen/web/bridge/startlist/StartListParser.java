@@ -123,7 +123,7 @@ public final class StartListParser {
      * Windows-1252 while hand-made files are usually UTF-8, and a wrong guess would corrupt umlauts
      * in club and class names.
      *
-     * <p>Windows-1252 is read strictly (#38, rule shared with gfx-engine): five byte values are
+     * <p>Windows-1252 is read strictly (#38): five byte values are
      * not assigned in it, and a file containing one is in another encoding, typically Windows-1250
      * with Czech or Polish names. Such a file is refused with byte, line and remedy instead of
      * taking over a replacement character. No further encodings are guessed.
