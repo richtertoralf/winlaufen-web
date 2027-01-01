@@ -46,7 +46,7 @@ Startlisten-Dateiexport --Bridge Control---------->|
                                                    |  HTTP Read API 44440
                                                    v
                                           externe Consumer
-                                          FSO, GFX Engine, Monitoring
+                                          Overlays, Monitoring
 ```
 
 Der Zeitpfad läuft parallel dazu und ist eine eigene Kette von Messpunkten:
