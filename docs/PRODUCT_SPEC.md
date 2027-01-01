@@ -121,8 +121,7 @@ und [#204](https://github.com/richtertoralf/winlaufen-web/issues/204)
   - Abnehmer brauchen keine eigene Logik je Weg.
   - Vollständige Wettkampfdateien und nicht veröffentlichte personenbezogene
     Daten gehen nicht an den Live Server.
-  - Die Grundsätze gelten für Ergebnisanzeige, Read API, gfx-engine, LPE und
-    externe Abnehmer.
+  - Die Grundsätze gelten für Ergebnisanzeige, Read API und externe Abnehmer.
 - **RaceControl und FIS Live Results bleiben dem Veranstalter** (Produktverantwortlicher,
   16.12.2026; Untersuchung in [#204](https://github.com/richtertoralf/winlaufen-web/issues/204)).
   - Sprecher-Web setzt sie nicht voraus und belegt keines ihrer Ziele. WinLaufen
